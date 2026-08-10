@@ -1,0 +1,461 @@
+import { useEffect, useRef, useState } from 'react'
+import { Check, Pencil, Plus, Search, UserCheck, UserPlus, X } from 'lucide-react'
+import { api } from '../api/client'
+import { useCrud } from '../hooks/useCrud'
+import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useToast } from '../context/ToastContext'
+import DataTable from '../components/DataTable'
+import Modal from '../components/Modal'
+import ConfirmDialog from '../components/ConfirmDialog'
+import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+
+const EMPTY_PARTICIPANT = { name: '', last_name: '', job: '', workplace: '' }
+const CONFIRMATION_OPTIONS = ['pending', 'confirmed', 'not_confirmed']
+
+export default function Participants() {
+  const { t } = useLanguage()
+  const { hasPermission } = useAuth()
+  const toast = useToast()
+
+  const crud = useCrud('/participant-tables')
+  const [programs, setPrograms] = useState([])
+  const [form, setForm] = useState({ student_program_id: '' })
+  const [editing, setEditing] = useState(null) // the selected table row
+  const [participants, setParticipants] = useState([])
+  const [participantForm, setParticipantForm] = useState(EMPTY_PARTICIPANT)
+  const [editingParticipant, setEditingParticipant] = useState(null)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState(null)
+  const [removing, setRemoving] = useState(null)
+  const [removeBusy, setRemoveBusy] = useState(false)
+  const [participantBusy, setParticipantBusy] = useState(false)
+  const detailReqRef = useRef(0)
+
+  const canCreate = hasPermission('defense.create')
+  const canUpdate = hasPermission('defense.update')
+
+  useEffect(() => {
+    api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
+  }, [])
+
+  async function loadParticipants(tableId, reqId = detailReqRef.current) {
+    const res = await api(`/participant-tables/${tableId}`)
+    if (reqId !== detailReqRef.current) return
+    setParticipants(res.data.participants ?? [])
+    return res.data
+  }
+
+  function openCreate() {
+    detailReqRef.current += 1
+    setEditing(null)
+    setForm({ student_program_id: '' })
+    setParticipants([])
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  async function openEdit(row) {
+    const reqId = ++detailReqRef.current
+    setEditing(row)
+    setParticipants([])
+    setFormError(null)
+    setModalOpen(true)
+    try {
+      await loadParticipants(row.participant_table_id, reqId)
+    } catch (err) {
+      if (reqId === detailReqRef.current) setFormError(err.message)
+    }
+  }
+
+  async function handleSave(e) {
+    e.preventDefault()
+    setSaving(true)
+    setFormError(null)
+    try {
+      await crud.create({ student_program_id: Number(form.student_program_id) })
+      toast.success(t('crud.created'))
+      setModalOpen(false)
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // ---- participants (FR-203..209) ----
+
+  async function addParticipant(e) {
+    e.preventDefault()
+    if (!editing || !participantForm.name.trim()) return
+    setParticipantBusy(true)
+    try {
+      await api(`/participant-tables/${editing.participant_table_id}/participants`, {
+        method: 'POST',
+        body: { ...participantForm, confirmation_status: 'pending' },
+      })
+      toast.success(t('crud.updated'))
+      setParticipantForm(EMPTY_PARTICIPANT)
+      await loadParticipants(editing.participant_table_id)
+      await crud.reload()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setParticipantBusy(false)
+    }
+  }
+
+  async function saveParticipant(e) {
+    e.preventDefault()
+    if (!editing || !editingParticipant) return
+    setParticipantBusy(true)
+    try {
+      const { participant_id, ...fields } = editingParticipant
+      await api(`/participant-tables/${editing.participant_table_id}/participants/${participant_id}`, {
+        method: 'PUT',
+        body: fields,
+      })
+      toast.success(t('crud.updated'))
+      setEditingParticipant(null)
+      await loadParticipants(editing.participant_table_id)
+      await crud.reload()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setParticipantBusy(false)
+    }
+  }
+
+  async function setConfirmation(participant, value) {
+    if (!editing) return
+    try {
+      await api(`/participant-tables/${editing.participant_table_id}/participants/${participant.participant_id}`, {
+        method: 'PUT',
+        body: { confirmation_status: value },
+      })
+      setParticipants((prev) => prev.map((p) => (p.participant_id === participant.participant_id ? { ...p, confirmation_status: value } : p)))
+      await crud.reload()
+    } catch (err) {
+      toast.error(err.message)
+    }
+  }
+
+  async function handleRemoveParticipant() {
+    if (!editing || !removing) return
+    setRemoveBusy(true)
+    try {
+      await api(`/participant-tables/${editing.participant_table_id}/participants/${removing.participant_id}`, { method: 'DELETE' })
+      toast.success(t('crud.deleted'))
+      setRemoving(null)
+      await loadParticipants(editing.participant_table_id)
+      await crud.reload()
+    } catch (err) {
+      toast.error(err.message)
+      setRemoving(null)
+    } finally {
+      setRemoveBusy(false)
+    }
+  }
+
+  const columns = [
+    {
+      key: 'student',
+      header: t('fields.student'),
+      render: (row) => {
+        const s = row.student_program?.student
+        return (
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+              <UserCheck className="h-4.5 w-4.5" />
+            </span>
+            <div>
+              <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+            </div>
+          </div>
+        )
+      },
+    },
+    {
+      key: 'count',
+      header: t('fields.participants'),
+      render: (row) => (
+        <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          {(row.participants ?? []).length}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: t('crud.actions'),
+      className: 'w-20 text-end',
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          {canUpdate && (
+            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
+              <Pencil className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ]
+
+  return (
+    <div>
+      <PageHeader
+        title={t('pages.participants.title')}
+        subtitle={t('pages.participants.subtitle')}
+        actions={
+          <>
+            <div className="relative">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={crud.search}
+                onChange={(e) => crud.setSearch(e.target.value)}
+                placeholder={t('crud.search')}
+                className="input ps-9 py-2 text-sm sm:w-48"
+                aria-label={t('crud.search')}
+              />
+            </div>
+            {canCreate && (
+              <button onClick={openCreate} className="btn-primary">
+                <Plus className="h-4 w-4" />
+                {t('pages.participants.add')}
+              </button>
+            )}
+          </>
+        }
+      />
+
+      <DataTable
+        columns={columns}
+        rows={crud.rows}
+        meta={crud.meta}
+        loading={crud.loading}
+        error={crud.error}
+        onRetry={crud.reload}
+        onPage={crud.goToPage}
+      />
+
+      <Modal
+        open={modalOpen}
+        onClose={() => {
+          detailReqRef.current += 1
+          setModalOpen(false)
+        }}
+        title={editing ? t('pages.participants.edit') : t('pages.participants.add')}
+        wide
+        footer={
+          editing ? (
+            <button onClick={() => setModalOpen(false)} className="btn-ghost">
+              {t('crud.cancel')}
+            </button>
+          ) : (
+            <>
+              <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+                {t('crud.cancel')}
+              </button>
+              <button onClick={handleSave} disabled={saving} className="btn-primary">
+                {saving ? t('crud.saving') : t('crud.save')}
+              </button>
+            </>
+          )
+        }
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <FormError message={formError} />
+
+          {!editing && (
+            <Field label={t('fields.studentProgram')} required>
+              <select
+                className="input"
+                value={form.student_program_id}
+                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
+                required
+              >
+                <option value="">{t('fields.selectStudentProgram')}</option>
+                {programs.map((p) => (
+                  <option key={p.student_program_id} value={p.student_program_id}>
+                    {p.student?.name} — {p.student?.registration_number}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+
+          {editing && (
+            <div className="space-y-4">
+              <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+                {t('pages.participants.manageHint')}
+              </p>
+
+              {/* Add participant */}
+              {canCreate && (
+                <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                  <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    <UserPlus className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+                    {t('fields.addParticipant')}
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <input
+                      className="input py-2 text-sm"
+                      placeholder={t('fields.name')}
+                      value={participantForm.name}
+                      onChange={(e) => setParticipantForm((f) => ({ ...f, name: e.target.value }))}
+                    />
+                    <input
+                      className="input py-2 text-sm"
+                      placeholder={t('fields.lastName')}
+                      value={participantForm.last_name}
+                      onChange={(e) => setParticipantForm((f) => ({ ...f, last_name: e.target.value }))}
+                    />
+                    <input
+                      className="input py-2 text-sm"
+                      placeholder={t('fields.job')}
+                      value={participantForm.job}
+                      onChange={(e) => setParticipantForm((f) => ({ ...f, job: e.target.value }))}
+                    />
+                    <input
+                      className="input py-2 text-sm"
+                      placeholder={t('fields.workplace')}
+                      value={participantForm.workplace}
+                      onChange={(e) => setParticipantForm((f) => ({ ...f, workplace: e.target.value }))}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={addParticipant}
+                    disabled={participantBusy || !participantForm.name.trim()}
+                    className="btn-primary mt-3 py-2 text-sm"
+                  >
+                    <Plus className="h-4 w-4" />
+                    {participantBusy ? t('crud.saving') : t('fields.addParticipant')}
+                  </button>
+                </div>
+              )}
+
+              {/* Participant list */}
+              {participants.length === 0 ? (
+                <p className="text-sm text-slate-400 dark:text-slate-500">{t('pages.participants.noParticipants')}</p>
+              ) : (
+                <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
+                  {participants.map((p) => {
+                    const isEditing = editingParticipant?.participant_id === p.participant_id
+                    return (
+                      <li key={p.participant_id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                        {isEditing ? (
+                          <div className="grid w-full gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                            <input
+                              className="input py-1.5 text-sm"
+                              value={editingParticipant.name}
+                              onChange={(e) => setEditingParticipant((v) => ({ ...v, name: e.target.value }))}
+                              aria-label={t('fields.name')}
+                            />
+                            <input
+                              className="input py-1.5 text-sm"
+                              value={editingParticipant.last_name}
+                              onChange={(e) => setEditingParticipant((v) => ({ ...v, last_name: e.target.value }))}
+                              aria-label={t('fields.lastName')}
+                            />
+                            <input
+                              className="input py-1.5 text-sm"
+                              value={editingParticipant.job}
+                              onChange={(e) => setEditingParticipant((v) => ({ ...v, job: e.target.value }))}
+                              aria-label={t('fields.job')}
+                            />
+                            <input
+                              className="input py-1.5 text-sm"
+                              value={editingParticipant.workplace}
+                              onChange={(e) => setEditingParticipant((v) => ({ ...v, workplace: e.target.value }))}
+                              aria-label={t('fields.workplace')}
+                            />
+                            <div className="flex gap-1 lg:col-span-4">
+                              <button type="button" onClick={saveParticipant} disabled={participantBusy} className="btn-primary py-1.5 text-sm">
+                                <Check className="h-4 w-4" />
+                                {t('crud.save')}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingParticipant(null)}
+                                className="btn-ghost py-1.5 text-sm"
+                              >
+                                {t('crud.cancel')}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                                {p.name}
+                                {p.last_name ? ` ${p.last_name}` : ''}
+                              </p>
+                              <p className="truncate text-xs text-slate-400 dark:text-slate-500">
+                                {[p.job, p.workplace].filter(Boolean).join(' · ') || '—'}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <select
+                                className="input w-auto py-1.5 text-xs"
+                                value={p.confirmation_status ?? 'pending'}
+                                onChange={(e) => setConfirmation(p, e.target.value)}
+                                aria-label={t('fields.confirmationStatus')}
+                              >
+                                {CONFIRMATION_OPTIONS.map((s) => (
+                                  <option key={s} value={s}>
+                                    {t(
+                                      s === 'pending'
+                                        ? 'fields.statusPending'
+                                        : s === 'confirmed'
+                                          ? 'fields.statusConfirmed'
+                                          : 'fields.statusNotConfirmed',
+                                    )}
+                                  </option>
+                                ))}
+                              </select>
+                              <WorkflowStatusBadge status={p.confirmation_status ?? 'pending'} />
+                              {canUpdate && (
+                                <>
+                                  <button
+                                    onClick={() => setEditingParticipant({ ...p })}
+                                    className="btn-ghost p-1.5"
+                                    aria-label={t('crud.edit')}
+                                    title={t('crud.edit')}
+                                  >
+                                    <Pencil className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    onClick={() => setRemoving(p)}
+                                    className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                                    aria-label={t('crud.delete')}
+                                    title={t('crud.delete')}
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(removing)}
+        onClose={() => setRemoving(null)}
+        onConfirm={handleRemoveParticipant}
+        busy={removeBusy}
+        hint={t('crud.confirmDeleteHint')}
+      />
+    </div>
+  )
+}

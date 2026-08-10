@@ -1,0 +1,167 @@
+import { useEffect, useState } from 'react'
+import { Plus, Users } from 'lucide-react'
+import { api } from '../api/client'
+import { useCrud } from '../hooks/useCrud'
+import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useToast } from '../context/ToastContext'
+import DataTable from '../components/DataTable'
+import Modal from '../components/Modal'
+import { Field, FormError, PageHeader } from '../components/ui'
+
+const EMPTY = { class_id: '', semester_number: '' }
+
+export default function Semesters() {
+  const { t } = useLanguage()
+  const { hasPermission } = useAuth()
+  const toast = useToast()
+
+  const crud = useCrud('/semesters')
+  const [classes, setClasses] = useState([])
+  const [form, setForm] = useState(EMPTY)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState(null)
+
+  const canCreate = hasPermission('semester.create')
+
+  useEffect(() => {
+    api('/classes?per_page=500').then((res) => setClasses(res.data.data ?? [])).catch(() => {})
+  }, [])
+
+  function openCreate() {
+    setForm(EMPTY)
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  async function handleSave(e) {
+    e.preventDefault()
+    setSaving(true)
+    setFormError(null)
+    try {
+      await crud.create({ class_id: Number(form.class_id), semester_number: Number(form.semester_number) })
+      toast.success(t('crud.created'))
+      setModalOpen(false)
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const columns = [
+    {
+      key: 'number',
+      header: t('fields.semesterNumber'),
+      render: (row) => (
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-sm font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
+          {row.semester_number}
+        </span>
+      ),
+    },
+    {
+      key: 'class',
+      header: t('fields.class'),
+      render: (row) => (
+        <span className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
+          <Users className="h-3.5 w-3.5 text-slate-400" />
+          {row.class?.class_name ?? '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'plan',
+      header: t('fields.educationalPlan'),
+      render: (row) => <span className="text-sm text-slate-500 dark:text-slate-400">{row.class?.educational_plan?.plan_name ?? '—'}</span>,
+    },
+  ]
+
+  return (
+    <div>
+      <PageHeader
+        title={t('pages.semesters.title')}
+        subtitle={t('pages.semesters.subtitle')}
+        actions={
+          <>
+            <select
+              className="input w-auto py-2 text-sm"
+              value={crud.filters.class_id ?? ''}
+              onChange={(e) => crud.setFilter('class_id', e.target.value)}
+              aria-label={t('fields.class')}
+            >
+              <option value="">{t('fields.class')}</option>
+              {classes.map((c) => (
+                <option key={c.class_id} value={c.class_id}>
+                  {c.class_name}
+                </option>
+              ))}
+            </select>
+            {canCreate && (
+              <button onClick={openCreate} className="btn-primary">
+                <Plus className="h-4 w-4" />
+                {t('pages.semesters.add')}
+              </button>
+            )}
+          </>
+        }
+      />
+
+      <DataTable
+        columns={columns}
+        rows={crud.rows}
+        meta={crud.meta}
+        loading={crud.loading}
+        error={crud.error}
+        onRetry={crud.reload}
+        onPage={crud.goToPage}
+      />
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={t('pages.semesters.add')}
+        footer={
+          <>
+            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+              {t('crud.cancel')}
+            </button>
+            <button onClick={handleSave} disabled={saving} className="btn-primary">
+              {saving ? t('crud.saving') : t('crud.save')}
+            </button>
+          </>
+        }
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <FormError message={formError} />
+          <Field label={t('fields.class')} required>
+            <select
+              className="input"
+              value={form.class_id}
+              onChange={(e) => setForm((f) => ({ ...f, class_id: e.target.value }))}
+              required
+            >
+              <option value="">{t('fields.selectClass')}</option>
+              {classes.map((c) => (
+                <option key={c.class_id} value={c.class_id}>
+                  {c.class_name} — {c.educational_plan?.plan_name ?? ''}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t('fields.semesterNumber')} required>
+            <input
+              type="number"
+              min={1}
+              max={20}
+              className="input"
+              value={form.semester_number}
+              onChange={(e) => setForm((f) => ({ ...f, semester_number: e.target.value }))}
+              required
+            />
+          </Field>
+        </form>
+      </Modal>
+    </div>
+  )
+}
