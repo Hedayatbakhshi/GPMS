@@ -1,0 +1,376 @@
+import { useEffect, useState } from 'react'
+import { BadgeCheck, Pencil, Plus, Search, UserCheck, X } from 'lucide-react'
+import { api } from '../api/client'
+import { useCrud } from '../hooks/useCrud'
+import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useToast } from '../context/ToastContext'
+import DataTable from '../components/DataTable'
+import Modal from '../components/Modal'
+import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+
+const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '' }
+
+export default function VerificationForms() {
+  const { t } = useLanguage()
+  const { hasPermission } = useAuth()
+  const toast = useToast()
+
+  const crud = useCrud('/verification-forms')
+  const [programs, setPrograms] = useState([])
+  const [teachers, setTeachers] = useState([])
+  const [form, setForm] = useState(EMPTY)
+  const [editing, setEditing] = useState(null)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState(null)
+  const [refereeBusy, setRefereeBusy] = useState(false)
+
+  const canCreate = hasPermission('verification.create')
+  const canUpdate = hasPermission('verification.update')
+
+  useEffect(() => {
+    api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
+    api('/supervisor-teachers?per_page=500').then((res) => setTeachers(res.data.data ?? [])).catch(() => {})
+  }, [])
+
+  function openCreate() {
+    setEditing(null)
+    setForm(EMPTY)
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  function openEdit(row) {
+    setEditing(row)
+    setForm({
+      student_program_id: row.student_program_id,
+      verification_date: row.verification_date ? String(row.verification_date).slice(0, 10) : '',
+      defense_date: row.defense_date ? String(row.defense_date).slice(0, 10) : '',
+      remarks: row.remarks ?? '',
+    })
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  async function handleSave(e) {
+    e.preventDefault()
+    setSaving(true)
+    setFormError(null)
+    const payload = {
+      student_program_id: Number(form.student_program_id),
+      verification_date: form.verification_date || null,
+      defense_date: form.defense_date || null,
+      remarks: form.remarks || null,
+    }
+    try {
+      if (editing) {
+        await crud.update(editing.verification_form_id, { ...payload, status: editing.status })
+        toast.success(t('crud.updated'))
+      } else {
+        await crud.create(payload)
+        toast.success(t('crud.created'))
+      }
+      setModalOpen(false)
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function setStatus(status) {
+    if (!editing) return
+    setSaving(true)
+    try {
+      await crud.update(editing.verification_form_id, { status })
+      toast.success(t('crud.updated'))
+      setEditing((prev) => (prev ? { ...prev, status } : prev))
+      await crud.reload()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function addReferee(teacherId) {
+    if (!editing) return
+    setRefereeBusy(true)
+    try {
+      const res = await api(`/verification-forms/${editing.verification_form_id}/referees`, {
+        method: 'POST',
+        body: { supervisor_teacher_id: teacherId },
+      })
+      toast.success(t('crud.updated'))
+      await crud.reload()
+      setEditing((prev) => {
+        if (!prev) return prev
+        const teacher = teachers.find((x) => x.supervisor_teacher_id === teacherId)
+        if (!teacher) return prev
+        // Use the real id returned by the backend so an immediate remove hits a valid referee.
+        return {
+          ...prev,
+          referees: [...(prev.referees ?? []), { defense_referee_id: res.data.id, supervisor_teacher_id: teacherId, supervisor_teacher: teacher }],
+        }
+      })
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setRefereeBusy(false)
+    }
+  }
+
+  async function removeReferee(refereeId) {
+    if (!editing) return
+    setRefereeBusy(true)
+    try {
+      await api(`/verification-forms/${editing.verification_form_id}/referees/${refereeId}`, { method: 'DELETE' })
+      toast.success(t('crud.updated'))
+      await crud.reload()
+      setEditing((prev) =>
+        prev ? { ...prev, referees: (prev.referees ?? []).filter((r) => r.defense_referee_id !== refereeId) } : prev,
+      )
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setRefereeBusy(false)
+    }
+  }
+
+  const refereeIds = new Set((editing?.referees ?? []).map((r) => r.supervisor_teacher_id))
+  const availableTeachers = teachers.filter((x) => !refereeIds.has(x.supervisor_teacher_id))
+
+  const columns = [
+    {
+      key: 'student',
+      header: t('fields.student'),
+      render: (row) => {
+        const s = row.student_program?.student
+        return (
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+              <BadgeCheck className="h-4.5 w-4.5" />
+            </span>
+            <div>
+              <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+            </div>
+          </div>
+        )
+      },
+    },
+    {
+      key: 'referees',
+      header: t('fields.referees'),
+      render: (row) => (
+        <div className="flex flex-wrap gap-1">
+          {(row.referees ?? []).length === 0 ? (
+            <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+          ) : (
+            (row.referees ?? []).map((r) => (
+              <span key={r.defense_referee_id} className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
+                <UserCheck className="h-3 w-3" />
+                {r.supervisor_teacher?.name ?? `#${r.supervisor_teacher_id}`}
+              </span>
+            ))
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      header: t('fields.status'),
+      render: (row) => <WorkflowStatusBadge status={row.status} />,
+    },
+    {
+      key: 'defense_date',
+      header: t('fields.defenseDate'),
+      render: (row) => (
+        <span className="text-xs text-slate-500 dark:text-slate-400">{row.defense_date ? String(row.defense_date).slice(0, 10) : '—'}</span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: t('crud.actions'),
+      className: 'w-20 text-end',
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          {canUpdate && (
+            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
+              <Pencil className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ]
+
+  return (
+    <div>
+      <PageHeader
+        title={t('pages.verificationForms.title')}
+        subtitle={t('pages.verificationForms.subtitle')}
+        actions={
+          <>
+            <div className="relative">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={crud.search}
+                onChange={(e) => crud.setSearch(e.target.value)}
+                placeholder={t('crud.search')}
+                className="input ps-9 py-2 text-sm sm:w-48"
+                aria-label={t('crud.search')}
+              />
+            </div>
+            <select
+              className="input w-auto py-2 text-sm"
+              value={crud.filters.status ?? ''}
+              onChange={(e) => crud.setFilter('status', e.target.value)}
+              aria-label={t('fields.status')}
+            >
+              <option value="">{t('fields.status')}</option>
+              <option value="pending">{t('fields.statusPending')}</option>
+              <option value="verified">{t('fields.statusVerified')}</option>
+              <option value="rejected">{t('fields.statusRejected')}</option>
+            </select>
+            {canCreate && (
+              <button onClick={openCreate} className="btn-primary">
+                <Plus className="h-4 w-4" />
+                {t('pages.verificationForms.add')}
+              </button>
+            )}
+          </>
+        }
+      />
+
+      <DataTable
+        columns={columns}
+        rows={crud.rows}
+        meta={crud.meta}
+        loading={crud.loading}
+        error={crud.error}
+        onRetry={crud.reload}
+        onPage={crud.goToPage}
+      />
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? t('pages.verificationForms.edit') : t('pages.verificationForms.add')}
+        wide
+        footer={
+          <>
+            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+              {t('crud.cancel')}
+            </button>
+            <button onClick={handleSave} disabled={saving} className="btn-primary">
+              {saving ? t('crud.saving') : t('crud.save')}
+            </button>
+          </>
+        }
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <FormError message={formError} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('fields.studentProgram')} required>
+              <select
+                className="input"
+                value={form.student_program_id}
+                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
+                required
+                disabled={Boolean(editing)}
+              >
+                <option value="">{t('fields.selectStudentProgram')}</option>
+                {programs.map((p) => (
+                  <option key={p.student_program_id} value={p.student_program_id}>
+                    {p.student?.name} — {p.student?.registration_number}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.verificationDate')}>
+              <input
+                type="date"
+                className="input"
+                value={form.verification_date}
+                onChange={(e) => setForm((f) => ({ ...f, verification_date: e.target.value }))}
+              />
+            </Field>
+            <Field label={t('fields.defenseDate')}>
+              <input
+                type="date"
+                className="input"
+                value={form.defense_date}
+                onChange={(e) => setForm((f) => ({ ...f, defense_date: e.target.value }))}
+              />
+            </Field>
+            <Field label={t('fields.status')}>
+              <select className="input" value={editing?.status ?? 'pending'} onChange={(e) => setStatus(e.target.value)}>
+                <option value="pending">{t('fields.statusPending')}</option>
+                <option value="verified">{t('fields.statusVerified')}</option>
+                <option value="rejected">{t('fields.statusRejected')}</option>
+              </select>
+            </Field>
+          </div>
+          <Field label={t('fields.remarks')}>
+            <textarea
+              className="input min-h-20 resize-y"
+              value={form.remarks}
+              onChange={(e) => setForm((f) => ({ ...f, remarks: e.target.value }))}
+            />
+          </Field>
+
+          {editing && (
+            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                <UserCheck className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+                {t('fields.referees')}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(editing.referees ?? []).length === 0 && (
+                  <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+                )}
+                {(editing.referees ?? []).map((r) => (
+                  <span
+                    key={r.defense_referee_id}
+                    className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pe-1.5 ps-3 text-xs font-medium text-brand-700 dark:bg-brand-950/60 dark:text-brand-300"
+                  >
+                    {r.supervisor_teacher?.name ?? `#${r.supervisor_teacher_id}`}
+                    <button
+                      type="button"
+                      onClick={() => removeReferee(r.defense_referee_id)}
+                      disabled={refereeBusy}
+                      className="rounded-full p-0.5 transition hover:bg-brand-100 dark:hover:bg-brand-900"
+                      aria-label={t('crud.delete')}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              {availableTeachers.length > 0 && (
+                <select
+                  className="input mt-3 py-1.5 text-sm"
+                  value=""
+                  onChange={(e) => {
+                    if (e.target.value) addReferee(Number(e.target.value))
+                  }}
+                  disabled={refereeBusy}
+                >
+                  <option value="">{t('fields.addReferee')}…</option>
+                  {availableTeachers.map((x) => (
+                    <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          )}
+        </form>
+      </Modal>
+
+    </div>
+  )
+}

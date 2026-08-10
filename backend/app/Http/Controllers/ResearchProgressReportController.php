@@ -33,6 +33,12 @@ class ResearchProgressReportController extends Controller
         if ($request->filled('approval_status')) {
             $query->where('approval_status', $request->input('approval_status'));
         }
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('supervisor_opinion', 'like', "%{$request->input('search')}%")
+                    ->orWhere('remarks', 'like', "%{$request->input('search')}%");
+            });
+        }
 
         return $this->success(
             $query->orderByDesc('report_date')->paginate((int) $request->input('per_page', 15)),

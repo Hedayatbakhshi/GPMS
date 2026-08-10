@@ -1,0 +1,266 @@
+import { useEffect, useState } from 'react'
+import { FileUp, Inbox, Pencil, Plus, Search } from 'lucide-react'
+import { api, apiUpload } from '../api/client'
+import { useCrud } from '../hooks/useCrud'
+import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useToast } from '../context/ToastContext'
+import DataTable from '../components/DataTable'
+import Modal from '../components/Modal'
+import { Field, FormError, PageHeader } from '../components/ui'
+
+const EMPTY = { student_program_id: '', teacher_id: '', file: null, received_date: '', remarks: '' }
+
+export default function ReceivingDocuments() {
+  const { t } = useLanguage()
+  const { hasPermission } = useAuth()
+  const toast = useToast()
+
+  const crud = useCrud('/receiving-documents')
+  const [programs, setPrograms] = useState([])
+  const [teachers, setTeachers] = useState([])
+  const [form, setForm] = useState(EMPTY)
+  const [editing, setEditing] = useState(null)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState(null)
+
+  const canCreate = hasPermission('receiving-document.create')
+  const canUpdate = hasPermission('receiving-document.update')
+
+  useEffect(() => {
+    api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
+    api('/supervisor-teachers?per_page=500').then((res) => setTeachers(res.data.data ?? [])).catch(() => {})
+  }, [])
+
+  function openCreate() {
+    setEditing(null)
+    setForm(EMPTY)
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  function openEdit(row) {
+    setEditing(row)
+    setForm({
+      student_program_id: row.student_program_id,
+      teacher_id: row.teacher_id ?? '',
+      file: null,
+      received_date: row.received_date ? String(row.received_date).slice(0, 10) : '',
+      remarks: row.remarks ?? '',
+    })
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  async function handleSave(e) {
+    e.preventDefault()
+    setSaving(true)
+    setFormError(null)
+    try {
+      if (editing) {
+        await crud.update(editing.receiving_document_id, {
+          teacher_id: form.teacher_id ? Number(form.teacher_id) : null,
+          received_date: form.received_date || null,
+          remarks: form.remarks || null,
+        })
+        toast.success(t('crud.updated'))
+        setModalOpen(false)
+      } else {
+        const fd = new FormData()
+        fd.append('student_program_id', String(form.student_program_id))
+        if (form.teacher_id) fd.append('teacher_id', String(form.teacher_id))
+        if (form.received_date) fd.append('received_date', form.received_date)
+        if (form.remarks) fd.append('remarks', form.remarks)
+        if (form.file) fd.append('file', form.file)
+        await apiUpload('/receiving-documents', fd)
+        toast.success(t('crud.created'))
+        await crud.reload()
+        setModalOpen(false)
+      }
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const columns = [
+    {
+      key: 'student',
+      header: t('fields.student'),
+      render: (row) => {
+        const s = row.student_program?.student
+        return (
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+              <Inbox className="h-4.5 w-4.5" />
+            </span>
+            <div>
+              <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+            </div>
+          </div>
+        )
+      },
+    },
+    {
+      key: 'teacher',
+      header: t('fields.supervisorTeacher'),
+      render: (row) => <span className="text-sm text-slate-500 dark:text-slate-400">{row.teacher?.name ?? '—'}</span>,
+    },
+    {
+      key: 'file',
+      header: t('fields.file'),
+      render: (row) =>
+        row.file_path ? (
+          <span className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
+            <FileUp className="h-3 w-3" />
+            {String(row.file_path).split('/').pop()}
+          </span>
+        ) : (
+          <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+        ),
+    },
+    {
+      key: 'date',
+      header: t('fields.receivedDate'),
+      render: (row) => (
+        <span className="text-xs text-slate-500 dark:text-slate-400">
+          {row.received_date ? String(row.received_date).slice(0, 10) : '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: t('crud.actions'),
+      className: 'w-20 text-end',
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          {canUpdate && (
+            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
+              <Pencil className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ]
+
+  return (
+    <div>
+      <PageHeader
+        title={t('pages.receivingDocuments.title')}
+        subtitle={t('pages.receivingDocuments.subtitle')}
+        actions={
+          <>
+            <div className="relative">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={crud.search}
+                onChange={(e) => crud.setSearch(e.target.value)}
+                placeholder={t('crud.search')}
+                className="input ps-9 py-2 text-sm sm:w-48"
+                aria-label={t('crud.search')}
+              />
+            </div>
+            {canCreate && (
+              <button onClick={openCreate} className="btn-primary">
+                <Plus className="h-4 w-4" />
+                {t('pages.receivingDocuments.add')}
+              </button>
+            )}
+          </>
+        }
+      />
+
+      <DataTable
+        columns={columns}
+        rows={crud.rows}
+        meta={crud.meta}
+        loading={crud.loading}
+        error={crud.error}
+        onRetry={crud.reload}
+        onPage={crud.goToPage}
+      />
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? t('pages.receivingDocuments.edit') : t('pages.receivingDocuments.add')}
+        wide
+        footer={
+          <>
+            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+              {t('crud.cancel')}
+            </button>
+            <button onClick={handleSave} disabled={saving} className="btn-primary">
+              {saving ? t('crud.saving') : t('crud.save')}
+            </button>
+          </>
+        }
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <FormError message={formError} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('fields.studentProgram')} required>
+              <select
+                className="input"
+                value={form.student_program_id}
+                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
+                required
+                disabled={Boolean(editing)}
+              >
+                <option value="">{t('fields.selectStudentProgram')}</option>
+                {programs.map((p) => (
+                  <option key={p.student_program_id} value={p.student_program_id}>
+                    {p.student?.name} — {p.student?.registration_number}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.supervisorTeacher')}>
+              <select
+                className="input"
+                value={form.teacher_id}
+                onChange={(e) => setForm((f) => ({ ...f, teacher_id: e.target.value }))}
+              >
+                <option value="">{t('fields.selectSupervisor')}</option>
+                {teachers.map((x) => (
+                  <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.receivedDate')}>
+              <input
+                type="date"
+                className="input"
+                value={form.received_date}
+                onChange={(e) => setForm((f) => ({ ...f, received_date: e.target.value }))}
+              />
+            </Field>
+            {!editing && (
+              <Field label={t('fields.file')}>
+                <input
+                  type="file"
+                  accept="application/pdf,.doc,.docx"
+                  className="input py-1.5 text-sm"
+                  onChange={(e) => setForm((f) => ({ ...f, file: e.target.files?.[0] ?? null }))}
+                />
+              </Field>
+            )}
+          </div>
+          <Field label={t('fields.remarks')}>
+            <textarea
+              className="input min-h-20 resize-y"
+              value={form.remarks}
+              onChange={(e) => setForm((f) => ({ ...f, remarks: e.target.value }))}
+            />
+          </Field>
+        </form>
+      </Modal>
+    </div>
+  )
+}

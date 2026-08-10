@@ -31,6 +31,9 @@ class ProposalController extends Controller
         if ($request->filled('student_program_id')) {
             $query->where('student_program_id', $request->integer('student_program_id'));
         }
+        if ($request->filled('search')) {
+            $query->where('title', 'like', "%{$request->input('search')}%");
+        }
 
         return $this->success(
             $query->orderByDesc('version')->paginate((int) $request->input('per_page', 15)),

@@ -1,0 +1,433 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Lightbulb, Pencil, Plus, PlusCircle, Search, Trash2, X } from 'lucide-react'
+import { api } from '../api/client'
+import { useCrud } from '../hooks/useCrud'
+import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useToast } from '../context/ToastContext'
+import DataTable from '../components/DataTable'
+import Modal from '../components/Modal'
+import ConfirmDialog from '../components/ConfirmDialog'
+import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBadge } from '../components/ui'
+
+const EMPTY = { student_program_id: '', submission_date: '', status: 'draft', topics: [{ topic_name: '' }], supervisors: [] }
+
+export default function SuggestionForms() {
+  const { t } = useLanguage()
+  const { hasPermission } = useAuth()
+  const toast = useToast()
+
+  const crud = useCrud('/suggestion-forms')
+  const [programs, setPrograms] = useState([])
+  const [supervisors, setSupervisors] = useState([])
+  const [form, setForm] = useState(EMPTY)
+  const [editing, setEditing] = useState(null)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState(null)
+  const [deleting, setDeleting] = useState(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+
+  const canCreate = hasPermission('suggestion.create')
+  const canUpdate = hasPermission('suggestion.update')
+  const canDelete = hasPermission('suggestion.update')
+
+  useEffect(() => {
+    api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
+    api('/supervisor-teachers?per_page=500').then((res) => setSupervisors(res.data.data ?? [])).catch(() => {})
+  }, [])
+
+  const supervisorName = useMemo(() => {
+    const m = new Map()
+    supervisors.forEach((s) => m.set(s.supervisor_teacher_id, s.name))
+    return m
+  }, [supervisors])
+
+  function openCreate() {
+    setEditing(null)
+    setForm(EMPTY)
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  function openEdit(row) {
+    setEditing(row)
+    setForm({
+      student_program_id: row.student_program_id,
+      submission_date: row.submission_date ?? '',
+      status: row.status,
+      topics: (row.topics ?? []).length ? row.topics.map((tp) => ({ topic_name: tp.topic_name })) : [{ topic_name: '' }],
+      supervisors: (row.suggested_supervisors ?? row.suggestedSupervisors ?? []).map((s) => ({
+        supervisor_teacher_id: s.supervisor_teacher_id,
+      })),
+    })
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  async function handleSave(e) {
+    e.preventDefault()
+    setSaving(true)
+    setFormError(null)
+    const topics = form.topics.filter((tp) => tp.topic_name.trim())
+    if (topics.length === 0) {
+      setFormError(t('pages.suggestionForms.topicRequired'))
+      setSaving(false)
+      return
+    }
+    const payload = {
+      student_program_id: Number(form.student_program_id),
+      submission_date: form.submission_date || null,
+      status: form.status,
+      topics,
+    }
+    // Backend store validation requires min:1 — omit the key when empty so
+    // the 'nullable' rule applies.
+    const supervisors = form.supervisors.filter((s) => s.supervisor_teacher_id).map((s) => ({
+      supervisor_teacher_id: Number(s.supervisor_teacher_id),
+    }))
+    if (supervisors.length > 0) payload.supervisors = supervisors
+    try {
+      if (editing) {
+        await crud.update(editing.suggestion_form_id, payload)
+        toast.success(t('crud.updated'))
+      } else {
+        await crud.create(payload)
+        toast.success(t('crud.created'))
+      }
+      setModalOpen(false)
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleDelete() {
+    if (!deleting) return
+    setDeleteBusy(true)
+    try {
+      await crud.remove(deleting.suggestion_form_id)
+      toast.success(t('crud.deleted'))
+      setDeleting(null)
+    } catch (err) {
+      toast.error(err.message || t('crud.cannotDelete'))
+      setDeleting(null)
+    } finally {
+      setDeleteBusy(false)
+    }
+  }
+
+  const columns = [
+    {
+      key: 'student',
+      header: t('fields.student'),
+      render: (row) => {
+        const sp = row.student_program
+        return (
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+              <Lightbulb className="h-4.5 w-4.5" />
+            </span>
+            <div>
+              <p className="font-semibold text-slate-900 dark:text-white">{sp?.student?.name ?? '—'}</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">{sp?.student?.registration_number}</p>
+            </div>
+          </div>
+        )
+      },
+    },
+    {
+      key: 'topics',
+      header: t('fields.topics'),
+      render: (row) => (
+        <div className="flex max-w-xs flex-wrap gap-1">
+          {(row.topics ?? []).length === 0 ? (
+            <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+          ) : (
+            (row.topics ?? []).map((tp, i) => (
+              <span
+                key={i}
+                className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+              >
+                {tp.topic_name}
+              </span>
+            ))
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'supervisors',
+      header: t('fields.suggestedSupervisors'),
+      render: (row) => {
+        const list = row.suggested_supervisors ?? row.suggestedSupervisors ?? []
+        return (
+          <div className="flex flex-wrap gap-1">
+            {list.length === 0 ? (
+              <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+            ) : (
+              list.map((s, i) => (
+                <span key={i} className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
+                  {supervisorName.get(s.supervisor_teacher_id) ?? `#${s.supervisor_teacher_id}`}
+                </span>
+              ))
+            )}
+          </div>
+        )
+      },
+    },
+    {
+      key: 'status',
+      header: t('fields.status'),
+      render: (row) => <WorkflowStatusBadge status={row.status} />,
+    },
+    {
+      key: 'date',
+      header: t('fields.submissionDate'),
+      render: (row) => (
+        <span className="text-xs text-slate-500 dark:text-slate-400">{row.submission_date ? String(row.submission_date).slice(0, 10) : '—'}</span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: t('crud.actions'),
+      className: 'w-28 text-end',
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          {canUpdate && (
+            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
+              <Pencil className="h-4 w-4" />
+            </button>
+          )}
+          {canDelete && (
+            <button
+              onClick={() => setDeleting(row)}
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+              aria-label={t('crud.delete')}
+              title={t('crud.delete')}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ]
+
+  return (
+    <div>
+      <PageHeader
+        title={t('pages.suggestionForms.title')}
+        subtitle={t('pages.suggestionForms.subtitle')}
+        actions={
+          <>
+            <div className="relative">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={crud.search}
+                onChange={(e) => crud.setSearch(e.target.value)}
+                placeholder={t('crud.search')}
+                className="input ps-9 py-2 text-sm sm:w-48"
+                aria-label={t('crud.search')}
+              />
+            </div>
+            <select
+              className="input w-auto py-2 text-sm"
+              value={crud.filters.status ?? ''}
+              onChange={(e) => crud.setFilter('status', e.target.value)}
+              aria-label={t('fields.status')}
+            >
+              <option value="">{t('fields.status')}</option>
+              {WORKFLOW_STATUS_OPTIONS.map(([val, key]) => (
+                <option key={val} value={val}>
+                  {t(key)}
+                </option>
+              ))}
+            </select>
+            {canCreate && (
+              <button onClick={openCreate} className="btn-primary">
+                <Plus className="h-4 w-4" />
+                {t('pages.suggestionForms.add')}
+              </button>
+            )}
+          </>
+        }
+      />
+
+      <DataTable
+        columns={columns}
+        rows={crud.rows}
+        meta={crud.meta}
+        loading={crud.loading}
+        error={crud.error}
+        onRetry={crud.reload}
+        onPage={crud.goToPage}
+      />
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? t('pages.suggestionForms.edit') : t('pages.suggestionForms.add')}
+        wide
+        footer={
+          <>
+            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+              {t('crud.cancel')}
+            </button>
+            <button onClick={handleSave} disabled={saving} className="btn-primary">
+              {saving ? t('crud.saving') : t('crud.save')}
+            </button>
+          </>
+        }
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <FormError message={formError} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('fields.studentProgram')} required>
+              <select
+                className="input"
+                value={form.student_program_id}
+                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
+                required
+                disabled={Boolean(editing)}
+              >
+                <option value="">{t('fields.selectStudentProgram')}</option>
+                {programs.map((p) => (
+                  <option key={p.student_program_id} value={p.student_program_id}>
+                    {p.student?.name} — {p.student?.registration_number}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.status')}>
+              <select
+                className="input"
+                value={form.status}
+                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+              >
+                {WORKFLOW_STATUS_OPTIONS.map(([val, key]) => (
+                  <option key={val} value={val}>
+                    {t(key)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <Field label={t('fields.submissionDate')}>
+            <input
+              type="date"
+              className="input"
+              value={form.submission_date}
+              onChange={(e) => setForm((f) => ({ ...f, submission_date: e.target.value }))}
+            />
+          </Field>
+
+          {/* Topics */}
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="label">{t('fields.topics')} *</span>
+              <button
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, topics: [...f.topics, { topic_name: '' }] }))}
+                className="btn-ghost px-2 py-1 text-xs"
+              >
+                <PlusCircle className="h-3.5 w-3.5" />
+                {t('fields.addTopic')}
+              </button>
+            </div>
+            <div className="space-y-2">
+              {form.topics.map((tp, i) => (
+                <div key={i} className="flex gap-2">
+                  <input
+                    className="input"
+                    value={tp.topic_name}
+                    placeholder={t('fields.topic')}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        topics: f.topics.map((x, j) => (j === i ? { ...x, topic_name: e.target.value } : x)),
+                      }))
+                    }
+                  />
+                  {form.topics.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, topics: f.topics.filter((_, j) => j !== i) }))}
+                      className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                      aria-label={t('crud.delete')}
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Supervisors */}
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="label">{t('fields.suggestedSupervisors')}</span>
+              <button
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, supervisors: [...f.supervisors, { supervisor_teacher_id: '' }] }))}
+                className="btn-ghost px-2 py-1 text-xs"
+              >
+                <PlusCircle className="h-3.5 w-3.5" />
+                {t('fields.addSupervisor')}
+              </button>
+            </div>
+            <div className="space-y-2">
+              {form.supervisors.map((s, i) => (
+                <div key={i} className="flex gap-2">
+                  <select
+                    className="input"
+                    value={s.supervisor_teacher_id}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        supervisors: f.supervisors.map((x, j) =>
+                          j === i ? { ...x, supervisor_teacher_id: e.target.value } : x,
+                        ),
+                      }))
+                    }
+                  >
+                    <option value="">{t('fields.selectSupervisor')}</option>
+                    {supervisors.map((x) => (
+                      <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
+                        {x.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, supervisors: f.supervisors.filter((_, j) => j !== i) }))}
+                    className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                    aria-label={t('crud.delete')}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {editing && (
+            <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+              {t('pages.suggestionForms.blockedAfterDecision')}
+            </p>
+          )}
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+        onConfirm={handleDelete}
+        busy={deleteBusy}
+        hint={t('pages.suggestionForms.deleteHint')}
+      />
+    </div>
+  )
+}

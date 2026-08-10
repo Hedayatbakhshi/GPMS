@@ -1,3 +1,5 @@
+import { useLanguage } from '../context/LanguageContext'
+
 export function PageHeader({ title, subtitle, actions }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -36,6 +38,38 @@ export function Field({ label, children, hint, required }) {
       {children}
       {hint && <p className="mt-1.5 text-xs text-slate-400 dark:text-slate-500">{hint}</p>}
     </div>
+  )
+}
+
+const STATUS_META = {
+  draft: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  submitted: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400',
+  under_review: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400',
+  pending: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400',
+  approved: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
+  rejected: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400',
+}
+
+const STATUS_KEY = {
+  draft: 'fields.statusDraft',
+  submitted: 'fields.statusSubmitted',
+  under_review: 'fields.statusUnderReview',
+  pending: 'fields.statusPending',
+  approved: 'fields.statusApproved',
+  rejected: 'fields.statusRejected',
+}
+
+/** Suggestion-form status options (value → translation key). */
+export const WORKFLOW_STATUS_OPTIONS = Object.entries(STATUS_KEY)
+
+/** Color-coded badge for workflow statuses (suggestion / approval). */
+export function WorkflowStatusBadge({ status }) {
+  const { t } = useLanguage()
+  return (
+    <span className={`badge ${STATUS_META[status] ?? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
+      {t(STATUS_KEY[status] ?? status)}
+    </span>
   )
 }
 

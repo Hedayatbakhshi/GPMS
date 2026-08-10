@@ -17,6 +17,10 @@ import SupervisorTeachers from './pages/SupervisorTeachers'
 import SuggestionForms from './pages/SuggestionForms'
 import Proposals from './pages/Proposals'
 import ProgressReports from './pages/ProgressReports'
+import VerificationForms from './pages/VerificationForms'
+import DefenseEvaluations from './pages/DefenseEvaluations'
+import ThesisChecklists from './pages/ThesisChecklists'
+import ReceivingDocuments from './pages/ReceivingDocuments'
 import ModulePlaceholder from './pages/ModulePlaceholder'
 import NotFound from './pages/NotFound'
 
@@ -29,14 +33,10 @@ const MODULE_ROUTES = [
   // Committees
   ['/committees', 'committee.view'],
   // Defense & evaluation
-  ['/verification-forms', 'verification.view'],
-  ['/defense-evaluations', 'evaluation.view'],
   ['/participants', 'defense.view'],
   // Documents & library
-  ['/receiving-documents', 'receiving-document.view'],
   ['/libraries', 'library.view'],
   ['/document-approvals', 'document.approve'],
-  ['/checklists', 'checklist.view'],
   // Reports
   ['/reports', 'report.view'],
 ]
@@ -153,6 +153,38 @@ export default function App() {
               element={
                 <PermissionRoute perm="progress-report.view">
                   <ProgressReports />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/verification-forms"
+              element={
+                <PermissionRoute perm="verification.view">
+                  <VerificationForms />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/defense-evaluations"
+              element={
+                <PermissionRoute perm="evaluation.view">
+                  <DefenseEvaluations />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/checklists"
+              element={
+                <PermissionRoute perm="checklist.view">
+                  <ThesisChecklists />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/receiving-documents"
+              element={
+                <PermissionRoute perm="receiving-document.view">
+                  <ReceivingDocuments />
                 </PermissionRoute>
               }
             />
