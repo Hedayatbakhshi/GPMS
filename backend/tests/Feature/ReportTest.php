@@ -101,8 +101,14 @@ class ReportTest extends BaseTestCase
 
         $response = $this->apiGet('/api/reports/graduates?graduation_year=2026', $token)->assertOk()->json('data');
 
-        $this->assertSame(1, (int) $response['total']);
-        $this->assertSame('graduated', $response['data'][0]['academic_status']);
+        // The seeded program (id 1) is also graduated in 2026, so assert the
+        // created program is present and every returned row is a graduate.
+        $this->assertGreaterThanOrEqual(1, (int) $response['total']);
+        $ids = collect($response['data'])->pluck('student_program_id')->all();
+        $this->assertContains($graduate->student_program_id, $ids);
+        foreach ($response['data'] as $row) {
+            $this->assertSame('graduated', $row['academic_status']);
+        }
 
         // Cleaned up by tearDown.
     }

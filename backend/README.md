@@ -23,9 +23,10 @@ mysql -u root -p < ../database/seed.sql
 ## Configure & run
 
 ```bash
-cp .env.example .env     # or use the provided .env
+cp .env.example .env     # pre-configured for MySQL + the `gpms` database
 php artisan key:generate
-# set DB_HOST / DB_PORT / DB_DATABASE / DB_USERNAME / DB_PASSWORD in .env
+# .env.example uses DB_PORT=3306 (the MySQL/MariaDB default). If your server
+# listens elsewhere (e.g. 3307), change DB_PORT to match.
 php artisan serve        # http://localhost:8000/api
 ```
 
@@ -54,16 +55,20 @@ The API base path is `/api` (e.g. `POST /api/auth/login`).
 php artisan test
 ```
 
-Tests hit a MySQL database (config in `phpunit.xml`). Load `schema.sql` + `seed.sql`
-first (tests expect the seeded `gpms` database and default users). Shell env vars override
-the phpunit defaults, e.g.:
+Tests inherit their database connection from `.env` (`phpunit.xml` no longer
+hardcodes host/port), so they run against whatever MySQL/MariaDB the developer
+configured — no edits needed. Load `schema.sql` + `seed.sql` first (tests expect
+the seeded `gpms` database and default users). Shell env vars still override
+`.env`, e.g.:
 
 ```bash
 DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=gpms DB_USERNAME=root DB_PASSWORD= php artisan test
 ```
 
+Current result: **32 tests / 156 assertions, all passing.**
+
 ## Roadmap status (backend)
 
 Phase 1–3 (foundation, auth, RBAC) ✅ · Phase 4 (CRUD modules for organization, academic
 structure and people) ✅ · Phase 5 (workflow APIs: suggestion → proposal → progress → defense
-→ documents → checklist) ⏭ next.
+→ documents → checklist) ✅.

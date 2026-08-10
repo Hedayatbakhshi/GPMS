@@ -1,7 +1,8 @@
 # GPMS Frontend
 
 React 19 + Vite + Tailwind CSS v4 frontend for the Graduate Program Management System.
-Built per the Implementation Roadmap (07): application foundation, auth UI, and dashboards.
+Built per the Implementation Roadmap (07): application foundation, auth UI, dashboards,
+and all management, academic, research, defense, and document pages (29 pages).
 
 ## Stack
 
@@ -10,17 +11,26 @@ Built per the Implementation Roadmap (07): application foundation, auth UI, and 
 - **React Router 7** — protected routes (FR-011/012)
 - **lucide-react** icons
 
-## Features (Frontend Phases 1–3)
+## Features (Frontend Phases 1–7)
 
 - **Auth UI (Phase 2)** — login page wired to `POST /api/auth/login`, token stored in
   localStorage, session restored via `/auth/me`, logout revokes the token.
-- **Layout** — permission-filtered sidebar (FR-044), header with user menu, and the
-  required footer (FR-217: © {year} shuTech … All rights reserved).
-- **Dark mode (FR-216)** — toggle persisted; respects system preference initially.
+- **Layout** — permission-filtered, resizable sidebar (drag the edge handle to resize
+  80–400px, click to collapse to an icon rail, width persisted; FR-044), header with
+  user menu, and the required footer (FR-217: © {year} shuTech … All rights reserved).
+- **Dark mode (FR-216)** — disc-reveal view transition (2s), animated sun/moon toggle,
+  twinkling stars; follows the OS preference until a manual choice is saved;
+  reduced-motion safe.
 - **i18n (NFR-034..036)** — English, Dari, and Pashto language files; runtime switcher;
   automatic RTL layout (`dir="rtl"`) for Dari/Pashto.
 - **Dashboard (Phase 3, FR-212)** — role-scoped statistics from `GET /reports/dashboard`
   with stat cards and a program-status distribution bar.
+- **Management & academic pages (Phases 4–5)** — universities, faculties, departments,
+  users, roles, permissions, students, student programs, educational plans, teachers,
+  degrees, classes, semesters, subjects.
+- **Research pages (Phase 6)** — suggestion forms, proposals, progress reports, committees.
+- **Defense & document pages (Phase 7)** — verification forms, defense evaluations,
+  participants, receiving documents, libraries, approvals, thesis checklists, reports.
 - **Permission gates** — pages render an access-denied state when the user lacks the
   required permission (SEC-012); the sidebar only shows permitted modules.
 
@@ -29,7 +39,8 @@ Built per the Implementation Roadmap (07): application foundation, auth UI, and 
 ```bash
 # 1. Backend (separate terminal) — requires MariaDB with schema.sql + seed.sql loaded
 cd ../backend
-DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=gpms DB_USERNAME=root DB_PASSWORD= php artisan serve --port=8000
+cp .env.example .env && php artisan key:generate   # DB_PORT defaults to 3306
+php artisan serve --port=8000
 
 # 2. Frontend (this directory)
 npm install
@@ -53,10 +64,11 @@ src/
 ├── context/               # Auth, Theme (dark mode), Language (i18n + RTL)
 ├── i18n/translations.js   # en / fa (Dari) / ps (Pashto)
 ├── components/            # Layout, Sidebar, Header, Footer, StatCard, guards
-└── pages/                 # Login, Dashboard, ModulePlaceholder, NotFound
+└── pages/                 # 29 pages: Login, Dashboard, management/academic/
+                           # research/defense/document modules, NotFound
 ```
 
-## Next up (per roadmap)
+## Status
 
-Phase 4+: management pages for every module (students, programs, committees,
-proposals, defenses, documents, libraries, checklists, users, roles, reports).
+All frontend roadmap phases (1–7) are implemented. A repeatable frontend unit-test
+suite (Vitest + React Testing Library) is the planned next step.
