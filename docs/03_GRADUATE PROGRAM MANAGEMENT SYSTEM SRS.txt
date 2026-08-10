@@ -1,0 +1,2006 @@
+=====================================================================
+GRADUATE PROGRAM MANAGEMENT SYSTEM (GPMS)
+SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+=====================================================================
+
+Document Version: 1.0
+Document Status: Initial Release
+Prepared By: shuTech Software Development Company
+Project : Graduate Program Management System (GPMS)
+Platform   : Web-Based Information System
+Database   : MySQL
+Backend    : PHP 8 + LARAVEL 
+Frontend   : HTML5, CSS3, Tailwind Css , JavaScript (ES6+), React.js
+
+Supported Languages:
+- Dari (Afghanistan)
+- Pashto (Afghanistan)
+
+=====================================================================
+DOCUMENT HISTORY
+=====================================================================
+
+Version     Date            Description
+-------------------------------------------------------------
+1.0         Initial         First Official Release
+
+=====================================================================
+TABLE OF CONTENTS
+=====================================================================
+
+1. Introduction
+2. Overall Description
+3. System Objectives
+4. Stakeholders
+5. Product Scope
+6. User Roles
+7. Functional Requirements
+8. Non-functional Requirements
+9. Business Rules
+10. Use Cases
+11. System Architecture
+12. Database Requirements
+13. Security Requirements
+14. Internationalization
+15. Reporting Requirements
+16. Future Enhancements
+17. Appendix
+
+
+
+
+
+=====================================================================
+CHAPTER 1
+INTRODUCTION
+=====================================================================
+
+1.1 Purpose
+
+The Graduate Program Management System (GPMS) is a comprehensive web-based
+information system developed to automate and manage the complete lifecycle
+of graduate programs within universities.
+
+The system replaces manual paperwork with a centralized digital platform
+that supports research proposal management, thesis supervision, committee
+decisions, research progress monitoring, defense evaluation, document
+verification, library approval, and administrative reporting.
+
+The system has been designed to support a single faculty initially while
+maintaining the architecture necessary for future expansion to multiple
+faculties, multiple universities, and potentially a national-level graduate
+management platform.
+
+---------------------------------------------------------------------
+
+1.2 Project Vision
+
+To provide Afghan universities with a modern, secure, multilingual,
+paperless, scalable, and maintainable Graduate Program Management System
+that improves academic administration, increases transparency, and
+simplifies graduate research management.
+
+---------------------------------------------------------------------
+
+1.3 Project Goals
+
+The GPMS aims to achieve the following objectives:
+• Digitize graduate program administration.
+• Replace paper-based workflows.
+• Improve communication between administrators and supervisors.
+• Reduce duplicate data.
+• Improve data integrity.
+• Maintain a fully normalized relational database.
+• Support secure Role-Based Access Control (RBAC).
+• Support multilingual interfaces (Dari and Pashto).
+• Generate professional reports.
+• Provide a scalable architecture for future expansion.
+
+---------------------------------------------------------------------
+
+
+
+
+1.4 Scope
+The system manages the complete graduate workflow including:
+• University Management
+• Faculty Management
+• Department Management
+• Degree Management
+• Educational Plans
+• Academic Classes
+• Semesters
+• Subjects
+• Student Information
+• Student Programs
+• Supervisor Teachers
+• Suggestion Forms
+• Suggested Topics
+• Suggested Supervisors
+• Committee Management
+• Committee Members
+• Committee Decisions
+• Proposal Management
+• Proposal Document Upload
+• Research Progress Reports
+• Verification Forms
+• Defense Referees
+• Defense Evaluation
+
+• Evaluation Criteria
+• Evaluation Scores
+• Receiving Thesis Documents
+• Libraries
+• Librarians
+• Library Approval
+• Thesis Checklist
+• Defense Participants
+• Role-Based Access Control (RBAC)
+• Reports
+• Dashboard
+
+---------------------------------------------------------------------
+1.5 Intended Users
+The system shall serve the following users:
+• University Administrator
+• Faculty Administrator
+• Department Administrator
+• Teaching Administration Officer
+• Supervisor Teacher
+Future versions may include:
+• Graduate Students
+• External Referees
+• Library Staff Portal
+
+---------------------------------------------------------------------
+
+1.6 Product Perspective
+GPMS is a centralized web-based enterprise information system.
+The application follows a three-tier architecture:
+Presentation Layer
+        ↓
+Application Layer
+        ↓
+Database Layer
+The application communicates with a MySQL database using RESTful APIs
+implemented in PHP 8 + LARAVEL.
+React is responsible for building a responsive user interface while PHP 8 + LARAVEL
+implements the business logic.
+
+--------------------------------------------------------------------
+1.7 Technology Stack
+Frontend:
+• HTML5
+• CSS3
+• Tailwind css 
+• JavaScript ES6+
+• React.js
+
+Backend:
+• PHP 8 + LARAVEL 
+
+Database:
+• MySQL 
+Development Tools
+• Visual Studio Code
+• Git
+• GitHub
+• XAMPP
+• PHP 8 + Laravel phpMyAdmin
+• Draw.io
+
+---------------------------------------------------------------------
+
+1.8 System Characteristics
+The system shall be:
+• Modular
+• Secure
+• Responsive
+• Scalable
+• Maintainable
+• Extensible
+• Reliable
+• User Friendly
+• Enterprise Ready
+
+---------------------------------------------------------------------
+
+1.9 Supported Languages
+The application shall support:
+1. Dari (Afghanistan)
+2. Pashto (Afghanistan)
+Requirements:
+
+• Runtime language switching.
+• Right-To-Left (RTL) layout.
+• Separate language files.
+• No hard-coded user interface text.
+
+---------------------------------------------------------------------
+
+1.10 Definitions
+GPMS
+Graduate Program Management System.
+RBAC
+Role-Based Access Control.
+Proposal
+The initial research proposal submitted by a graduate student.
+Supervisor
+A teacher assigned to supervise graduate research.
+Committee
+A group of academic members responsible for reviewing proposals.
+Defense
+The official presentation of a completed thesis.
+
+Referee
+A teacher participating in the defense evaluation.
+Verification
+Official confirmation that required academic procedures have been completed.
+Educational Plan
+The official curriculum defining semesters and subjects.
+Student Program
+The central academic record connecting a student to degree, department,
+educational plan, semester, class, and supervisor.
+
+--------------------------------------------------------------------
+End of Chapter 1
+
+
+
+
+
+
+=====================================================================
+CHAPTER 2
+OVERALL DESCRIPTION
+=====================================================================
+
+2.1 Product Perspective
+
+The Graduate Program Management System (GPMS) is a centralized, web-based
+enterprise information system designed to automate and manage the complete
+graduate academic lifecycle within higher education institutions.
+The system replaces manual and paper-based processes with an integrated digital platform that supports graduate students, supervisors,
+administrators, committees, and libraries throughout the research and
+thesis management process.
+
+GPMS has been designed using a modular architecture. Each module performs
+a specific responsibility while maintaining communication with other
+modules through a centralized relational database.
+
+The system is initially intended for deployment within a single faculty.
+However, the architecture has been designed to support multiple faculties,
+multiple universities, and future national-level deployment without
+requiring major structural modifications.
+
+The database architecture is fully normalized and designed to eliminate
+duplicate information while preserving data integrity and scalability.
+
+---------------------------------------------------------------------
+
+2.2 Product Functions
+The system provides the following major functions.
+
+Academic Structure Management
+• University Management
+• Faculty Management
+• Department Management
+• Degree Management
+• Educational Plan Management
+• Academic Class Management
+• Semester Management
+• Subject Management
+
+Graduate Student Management:
+• Student Information Management
+• Student Program Registration
+• Program Status Tracking
+• Supervisor Assignment
+
+Research Proposal Management:
+• Proposal Submission
+• Proposal Storage
+• Proposal PDF Upload
+• Proposal Word Upload
+• Proposal Review
+
+Suggestion Management
+• Suggestion Form Management
+• Suggested Topic Management
+• Suggested Supervisor Management
+
+Committee Management:
+• Committee Creation
+• Committee Member Assignment
+• Committee Opinion Recording
+• Committee Decision Recording
+
+Research Monitoring:
+• Research Progress Reports
+• Supervisor Opinions
+• Progress Tracking
+
+Defense Management:
+• Verification Form
+• Defense Referee Registration
+• Defense Participant Registration
+• Defense Scheduling
+
+Evaluation Management:
+• Evaluation Criteria
+• Evaluation Scores
+• Final Evaluation Result
+• Grade Calculation
+
+
+Library Management:
+• Library Registration
+• Librarian Registration
+• Library Approval
+• Thesis Receiving Management
+
+Reporting:
+• Printable Reports
+• Dynamic Reports
+• Administrative Reports
+• Dashboard Statistics
+
+Administration:
+• User Management
+• Role Management
+• Permission Management
+• RBAC Administration
+
+---------------------------------------------------------------------
+
+2.3 User Classes
+The system defines different user categories according to their organizational responsibilities.
+University Administrator:
+Responsibilities:
+• Manage universities
+• Create faculty administrators
+• Manage global users
+• Configure roles
+• Configure permissions
+• Access all reports
+
+Faculty Administrator:
+Responsibilities
+• Manage faculty information
+• Manage departments
+• Manage graduate students
+• Manage committees
+• Manage supervisors
+• Generate faculty reports
+
+Department Administrator:
+Responsibilities:
+• Manage departmental graduate programs
+• Register students
+• Manage proposals
+• Manage defenses
+• Manage evaluations
+Teaching Administration Officer:
+Responsibilities:
+• Register student programs
+• Update academic records
+• Record proposal information
+• Register defense information
+• Generate reports
+
+Restrictions:
+• Cannot delete records
+
+Supervisor Teacher:
+Responsibilities:
+• Access assigned students only
+• Review proposals
+• Submit opinions
+• Approve research progress
+• Participate in defenses
+• View evaluation results
+
+Future User Types
+• Graduate Students
+• External Referees
+• Library Staff
+
+---------------------------------------------------------------------
+
+2.4 Operating Environment
+Server:
+• Apache Web Server
+• PHP 8 + LARAVEL 
+• MySQL 
+
+Client:
+• Modern Web Browser
+• Google Chrome
+• Microsoft Edge
+• Mozilla Firefox
+
+Operating Systems:
+• Windows
+• Linux
+
+Development Environment:
+• Visual Studio Code
+• XAMPP
+• Git
+• GitHub
+
+---------------------------------------------------------------------
+
+2.5 Design Constraints:
+The system shall satisfy the following constraints.
+• Must strictly follow the approved ERD.
+• Must maintain database normalization.
+• Must avoid duplicate information.
+
+• Must use foreign keys correctly.
+• Must support Role-Based Access Control.
+• Must support multilingual interfaces.
+• Must support Right-To-Left layouts.
+• Must be responsive.
+• Must support future expansion.
+• Must store uploaded files outside the database.
+• Must store only file paths inside the database.
+
+---------------------------------------------------------------------
+
+2.6 Assumptions
+
+The following assumptions are made.
+• Universities have one or more faculties.
+• Faculties have one or more departments.
+• Departments offer graduate programs.
+• Every Student Program belongs to one student.
+• Every Student Program belongs to one department.
+• Every Student Program belongs to one degree.
+• Every Student Program belongs to one educational plan.
+• Every Student Program has one assigned supervisor.
+• Every Student Program has one suggestion form.
+• Committee decisions determine approved topics.
+• Defense evaluations are conducted by assigned referees.
+
+• Libraries verify thesis submission.
+• Permissions are assigned through roles.
+
+---------------------------------------------------------------------
+
+2.7 Dependencies
+GPMS depends on the following technologies.
+
+Software:
+• PHP 8 + LARAVEL
+• MySQL
+• React
+• Tailwind css
+• JavaScript
+
+Infrastructure:
+• Web Server
+• Database Server
+• Network Connectivity
+
+---------------------------------------------------------------------
+
+2.8 System Architecture Overview:
+The application follows a layered architecture.
+Presentation Layer
+
+↓
+
+React User Interface
+↓
+REST API
+↓
+Business Logic Layer (PHP 8 + LARAVEL)
+↓
+Data Access Layer
+↓
+MySQL Database
+
+Every request follows this architecture:
+User
+↓
+React
+↓
+REST API
+↓
+Controller
+↓
+Service
+↓
+Repository
+↓
+Database
+↓
+Response
+
+---------------------------------------------------------------------
+
+2.9 General System Workflow:
+
+The graduate workflow consists of the following phases:
+Phase 1
+Student Registration
+↓
+Phase 2
+Student Program Registration
+↓
+Phase 3
+Supervisor Assignment
+↓
+Phase 4
+Suggestion Form Submission
+↓
+Phase 5
+Committee Review
+↓
+Phase 6
+Committee Decision
+↓
+Phase 7
+↓
+Proposal Submission
+↓
+Phase 8
+Research Progress Reports
+↓
+Phase 9
+Verification Form
+↓
+Phase 10
+Defense Preparation
+↓
+Phase 11
+Defense Evaluation
+↓
+Phase 12
+Library Approval
+↓
+Phase 13
+Thesis Completion
+
+---------------------------------------------------------------------
+End of Chapter 2
+=====================================================================
+
+=====================================================================
+   CHAPTER 3
+    FUNCTIONAL REQUIREMENTS
+=====================================================================
+
+3.1 Introduction
+
+This chapter defines all functional requirements of the Graduate Program
+Management System (GPMS).
+Every functional requirement has a unique identifier beginning with "FR".
+Each requirement describes a mandatory behavior that the system shall
+provide.
+The implementation must satisfy all functional requirements unless they
+are officially modified in future versions.
+=====================================================================
+3.2 AUTHENTICATION MODULE
+=====================================================================
+
+FR-001
+The system shall allow registered users to log in using their username
+and password.
+
+------------------------------------------------------------
+FR-002
+The system shall authenticate users against the Users table.
+
+------------------------------------------------------------
+FR-003
+The system shall store passwords using secure password hashing.
+------------------------------------------------------------
+FR-004
+The system shall never store plain-text passwords.
+------------------------------------------------------------
+FR-005
+The system shall reject invalid login attempts.
+------------------------------------------------------------
+FR-006
+The system shall display appropriate error messages for invalid
+credentials.
+------------------------------------------------------------
+FR-007
+The system shall verify whether a user account is active before allowing
+login.
+------------------------------------------------------------
+FR-008
+The system shall create a secure authenticated session after successful
+login.
+------------------------------------------------------------
+FR-009
+The system shall allow authenticated users to log out securely.
+
+------------------------------------------------------------
+FR-010
+The system shall destroy all session information after logout.
+------------------------------------------------------------
+FR-011
+The system shall redirect unauthorized users to the login page.
+------------------------------------------------------------
+FR-012
+The system shall prevent unauthorized access to protected resources.
+------------------------------------------------------------
+FR-013
+The system shall record login date and time for audit purposes.
+------------------------------------------------------------
+FR-014
+The system shall support future implementation of password reset.
+------------------------------------------------------------
+FR-015
+The system shall support future implementation of two-factor
+authentication.
+=====================================================================
+3.3 USER MANAGEMENT MODULE
+=====================================================================
+FR-016
+The system shall allow authorized users to create user accounts.
+------------------------------------------------------------
+
+FR-017
+The system shall allow authorized users to update user accounts.
+------------------------------------------------------------
+FR-018
+The system shall allow authorized users to activate or deactivate user
+accounts.
+------------------------------------------------------------
+FR-019
+The system shall allow authorized users to assign organizational units
+to users.
+------------------------------------------------------------
+FR-020
+The system shall support assigning a user to a university.
+------------------------------------------------------------
+FR-021
+The system shall support assigning a user to a faculty.
+------------------------------------------------------------
+FR-022
+The system shall support assigning a user to a department.
+------------------------------------------------------------
+FR-023
+The system shall prevent duplicate usernames.
+------------------------------------------------------------
+FR-024
+The system shall prevent duplicate email addresses if email login is
+enabled in future versions.
+------------------------------------------------------------
+FR-025
+The system shall store password hashes only.
+------------------------------------------------------------
+FR-026
+The system shall record account creation date.
+------------------------------------------------------------
+FR-027
+The system shall allow searching users.
+------------------------------------------------------------
+FR-028
+The system shall support filtering users.
+------------------------------------------------------------
+FR-029
+The system shall support user pagination.
+------------------------------------------------------------
+FR-030
+The system shall prevent deletion of users referenced by important
+system records unless business rules permit.
+=====================================================================
+3.4 ROLE MANAGEMENT MODULE
+=====================================================================
+FR-031
+The system shall allow authorized administrators to create roles.
+------------------------------------------------------------
+
+FR-032
+The system shall allow updating roles.
+------------------------------------------------------------
+FR-033
+The system shall allow deleting unused roles.
+------------------------------------------------------------
+FR-034
+The system shall prevent deletion of roles currently assigned to users.
+------------------------------------------------------------
+FR-035
+The system shall display all permissions assigned to a role.
+------------------------------------------------------------
+FR-036
+The system shall support assigning multiple permissions to one role.
+------------------------------------------------------------
+FR-037
+The system shall support assigning multiple roles to one user.
+------------------------------------------------------------
+FR-038
+The system shall validate duplicate role assignments.
+------------------------------------------------------------
+FR-039
+The system shall maintain all role assignments through the UserRole
+entity
+------------------------------------------------------------
+
+FR-040
+The system shall maintain all permission assignments through the
+RolePermission entity.
+=====================================================================
+3.5 PERMISSION MANAGEMENT MODULE
+=====================================================================
+FR-041
+The system shall maintain permissions independently of users.
+------------------------------------------------------------
+FR-042
+Permissions shall only be assigned through roles.
+------------------------------------------------------------
+FR-043
+The application shall verify permissions before every protected action.
+------------------------------------------------------------
+FR-044
+Menus shall be generated dynamically according to permissions.
+------------------------------------------------------------
+FR-045
+Pages shall be displayed according to permissions.
+------------------------------------------------------------
+FR-046
+Buttons shall be enabled or disabled according to permissions.
+------------------------------------------------------------
+FR-047
+Unauthorized operations shall be denied.
+------------------------------------------------------------
+FR-048
+Permission verification shall occur on both the frontend and backend.
+------------------------------------------------------------
+FR-049
+Permissions shall support Create.
+------------------------------------------------------------
+FR-050
+Permissions shall support Read.
+------------------------------------------------------------
+FR-051
+Permissions shall support Update.
+------------------------------------------------------------
+FR-052
+Permissions shall support Delete.
+------------------------------------------------------------
+FR-053
+Permissions shall support future custom operations.
+=====================================================================
+3.6 UNIVERSITY MANAGEMENT MODULE:
+=====================================================================
+FR-054
+The system shall allow authorized users to create universities.
+------------------------------------------------------------
+FR-055
+The system shall allow authorized users to update university information
+------------------------------------------------------------
+FR-056
+The system shall allow authorized users to deactivate universities.
+------------------------------------------------------------
+FR-057
+The system shall prevent deleting a university if related faculties exist.
+------------------------------------------------------------
+FR-058
+The system shall allow searching universities.
+------------------------------------------------------------
+FR-059
+The system shall display all faculties belonging to a university.
+=====================================================================
+3.7 FACULTY MANAGEMENT MODULE
+FR-060
+The system shall allow authorized users to create faculties.
+------------------------------------------------------------
+FR-061
+The system shall allow updating faculty information.
+------------------------------------------------------------
+FR-062
+The system shall prevent deleting faculties that contain departments.
+------------------------------------------------------------
+FR-063
+The system shall display all departments belonging to a faculty.
+
+------------------------------------------------------------
+FR-064
+The system shall support searching faculties.
+=====================================================================
+3.8 DEPARTMENT MANAGEMENT MODULE:
+FR-065
+The system shall allow authorized users to create departments.
+------------------------------------------------------------
+FR-066
+The system shall allow updating department information.
+------------------------------------------------------------
+FR-067
+The system shall prevent deleting departments that contain student
+programs.
+------------------------------------------------------------
+FR-068
+The system shall display all graduate students within a department.
+------------------------------------------------------------
+FR-069
+The system shall display all supervisors belonging to a department.
+=====================================================================
+3.9 DEGREE MANAGEMENT MODULE:
+FR-070
+The system shall support management of graduate degrees.
+------------------------------------------------------------
+
+FR-071
+The system shall allow assigning a degree to a student program.
+------------------------------------------------------------
+FR-072
+The system shall support future expansion for additional degree types.
+=====================================================================
+3.10 EDUCATIONAL PLAN MODULE:
+FR-073
+The system shall allow departments to maintain educational plans.
+------------------------------------------------------------
+FR-074
+Each educational plan shall belong to one department.
+------------------------------------------------------------
+FR-075
+The system shall associate classes, semesters, and subjects with an
+educational plan.
+=====================================================================
+3.11 CLASS MANAGEMENT MODULE:
+FR-076
+The system shall allow creation of academic classes.
+------------------------------------------------------------
+FR-077
+Each class shall belong to one educational plan.
+------------------------------------------------------------
+FR-078
+Each class may contain one or more semesters.
+=====================================================================
+3.12 SEMESTER MANAGEMENT MODULE:
+FR-079
+The system shall allow creation of semesters.
+------------------------------------------------------------
+FR-080
+Each semester shall belong to one class.
+------------------------------------------------------------
+FR-081
+Each semester may contain multiple subjects.
+=====================================================================
+3.13 SUBJECT MANAGEMENT MODULE:
+FR-082
+The system shall allow management of academic subjects
+------------------------------------------------------------
+FR-083
+Each subject shall belong to one semester.
+------------------------------------------------------------
+FR-084
+The system shall store subject information including title, code,
+credit hours, and subject type according to the approved database
+design.
+------------------------------------------------------------
+FR-085
+The system shall display all subjects within a selected semester.
+
+=====================================================================
+=====================================================================
+
+3.14 STUDENT INFORMATION MODULE:
+FR-086
+The system shall allow authorized users to register student personal information.
+------------------------------------------------------------
+FR-087
+The system shall store each student's information only once and reuse it throughout the system using the StudentID.
+------------------------------------------------------------
+FR-088
+The system shall prevent duplicate student registration based on the
+defined unique identifiers.
+------------------------------------------------------------
+FR-089
+The system shall allow updating student information without affecting
+related academic records.
+------------------------------------------------------------
+FR-090
+The system shall support searching and filtering students by name,
+registration number, department, and degree.
+=====================================================================
+3.15 STUDENT PROGRAM MODULE:
+FR-091
+
+The system shall create one Student Program record for each graduate student participating in a graduate program.
+------------------------------------------------------------
+FR-092
+Each Student Program shall reference exactly one Student Information
+record.
+------------------------------------------------------------
+FR-093
+Each Student Program shall reference one Department.
+------------------------------------------------------------
+FR-094
+Each Student Program shall reference one Degree.
+------------------------------------------------------------
+FR-095
+Each Student Program shall reference one Educational Plan.
+------------------------------------------------------------
+FR-096
+Each Student Program shall reference one Supervisor Teacher.
+------------------------------------------------------------
+FR-097
+The system shall maintain the student's academic status (e.g., Active,
+Suspended, Graduated, Withdrawn).
+------------------------------------------------------------
+FR-098
+The Student Program shall act as the central academic record used by Suggestion Forms, Proposals, Research Progress Reports, Verification Forms, Defense Evaluation, Receiving Documents, Thesis Checklist, and other workflow documents.
+------------------------------------------------------------
+FR-099
+Deleting a Student Program shall not be permitted while dependent records
+exist.
+=====================================================================
+3.16 SUPERVISOR TEACHER MODULE
+FR-100
+The system shall maintain a registry of supervisor teachers.
+------------------------------------------------------------
+FR-101
+Each Supervisor Teacher shall belong to one Department.
+------------------------------------------------------------
+FR-102
+A Supervisor Teacher may supervise multiple Student Programs.
+------------------------------------------------------------
+FR-103
+The system shall display all students assigned to a Supervisor Teacher.
+------------------------------------------------------------
+FR-104
+The system shall prevent deletion of a Supervisor Teacher while assigned
+to active Student Programs.
+=====================================================================
+3.17 SUGGESTION FORM MODULE
+FR-105
+The system shall allow one Suggestion Form to be created for each Student Program.
+------------------------------------------------------------
+FR-106
+Each Suggestion Form shall reference exactly one Student Program.
+------------------------------------------------------------
+FR-107
+The system shall allow recording multiple suggested research topics through the Suggested Topic entity.
+------------------------------------------------------------
+FR-108
+The system shall allow recording multiple suggested supervisor teachers through the Suggested Supervisor Teacher entity.
+------------------------------------------------------------
+FR-109
+The system shall not store multiple topics or supervisors directly in the Suggestion Form table.
+------------------------------------------------------------
+FR-110
+The system shall retrieve student, department, faculty, and university
+information from the Student Program relationships instead of duplicating those values.
+=====================================================================
+3.18 COMMITTEE MANAGEMENT
+FR-111
+The system shall allow authorized users to create committees.
+------------------------------------------------------------
+FR-112
+Each committee may contain multiple committee members.
+------------------------------------------------------------
+FR-113
+Committee members shall reference Supervisor Teacher records.
+------------------------------------------------------------
+FR-114
+The system shall record committee opinions and recommendations.
+------------------------------------------------------------
+FR-115
+The committee shall approve only one suggested topic and one suggested
+supervisor for each Suggestion Form.
+------------------------------------------------------------
+FR-116
+The approved topic and supervisor shall be referenced in the Committee
+Decision instead of duplicating information.
+=====================================================================
+3.19 PROPOSAL MANAGEMENT
+FR-117
+The system shall allow uploading proposal documents in PDF and Microsoft
+Word formats. And also authorized users shall be able to view, download, and share proposal documents in pdf and word format through available external sharing applications.
+------------------------------------------------------------
+FR-118
+The database shall store only the file paths of uploaded proposal
+documents.
+------------------------------------------------------------
+FR-119
+Each Proposal shall belong to one Student Program.
+------------------------------------------------------------
+FR-120 : The system shall retrieve student and supervisor information through the Student Program relationship rather than storing duplicate data in the Proposal entity.
+------------------------------------------------------------
+FR-121
+The system shall support version replacement of proposal files while maintaining the Proposal record.
+=====================================================================
+=====================================================================
+
+3.20 RESEARCH PROGRESS REPORT MODULE
+FR-122
+The system shall allow authorized users to create research progress reports for active Student Programs.
+------------------------------------------------------------
+FR-123
+Each Research Progress Report shall reference exactly one Student
+Program.
+------------------------------------------------------------
+FR-124
+The system shall retrieve student information, department, degree, faculty, university, and supervisor information through the Student Program relationships.
+------------------------------------------------------------
+FR-125
+The system shall allow the Supervisor Teacher to record comments, recommendations, and approval status for each progress report.
+------------------------------------------------------------
+FR-126
+Each progress report shall record the submission date.
+------------------------------------------------------------
+FR-127
+A Student Program may have multiple Research Progress Reports throughout the research period.
+------------------------------------------------------------
+FR-128
+The system shall preserve previous progress reports for historical tracking.
+=====================================================================
+3.21 VERIFICATION FORM MODULE
+FR-129
+The system shall allow authorized users to create a Verification Form before the thesis defense process begins.
+------------------------------------------------------------
+FR-130
+Each Verification Form shall reference exactly one Student Program.
+------------------------------------------------------------
+FR-131
+The system shall retrieve all student academic information through the Student Program relationship.
+------------------------------------------------------------
+FR-132
+The system shall allow assigning multiple defense referees through the Defense Referee entity.
+------------------------------------------------------------
+FR-133
+The system shall not store referee information directly inside the Verification Form.
+------------------------------------------------------------
+
+FR-134
+The system shall record the verification date and verification status.
+------------------------------------------------------------
+FR-135
+Only verified Student Programs shall be eligible for thesis defense.
+=====================================================================
+3.22 DEFENSE REFEREE MODULE
+FR-136
+The system shall maintain the list of referees assigned to each Verification Form.
+------------------------------------------------------------
+FR-137
+Each Defense Referee shall reference one Verification Form.
+------------------------------------------------------------
+FR-138
+Each Defense Referee shall reference one Supervisor Teacher.
+------------------------------------------------------------
+FR-139
+A Supervisor Teacher may participate in multiple thesis defenses.
+------------------------------------------------------------
+FR-140
+The system shall prevent duplicate assignment of the same referee to the same Verification Form by enforcing the agreed composite unique constraint.
+=====================================================================
+3.23 DEFENSE EVALUATION MODULE
+FR-141
+The system shall create one Defense Evaluation record for each completed thesis defense.
+------------------------------------------------------------
+FR-142
+Each Defense Evaluation shall reference exactly one Student Program.
+------------------------------------------------------------
+FR-143
+Each Defense Evaluation shall contain multiple Evaluation Scores.
+------------------------------------------------------------
+FR-144
+Each Evaluation Score shall reference one Evaluation Criterion.
+------------------------------------------------------------
+FR-145
+The system shall calculate the total evaluation score automatically by summing all Evaluation Scores.
+-----------------------------------------------------------
+FR-146
+The system shall determine the final grade according to the defined evaluation policy.
+------------------------------------------------------------
+FR-147
+The final grade shall be generated from the calculated score and shall not require manual calculation.
+=====================================================================
+3.24 EVALUATION CRITERIA MODULE
+FR-148
+The system shall maintain evaluation criteria independently from evaluations.
+------------------------------------------------------------
+FR-149
+Each Evaluation Criterion shall define the evaluation category, maximum score, and description.
+
+------------------------------------------------------------
+FR-150
+Evaluation Criteria shall be reusable across multiple defense evaluations.
+=====================================================================
+3.25 EVALUATION SCORE MODULE
+FR-151
+Each Evaluation Score shall reference one Defense Evaluation.
+------------------------------------------------------------
+FR-152
+Each Evaluation Score shall reference one Evaluation Criterion.
+------------------------------------------------------------
+FR-153
+The Evaluation Score entity shall use a surrogate primary key.
+------------------------------------------------------------
+FR-154
+The combination of DefenseEvaluationID and EvaluationCriterionID shall be unique to prevent duplicate scoring of the same criterion.
+------------------------------------------------------------
+FR-155
+The system shall validate that awarded scores do not exceed the maximum score defined by the Evaluation Criterion.
+=====================================================================
+3.26 DEFENSE EVALUATION REFEREE MODULE
+FR-156
+The system shall record all referees participating in each Defense Evaluation.
+------------------------------------------------------------
+
+FR-157
+Each Defense Evaluation Referee shall reference one Defense Evaluation.
+------------------------------------------------------------
+FR-158
+Each Defense Evaluation Referee shall reference one Defense Referee.
+------------------------------------------------------------
+FR-159
+The Defense Evaluation Referee entity shall use a surrogate primary key
+------------------------------------------------------------
+FR-160
+The combination of DefenseEvaluationID and DefenseRefereeID shall be unique to prevent duplicate referee assignments within the same defense evaluation.
+------------------------------------------------------------
+FR-161
+The system shall retrieve referee names through the Defense Referee and
+Supervisor Teacher relationships rather than storing duplicate referee information.
+====================================================================
+3.27 RECEIVING THESIS DOCUMENT MODULE
+FR-162
+The system shall allow authorized users to register the receipt of a student's final thesis document.
+------------------------------------------------------------
+FR-163
+Each Receiving Document shall reference exactly one Student Program.
+------------------------------------------------------------
+FR-164
+
+The system shall retrieve the student's name, department, faculty, university, degree, approved topic, and supervisor teacher through the Student Program relationships instead of storing duplicate data.
+------------------------------------------------------------
+FR-165
+The system shall allow selecting the teacher responsible for receiving the thesis document
+------------------------------------------------------------
+FR-166
+The system shall store the thesis document file path instead of storing the file inside the database.
+------------------------------------------------------------
+FR-167
+Each Receiving Document may have multiple Library Approval records.
+------------------------------------------------------------
+FR-168
+The system shall maintain the document history without deleting previous records.
+=====================================================================
+3.28 LIBRARY MODULE
+FR-169
+The system shall allow authorized users to register libraries.
+------------------------------------------------------------
+FR-170
+Each Library shall belong to exactly one organization level (Faculty or University).
+------------------------------------------------------------
+FR-171
+The system shall support future expansion for additional library types.
+------------------------------------------------------------
+FR-172
+The system shall prevent deleting a Library while approval records exist.
+=====================================================================
+3.29 LIBRARIAN MODULE
+FR-173
+The system shall maintain librarian information independently from teachers.
+------------------------------------------------------------
+FR-174
+Each Librarian shall belong to one Library.
+------------------------------------------------------------
+FR-175
+A Library may have one or more Librarians.
+------------------------------------------------------------
+FR-176
+The system shall not require a Librarian to exist in the Supervisor Teacher entity.
+------------------------------------------------------------
+FR-177
+The system shall allow updating librarian information without affecting approval history.
+=====================================================================
+3.30 DOCUMENT LIBRARY APPROVAL MODULE
+FR-178
+The system shall record each library's approval for a Receiving Document.
+------------------------------------------------------------
+FR-179
+Each approval record shall reference one Receiving Document.
+------------------------------------------------------------
+FR-180
+Each approval record shall reference one Library.
+------------------------------------------------------------
+FR-181
+Each approval record shall reference one Librarian.
+------------------------------------------------------------
+FR-182
+Each approval record shall store the approval date.
+------------------------------------------------------------
+FR-183
+Each approval record shall store the approval status.
+------------------------------------------------------------
+FR-18
+The Document Library Approval entity shall use a surrogate primary key.
+------------------------------------------------------------
+FR-185
+The combination of ReceivingDocumentID and LibraryID shall be unique to prevent duplicate approvals from the same library.
+------------------------------------------------------------
+FR-186
+The system shall preserve all approval records for auditing purposes.
+=====================================================================
+3.31 THESIS CHECKLIST MODULE
+FR-187
+The system shall allow creating one Thesis Checklist for each Student Program.
+------------------------------------------------------------
+FR-188
+Each Thesis Checklist shall reference one Student Program.
+------------------------------------------------------------
+FR-189
+The system shall retrieve student information through the Student Program relationship.
+------------------------------------------------------------
+FR-190
+The system shall record the student's graduation year.
+------------------------------------------------------------
+FR-191
+The system shall organize checklist questions using Checklist Categories.
+------------------------------------------------------------
+FR-192
+The system shall store answers separately from checklist questions to maintain database normalization.
+=====================================================================
+3.32 CHECKLIST CATEGORY MODULE
+FR-193
+The system shall maintain checklist categories independently.
+------------------------------------------------------------
+FR-194
+Each Checklist Category may contain multiple Checklist Questions.
+------------------------------------------------------------
+FR-195
+Categories shall be reusable across multiple Thesis Checklists.
+=====================================================================
+3.33 CHECKLIST QUESTION MODULE
+FR-196
+Each Checklist Question shall belong to one Checklist Category.
+------------------------------------------------------------
+FR-197
+Questions shall define the required thesis standards.
+------------------------------------------------------------
+FR-198
+Questions shall be reusable across multiple Thesis Checklists.
+=====================================================================
+3.34 CHECKLIST ANSWER MODULE
+FR-199
+Each Checklist Answer shall reference one Thesis Checklist
+------------------------------------------------------------
+FR-200
+Each Checklist Answer shall reference one Checklist Question.
+------------------------------------------------------------
+FR-201
+Each answer shall store one response value (Yes or No).
+------------------------------------------------------------
+FR-202
+The combination of ThesisChecklistID and ChecklistQuestionID shall be
+unique
+=====================================================================
+3.35 DEFENSE PARTICIPANTS MODULE
+
+FR-203
+The system shall maintain a list of participants attending each thesis defense.
+------------------------------------------------------------
+FR-204
+Each participant shall reference one Defense Participants table
+------------------------------------------------------------
+FR-205
+The system shall record the participant's full name.
+------------------------------------------------------------
+FR-206
+The system shall record the participant's job title.
+------------------------------------------------------------
+FR-207
+The system shall record the participant's workplace.
+------------------------------------------------------------
+FR-208
+Instead of storing handwritten signatures, the system shall record a confirmation status indicating whether the participant confirmed attendance.
+------------------------------------------------------------
+FR-209
+The system shall preserve participant records after the defense is completed.
+=====================================================================
+3.36 REPORTS AND DASHBOARD MODULE
+FR-210
+The system shall generate printable reports for all major academic documents.
+------------------------------------------------------------
+FR-211
+Reports shall retrieve related information through foreign key relationships instead of storing duplicate data.
+------------------------------------------------------------
+FR-212
+The dashboard shall display summary statistics according to the user's role and permissions.
+------------------------------------------------------------
+FR-213
+The system shall allow filtering reports by university, faculty, department, degree, supervisor, and academic year.
+------------------------------------------------------------
+FR-21
+Only authorized users shall access reports based on RBAC permissions.
+------------------------------------------------------------
+FR-215
+The system shall support exporting reports to PDF and printing directly from the application.
+•	UI AND UX REQUIRMENTS
+FR-216 
+The system shall provide a dark mode and light mode interface. Users shall be able to switch between the modes. The selected preference should be remembered.
+FR-217
+        Implement a consistent footer across the application. Example : ©️ {current year} [shuTech]. Graduate Program Management System (GPMS). All rights reserved.
+
+•	Report Generating Requirements
+FR-218 
+The Provided official PDF form by name of Report Generating Document are visual templates. 
+That the system should generate it. Reproduce their printed structure and layout as closely as practical. Do not treat handwritten annotations as requirements or data. Dynamic fields must be populated from GPMS Database.
+
+=====================================================================
+=====================================================================
+   CHAPTER 4
+    NON-FUNCTIONAL REQUIREMENTS
+=====================================================================
+
+4.1 Introduction
+This chapter defines the quality attributes and operational constraints of the Graduate Program Management System (GPMS). These requirements ensure that the system is secure, reliable, maintainable, scalable, responsive, and user-friendly.
+=====================================================================
+4.2 PERFORMANCE REQUIREMENTS
+=====================================================================
+NFR-001
+The system shall display requested pages within an acceptable response
+time under normal operating conditions.
+------------------------------------------------------------
+NFR-002
+The system shall support multiple users accessing the system simultaneously without significant performance degradation.
+------------------------------------------------------------
+NFR-003
+The system shall retrieve reports efficiently using optimized database queries
+------------------------------------------------------------
+NFR-004
+The system shall use database indexes on frequently searched fields toimprove query performance.
+------------------------------------------------------------
+NFR-005
+The system shall support future optimization for increasing numbers of students, teachers, and research records.
+=====================================================================
+4.3 RELIABILITY REQUIREMENTS
+=====================================================================
+NFR-006
+The system shall maintain data consistency by enforcing referential integrity through primary and foreign keys.
+------------------------------------------------------------
+NFR-007
+The system shall prevent incomplete transactions from leaving the database in an inconsistent state.
+------------------------------------------------------------
+NFR-008
+The system shall validate all required input before saving records.
+------------------------------------------------------------
+NFR-009
+The system shall provide meaningful error messages when operations fail.
+------------------------------------------------------------
+NFR-010
+The system shall preserve historical records unless deletion is explicitly permitted by business rules.
+=====================================================================
+4.4 SECURITY REQUIREMENTS
+=====================================================================
+NFR-011
+The system shall store passwords using secure password hashing.
+------------------------------------------------------------
+NFR-012
+The system shall validate user authentication before granting access to protected resources.
+------------------------------------------------------------
+NFR-013
+The system shall enforce Role-Based Access Control (RBAC) for all system operations.
+------------------------------------------------------------
+FR-014
+The system shall protect against SQL Injection through prepared statements.
+-----------------------------------------------------------
+NFR-015
+The system shall validate uploaded files before storing them.
+------------------------------------------------------------
+NFR-016
+The system shall restrict access to uploaded thesis documents according to user permissions.
+=====================================================================
+4.5 USABILITY REQUIREMENTS
+=====================================================================
+NFR-017
+The user interface shall be simple, consistent, and easy to use.
+------------------------------------------------------------
+NFR-018
+The system shall use consistent page layouts, navigation menus, and design elements throughout the application.
+------------------------------------------------------------
+NFR-019
+The system shall provide clear validation messages for incorrect user input.
+------------------------------------------------------------
+NFR-020
+The system shall minimize the number of steps required to complete common academic tasks.
+=====================================================================
+4.6 MAINTAINABILITY REQUIREMENTS
+=====================================================================
+NFR-021
+The application shall follow a modular architecture to simplify future maintenance.
+------------------------------------------------------------
+NFR-022
+The source code shall follow consistent naming conventions and coding
+standards.
+------------------------------------------------------------
+NFR-023
+Business logic shall be separated from presentation logic.
+------------------------------------------------------------
+NFR-024
+Database modifications shall minimize impact on existing modules.
+=====================================================================
+4.7 SCALABILITY REQUIREMENTS
+=====================================================================
+NFR-025
+The system architecture shall support future deployment for multiple faculties and multiple universities.
+------------------------------------------------------------
+NFR-026
+The database design shall support future academic programs without major
+structural changes
+------------------------------------------------------------
+NFR-027
+The RBAC model shall support adding new user roles and permissions.
+=====================================================================
+4.8 AVAILABILITY REQUIREMENTS
+=====================================================================
+NFR-028
+The system shall be available whenever authorized users require access, subject to scheduled maintenance.
+------------------------------------------------------------
+NFR-029
+The system shall support regular database backup procedures.
+------------------------------------------------------------
+NFR-030
+The system shall support recovery from database backups in case of data loss.
+=====================================================================
+4.9 COMPATIBILITY REQUIREMENTS
+=====================================================================
+NFR-031
+The system shall operate on modern web browsers including Google Chrome, Microsoft Edge, and Mozilla Firefox
+------------------------------------------------------------
+NFR-032
+The system shall function correctly on desktop and laptop devices.
+------------------------------------------------------------
+NFR-033
+The system shall support responsive layouts for tablets and future mobile optimization
+=====================================================================
+4.10 INTERNATIONALIZATION REQUIREMENTS
+=====================================================================
+NFR-034
+The system shall support Dari and Pashto as user interface languages
+------------------------------------------------------------
+NFR-035
+The system shall support Right-to-Left (RTL) layout for both languages.
+------------------------------------------------------------
+NFR-036
+All user interface text shall be stored in language resource files rather than hard-coded into the application.
+=====================================================================
+   CHAPTER 5
+    BUSINESS RULES
+=====================================================================
+5.1 Introduction
+Business Rules define the policies, constraints, and operational rules that govern the Graduate Program Management System (GPMS). These rules ensure data integrity, consistency, and compliance with graduate academic procedures.
+=====================================================================
+5.2 ORGANIZATIONAL RULES
+=====================================================================
+BR-001
+A University may contain one or more Faculties.
+------------------------------------------------------------
+BR-002
+A Faculty shall belong to exactly one University.
+------------------------------------------------------------
+BR-003
+A Faculty may contain one or more Departments.
+------------------------------------------------------------
+BR-00
+A Department shall belong to exactly one Faculty.
+------------------------------------------------------------
+BR-005
+Each Department may have one Educational Plan for each Degree.
+=====================================================================
+5.3 STUDENT PROGRAM RULES
+=====================================================================
+BR-006
+Every Student Program shall belong to exactly one Student.
+------------------------------------------------------------
+BR-007
+Every Student Program shall belong to one Department.
+------------------------------------------------------------
+BR-008
+Every Student Program shall belong to one Degree.
+------------------------------------------------------------
+BR-009
+Every Student Program shall belong to one Educational Plan.
+------------------------------------------------------------
+BR-010
+Every Student Program shall have one assigned Supervisor Teacher.
+------------------------------------------------------------
+BR-011
+
+The Student Program shall be the central entity for all academic workflow documents.
+------------------------------------------------------------
+BR-012
+Student information shall not be duplicated in workflow documents and shall be retrieved through the Student Program relationship.
+=====================================================================
+5.4 SUPERVISION RULES
+=====================================================================
+BR-013
+A Supervisor Teacher may supervise multiple Student Programs.
+-----------------------------------------------------------
+BR-014
+A Student Program shall have only one active Supervisor Teacher at a
+time.
+------------------------------------------------------------
+BR-015
+A Supervisor Teacher shall belong to one Department.
+=====================================================================
+5.5 SUGGESTION FORM RULES
+=====================================================================
+BR-016
+Each Student Program may have one Suggestion Form.
+------------------------------------------------------------
+BR-017
+A Suggestion Form may contain multiple Suggested Topics.
+------------------------------------------------------------
+BR-018
+A Suggestion Form may contain multiple Suggested Supervisor Teachers.
+------------------------------------------------------------
+BR-019
+Suggested Topics and Suggested Supervisor Teachers shall be stored in separate entities.
+------------------------------------------------------------
+BR-020
+The Committee shall approve only one Topic and one Supervisor from the submitted suggestions.
+=====================================================================
+5.6 PROPOSAL RULES
+=====================================================================
+BR-021
+Each Proposal shall belong to one Student Program.
+------------------------------------------------------------
+BR-022
+Proposal documents shall be stored as PDF and/or Microsoft Word files.
+------------------------------------------------------------
+BR-023
+Only file paths shall be stored in the database.
+=====================================================================
+5.7 RESEARCH PROGRESS RULES
+=====================================================================
+BR-024
+A Student Program may have multiple Research Progress Reports.
+------------------------------------------------------------
+BR-025
+Each Progress Report shall include the Supervisor Teacher's opinion.
+=====================================================================
+5.8 VERIFICATION AND DEFENSE RULES
+=====================================================================
+BR-026
+A Verification Form shall belong to one Student Program.
+------------------------------------------------------------
+BR-027
+A Verification Form may have multiple Defense Referees.
+------------------------------------------------------------
+BR-028
+Only verified Student Programs may proceed to the thesis defense.
+------------------------------------------------------------
+BR-029
+A Defense Evaluation shall belong to one Student Program.
+-----------------------------------------------------------
+BR-030
+A Defense Evaluation shall contain multiple Evaluation Scores.
+-----------------------------------------------------------
+BR-031
+Each Evaluation Score shall evaluate one Evaluation Criterion only.
+------------------------------------------------------------
+BR-032
+The total evaluation score shall be calculated automatically.
+
+=====================================================================
+5.9 LIBRARY RULES
+=====================================================================
+BR-033
+Libraries and Librarians shall be maintained independently from Supervisor Teachers.
+------------------------------------------------------------
+BR-034
+Each Librarian shall belong to one Library.
+-----------------------------------------------------------
+BR-035
+A Receiving Document may receive approvals from multiple Libraries.
+------------------------------------------------------------
+BR-036
+Each Library may approve a Receiving Document only once
+------------------------------------------------------------
+BR-037
+Each Library Approval shall reference one Librarian.
+=====================================================================
+5.10 THESIS CHECKLIST RULES
+=====================================================================
+BR-038
+Each Student Program may have one Thesis Checklist.
+------------------------------------------------------------
+BR-039
+Checklist Questions shall be organized into Checklist Categories.
+------------------------------------------------------------
+BR-040
+Checklist Answers shall store only Yes or No responses.
+=====================================================================
+5.11 DEFENSE PARTICIPANT RULES
+=====================================================================
+BR-041
+A Defense Participants record may contain multiple Participants.
+------------------------------------------------------------
+BR-042
+Participant attendance shall be recorded using a confirmation status instead of storing handwritten signatures.
+=====================================================================
+5.12 RBAC RULES
+=====================================================================
+BR-043
+Every User shall have at least one assigned Role
+------------------------------------------------------------
+BR-044
+Permissions shall be assigned to Roles, not directly to Users.
+------------------------------------------------------------
+BR-045
+A User may have multiple Roles.
+------------------------------------------------------------
+BR-046
+A Role may contain multiple Permissions.
+------------------------------------------------------------
+BR-047
+The system shall verify permissions before executing protected operations.
+------------------------------------------------------------
+BR-048
+Teaching Administration users shall not have permission to delete records unless explicitly granted by an administrator.
+=====================================================================
+5.13 DATABASE INTEGRITY RULES
+=====================================================================
+BR-049
+Foreign key relationships shall enforce referential integrity
+------------------------------------------------------------
+BR-050
+Surrogate primary keys shall be used where appropriate to simplify relationships.
+------------------------------------------------------------
+BR-051
+Composite Unique Constraints shall prevent duplicate relationship records where required (e.g., Evaluation Scores, Defense Evaluation Referees, Library Approvals).
+------------------------------------------------------------
+BR-052
+The system shall avoid storing duplicate information and shall retrieve related data through foreign key relationships whenever possible.
+=====================================================================
+CHAPTER 6
+ SECURITY REQUIREMENTS
+=====================================================================
+
+6.1 Introduction
+This chapter defines the security requirements of the Graduate Program Management System (GPMS).
+The security design shall protect system resources, academic information, uploaded documents, and user accounts against unauthorized access, modification, or misuse.
+=====================================================================
+6.2 AUTHENTICATION SECURITY
+=====================================================================
+SEC-001
+The system shall require users to authenticate before accessing protected
+system features.
+------------------------------------------------------------
+SEC-002
+The system shall authenticate users using valid username and password credentials.
+------------------------------------------------------------
+SEC-00
+The system shall never store passwords in plain text.
+------------------------------------------------------------
+SEC-004
+Passwords shall be stored using secure hashing algorithms.
+------------------------------------------------------------
+SEC-005
+The system shall reject login attempts with invalid credentials.
+------------------------------------------------------------
+SEC-006
+
+The system shall prevent inactive users from accessing the system.
+------------------------------------------------------------
+SEC-007
+The system shall provide a secure logout mechanism that terminates the user session.
+=====================================================================
+6.3 AUTHORIZATION AND RBAC SECURITY
+=====================================================================
+SEC-008
+The system shall implement Role-Based Access Control (RBAC).
+------------------------------------------------------------
+SEC-009
+Users shall receive permissions through assigned roles.
+------------------------------------------------------------
+SEC-010
+Permissions shall not be assigned directly to users.
+------------------------------------------------------------
+SEC-011
+The system shall verify user permissions before every protected action.
+------------------------------------------------------------
+SEC-012
+The system shall control access to:
+• Pages
+• Menus
+• Buttons
+• Create operations
+• Update operations
+• Delete operations
+• Reports
+• Documents
+------------------------------------------------------------
+SEC-013
+The system shall prevent users from accessing resources outside their organizational scope.
+Example:
+A Department Administrator shall not access another department's private records unless permission is granted.
+------------------------------------------------------------
+SEC-014
+The system shall support hierarchical access according to organization levels.
+Example:
+University Level
+        ↓
+Faculty Level
+        ↓
+Department Level
+=====================================================================
+6.4 ORGANIZATIONAL DATA SECURITY
+=====================================================================
+SEC-015
+Users shall be associated with their organizational scope through the
+User Organization structure.
+------------------------------------------------------------
+SEC-016
+The system shall restrict data visibility according to the user's organization.
+------------------------------------------------------------
+SEC-017
+Faculty administrators shall access faculty-level data.
+------------------------------------------------------------
+SEC-018
+Department administrators shall access department-level data.
+------------------------------------------------------------
+SEC-019
+Supervisor Teachers shall only access assigned Student Programs and related records.
+=====================================================================
+6.5 DATABASE SECURITY
+=====================================================================
+SEC-020
+The system shall use prepared statements to prevent SQL Injection.
+------------------------------------------------------------
+SEC-021
+The database user account used by the application shall have only required privileges.
+------------------------------------------------------------
+SEC-022
+Foreign key constraints shall be used to protect data relationships.
+------------------------------------------------------------
+SEC-023
+Database operations shall validate user authorization before execution.
+------------------------------------------------------------
+
+SEC-024
+Sensitive database information shall not be exposed directly to users.
+=====================================================================
+6.6 FILE SECURITY
+=====================================================================
+SEC-025
+The system shall validate uploaded thesis and proposal documents.
+------------------------------------------------------------
+SEC-026
+The system shall restrict allowed file types.
+Example:
+• PDF
+• DOC
+• DOCX
+------------------------------------------------------------
+SEC-027
+The system shall restrict maximum upload file size.
+------------------------------------------------------------
+SEC-028
+Uploaded files shall not be publicly accessible without authorization.
+------------------------------------------------------------
+SEC-029
+The database shall store file paths instead of storing large files directly.
+------------------------------------------------------------
+SEC-030
+Users shall only download documents according to their permissions.
+=====================================================================
+6.7 INPUT VALIDATION SECURITY
+=====================================================================
+SEC-031
+The system shall validate all user input before processing.
+------------------------------------------------------------
+SEC-032
+The system shall prevent invalid data from being stored.
+------------------------------------------------------------
+SEC-033
+The system shall validate required fields before submission.
+------------------------------------------------------------
+SEC-034
+The system shall protect against malicious input.
+=====================================================================
+6.8 AUDITING AND LOGGING
+=====================================================================
+SEC-035
+The system should maintain important activity logs.
+------------------------------------------------------------
+SEC-036
+The system should record important operations such as:
+• User creation
+• Role assignment
+• Document approval
+• Evaluation changes
+• Administrative modifications
+------------------------------------------------------------
+SEC-037
+Audit records should contain:
+• User ID
+• Action performed
+• Date and time
+• Affected record
+------------------------------------------------------------
+SEC-038
+Audit records shall not be modified by normal users.
+=====================================================================
+6.9 DATA BACKUP AND RECOVERY
+=====================================================================
+SEC-039
+The system shall support regular database backups
+------------------------------------------------------------
+SEC-040
+The system shall support restoration from backup files.
+------------------------------------------------------------
+SEC-041
+Uploaded documents shall be included in backup procedures.
+-----------------------------------------------------------
+SEC-042
+Backup files shall be protected from unauthorized access.
+
+=====================================================================
+6.10 SESSION SECURITY
+=====================================================================
+SEC-043
+User sessions shall expire after a defined period of inactivity.
+------------------------------------------------------------
+SEC-044
+The system shall prevent session access after logout.
+------------------------------------------------------------
+SEC-045
+The system shall protect authenticated requests against unauthorized usage.
+=====================================================================
+=====================================================================
+   CHAPTER 7
+   FUTURE ENHANCEMENTS AND EXPANSION
+=====================================================================
+7.1 Introduction
+This chapter describes possible future improvements and expansion opportunities for the Graduate Program Management System (GPMS).
+The current system is designed with scalability in mind, allowing future features to be added without major changes to the existing architecture.
+=====================================================================
+7.2 MULTI-UNIVERSITY SUPPORT
+=====================================================================
+FE-001
+The system may support multiple universities in a single installation.
+------------------------------------------------------------
+FE-002
+Each university shall maintain independent faculties, departments, users, and academic data.
+------------------------------------------------------------
+FE-003
+University-level administrators may manage multiple universities according to assigned permissions.
+=====================================================================
+7.3 STUDENT PORTAL
+=====================================================================
+FE-00
+A student portal may be added in future versions.
+------------------------------------------------------------
+FE-005
+Students may be able to:
+• View academic information.
+• Submit proposal documents.
+• Track proposal status.
+• View supervisor information.
+• View defense schedules.
+• View evaluation results.
+------------------------------------------------------------
+FE-006
+Student access shall follow the existing RBAC architecture.
+=====================================================================
+7.4 SUPERVISOR TEACHER PORTAL
+=====================================================================
+FE-007
+A dedicated supervisor dashboard may be implemented.
+------------------------------------------------------------
+FE-008
+Supervisors may be able to:
+• View assigned students.
+• Review proposals.
+• Submit research opinions.
+• Monitor progress reports.
+• Access defense information.
+=====================================================================
+7.5 DIGITAL SIGNATURE SUPPORT
+=====================================================================
+FE-009
+The system may support electronic signatures in future versions.
+------------------------------------------------------------
+FE-010
+Digital signatures may replace manual paper signatures for:
+• Supervisor approval.
+• Department approval.
+• Library approval.
+• Defense documents.
+------------------------------------------------------------
+FE-011
+Digital signature implementation shall follow security standards.
+=====================================================================
+7.6 NOTIFICATION SYSTEM
+=====================================================================
+FE-012
+The system may provide automatic notifications.
+------------------------------------------------------------
+FE-013
+Notifications may be delivered through:
+• Email.
+• System notifications.
+• Mobile notifications.
+------------------------------------------------------------
+FE-014
+Possible notification events:
+• Proposal submission.
+• Committee decision.
+• Research progress deadline.
+• Defense approval.
+• Library confirmation.
+=====================================================================
+7.7 MOBILE APPLICATION
+=====================================================================
+FE-015
+A mobile application may be developed for Android and iOS platforms.
+------------------------------------------------------------
+
+FE-016
+The mobile application may provide access to:
+• Student information.
+• Supervisor communication.
+• Notifications.
+• Reports.
+=====================================================================
+7.8 ADVANCED REPORTING AND ANALYTICS
+=====================================================================
+FE-017
+The system may provide advanced analytical dashboards.
+------------------------------------------------------------
+FE-018
+Possible analytics include:
+• Number of graduate students.
+• Research progress statistics.
+• Department performance.
+• Graduation statistics.
+• Supervisor workload.
+=====================================================================
+7.9 DOCUMENT MANAGEMENT IMPROVEMENTS
+=====================================================================
+FE-019
+The system may implement advanced document management.
+------------------------------------------------------------
+
+Possible features:
+• Document version control.
+• Document history.
+• Document approval workflow.
+• Digital archive.
+=====================================================================
+7.10 INTEGRATION WITH OTHER SYSTEMS
+=====================================================================
+FE-020
+The system may integrate with existing university systems.
+------------------------------------------------------------
+Possible integrations:
+• Student Information System.
+• Learning Management System.
+• Authentication services.
+• University portal.
+=====================================================================
+7.11 ARTIFICIAL INTELLIGENCE FEATURES
+=====================================================================
+FE-021
+Future versions may include AI-assisted features.
+------------------------------------------------------------
+Possible features:
+• Research topic recommendation.
+• Similarity checking.
+• Document analysis.
+• Automated report generation.
+• Research progress prediction
+=====================================================================
+7.12 SYSTEM MONITORING
+=====================================================================
+FE-022
+The system may include advanced monitoring tools.
+------------------------------------------------------------
+Possible features:
+• Performance monitoring.
+• Error tracking.
+• User activity monitoring.
+• Security alerts.
+=====================================================================
+

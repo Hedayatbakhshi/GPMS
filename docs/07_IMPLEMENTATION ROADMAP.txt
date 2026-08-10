@@ -1,0 +1,691 @@
+=====================================================================
+IMPLEMENTATION ROADMAP
+Graduate Program Management System (GPMS)
+=====================================================================
+
+
+=====================================================================
+1. PROJECT STRUCTURE
+=====================================================================
+
+
+Recommended structure:
+
+
+GPMS/
+
+│
+├── frontend/
+│
+│   ├── public/
+│   │
+│   └── src/
+│       │
+│       ├── assets/
+│       │
+│       ├── components/
+│       │
+│       ├── layouts/
+│       │
+│       ├── pages/
+│       │
+│       ├── routes/
+│       │
+│       ├── services/
+│       │
+│       ├── hooks/
+│       │
+│       ├── context/
+│       │
+│       ├── languages/
+│       │
+│       └── utils/
+│
+│
+├── backend/
+│
+│   ├── config/
+│   │
+│   ├── database/
+│   │
+│   ├── controllers/
+│   │
+│   ├── models/
+│   │
+│   ├── services/
+│   │
+│   ├── middleware/
+│   │
+│   ├── routes/
+│   │
+│   ├── uploads/
+│   │
+│   └── utils/
+│
+│
+└── database/
+
+    ├── schema.sql
+
+    ├── seed.sql
+
+    └── backup/
+
+
+=====================================================================
+2. DATABASE IMPLEMENTATION ORDER
+=====================================================================
+
+
+Do not create tables randomly.
+
+Create them according to dependency order.
+
+
+PHASE 1:
+System Organization
+
+
+Create:
+
+
+1. UNIVERSITY
+
+2. FACULTY
+
+3. DEPARTMENT
+
+
+
+Reason:
+
+Other tables depend on organizational structure.
+
+
+
+------------------------------------------------------------
+
+
+PHASE 2:
+Academic Structure
+
+
+Create:
+
+
+4. DEGREE
+
+5. EDUCATIONAL_PLAN
+
+6. CLASS
+
+7. SEMESTER
+
+8. SUBJECT / BOOK INFORMATION
+
+
+
+------------------------------------------------------------
+
+
+PHASE 3:
+User Management and RBAC
+
+
+Create:
+
+
+9. USER
+
+10. ROLE
+
+11. PERMISSION
+
+12. USER_ROLE
+
+13. ROLE_PERMISSION
+
+14. USER_ORGANIZATION
+
+
+
+------------------------------------------------------------
+
+
+PHASE 4:
+People Management
+
+
+Create:
+
+
+15. STUDENT
+
+16. SUPERVISOR_TEACHER
+
+
+
+------------------------------------------------------------
+
+
+PHASE 5:
+Student Academic Core
+
+
+Create:
+
+
+17. STUDENT_PROGRAM
+
+
+
+This is the central entity.
+
+
+Most workflow tables depend on it.
+
+
+
+------------------------------------------------------------
+
+
+PHASE 6:
+Research Workflow
+
+
+Create:
+
+
+18. SUGGESTION_FORM
+
+19. SUGGESTED_TOPIC
+
+20. SUGGESTED_SUPERVISOR_TEACHER
+
+21. COMMITTEE_DECISION
+
+22. PROPOSAL
+
+23. RESEARCH_PROGRESS_REPORT
+
+
+
+------------------------------------------------------------
+
+
+PHASE 7:
+Defense Workflow
+
+
+Create:
+
+
+24. VERIFICATION_FORM
+
+25. DEFENSE_REFEREE
+
+26. DEFENSE_EVALUATION
+
+27. EVALUATION_CRITERION
+
+28. EVALUATION_SCORE
+
+29. DEFENSE_EVALUATION_REFEREE
+
+30. DEFENSE_PARTICIPANT
+
+
+
+------------------------------------------------------------
+
+
+PHASE 8:
+Document Management
+
+
+Create:
+
+
+31. RECEIVING_DOCUMENT
+
+32. LIBRARY
+
+33. LIBRARIAN
+
+34. DOCUMENT_LIBRARY_APPROVAL
+
+
+------------------------------------------------------------
+
+
+PHASE 9:
+Checklist
+
+
+Create:
+
+
+35. THESIS_CHECKLIST
+
+36. CHECKLIST_CATEGORY
+
+37. CHECKLIST_QUESTION
+
+38. CHECKLIST_ANSWER
+
+
+
+=====================================================================
+3. BACKEND DEVELOPMENT ORDER
+=====================================================================
+
+
+PHASE 1:
+
+Backend foundation
+
+
+Implement:
+
+
+- Database connection
+- Error handling
+- API structure
+- Response format
+
+
+Example:
+
+
+Success:
+
+{
+ status:true,
+ data:{}
+}
+
+
+Error:
+
+{
+ status:false,
+ message:"Error message"
+}
+
+
+
+------------------------------------------------------------
+
+
+PHASE 2:
+
+Authentication
+
+
+Implement:
+
+
+- Login API
+- Logout API
+- Password hashing
+- Session/token handling
+
+
+
+------------------------------------------------------------
+
+
+PHASE 3:
+
+RBAC
+
+
+Implement:
+
+
+- User management
+- Role management
+- Permission management
+- Authorization middleware
+
+
+
+Example:
+
+
+Before controller:
+
+
+Check:
+
+Does this user have:
+
+student.delete permission?
+
+
+If yes:
+
+Continue
+
+
+If no:
+
+Reject request
+
+
+
+------------------------------------------------------------
+
+
+PHASE 4:
+
+CRUD Modules
+
+
+Implement each module:
+
+
+- University
+- Faculty
+- Department
+- Degree
+- Student
+- Teacher
+
+
+Follow:
+
+
+Controller
+
+↓
+
+Service
+
+↓
+
+Model
+
+↓
+
+Database
+
+
+
+------------------------------------------------------------
+
+
+PHASE 5:
+
+Workflow APIs
+
+
+Implement:
+
+
+Student Program
+
+↓
+
+Suggestion
+
+↓
+
+Proposal
+
+↓
+
+Progress
+
+↓
+
+Defense
+
+↓
+
+Documents
+
+
+
+=====================================================================
+4. FRONTEND DEVELOPMENT ORDER
+=====================================================================
+
+
+PHASE 1:
+
+Application foundation
+
+
+Create:
+
+
+- React project
+- Routing
+- Layouts
+- Tailwind css setup
+- Language system
+
+
+
+------------------------------------------------------------
+
+
+PHASE 2:
+
+Authentication UI
+
+
+Create:
+
+
+- Login page
+- Protected routes
+- User session handling
+
+
+
+------------------------------------------------------------
+
+
+PHASE 3:
+
+Dashboards
+
+
+Create:
+
+
+University Dashboard
+
+Faculty Dashboard
+
+Department Dashboard
+
+Teaching Administration Dashboard
+
+Teacher Dashboard
+
+
+
+------------------------------------------------------------
+
+
+PHASE 4:
+
+Management Pages
+
+
+Create:
+
+
+- University page
+- Faculty page
+- Department page
+- Users page
+- Roles page
+- Permissions page
+
+
+
+------------------------------------------------------------
+
+
+PHASE 5:
+
+Academic Pages
+
+
+Create:
+
+
+- Students
+- Programs
+- Educational plans
+- Teachers
+
+
+
+------------------------------------------------------------
+
+
+PHASE 6:
+
+Research Pages
+
+
+Create:
+
+
+- Suggestion forms
+- Proposals
+- Progress reports
+
+
+
+------------------------------------------------------------
+
+
+PHASE 7:
+
+Defense Pages
+
+
+Create:
+
+
+- Verification
+- Evaluation
+- Checklist
+- Documents
+
+
+
+=====================================================================
+5. TESTING ORDER
+=====================================================================
+
+
+After each module:
+
+
+Database test:
+
+✓ Insert
+
+✓ Update
+
+✓ Delete
+
+✓ Constraints
+
+
+Backend test:
+
+✓ API response
+
+✓ Validation
+
+✓ Authorization
+
+
+Frontend test:
+
+✓ Forms
+
+✓ Permissions
+
+✓ User experience
+
+
+
+=====================================================================
+6. FINAL DEVELOPMENT PHASES
+=====================================================================
+
+
+Phase 1:
+
+Foundation
+
+(Duration depends on developer)
+
+- Project setup
+- Database
+- Authentication
+
+
+
+Phase 2:
+
+Core Management
+
+- Organization
+- Users
+- RBAC
+
+
+
+Phase 3:
+
+Academic Management
+
+- Students
+- Programs
+- Teachers
+
+
+
+Phase 4:
+
+Research Management
+
+- Proposal
+- Progress
+
+
+
+Phase 5:
+
+Defense Management
+
+- Evaluation
+- Checklist
+
+
+
+Phase 6:
+
+Documents and Reports
+
+
+Phase 7:
+
+Testing and Deployment
+
+
+
+=====================================================================
+END OF IMPLEMENTATION ROADMAP
+=====================================================================
+

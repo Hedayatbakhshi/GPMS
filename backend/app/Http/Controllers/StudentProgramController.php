@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DefenseEvaluation;
+use App\Models\Proposal;
+use App\Models\ReceivingDocument;
+use App\Models\ResearchProgressReport;
+use App\Models\StudentProgram;
+use App\Models\SuggestionForm;
+use App\Models\TableOfParticipants;
+use App\Models\ThesisChecklist;
+use App\Models\User;
+use App\Models\VerificationForm;
+use App\Services\ActivityLogger;
+use App\Services\OrgScopeService;
+use App\Traits\ApiResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Student programs — the central academic entity (FR-091..099, API spec §9.2).
+ * Every workflow document references a student program (BR-011).
+ */
+class StudentProgramController extends Controller
+{
+    use ApiResponse;
+
+    public function index(Request $request): JsonResponse
+    {
+        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+
+        $query = StudentProgram::query()
+            ->whereIn('department_id', $allowedDepartments)
+            ->with(['student', 'department', 'degree', 'educationalPlan', 'supervisorTeacher']);
+
+        if ($request->filled('academic_status')) {
+            $query->where('academic_status', $request->input('academic_status'));
+        }
+        if ($request->filled('department_id')) {
+            $query->where('department_id', $request->integer('department_id'));
+        }
+        if ($request->filled('degree_id')) {
+            $query->where('degree_id', $request->integer('degree_id'));
+        }
+        if ($request->filled('search')) {
+            $query->whereHas('student', fn ($q) => $q->where('name', 'like', "%{$request->input('search')}%")
+                ->orWhere('registration_number', 'like', "%{$request->input('search')}%"));
+        }
+
+        return $this->success(
+            $query->orderByDesc('created_at')->paginate((int) $request->input('per_page', 15)),
+            'Student programs retrieved'
+        );
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $this->validated($request);
+
+        if (! in_array($data['department_id'], OrgScopeService::allowedDepartmentIds($request->user()), true)) {
+            return $this->error('Department outside your organizational scope', [], 403);
+        }
+
+        $program = StudentProgram::create($data);
+
+        ActivityLogger::log($request->user(), 'student-program.create', "student_program:{$program->student_program_id}", 'Enrolled student in a graduate program');
+
+        return $this->success(['id' => $program->student_program_id], 'Student program created', 201);
+    }
+
+    public function show(Request $request, StudentProgram $studentProgram): JsonResponse
+    {
+        if (! $this->inScope($request->user(), $studentProgram)) {
+            return $this->error('Student program outside your organizational scope', [], 403);
+        }
+
+        return $this->success(
+            $studentProgram->load(['student', 'department', 'degree', 'educationalPlan', 'supervisorTeacher']),
+            'Student program retrieved'
+        );
+    }
+
+    public function update(Request $request, StudentProgram $studentProgram): JsonResponse
+    {
+        if (! $this->inScope($request->user(), $studentProgram)) {
+            return $this->error('Student program outside your organizational scope', [], 403);
+        }
+
+        $data = $this->validated($request, true);
+
+        if (isset($data['department_id']) && ! in_array($data['department_id'], OrgScopeService::allowedDepartmentIds($request->user()), true)) {
+            return $this->error('Department outside your organizational scope', [], 403);
+        }
+
+        $studentProgram->update($data);
+
+        ActivityLogger::log($request->user(), 'student-program.update', "student_program:{$studentProgram->student_program_id}", 'Updated student program');
+
+        return $this->success(['id' => $studentProgram->student_program_id], 'Student program updated');
+    }
+
+    /**
+     * Delete is blocked while any workflow document references the program.
+     */
+    public function destroy(Request $request, StudentProgram $studentProgram): JsonResponse
+    {
+        if (! $this->inScope($request->user(), $studentProgram)) {
+            return $this->error('Student program outside your organizational scope', [], 403);
+        }
+
+        $linked = SuggestionForm::where('student_program_id', $studentProgram->student_program_id)->exists()
+            || Proposal::where('student_program_id', $studentProgram->student_program_id)->exists()
+            || ResearchProgressReport::where('student_program_id', $studentProgram->student_program_id)->exists()
+            || VerificationForm::where('student_program_id', $studentProgram->student_program_id)->exists()
+            || DefenseEvaluation::where('student_program_id', $studentProgram->student_program_id)->exists()
+            || ReceivingDocument::where('student_program_id', $studentProgram->student_program_id)->exists()
+            || ThesisChecklist::where('student_program_id', $studentProgram->student_program_id)->exists()
+            || TableOfParticipants::where('student_program_id', $studentProgram->student_program_id)->exists();
+
+        if ($linked) {
+            return $this->error('Student program has associated workflow documents and cannot be deleted', [], 409);
+        }
+
+        $studentProgram->delete();
+
+        ActivityLogger::log($request->user(), 'student-program.delete', "student_program:{$studentProgram->student_program_id}", 'Deleted student program');
+
+        return $this->success([], 'Student program deleted');
+    }
+
+    /** @return array<string, mixed> */
+    private function validated(Request $request, bool $partial = false): array
+    {
+        $rules = [
+            'student_id'            => ['required', 'integer', 'exists:students,student_id'],
+            'department_id'         => ['required', 'integer', 'exists:departments,department_id'],
+            'degree_id'             => ['required', 'integer', 'exists:degrees,degree_id'],
+            'educational_plan_id'   => ['required', 'integer', 'exists:educational_plans,educational_plan_id'],
+            'supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
+            'academic_status'       => ['sometimes', 'in:active,suspended,graduated,withdrawn'],
+            'start_date'            => ['nullable', 'date'],
+            'enrollment_date'       => ['nullable', 'date'],
+            'graduation_year'       => ['nullable', 'integer', 'min:1990', 'max:2100'],
+            'section'               => ['nullable', 'string', 'max:50'],
+        ];
+
+        if ($partial) {
+            foreach ($rules as $key => $_) {
+                if (! in_array('sometimes', $rules[$key], true)) {
+                    array_unshift($rules[$key], 'sometimes');
+                }
+            }
+        }
+
+        return $request->validate($rules);
+    }
+
+    private function inScope(User $user, StudentProgram $program): bool
+    {
+        return in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+    }
+}

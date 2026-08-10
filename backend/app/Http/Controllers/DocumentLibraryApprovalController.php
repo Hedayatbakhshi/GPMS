@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DocumentLibraryApproval;
+use App\Models\Library;
+use App\Models\ReceivingDocument;
+use App\Models\User;
+use App\Services\ActivityLogger;
+use App\Services\OrgScopeService;
+use App\Traits\ApiResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Document library approvals (FR-178..186): each receiving document is
+ * approved per library (FR-185) and the audit trail is preserved (FR-186).
+ */
+class DocumentLibraryApprovalController extends Controller
+{
+    use ApiResponse;
+
+    public function index(Request $request): JsonResponse
+    {
+        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+
+        $query = DocumentLibraryApproval::query()
+            ->whereHas('receivingDocument.studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->with(['receivingDocument.studentProgram.student', 'library', 'librarian']);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        return $this->success($query->orderByDesc('created_at')->paginate((int) $request->input('per_page', 15)), 'Document approvals retrieved');
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'receiving_document_id' => ['required', 'integer', 'exists:receiving_documents,receiving_document_id'],
+            'library_id'            => ['required', 'integer', 'exists:libraries,library_id'],
+            'librarian_id'          => ['required', 'integer', 'exists:librarians,librarian_id'],
+            'status'                => ['sometimes', 'in:pending,approved,rejected'],
+            'approval_date'         => ['nullable', 'date'],
+            'remarks'               => ['nullable', 'string'],
+        ]);
+
+        $document = ReceivingDocument::findOrFail($data['receiving_document_id']);
+        if (! $this->documentInScope($request->user(), $document)) {
+            return $this->error('Receiving document outside your organizational scope', [], 403);
+        }
+
+        $library = Library::findOrFail($data['library_id']);
+        $inLibraryScope = ($library->university_id !== null
+                && in_array($library->university_id, OrgScopeService::allowedUniversityIds($request->user()), true))
+            || ($library->faculty_id !== null
+                && in_array($library->faculty_id, OrgScopeService::allowedFacultyIds($request->user()), true));
+        if (! $inLibraryScope) {
+            return $this->error('Library outside your organizational scope', [], 403);
+        }
+
+        try {
+            $approval = DocumentLibraryApproval::create($data);
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($e->getCode() === '23000') {
+                return $this->error('An approval already exists for this document in this library', [], 409);
+            }
+            throw $e;
+        }
+
+        ActivityLogger::log($request->user(), 'document-approval.create', "approval:{$approval->approval_id}", "Document approval status: {$approval->status}");
+
+        return $this->success(['id' => $approval->approval_id], 'Document approval created', 201);
+    }
+
+    public function show(Request $request, DocumentLibraryApproval $documentLibraryApproval): JsonResponse
+    {
+        if (! $this->approvalInScope($request->user(), $documentLibraryApproval)) {
+            return $this->error('Approval outside your organizational scope', [], 403);
+        }
+
+        return $this->success(
+            $documentLibraryApproval->load(['receivingDocument.studentProgram.student', 'library', 'librarian']),
+            'Document approval retrieved'
+        );
+    }
+
+    public function update(Request $request, DocumentLibraryApproval $documentLibraryApproval): JsonResponse
+    {
+        if (! $this->approvalInScope($request->user(), $documentLibraryApproval)) {
+            return $this->error('Approval outside your organizational scope', [], 403);
+        }
+
+        $data = $request->validate([
+            'status'        => ['sometimes', 'in:pending,approved,rejected'],
+            'approval_date' => ['sometimes', 'nullable', 'date'],
+            'remarks'       => ['sometimes', 'nullable', 'string'],
+        ]);
+
+        $documentLibraryApproval->update($data);
+
+        ActivityLogger::log($request->user(), 'document-approval.update', "approval:{$documentLibraryApproval->approval_id}", "Approval status: {$documentLibraryApproval->status}");
+
+        return $this->success(['id' => $documentLibraryApproval->approval_id], 'Document approval updated');
+    }
+
+    private function documentInScope(User $user, ReceivingDocument $document): bool
+    {
+        $program = $document->studentProgram;
+
+        return $program !== null
+            && in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+    }
+
+    private function approvalInScope(User $user, DocumentLibraryApproval $approval): bool
+    {
+        return $this->documentInScope($user, $approval->receivingDocument);
+    }
+}

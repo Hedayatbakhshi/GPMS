@@ -1,0 +1,440 @@
+import { useEffect, useState } from 'react'
+import { ClipboardList, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { api } from '../api/client'
+import { useCrud } from '../hooks/useCrud'
+import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useToast } from '../context/ToastContext'
+import DataTable from '../components/DataTable'
+import Modal from '../components/Modal'
+import ConfirmDialog from '../components/ConfirmDialog'
+import { Field, FormError, PageHeader } from '../components/ui'
+
+const STATUS_COLORS = {
+  active: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
+  graduated: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400',
+  suspended: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400',
+  withdrawn: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400',
+}
+const DOT_COLORS = { active: 'bg-emerald-500', graduated: 'bg-sky-500', suspended: 'bg-amber-500', withdrawn: 'bg-rose-500' }
+
+export function AcademicStatusBadge({ status }) {
+  return (
+    <span className={`badge ${STATUS_COLORS[status] ?? 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${DOT_COLORS[status] ?? 'bg-slate-400'}`} />
+      {status}
+    </span>
+  )
+}
+
+const EMPTY = {
+  student_id: '',
+  department_id: '',
+  degree_id: '',
+  educational_plan_id: '',
+  supervisor_teacher_id: '',
+  academic_status: 'active',
+  start_date: '',
+  enrollment_date: '',
+  graduation_year: '',
+  section: '',
+}
+
+export default function StudentPrograms() {
+  const { t } = useLanguage()
+  const { hasPermission } = useAuth()
+  const toast = useToast()
+
+  const crud = useCrud('/student-programs')
+  const [students, setStudents] = useState([])
+  const [departments, setDepartments] = useState([])
+  const [degrees, setDegrees] = useState([])
+  const [plans, setPlans] = useState([])
+  const [teachers, setTeachers] = useState([])
+
+  const [form, setForm] = useState(EMPTY)
+  const [editing, setEditing] = useState(null)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState(null)
+  const [deleting, setDeleting] = useState(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+
+  const canCreate = hasPermission('student-program.create')
+  const canUpdate = hasPermission('student-program.update')
+  const canDelete = hasPermission('student-program.delete')
+
+  useEffect(() => {
+    api('/students?per_page=500').then((res) => setStudents(res.data.data ?? [])).catch(() => {})
+    api('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
+    api('/degrees?per_page=500').then((res) => setDegrees(res.data.data ?? [])).catch(() => {})
+  }, [])
+
+  // Plans and teachers are filtered by the selected department (they belong to one).
+  const departmentId = form.department_id
+  useEffect(() => {
+    if (!departmentId) {
+      setPlans([])
+      setTeachers([])
+      return
+    }
+    api(`/educational-plans?per_page=500&department_id=${departmentId}`)
+      .then((res) => setPlans(res.data.data ?? []))
+      .catch(() => {})
+    api(`/supervisor-teachers?per_page=500&department_id=${departmentId}`)
+      .then((res) => setTeachers(res.data.data ?? []))
+      .catch(() => {})
+  }, [departmentId])
+
+  // Keep dependent fields in sync when the department changes on edit.
+  function setField(key, value) {
+    setForm((f) => {
+      const next = { ...f, [key]: value }
+      if (key === 'department_id' && value !== f.department_id) {
+        next.educational_plan_id = ''
+        next.supervisor_teacher_id = ''
+      }
+      return next
+    })
+  }
+
+  function openCreate() {
+    setEditing(null)
+    setForm(EMPTY)
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  function openEdit(row) {
+    setEditing(row)
+    setForm({
+      student_id: row.student_id,
+      department_id: row.department_id,
+      degree_id: row.degree_id,
+      educational_plan_id: row.educational_plan_id,
+      supervisor_teacher_id: row.supervisor_teacher_id,
+      academic_status: row.academic_status,
+      start_date: row.start_date ?? '',
+      enrollment_date: row.enrollment_date ?? '',
+      graduation_year: row.graduation_year ?? '',
+      section: row.section ?? '',
+    })
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  async function handleSave(e) {
+    e.preventDefault()
+    setSaving(true)
+    setFormError(null)
+    const payload = {
+      ...form,
+      student_id: Number(form.student_id),
+      department_id: Number(form.department_id),
+      degree_id: Number(form.degree_id),
+      educational_plan_id: Number(form.educational_plan_id),
+      supervisor_teacher_id: Number(form.supervisor_teacher_id),
+      start_date: form.start_date || null,
+      enrollment_date: form.enrollment_date || null,
+      graduation_year: form.graduation_year ? Number(form.graduation_year) : null,
+      section: form.section || null,
+    }
+    try {
+      if (editing) {
+        await crud.update(editing.student_program_id, payload)
+        toast.success(t('crud.updated'))
+      } else {
+        await crud.create(payload)
+        toast.success(t('crud.created'))
+      }
+      setModalOpen(false)
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleDelete() {
+    if (!deleting) return
+    setDeleteBusy(true)
+    try {
+      await crud.remove(deleting.student_program_id)
+      toast.success(t('crud.deleted'))
+      setDeleting(null)
+    } catch (err) {
+      toast.error(err.message || t('crud.cannotDelete'))
+      setDeleting(null)
+    } finally {
+      setDeleteBusy(false)
+    }
+  }
+
+  const columns = [
+    {
+      key: 'student',
+      header: t('fields.student'),
+      render: (row) => {
+        const s = row.student
+        return (
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+              <ClipboardList className="h-4.5 w-4.5" />
+            </span>
+            <div>
+              <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+            </div>
+          </div>
+        )
+      },
+    },
+    {
+      key: 'program',
+      header: t('fields.degree'),
+      render: (row) => (
+        <div>
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{row.degree?.degree_name ?? '—'}</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500">{row.department?.department_name}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'supervisor',
+      header: t('fields.supervisorTeacher'),
+      render: (row) => <span className="text-sm text-slate-600 dark:text-slate-300">{row.supervisor_teacher?.name ?? '—'}</span>,
+    },
+    {
+      key: 'status',
+      header: t('fields.academicStatus'),
+      render: (row) => <AcademicStatusBadge status={row.academic_status} />,
+    },
+    {
+      key: 'actions',
+      header: t('crud.actions'),
+      className: 'w-28 text-end',
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          {canUpdate && (
+            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
+              <Pencil className="h-4 w-4" />
+            </button>
+          )}
+          {canDelete && (
+            <button
+              onClick={() => setDeleting(row)}
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+              aria-label={t('crud.delete')}
+              title={t('crud.delete')}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ]
+
+  return (
+    <div>
+      <PageHeader
+        title={t('pages.studentPrograms.title')}
+        subtitle={t('pages.studentPrograms.subtitle')}
+        actions={
+          <>
+            <div className="relative">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={crud.search}
+                onChange={(e) => crud.setSearch(e.target.value)}
+                placeholder={t('crud.search')}
+                className="input ps-9 py-2 text-sm sm:w-48"
+                aria-label={t('crud.search')}
+              />
+            </div>
+            <select
+              className="input w-auto py-2 text-sm"
+              value={crud.filters.academic_status ?? ''}
+              onChange={(e) => crud.setFilter('academic_status', e.target.value)}
+              aria-label={t('fields.academicStatus')}
+            >
+              <option value="">{t('fields.academicStatus')}</option>
+              <option value="active">{t('fields.active')}</option>
+              <option value="suspended">{t('fields.suspended')}</option>
+              <option value="graduated">{t('fields.graduated')}</option>
+              <option value="withdrawn">{t('fields.withdrawn')}</option>
+            </select>
+            {canCreate && (
+              <button onClick={openCreate} className="btn-primary">
+                <Plus className="h-4 w-4" />
+                {t('pages.studentPrograms.add')}
+              </button>
+            )}
+          </>
+        }
+      />
+
+      <DataTable
+        columns={columns}
+        rows={crud.rows}
+        meta={crud.meta}
+        loading={crud.loading}
+        error={crud.error}
+        onRetry={crud.reload}
+        onPage={crud.goToPage}
+      />
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? t('pages.studentPrograms.edit') : t('pages.studentPrograms.add')}
+        wide
+        footer={
+          <>
+            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+              {t('crud.cancel')}
+            </button>
+            <button onClick={handleSave} disabled={saving} className="btn-primary">
+              {saving ? t('crud.saving') : t('crud.save')}
+            </button>
+          </>
+        }
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <FormError message={formError} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('fields.student')} required>
+              <select
+                className="input"
+                value={form.student_id}
+                onChange={(e) => setField('student_id', e.target.value)}
+                required
+                disabled={Boolean(editing)}
+              >
+                <option value="">{t('fields.selectStudent')}</option>
+                {students.map((s) => (
+                  <option key={s.student_id} value={s.student_id}>
+                    {s.name} — {s.registration_number}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.department')} required>
+              <select
+                className="input"
+                value={form.department_id}
+                onChange={(e) => setField('department_id', e.target.value)}
+                required
+              >
+                <option value="">{t('fields.selectDepartment')}</option>
+                {departments.map((d) => (
+                  <option key={d.department_id} value={d.department_id}>
+                    {d.department_name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.degree')} required>
+              <select
+                className="input"
+                value={form.degree_id}
+                onChange={(e) => setField('degree_id', e.target.value)}
+                required
+              >
+                <option value="">{t('fields.selectDegree')}</option>
+                {degrees.map((d) => (
+                  <option key={d.degree_id} value={d.degree_id}>
+                    {d.degree_name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.educationalPlan')} required>
+              <select
+                className="input"
+                value={form.educational_plan_id}
+                onChange={(e) => setField('educational_plan_id', e.target.value)}
+                required
+              >
+                <option value="">{t('fields.selectPlan')}</option>
+                {plans.map((p) => (
+                  <option key={p.educational_plan_id} value={p.educational_plan_id}>
+                    {p.plan_name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.supervisorTeacher')} required>
+              <select
+                className="input"
+                value={form.supervisor_teacher_id}
+                onChange={(e) => setField('supervisor_teacher_id', e.target.value)}
+                required
+              >
+                <option value="">{t('fields.selectSupervisor')}</option>
+                {teachers.map((x) => (
+                  <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.academicStatus')}>
+              <select
+                className="input"
+                value={form.academic_status}
+                onChange={(e) => setField('academic_status', e.target.value)}
+              >
+                <option value="active">{t('fields.active')}</option>
+                <option value="suspended">{t('fields.suspended')}</option>
+                <option value="graduated">{t('fields.graduated')}</option>
+                <option value="withdrawn">{t('fields.withdrawn')}</option>
+              </select>
+            </Field>
+            <Field label={t('fields.startDate')}>
+              <input
+                type="date"
+                className="input"
+                value={form.start_date}
+                onChange={(e) => setField('start_date', e.target.value)}
+              />
+            </Field>
+            <Field label={t('fields.enrollmentDate')}>
+              <input
+                type="date"
+                className="input"
+                value={form.enrollment_date}
+                onChange={(e) => setField('enrollment_date', e.target.value)}
+              />
+            </Field>
+            <Field label={t('fields.graduationYear')}>
+              <input
+                type="number"
+                min={1990}
+                max={2100}
+                className="input"
+                value={form.graduation_year}
+                onChange={(e) => setField('graduation_year', e.target.value)}
+              />
+            </Field>
+            <Field label={t('fields.section')}>
+              <input
+                className="input"
+                value={form.section}
+                onChange={(e) => setField('section', e.target.value)}
+              />
+            </Field>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+        onConfirm={handleDelete}
+        busy={deleteBusy}
+        hint={t('pages.studentPrograms.deleteHint')}
+      />
+    </div>
+  )
+}

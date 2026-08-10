@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AcademicClass;
+use App\Models\EducationalPlan;
+use App\Models\Semester;
+use App\Services\ActivityLogger;
+use App\Services\OrgScopeService;
+use App\Traits\ApiResponse;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class SemesterController extends Controller
+{
+    use ApiResponse;
+
+    public function index(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $allowedPlans = EducationalPlan::whereIn('department_id', OrgScopeService::allowedDepartmentIds($user))
+            ->pluck('educational_plan_id');
+
+        $allowedClasses = AcademicClass::whereIn('educational_plan_id', $allowedPlans)->pluck('class_id');
+
+        $query = Semester::query()
+            ->whereIn('class_id', $allowedClasses)
+            ->with('class');
+
+        if ($request->filled('class_id')) {
+            $query->where('class_id', $request->integer('class_id'));
+        }
+
+        $semesters = $query->orderBy('semester_number')->paginate((int) $request->input('per_page', 15));
+
+        return $this->success($semesters, 'Semesters retrieved');
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'class_id'        => ['required', 'integer', 'exists:classes,class_id'],
+            'semester_number' => ['required', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        $class = AcademicClass::find($data['class_id']);
+
+        if ($class && ! OrgScopeService::canAccess($request->user(), 'department', $class->educationalPlan?->department_id ?? 0)) {
+            return $this->error('Class outside your organizational scope', [], 403);
+        }
+
+        try {
+            $semester = Semester::create($data);
+        } catch (QueryException) {
+            return $this->error('A semester with this number already exists in the class', [], 409);
+        }
+
+        ActivityLogger::log($request->user(), 'semester.create', "semester:{$semester->semester_id}", "Created semester {$semester->semester_number}");
+
+        return $this->success(['id' => $semester->semester_id], 'Semester created', 201);
+    }
+
+    public function show(Request $request, Semester $semester): JsonResponse
+    {
+        if (! OrgScopeService::canAccess($request->user(), 'department', $semester->class?->educationalPlan?->department_id ?? 0)) {
+            return $this->error('Semester outside your organizational scope', [], 403);
+        }
+
+        return $this->success($semester->load('class'), 'Semester retrieved');
+    }
+}

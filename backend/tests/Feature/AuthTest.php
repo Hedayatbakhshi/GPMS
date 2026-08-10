@@ -1,0 +1,102 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Tests\TestCase as BaseTestCase;
+
+/**
+ * Authentication tests — Testing Strategy §5 (TC-AUTH-001..004).
+ * Requires the seeded `gpms` database (schema.sql + seed.sql).
+ */
+class AuthTest extends BaseTestCase
+{
+    /**
+     * TC-AUTH-001: valid credentials log in and return token, roles, permissions.
+     */
+    public function test_valid_login_returns_token_roles_and_permissions(): void
+    {
+        $response = $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.username', 'admin')
+            ->assertJsonStructure(['data' => ['token', 'roles', 'permissions']]);
+
+        $this->assertContains('University Admin', $response->json('data.roles'));
+        $this->assertContains('university.create', $response->json('data.permissions'));
+        $this->assertContains('student.view', $response->json('data.permissions'));
+    }
+
+    /**
+     * TC-AUTH-002: invalid password is rejected.
+     */
+    public function test_invalid_password_is_rejected(): void
+    {
+        $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'wrong-password',
+        ])->assertStatus(401)
+            ->assertJsonPath('success', false);
+    }
+
+    /**
+     * TC-AUTH-003: inactive users are denied access (SEC-006).
+     */
+    public function test_inactive_user_cannot_login(): void
+    {
+        $user = User::create([
+            'username'      => 'inactive_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'inactive',
+        ]);
+
+        try {
+            $this->postJson('/api/auth/login', [
+                'username' => $user->username,
+                'password' => 'password123',
+            ])->assertStatus(401)
+                ->assertJsonPath('success', false);
+        } finally {
+            $user->delete();
+        }
+    }
+
+    /**
+     * TC-AUTH-004: logout terminates the session (token is revoked).
+     *
+     * Note: Laravel's test application shares auth guard instances between
+     * requests, so the guard caches the authenticated user from the logout
+     * request. We reset the guard cache to simulate real per-request
+     * processes — in production each HTTP request is a fresh process.
+     */
+    public function test_logout_revokes_token(): void
+    {
+        $login = $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk();
+
+        $token = $login->json('data.token');
+
+        $this->withToken($token)->postJson('/api/auth/logout')->assertOk();
+
+        app('auth')->forgetGuards(); // simulate a fresh request process
+
+        // The revoked token must no longer work.
+        $this->withToken($token)->getJson('/api/auth/me')->assertStatus(401);
+    }
+
+    /**
+     * Unauthenticated requests to protected endpoints are rejected (FR-011/012).
+     */
+    public function test_unauthenticated_request_is_denied(): void
+    {
+        $this->getJson('/api/universities')->assertStatus(401);
+        $this->getJson('/api/auth/me')->assertStatus(401);
+    }
+}

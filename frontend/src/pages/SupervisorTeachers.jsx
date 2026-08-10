@@ -1,0 +1,278 @@
+import { useEffect, useState } from 'react'
+import { Pencil, Plus, Search, Trash2, UserCog } from 'lucide-react'
+import { api } from '../api/client'
+import { useCrud } from '../hooks/useCrud'
+import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useToast } from '../context/ToastContext'
+import DataTable from '../components/DataTable'
+import Modal from '../components/Modal'
+import ConfirmDialog from '../components/ConfirmDialog'
+import { Field, FormError, PageHeader } from '../components/ui'
+
+const EMPTY = { department_id: '', name: '', academic_rank: '', contact_information: '' }
+
+export default function SupervisorTeachers() {
+  const { t } = useLanguage()
+  const { hasPermission } = useAuth()
+  const toast = useToast()
+
+  const crud = useCrud('/supervisor-teachers')
+  const [departments, setDepartments] = useState([])
+  const [form, setForm] = useState(EMPTY)
+  const [editing, setEditing] = useState(null)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState(null)
+  const [deleting, setDeleting] = useState(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+
+  const canCreate = hasPermission('supervisor-teacher.create')
+  const canUpdate = hasPermission('supervisor-teacher.update')
+  const canDelete = hasPermission('supervisor-teacher.delete')
+
+  useEffect(() => {
+    api('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
+  }, [])
+
+  function openCreate() {
+    setEditing(null)
+    setForm(EMPTY)
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  function openEdit(row) {
+    setEditing(row)
+    setForm({
+      department_id: row.department_id,
+      name: row.name,
+      academic_rank: row.academic_rank ?? '',
+      contact_information: row.contact_information ?? '',
+    })
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  async function handleSave(e) {
+    e.preventDefault()
+    setSaving(true)
+    setFormError(null)
+    const payload = {
+      department_id: Number(form.department_id),
+      name: form.name,
+      academic_rank: form.academic_rank || null,
+      contact_information: form.contact_information || null,
+    }
+    try {
+      if (editing) {
+        // Update endpoint does not accept department changes.
+        await crud.update(editing.supervisor_teacher_id, {
+          name: form.name,
+          academic_rank: payload.academic_rank,
+          contact_information: payload.contact_information,
+        })
+        toast.success(t('crud.updated'))
+      } else {
+        await crud.create(payload)
+        toast.success(t('crud.created'))
+      }
+      setModalOpen(false)
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleDelete() {
+    if (!deleting) return
+    setDeleteBusy(true)
+    try {
+      await crud.remove(deleting.supervisor_teacher_id)
+      toast.success(t('crud.deleted'))
+      setDeleting(null)
+    } catch (err) {
+      toast.error(err.message || t('crud.cannotDelete'))
+      setDeleting(null)
+    } finally {
+      setDeleteBusy(false)
+    }
+  }
+
+  const columns = [
+    {
+      key: 'name',
+      header: t('fields.name'),
+      render: (row) => (
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+            <UserCog className="h-4.5 w-4.5" />
+          </span>
+          <div>
+            <p className="font-semibold text-slate-900 dark:text-white">{row.name}</p>
+            {row.academic_rank && <p className="text-xs text-slate-400 dark:text-slate-500">{row.academic_rank}</p>}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'department',
+      header: t('fields.department'),
+      render: (row) => <span className="text-slate-500 dark:text-slate-400">{row.department?.department_name ?? '—'}</span>,
+    },
+    {
+      key: 'contact',
+      header: t('fields.contactInformation'),
+      render: (row) => <span className="text-sm text-slate-500 dark:text-slate-400">{row.contact_information ?? '—'}</span>,
+    },
+    {
+      key: 'actions',
+      header: t('crud.actions'),
+      className: 'w-28 text-end',
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          {canUpdate && (
+            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
+              <Pencil className="h-4 w-4" />
+            </button>
+          )}
+          {canDelete && (
+            <button
+              onClick={() => setDeleting(row)}
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+              aria-label={t('crud.delete')}
+              title={t('crud.delete')}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ]
+
+  return (
+    <div>
+      <PageHeader
+        title={t('pages.supervisorTeachers.title')}
+        subtitle={t('pages.supervisorTeachers.subtitle')}
+        actions={
+          <>
+            <div className="relative">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={crud.search}
+                onChange={(e) => crud.setSearch(e.target.value)}
+                placeholder={t('crud.search')}
+                className="input ps-9 py-2 text-sm sm:w-48"
+                aria-label={t('crud.search')}
+              />
+            </div>
+            <select
+              className="input w-auto py-2 text-sm"
+              value={crud.filters.department_id ?? ''}
+              onChange={(e) => crud.setFilter('department_id', e.target.value)}
+              aria-label={t('fields.department')}
+            >
+              <option value="">{t('fields.department')}</option>
+              {departments.map((d) => (
+                <option key={d.department_id} value={d.department_id}>
+                  {d.department_name}
+                </option>
+              ))}
+            </select>
+            {canCreate && (
+              <button onClick={openCreate} className="btn-primary">
+                <Plus className="h-4 w-4" />
+                {t('pages.supervisorTeachers.add')}
+              </button>
+            )}
+          </>
+        }
+      />
+
+      <DataTable
+        columns={columns}
+        rows={crud.rows}
+        meta={crud.meta}
+        loading={crud.loading}
+        error={crud.error}
+        onRetry={crud.reload}
+        onPage={crud.goToPage}
+      />
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? t('pages.supervisorTeachers.edit') : t('pages.supervisorTeachers.add')}
+        footer={
+          <>
+            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+              {t('crud.cancel')}
+            </button>
+            <button onClick={handleSave} disabled={saving} className="btn-primary">
+              {saving ? t('crud.saving') : t('crud.save')}
+            </button>
+          </>
+        }
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <FormError message={formError} />
+          <Field label={t('fields.name')} required>
+            <input
+              className="input"
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              required
+            />
+          </Field>
+          {!editing && (
+            <Field label={t('fields.department')} required>
+              <select
+                className="input"
+                value={form.department_id}
+                onChange={(e) => setForm((f) => ({ ...f, department_id: e.target.value }))}
+                required
+              >
+                <option value="">{t('fields.selectDepartment')}</option>
+                {departments.map((d) => (
+                  <option key={d.department_id} value={d.department_id}>
+                    {d.department_name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+          {editing && (
+            <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+              {t('fields.department')}: {editing.department?.department_name}
+            </p>
+          )}
+          <Field label={t('fields.academicRank')}>
+            <input
+              className="input"
+              value={form.academic_rank}
+              onChange={(e) => setForm((f) => ({ ...f, academic_rank: e.target.value }))}
+            />
+          </Field>
+          <Field label={t('fields.contactInformation')}>
+            <input
+              className="input"
+              value={form.contact_information}
+              onChange={(e) => setForm((f) => ({ ...f, contact_information: e.target.value }))}
+            />
+          </Field>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+        onConfirm={handleDelete}
+        busy={deleteBusy}
+        hint={t('pages.supervisorTeachers.deleteHint')}
+      />
+    </div>
+  )
+}

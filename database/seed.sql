@@ -1,0 +1,335 @@
+-- =====================================================================
+-- GRADUATE PROGRAM MANAGEMENT SYSTEM (GPMS)
+-- SEED DATA  (seed.sql)
+-- ---------------------------------------------------------------------
+-- Load AFTER schema.sql. Safe to re-run (inserts are idempotent via
+-- explicit IDs + INSERT IGNORE where applicable).
+--
+-- Default logins:
+--   admin     / admin123   (University Admin)
+--   teacher01 / 123456     (Supervisor Teacher)
+-- =====================================================================
+
+USE gpms;
+SET NAMES utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- ROLES (BR-043..046)
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO roles (role_id, role_name, description) VALUES
+  (1, 'University Admin',       'Manages universities, global users, roles, permissions and all reports (SRS 2.3).'),
+  (2, 'Faculty Admin',          'Manages faculty info, departments, graduate students, committees, supervisors, reports.'),
+  (3, 'Department Admin',       'Manages departmental graduate programs, students, proposals, defenses, evaluations.'),
+  (4, 'Teaching Administration','Registers student programs, updates records, records proposals/defenses, generates reports. Cannot delete (BR-048).'),
+  (5, 'Supervisor Teacher',     'Accesses assigned students, reviews proposals, submits opinions, approves progress, participates in defenses.');
+
+-- ---------------------------------------------------------------------
+-- PERMISSIONS (FR-041..053) — codes follow module.operation convention
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO permissions (permission_id, permission_name, description) VALUES
+  ( 1, 'user.view',                  'View user accounts'),
+  ( 2, 'user.create',                'Create user accounts'),
+  ( 3, 'user.update',                'Update user accounts'),
+  ( 4, 'user.delete',                'Delete user accounts'),
+  ( 5, 'user.activate',              'Activate / deactivate user accounts'),
+  ( 6, 'role.view',                  'View roles'),
+  ( 7, 'role.create',                'Create roles'),
+  ( 8, 'role.update',                'Update roles'),
+  ( 9, 'role.delete',                'Delete unused roles'),
+  (10, 'role.assign-permission',     'Assign permissions to roles'),
+  (11, 'permission.view',            'View permissions'),
+  (12, 'university.view',            'View universities'),
+  (13, 'university.create',          'Create universities'),
+  (14, 'university.update',          'Update universities'),
+  (15, 'university.delete',          'Delete universities'),
+  (16, 'faculty.view',               'View faculties'),
+  (17, 'faculty.create',             'Create faculties'),
+  (18, 'faculty.update',             'Update faculties'),
+  (19, 'faculty.delete',             'Delete faculties'),
+  (20, 'department.view',            'View departments'),
+  (21, 'department.create',          'Create departments'),
+  (22, 'department.update',          'Update departments'),
+  (23, 'department.delete',          'Delete departments'),
+  (24, 'degree.view',                'View degrees'),
+  (25, 'degree.create',              'Create degrees'),
+  (26, 'degree.update',              'Update degrees'),
+  (27, 'degree.delete',              'Delete degrees'),
+  (28, 'educational-plan.view',      'View educational plans'),
+  (29, 'educational-plan.create',    'Create educational plans'),
+  (30, 'educational-plan.update',    'Update educational plans'),
+  (31, 'educational-plan.delete',    'Delete educational plans'),
+  (32, 'class.view',                 'View classes'),
+  (33, 'class.create',               'Create classes'),
+  (34, 'class.update',               'Update classes'),
+  (35, 'semester.view',              'View semesters'),
+  (36, 'semester.create',            'Create semesters'),
+  (37, 'semester.update',            'Update semesters'),
+  (38, 'subject.view',               'View subjects'),
+  (39, 'subject.create',             'Create subjects'),
+  (40, 'subject.update',             'Update subjects'),
+  (41, 'student.view',               'View students'),
+  (42, 'student.create',             'Register students'),
+  (43, 'student.update',             'Update students'),
+  (44, 'student.delete',             'Delete students'),
+  (45, 'student-program.view',       'View student programs'),
+  (46, 'student-program.create',     'Create student programs'),
+  (47, 'student-program.update',     'Update student programs'),
+  (48, 'student-program.delete',     'Delete student programs'),
+  (49, 'supervisor-teacher.view',    'View supervisor teachers'),
+  (50, 'supervisor-teacher.create',  'Create supervisor teachers'),
+  (51, 'supervisor-teacher.update',  'Update supervisor teachers'),
+  (52, 'supervisor-teacher.delete',  'Delete supervisor teachers'),
+  (53, 'suggestion.view',            'View suggestion forms'),
+  (54, 'suggestion.create',          'Create suggestion forms'),
+  (55, 'suggestion.update',          'Update suggestion forms'),
+  (56, 'committee.view',             'View committees'),
+  (57, 'committee.create',           'Create committees'),
+  (58, 'committee.update',           'Update committees'),
+  (59, 'committee.delete',           'Delete committees'),
+  (60, 'proposal.view',              'View proposals'),
+  (61, 'proposal.create',            'Upload proposals'),
+  (62, 'proposal.update',            'Update proposals / replace files'),
+  (63, 'proposal.approve',           'Approve proposals'),
+  (64, 'progress-report.view',       'View progress reports'),
+  (65, 'progress-report.create',     'Create progress reports'),
+  (66, 'progress-report.update',     'Update progress reports'),
+  (67, 'progress-report.approve',    'Approve progress reports (supervisor opinion)'),
+  (68, 'verification.view',          'View verification forms'),
+  (69, 'verification.create',        'Create verification forms'),
+  (70, 'verification.update',        'Update verification forms'),
+  (71, 'verification.approve',       'Verify student programs for defense'),
+  (72, 'defense.view',               'View defense information'),
+  (73, 'defense.create',             'Schedule defenses / register participants'),
+  (74, 'defense.update',             'Update defense information'),
+  (75, 'evaluation.view',            'View defense evaluations'),
+  (76, 'evaluation.create',          'Record evaluations and scores'),
+  (77, 'evaluation.update',          'Update evaluations'),
+  (78, 'evaluation.approve',         'Finalize evaluations / grades'),
+  (79, 'criterion.view',             'View evaluation criteria'),
+  (80, 'criterion.create',           'Create evaluation criteria'),
+  (81, 'criterion.update',           'Update evaluation criteria'),
+  (82, 'receiving-document.view',    'View receiving documents'),
+  (83, 'receiving-document.create',  'Register receiving documents'),
+  (84, 'receiving-document.update',  'Update receiving documents'),
+  (85, 'library.view',               'View libraries'),
+  (86, 'library.create',             'Register libraries'),
+  (87, 'library.update',             'Update libraries'),
+  (88, 'library.delete',             'Delete libraries'),
+  (89, 'librarian.view',             'View librarians'),
+  (90, 'librarian.create',           'Register librarians'),
+  (91, 'librarian.update',           'Update librarians'),
+  (92, 'document.approve',           'Approve library documents'),
+  (93, 'checklist.view',             'View thesis checklists'),
+  (94, 'checklist.create',           'Create thesis checklists'),
+  (95, 'checklist.update',           'Update thesis checklists'),
+  (96, 'report.view',                'View and generate reports'),
+  (97, 'dashboard.view',             'View role dashboard');
+
+-- ---------------------------------------------------------------------
+-- ROLE → PERMISSION MAPPING
+-- ---------------------------------------------------------------------
+
+-- University Admin: every permission (global scope)
+INSERT IGNORE INTO role_permission (role_id, permission_id)
+SELECT 1, permission_id FROM permissions;
+
+-- Faculty Admin: faculty-level management (no user/role/permission/university admin)
+INSERT IGNORE INTO role_permission (role_id, permission_id)
+SELECT 2, permission_id FROM permissions
+WHERE permission_name IN (
+  'university.view',
+  'faculty.view','faculty.create','faculty.update',
+  'department.view','department.create','department.update',
+  'degree.view','degree.create','degree.update',
+  'educational-plan.view','educational-plan.create','educational-plan.update',
+  'class.view','class.create','class.update',
+  'semester.view','semester.create','semester.update',
+  'subject.view','subject.create','subject.update',
+  'student.view','student.create','student.update',
+  'student-program.view','student-program.create','student-program.update',
+  'supervisor-teacher.view','supervisor-teacher.create','supervisor-teacher.update',
+  'suggestion.view','suggestion.create','suggestion.update',
+  'committee.view','committee.create','committee.update',
+  'proposal.view','proposal.create','proposal.update','proposal.approve',
+  'progress-report.view','progress-report.create','progress-report.update','progress-report.approve',
+  'verification.view','verification.create','verification.update','verification.approve',
+  'defense.view','defense.create','defense.update',
+  'evaluation.view','evaluation.create','evaluation.update','evaluation.approve',
+  'criterion.view','criterion.create','criterion.update',
+  'receiving-document.view','receiving-document.create','receiving-document.update',
+  'library.view','librarian.view','document.approve',
+  'checklist.view','checklist.create','checklist.update',
+  'report.view','dashboard.view'
+);
+
+-- Department Admin: department-level operations
+INSERT IGNORE INTO role_permission (role_id, permission_id)
+SELECT 3, permission_id FROM permissions
+WHERE permission_name IN (
+  'department.view',
+  'degree.view',
+  'educational-plan.view',
+  'class.view','semester.view','subject.view',
+  'student.view','student.create','student.update',
+  'student-program.view','student-program.create','student-program.update',
+  'supervisor-teacher.view',
+  'suggestion.view','suggestion.create','suggestion.update',
+  'committee.view','committee.create','committee.update',
+  'proposal.view','proposal.create','proposal.update','proposal.approve',
+  'progress-report.view','progress-report.create','progress-report.update',
+  'verification.view','verification.create','verification.update','verification.approve',
+  'defense.view','defense.create','defense.update',
+  'evaluation.view','evaluation.create','evaluation.update',
+  'criterion.view',
+  'receiving-document.view','receiving-document.create','receiving-document.update',
+  'library.view','librarian.view','document.approve',
+  'checklist.view','checklist.create','checklist.update',
+  'report.view','dashboard.view'
+);
+
+-- Teaching Administration: insert/update/view — NO delete (BR-048)
+INSERT IGNORE INTO role_permission (role_id, permission_id)
+SELECT 4, permission_id FROM permissions
+WHERE permission_name IN (
+  'university.view','faculty.view','department.view',
+  'educational-plan.view','class.view','semester.view','subject.view',
+  'student.view','student.create','student.update',
+  'student-program.view','student-program.create','student-program.update',
+  'supervisor-teacher.view',
+  'suggestion.view','suggestion.create','suggestion.update',
+  'committee.view',
+  'proposal.view','proposal.create','proposal.update',
+  'progress-report.view','progress-report.create','progress-report.update',
+  'verification.view','verification.create','verification.update',
+  'defense.view','defense.create','defense.update',
+  'evaluation.view','evaluation.create','evaluation.update',
+  'criterion.view',
+  'receiving-document.view','receiving-document.create','receiving-document.update',
+  'library.view','librarian.view',
+  'checklist.view','checklist.create','checklist.update',
+  'report.view','dashboard.view'
+);
+
+-- Supervisor Teacher: assigned students & supervision workflow
+INSERT IGNORE INTO role_permission (role_id, permission_id)
+SELECT 5, permission_id FROM permissions
+WHERE permission_name IN (
+  'university.view','faculty.view','department.view',
+  'student.view',
+  'student-program.view',
+  'supervisor-teacher.view',
+  'suggestion.view',
+  'committee.view',
+  'proposal.view','proposal.approve',
+  'progress-report.view','progress-report.create','progress-report.approve',
+  'verification.view',
+  'defense.view',
+  'evaluation.view',
+  'receiving-document.view',
+  'checklist.view',
+  'report.view','dashboard.view'
+);
+
+-- ---------------------------------------------------------------------
+-- DEFAULT ORGANIZATION DATA
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO universities (university_id, university_name, address, status) VALUES
+  (1, 'Kabul University', 'Jamal Mena, Kabul, Afghanistan', 'active');
+
+INSERT IGNORE INTO faculties (faculty_id, university_id, faculty_name, status) VALUES
+  (1, 1, 'Faculty of Computer Science', 'active');
+
+INSERT IGNORE INTO departments (department_id, faculty_id, department_name, status) VALUES
+  (1, 1, 'Department of Computer Science', 'active');
+
+INSERT IGNORE INTO degrees (degree_id, degree_name, description) VALUES
+  (1, 'Master of Science (MSc)', 'Postgraduate research master degree'),
+  (2, 'Doctor of Philosophy (PhD)', 'Doctoral research degree');
+
+INSERT IGNORE INTO educational_plans (educational_plan_id, department_id, degree_id, plan_name, approval_date) VALUES
+  (1, 1, 1, 'MSc Computer Science Plan 2026', '2026-01-15');
+
+INSERT IGNORE INTO classes (class_id, educational_plan_id, class_name) VALUES
+  (1, 1, 'Class of 2026');
+
+INSERT IGNORE INTO semesters (semester_id, class_id, semester_number) VALUES
+  (1, 1, 1),
+  (2, 1, 2);
+
+INSERT IGNORE INTO subjects (subject_id, semester_id, subject_code, subject_name, credit_hours, subject_type, theory_hours, practical_hours, book_information) VALUES
+  (1, 1, 'CS501', 'Advanced Algorithms',         3.0, 'theory',    3, 0, 'Introduction to Algorithms, 4th Ed.'),
+  (2, 1, 'CS502', 'Research Methodology',         3.0, 'theory',    3, 0, 'Research Methods for Graduate Studies'),
+  (3, 2, 'CS601', 'Machine Learning',             3.0, 'mixed',     2, 2, 'Pattern Recognition and Machine Learning');
+
+-- ---------------------------------------------------------------------
+-- USERS (passwords are bcrypt hashes — never plain text, SEC-003/004)
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (user_id, username, password_hash, email, status) VALUES
+  (1, 'admin',     '$2y$12$qU0cfVHrMnbA0xBJYjml1eq3PNYNawT./Le79O5QdCxd/pWz/aYbK', 'admin@gpms.local',      'active'),  -- admin123
+  (2, 'teacher01', '$2y$12$n5D6WEIcttILrjgk2daqZOkz7w/c5b1Hz7CkczFuUYoF.ToeHAkwu', 'teacher01@gpms.local',  'active'); -- 123456
+
+INSERT IGNORE INTO user_role (user_id, role_id) VALUES
+  (1, 1),  -- admin → University Admin
+  (2, 5);  -- teacher01 → Supervisor Teacher
+
+-- Organizational scope (SEC-015..019): the deepest level assigned governs
+-- access. University Admin holds university-level scope; the Supervisor
+-- Teacher is scoped strictly to their department (SEC-019).
+INSERT IGNORE INTO user_organizations (user_id, university_id, faculty_id, department_id) VALUES
+  (1, 1, NULL, NULL),
+  (2, NULL, NULL, 1);
+
+-- ---------------------------------------------------------------------
+-- PEOPLE (sample records)
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO students (student_id, registration_number, name, father_name, last_name, contact_information, email) VALUES
+  (1, 'STU-2026-0001', 'Ahmad', 'Mohammad', 'Karimi', '0700 123 456', 'ahmad.karimi@example.com');
+
+INSERT IGNORE INTO supervisor_teachers (supervisor_teacher_id, department_id, name, academic_rank, contact_information) VALUES
+  (1, 1, 'Dr. Mohammad Rahim', 'Assistant Professor', '0700 000 001');
+
+-- ---------------------------------------------------------------------
+-- STUDENT PROGRAM (central entity)
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO student_programs (student_program_id, student_id, department_id, degree_id, educational_plan_id, supervisor_teacher_id, academic_status, start_date, enrollment_date, graduation_year, section) VALUES
+  (1, 1, 1, 1, 1, 1, 'active', '2026-03-01', '2026-03-01', 2028, 'A');
+
+-- ---------------------------------------------------------------------
+-- REFERENCE DATA
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO constants (constant_id, constant_name) VALUES
+  (1, 'Research Proposal'),
+  (2, 'Research Report');
+
+INSERT IGNORE INTO locations_of_presentation (location_id, location_name, issued_date) VALUES
+  (1, 'Main Hall — Faculty of Computer Science', '2026-01-01');
+
+INSERT IGNORE INTO evaluation_criteria (criterion_id, criterion_name, maximum_score, description) VALUES
+  (1, 'Research Content',         30.00, 'Originality, depth and quality of the research'),
+  (2, 'Thesis Structure',         20.00, 'Organization, formatting and academic writing'),
+  (3, 'Presentation Quality',     20.00, 'Clarity, delivery and use of visual aids'),
+  (4, 'Defense Answers',          30.00, 'Responses to committee questions');
+
+INSERT IGNORE INTO libraries (library_id, library_name, library_type, faculty_id, university_id) VALUES
+  (1, 'Faculty of Computer Science Library', 'faculty', 1, NULL);
+
+INSERT IGNORE INTO librarians (librarian_id, librarian_name, library_id, phone, signature) VALUES
+  (1, 'Samiullah', 1, '0700 000 002', NULL);
+
+-- Thesis checklist reference data
+INSERT IGNORE INTO checklist_categories (category_id, category_name) VALUES
+  (1, 'Document Formatting'),
+  (2, 'Submission Requirements'),
+  (3, 'Academic Standards');
+
+INSERT IGNORE INTO checklist_questions (question_id, category_id, question_text) VALUES
+  (1, 1, 'The thesis follows the approved formatting template'),
+  (2, 1, 'All figures, tables and citations are numbered correctly'),
+  (3, 2, 'Two printed copies and one digital copy are submitted'),
+  (4, 2, 'The supervisor approval page is signed'),
+  (5, 3, 'The plagiarism report is attached and within the accepted threshold'),
+  (6, 3, 'All committee recommendations were addressed');
+
+-- =====================================================================
+-- END OF SEED DATA
+-- =====================================================================

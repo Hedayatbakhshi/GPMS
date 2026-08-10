@@ -1,0 +1,117 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { api } from '../api/client'
+
+/**
+ * Generic CRUD state for a resource endpoint:
+ *   const crud = useCrud('/universities', { search: true })
+ * Provides paginated list + create/update/delete with automatic refresh.
+ */
+export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
+  const [rows, setRows] = useState([])
+  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0, from: 0, to: 0 })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState({})
+  const requestId = useRef(0)
+
+  const load = useCallback(
+    async (opts = {}) => {
+      const id = ++requestId.current
+      setLoading(true)
+      setError(null)
+
+      const params = new URLSearchParams()
+      params.set('per_page', String(opts.perPage ?? perPage))
+      params.set('page', String(opts.page ?? page))
+      if (searchable && (opts.search ?? search)) params.set('search', opts.search ?? search)
+      Object.entries(opts.filters ?? filters).forEach(([key, value]) => {
+        if (value !== '' && value !== null && value !== undefined) params.set(key, String(value))
+      })
+
+      try {
+        const res = await api(`${basePath}?${params.toString()}`)
+        const d = res.data
+        setRows(d.data ?? [])
+        setMeta({
+          current_page: d.current_page,
+          last_page: d.last_page,
+          total: d.total,
+          from: d.from,
+          to: d.to,
+        })
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        if (requestId.current === id) setLoading(false)
+      }
+    },
+    [basePath, searchable, perPage, page, search, filters],
+  )
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const setSearchValue = useCallback(
+    (value) => {
+      setSearch(value)
+      setPage(1)
+    },
+    [],
+  )
+
+  const setFilterValue = useCallback(
+    (key, value) => {
+      setFilters((f) => ({ ...f, [key]: value }))
+      setPage(1)
+    },
+    [],
+  )
+
+  const goToPage = useCallback((p) => {
+    setPage(Math.max(1, p))
+  }, [])
+
+  const create = useCallback(async (payload) => {
+    const res = await api(basePath, { method: 'POST', body: payload })
+    setPage(1)
+    await load({ page: 1 })
+    return res.data
+  }, [basePath, load])
+
+  const update = useCallback(async (id, payload) => {
+    const res = await api(`${basePath}/${id}`, { method: 'PUT', body: payload })
+    await load()
+    return res.data
+  }, [basePath, load])
+
+  const remove = useCallback(async (id) => {
+    const res = await api(`${basePath}/${id}`, { method: 'DELETE' })
+    // Step back a page if this was the last row on it.
+    if (rows.length === 1 && meta.current_page > 1) {
+      setPage(meta.current_page - 1)
+    } else {
+      await load()
+    }
+    return res
+  }, [basePath, load, rows.length, meta.current_page])
+
+  return {
+    rows,
+    meta,
+    loading,
+    error,
+    page,
+    search,
+    filters,
+    setSearch: setSearchValue,
+    setFilter: setFilterValue,
+    goToPage,
+    create,
+    update,
+    remove,
+    reload: load,
+  }
+}

@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CommitteeDecision;
+use App\Models\StudentProgram;
+use App\Models\SuggestedSupervisorTeacher;
+use App\Models\SuggestedTopic;
+use App\Models\SuggestionForm;
+use App\Models\User;
+use App\Services\ActivityLogger;
+use App\Services\OrgScopeService;
+use App\Traits\ApiResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Suggestion forms (FR-105..110, API spec §11): student suggests topics and
+ * supervisors; the committee later approves one of each (FR-115..116).
+ */
+class SuggestionController extends Controller
+{
+    use ApiResponse;
+
+    public function index(Request $request): JsonResponse
+    {
+        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+
+        $query = SuggestionForm::query()
+            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->with(['studentProgram.student', 'studentProgram.department', 'topics', 'suggestedSupervisors']);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+        if ($request->filled('student_program_id')) {
+            $query->where('student_program_id', $request->integer('student_program_id'));
+        }
+
+        return $this->success(
+            $query->orderByDesc('created_at')->paginate((int) $request->input('per_page', 15)),
+            'Suggestion forms retrieved'
+        );
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'student_program_id'       => ['required', 'integer', 'exists:student_programs,student_program_id'],
+            'submission_date'          => ['nullable', 'date'],
+            'status'                   => ['sometimes', 'in:draft,submitted,under_review,approved,rejected'],
+            'topics'                   => ['nullable', 'array', 'min:1'],
+            'topics.*.topic_name'      => ['required', 'string', 'max:500'],
+            'supervisors'              => ['nullable', 'array', 'min:1'],
+            'supervisors.*.supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
+        ]);
+
+        if (! $this->programInScope($request->user(), $data['student_program_id'])) {
+            return $this->error('Student program outside your organizational scope', [], 403);
+        }
+
+        try {
+            $form = SuggestionForm::create([
+                'student_program_id' => $data['student_program_id'],
+                'submission_date'    => $data['submission_date'] ?? null,
+                'status'             => $data['status'] ?? 'draft',
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($e->getCode() === '23000') {
+                return $this->error('A suggestion form already exists for this student program', [], 409);
+            }
+            throw $e;
+        }
+
+        $this->replaceTopics($form, $data['topics'] ?? []);
+        $this->replaceSupervisors($form, $data['supervisors'] ?? []);
+
+        ActivityLogger::log($request->user(), 'suggestion.create', "suggestion_form:{$form->suggestion_form_id}", 'Created suggestion form');
+
+        return $this->success(['id' => $form->suggestion_form_id], 'Suggestion form created', 201);
+    }
+
+    public function show(Request $request, SuggestionForm $suggestionForm): JsonResponse
+    {
+        if (! $this->formInScope($request->user(), $suggestionForm)) {
+            return $this->error('Suggestion form outside your organizational scope', [], 403);
+        }
+
+        return $this->success(
+            $suggestionForm->load(['studentProgram.student', 'studentProgram.department', 'topics', 'suggestedSupervisors.supervisorTeacher', 'committeeDecision']),
+            'Suggestion form retrieved'
+        );
+    }
+
+    public function update(Request $request, SuggestionForm $suggestionForm): JsonResponse
+    {
+        if (! $this->formInScope($request->user(), $suggestionForm)) {
+            return $this->error('Suggestion form outside your organizational scope', [], 403);
+        }
+
+        $data = $request->validate([
+            'submission_date'          => ['sometimes', 'nullable', 'date'],
+            'status'                   => ['sometimes', 'in:draft,submitted,under_review,approved,rejected'],
+            'topics'                   => ['sometimes', 'array'],
+            'topics.*.topic_name'      => ['required', 'string', 'max:500'],
+            'supervisors'              => ['sometimes', 'array'],
+            'supervisors.*.supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
+        ]);
+
+        // Replacing topics/supervisors after a decision would silently drop the
+        // committee's approved references (FKs are ON DELETE SET NULL).
+        $changesProposals = array_key_exists('topics', $data) || array_key_exists('supervisors', $data);
+        if ($changesProposals && CommitteeDecision::where('suggestion_form_id', $suggestionForm->suggestion_form_id)->exists()) {
+            return $this->error('Topics and supervisors cannot be changed after a committee decision', [], 409);
+        }
+
+        $suggestionForm->update([
+            'submission_date' => $data['submission_date'] ?? $suggestionForm->submission_date,
+            'status'          => $data['status'] ?? $suggestionForm->status,
+        ]);
+
+        if (array_key_exists('topics', $data)) {
+            $this->replaceTopics($suggestionForm, $data['topics']);
+        }
+        if (array_key_exists('supervisors', $data)) {
+            $this->replaceSupervisors($suggestionForm, $data['supervisors']);
+        }
+
+        ActivityLogger::log($request->user(), 'suggestion.update', "suggestion_form:{$suggestionForm->suggestion_form_id}", 'Updated suggestion form');
+
+        return $this->success(['id' => $suggestionForm->suggestion_form_id], 'Suggestion form updated');
+    }
+
+    /**
+     * Delete is blocked once the committee has decided on the form (FR-115).
+     */
+    public function destroy(Request $request, SuggestionForm $suggestionForm): JsonResponse
+    {
+        if (! $this->formInScope($request->user(), $suggestionForm)) {
+            return $this->error('Suggestion form outside your organizational scope', [], 403);
+        }
+
+        if (CommitteeDecision::where('suggestion_form_id', $suggestionForm->suggestion_form_id)->exists()) {
+            return $this->error('Suggestion form has a committee decision and cannot be deleted', [], 409);
+        }
+
+        $suggestionForm->delete();
+
+        ActivityLogger::log($request->user(), 'suggestion.delete', "suggestion_form:{$suggestionForm->suggestion_form_id}", 'Deleted suggestion form');
+
+        return $this->success([], 'Suggestion form deleted');
+    }
+
+    /** @param array<int, array{topic_name: string}> $topics */
+    private function replaceTopics(SuggestionForm $form, array $topics): void
+    {
+        $form->topics()->delete();
+        foreach ($topics as $topic) {
+            $form->topics()->create(['topic_name' => $topic['topic_name']]);
+        }
+    }
+
+    /** @param array<int, array{supervisor_teacher_id: int}> $supervisors */
+    private function replaceSupervisors(SuggestionForm $form, array $supervisors): void
+    {
+        $form->suggestedSupervisors()->delete();
+        foreach ($supervisors as $supervisor) {
+            $form->suggestedSupervisors()->create(['supervisor_teacher_id' => $supervisor['supervisor_teacher_id']]);
+        }
+    }
+
+    private function formInScope(User $user, SuggestionForm $form): bool
+    {
+        return $this->programInScope($user, $form->student_program_id);
+    }
+
+    private function programInScope(User $user, int $studentProgramId): bool
+    {
+        $program = StudentProgram::find($studentProgramId);
+
+        return $program !== null
+            && in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+    }
+}

@@ -1,0 +1,69 @@
+# GPMS Backend — Laravel REST API
+
+Backend for the Graduate Program Management System (PHP 8 + Laravel, API-only).
+
+## Requirements
+
+- PHP 8.3+ (composer install already includes `laravel/framework` ^13 and `laravel/sanctum`)
+- MySQL 8+ / MariaDB 10.5+
+
+## Database setup
+
+The database is the source of truth — **no Laravel migrations are used**. Load the validated schema and seed:
+
+```bash
+mysql -u root -p < ../database/schema.sql
+mysql -u root -p < ../database/seed.sql
+```
+
+- `schema.sql` — 46 tables + 2 triggers (all FR/BR constraints)
+- `seed.sql` — 5 roles, 97 permissions, role→permission mappings, users, sample org data
+  (re-runnable, uses `INSERT IGNORE`)
+
+## Configure & run
+
+```bash
+cp .env.example .env     # or use the provided .env
+php artisan key:generate
+# set DB_HOST / DB_PORT / DB_DATABASE / DB_USERNAME / DB_PASSWORD in .env
+php artisan serve        # http://localhost:8000/api
+```
+
+The API base path is `/api` (e.g. `POST /api/auth/login`).
+
+## Default logins (from seed.sql)
+
+| Username  | Password  | Role                | Scope |
+|-----------|-----------|---------------------|-------|
+| `admin`   | `admin123`| University Admin    | university 1 |
+| `teacher01` | `123456` | Supervisor Teacher | department 1 |
+
+## API conventions (API Design Specification)
+
+- Response envelope: `{ "success": bool, "message": string, "data": ... | "errors": [...] }`
+- Auth: bearer tokens via Sanctum (`POST /api/auth/login` → `data.token`)
+- Authorization: `permission:` middleware maps HTTP verbs to `module.view|create|update|delete`;
+  `scope:university|faculty|department` enforces hierarchical organizational access (SEC-013..019)
+- Endpoints: see `routes/api.php` (auth, users, roles, permissions, universities, faculties,
+  departments, degrees, educational-plans, classes, semesters, subjects, students,
+  supervisor-teachers)
+
+## Tests
+
+```bash
+php artisan test
+```
+
+Tests hit a MySQL database (config in `phpunit.xml`). Load `schema.sql` + `seed.sql`
+first (tests expect the seeded `gpms` database and default users). Shell env vars override
+the phpunit defaults, e.g.:
+
+```bash
+DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=gpms DB_USERNAME=root DB_PASSWORD= php artisan test
+```
+
+## Roadmap status (backend)
+
+Phase 1–3 (foundation, auth, RBAC) ✅ · Phase 4 (CRUD modules for organization, academic
+structure and people) ✅ · Phase 5 (workflow APIs: suggestion → proposal → progress → defense
+→ documents → checklist) ⏭ next.

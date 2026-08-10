@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Central academic entity connecting a student to a graduate program
+ * (FR-091..099 / BR-011). All workflow documents reference this record.
+ */
+class StudentProgram extends Model
+{
+    protected $table = 'student_programs';
+
+    protected $primaryKey = 'student_program_id';
+
+    protected $fillable = [
+        'student_id',
+        'department_id',
+        'degree_id',
+        'educational_plan_id',
+        'supervisor_teacher_id',
+        'academic_status',
+        'start_date',
+        'enrollment_date',
+        'graduation_year',
+        'section',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'start_date'      => 'date',
+            'enrollment_date' => 'date',
+        ];
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class, 'student_id');
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class, 'department_id');
+    }
+
+    public function degree(): BelongsTo
+    {
+        return $this->belongsTo(Degree::class, 'degree_id');
+    }
+
+    public function educationalPlan(): BelongsTo
+    {
+        return $this->belongsTo(EducationalPlan::class, 'educational_plan_id');
+    }
+
+    public function supervisorTeacher(): BelongsTo
+    {
+        return $this->belongsTo(SupervisorTeacher::class, 'supervisor_teacher_id');
+    }
+}

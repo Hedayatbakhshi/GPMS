@@ -1,0 +1,271 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DefenseEvaluation;
+use App\Models\Proposal;
+use App\Models\ReceivingDocument;
+use App\Models\ResearchProgressReport;
+use App\Models\Student;
+use App\Models\StudentProgram;
+use App\Models\SuggestionForm;
+use App\Models\SupervisorTeacher;
+use App\Models\ThesisChecklist;
+use App\Services\OrgScopeService;
+use App\Traits\ApiResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Reports and dashboard (FR-210..215, API spec §15). Every report is scoped
+ * to the user's organizational units and gated by the report.view permission.
+ * Related information is pulled through FK relationships (FR-211) and reports
+ * can be filtered by university/faculty/department/degree/supervisor and
+ * academic year (FR-213).
+ */
+class ReportController extends Controller
+{
+    use ApiResponse;
+
+    /**
+     * GET /reports/students — enrolled graduate students with program details.
+     */
+    public function students(Request $request): JsonResponse
+    {
+        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+
+        $query = StudentProgram::query()
+            ->whereIn('department_id', $allowedDepartments)
+            ->with(['student', 'department.faculty.university', 'degree', 'supervisorTeacher']);
+
+        $this->applyProgramFilters($query, $request);
+
+        return $this->success(
+            $query->orderByDesc('created_at')->paginate((int) $request->input('per_page', 20)),
+            'Student report retrieved'
+        );
+    }
+
+    /**
+     * GET /reports/graduates — graduated programs.
+     */
+    public function graduates(Request $request): JsonResponse
+    {
+        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+
+        $query = StudentProgram::query()
+            ->where('academic_status', 'graduated')
+            ->whereIn('department_id', $allowedDepartments)
+            ->with(['student', 'department.faculty.university', 'degree', 'supervisorTeacher']);
+
+        $this->applyProgramFilters($query, $request);
+
+        return $this->success(
+            $query->orderByDesc('graduation_year')->paginate((int) $request->input('per_page', 20)),
+            'Graduates report retrieved'
+        );
+    }
+
+    /**
+     * GET /reports/defense — defense evaluations with computed grades.
+     */
+    public function defense(Request $request): JsonResponse
+    {
+        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+
+        $query = DefenseEvaluation::query()
+            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->with(['studentProgram.student', 'studentProgram.department.faculty.university', 'studentProgram.degree', 'location']);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+        if ($request->filled('final_grade')) {
+            $query->where('final_grade', $request->input('final_grade'));
+        }
+        if ($request->filled('academic_year') && is_numeric($request->input('academic_year'))) {
+            $query->whereYear('defense_date', (int) $request->input('academic_year'));
+        }
+
+        $this->applyDepartmentFilter($query, $request, viaProgram: true);
+        $this->applyDegreeFilter($query, $request, viaProgram: true);
+        $this->applySupervisorFilter($query, $request, viaProgram: true);
+
+        return $this->success(
+            $query->orderByDesc('defense_date')->paginate((int) $request->input('per_page', 20)),
+            'Defense report retrieved'
+        );
+    }
+
+    /**
+     * GET /reports/documents — received thesis documents with library approvals.
+     */
+    public function documents(Request $request): JsonResponse
+    {
+        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+
+        $query = ReceivingDocument::query()
+            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->with(['studentProgram.student', 'studentProgram.department.faculty.university', 'studentProgram.degree', 'teacher', 'approvals']);
+
+        if ($request->filled('approval_status')) {
+            $query->whereHas('approvals', fn ($q) => $q->where('status', $request->input('approval_status')));
+        }
+
+        $this->applyDepartmentFilter($query, $request, viaProgram: true);
+        $this->applyDegreeFilter($query, $request, viaProgram: true);
+        $this->applySupervisorFilter($query, $request, viaProgram: true);
+
+        return $this->success(
+            $query->orderByDesc('received_date')->paginate((int) $request->input('per_page', 20)),
+            'Documents report retrieved'
+        );
+    }
+
+    /**
+     * GET /reports/dashboard — summary statistics scoped to the user's
+     * organization (FR-212). Counts respect the same department scope as the
+     * rest of the system.
+     */
+    public function dashboard(Request $request): JsonResponse
+    {
+        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+        $scope = fn ($q) => $q->whereIn('department_id', $allowedDepartments);
+
+        $programQuery = StudentProgram::query()->where($scope);
+
+        $suggestionQuery = SuggestionForm::query()->whereHas('studentProgram', $scope);
+        $proposalQuery = Proposal::query()->whereHas('studentProgram', $scope);
+        $progressQuery = ResearchProgressReport::query()->whereHas('studentProgram', $scope);
+        $evaluationQuery = DefenseEvaluation::query()->whereHas('studentProgram', $scope);
+        $documentQuery = ReceivingDocument::query()->whereHas('studentProgram', $scope);
+        $checklistQuery = ThesisChecklist::query()->whereHas('studentProgram', $scope);
+
+        $averageScore = (clone $evaluationQuery)->avg('total_score');
+
+        return $this->success([
+            'students' => [
+                'total' => Student::whereHas('studentPrograms', $scope)->count(),
+            ],
+            'programs' => [
+                'total'      => $programQuery->count(),
+                'active'     => (clone $programQuery)->where('academic_status', 'active')->count(),
+                'graduated'  => (clone $programQuery)->where('academic_status', 'graduated')->count(),
+                'suspended'  => (clone $programQuery)->where('academic_status', 'suspended')->count(),
+                'withdrawn'  => (clone $programQuery)->where('academic_status', 'withdrawn')->count(),
+            ],
+            'supervisors' => [
+                'total' => SupervisorTeacher::whereIn('department_id', $allowedDepartments)->count(),
+            ],
+            'suggestions' => [
+                'total'    => $suggestionQuery->count(),
+                'approved' => (clone $suggestionQuery)->where('status', 'approved')->count(),
+            ],
+            'proposals' => [
+                'total' => $proposalQuery->count(),
+            ],
+            'progress_reports' => [
+                'total'     => $progressQuery->count(),
+                'pending'   => (clone $progressQuery)->where('approval_status', 'pending')->count(),
+            ],
+            'defenses' => [
+                'total'     => $evaluationQuery->count(),
+                'pending'   => (clone $evaluationQuery)->where('status', 'pending')->count(),
+                'completed' => (clone $evaluationQuery)->where('status', 'completed')->count(),
+                'average_total_score' => $averageScore === null ? null : round((float) $averageScore, 2),
+            ],
+            'documents' => [
+                'total'    => $documentQuery->count(),
+                'approved' => ReceivingDocument::whereHas('studentProgram', $scope)
+                    ->whereHas('approvals', fn ($q) => $q->where('status', 'approved'))->count(),
+            ],
+            'checklists' => [
+                'total'     => $checklistQuery->count(),
+                'completed' => (clone $checklistQuery)->where('status', 'completed')->count(),
+            ],
+        ], 'Dashboard statistics retrieved');
+    }
+
+    /**
+     * Shared filters across program-based reports (FR-213).
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     */
+    private function applyProgramFilters($query, Request $request): void
+    {
+        if ($request->filled('academic_status')) {
+            $query->where('academic_status', $request->input('academic_status'));
+        }
+        if ($request->filled('graduation_year') && is_numeric($request->input('graduation_year'))) {
+            $query->where('graduation_year', (int) $request->input('graduation_year'));
+        }
+        if ($request->filled('search')) {
+            $query->whereHas('student', fn ($q) => $q->where('name', 'like', "%{$request->input('search')}%")
+                ->orWhere('registration_number', 'like', "%{$request->input('search')}%"));
+        }
+
+        $this->applyDepartmentFilter($query, $request);
+        $this->applyDegreeFilter($query, $request);
+        $this->applySupervisorFilter($query, $request);
+        $this->applyUniversityFacultyFilter($query, $request);
+    }
+
+    /**
+     * Filters target the student_programs columns directly for program-based
+     * reports, or through the studentProgram relation when the report query
+     * runs on a workflow table (defense/documents) that lacks those columns.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     */
+    private function applyDepartmentFilter($query, Request $request, bool $viaProgram = false): void
+    {
+        if (! $request->filled('department_id')) {
+            return;
+        }
+
+        $id = $request->integer('department_id');
+        $query->when($viaProgram, fn ($q) => $q->whereHas('studentProgram', fn ($p) => $p->where('department_id', $id)), fn ($q) => $q->where('department_id', $id));
+    }
+
+    /**
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     */
+    private function applyDegreeFilter($query, Request $request, bool $viaProgram = false): void
+    {
+        if (! $request->filled('degree_id')) {
+            return;
+        }
+
+        $id = $request->integer('degree_id');
+        $query->when($viaProgram, fn ($q) => $q->whereHas('studentProgram', fn ($p) => $p->where('degree_id', $id)), fn ($q) => $q->where('degree_id', $id));
+    }
+
+    /**
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     */
+    private function applySupervisorFilter($query, Request $request, bool $viaProgram = false): void
+    {
+        if (! $request->filled('supervisor_teacher_id')) {
+            return;
+        }
+
+        $id = $request->integer('supervisor_teacher_id');
+        $query->when($viaProgram, fn ($q) => $q->whereHas('studentProgram', fn ($p) => $p->where('supervisor_teacher_id', $id)), fn ($q) => $q->where('supervisor_teacher_id', $id));
+    }
+
+    /**
+     * University and faculty filters are applied through the program's
+     * department chain (FR-213).
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     */
+    private function applyUniversityFacultyFilter($query, Request $request): void
+    {
+        if ($request->filled('university_id')) {
+            $query->whereHas('department.faculty', fn ($q) => $q->where('university_id', $request->integer('university_id')));
+        }
+        if ($request->filled('faculty_id')) {
+            $query->whereHas('department', fn ($q) => $q->where('faculty_id', $request->integer('faculty_id')));
+        }
+    }
+}

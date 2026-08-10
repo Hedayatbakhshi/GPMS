@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ResearchProgressReport;
+use App\Models\StudentProgram;
+use App\Models\User;
+use App\Services\ActivityLogger;
+use App\Services\OrgScopeService;
+use App\Traits\ApiResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Research progress reports (FR-122..128). History is preserved (FR-128) —
+ * reports are never deleted.
+ */
+class ResearchProgressReportController extends Controller
+{
+    use ApiResponse;
+
+    public function index(Request $request): JsonResponse
+    {
+        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+
+        $query = ResearchProgressReport::query()
+            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->with(['studentProgram.student']);
+
+        if ($request->filled('student_program_id')) {
+            $query->where('student_program_id', $request->integer('student_program_id'));
+        }
+        if ($request->filled('approval_status')) {
+            $query->where('approval_status', $request->input('approval_status'));
+        }
+
+        return $this->success(
+            $query->orderByDesc('report_date')->paginate((int) $request->input('per_page', 15)),
+            'Progress reports retrieved'
+        );
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'student_program_id' => ['required', 'integer', 'exists:student_programs,student_program_id'],
+            'report_date'        => ['required', 'date'],
+            'supervisor_opinion' => ['nullable', 'string'],
+            'remarks'            => ['nullable', 'string'],
+        ]);
+
+        if (! $this->programInScope($request->user(), $data['student_program_id'])) {
+            return $this->error('Student program outside your organizational scope', [], 403);
+        }
+
+        $report = ResearchProgressReport::create($data);
+
+        ActivityLogger::log($request->user(), 'progress-report.create', "progress_report:{$report->progress_report_id}", 'Created research progress report');
+
+        return $this->success(['id' => $report->progress_report_id], 'Progress report created', 201);
+    }
+
+    public function show(Request $request, ResearchProgressReport $researchProgressReport): JsonResponse
+    {
+        if (! $this->reportInScope($request->user(), $researchProgressReport)) {
+            return $this->error('Progress report outside your organizational scope', [], 403);
+        }
+
+        return $this->success($researchProgressReport->load('studentProgram.student'), 'Progress report retrieved');
+    }
+
+    public function update(Request $request, ResearchProgressReport $researchProgressReport): JsonResponse
+    {
+        if (! $this->reportInScope($request->user(), $researchProgressReport)) {
+            return $this->error('Progress report outside your organizational scope', [], 403);
+        }
+
+        $data = $request->validate([
+            'report_date'        => ['sometimes', 'date'],
+            'supervisor_opinion' => ['sometimes', 'nullable', 'string'],
+            'approval_status'    => ['sometimes', 'in:pending,approved,rejected'],
+            'remarks'            => ['sometimes', 'nullable', 'string'],
+        ]);
+
+        $researchProgressReport->update($data);
+
+        ActivityLogger::log($request->user(), 'progress-report.update', "progress_report:{$researchProgressReport->progress_report_id}", "Progress report status: {$researchProgressReport->approval_status}");
+
+        return $this->success(['id' => $researchProgressReport->progress_report_id], 'Progress report updated');
+    }
+
+    private function programInScope(User $user, int $studentProgramId): bool
+    {
+        $program = StudentProgram::find($studentProgramId);
+
+        return $program !== null
+            && in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+    }
+
+    private function reportInScope(User $user, ResearchProgressReport $report): bool
+    {
+        return $this->programInScope($user, $report->student_program_id);
+    }
+}
