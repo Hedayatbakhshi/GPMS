@@ -65,6 +65,9 @@ export default function DefenseEvaluations() {
       location_id: row.location_id ?? '',
       defense_date: row.defense_date ? String(row.defense_date).slice(0, 10) : '',
     })
+    // Clear stale data from a previous modal before the fetch resolves.
+    setDetail(null)
+    setScores({})
     setFormError(null)
     setModalOpen(true)
     try {
@@ -112,6 +115,7 @@ export default function DefenseEvaluations() {
 
   async function saveScores() {
     if (!editing) return
+    const reqId = detailReqRef.current
     setScoreBusy(true)
     try {
       const entries = Object.entries(scores)
@@ -124,7 +128,9 @@ export default function DefenseEvaluations() {
       }
       toast.success(t('crud.updated'))
       await crud.reload()
+      if (reqId !== detailReqRef.current) return // modal closed / another eval opened
       const res = await api(`/defense-evaluations/${editing.defense_evaluation_id}`)
+      if (reqId !== detailReqRef.current) return
       setDetail(res.data)
       // Re-sync inputs with the server-capped values so the UI matches the totals.
       const s = {}
@@ -141,13 +147,16 @@ export default function DefenseEvaluations() {
 
   async function completeDefense() {
     if (!editing) return
+    const reqId = detailReqRef.current
     setSaving(true)
     try {
       await api(`/defense-evaluations/${editing.defense_evaluation_id}/complete`, { method: 'POST' })
       toast.success(t('crud.updated'))
       await crud.reload()
       setEditing((prev) => (prev ? { ...prev, status: 'completed' } : prev))
+      if (reqId !== detailReqRef.current) return // modal closed / another eval opened
       const res = await api(`/defense-evaluations/${editing.defense_evaluation_id}`)
+      if (reqId !== detailReqRef.current) return
       setDetail(res.data)
     } catch (err) {
       toast.error(err.message)

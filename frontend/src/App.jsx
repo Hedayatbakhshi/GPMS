@@ -21,25 +21,16 @@ import VerificationForms from './pages/VerificationForms'
 import DefenseEvaluations from './pages/DefenseEvaluations'
 import ThesisChecklists from './pages/ThesisChecklists'
 import ReceivingDocuments from './pages/ReceivingDocuments'
-import ModulePlaceholder from './pages/ModulePlaceholder'
+import Participants from './pages/Participants'
+import Libraries from './pages/Libraries'
+import DocumentApprovals from './pages/DocumentApprovals'
+import Reports from './pages/Reports'
+import Degrees from './pages/Degrees'
+import Classes from './pages/Classes'
+import Semesters from './pages/Semesters'
+import Subjects from './pages/Subjects'
+import Committees from './pages/Committees'
 import NotFound from './pages/NotFound'
-
-const MODULE_ROUTES = [
-  // Academic structure
-  ['/degrees', 'degree.view'],
-  ['/classes', 'class.view'],
-  ['/semesters', 'semester.view'],
-  ['/subjects', 'subject.view'],
-  // Committees
-  ['/committees', 'committee.view'],
-  // Defense & evaluation
-  ['/participants', 'defense.view'],
-  // Documents & library
-  ['/libraries', 'library.view'],
-  ['/document-approvals', 'document.approve'],
-  // Reports
-  ['/reports', 'report.view'],
-]
 
 export default function App() {
   return (
@@ -188,18 +179,78 @@ export default function App() {
                 </PermissionRoute>
               }
             />
-
-            {MODULE_ROUTES.map(([path, perm]) => (
-              <Route
-                key={path}
-                path={path}
-                element={
-                  <PermissionRoute perm={perm}>
-                    <ModulePlaceholder />
-                  </PermissionRoute>
-                }
-              />
-            ))}
+            <Route
+              path="/participants"
+              element={
+                <PermissionRoute perm="defense.view">
+                  <Participants />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/libraries"
+              element={
+                <PermissionRoute perm="library.view">
+                  <Libraries />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/document-approvals"
+              element={
+                <PermissionRoute perm="document.approve">
+                  <DocumentApprovals />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/reports"
+              element={
+                <PermissionRoute perm="report.view">
+                  <Reports />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/degrees"
+              element={
+                <PermissionRoute perm="degree.view">
+                  <Degrees />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/classes"
+              element={
+                <PermissionRoute perm="class.view">
+                  <Classes />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/semesters"
+              element={
+                <PermissionRoute perm="semester.view">
+                  <Semesters />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/subjects"
+              element={
+                <PermissionRoute perm="subject.view">
+                  <Subjects />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/committees"
+              element={
+                <PermissionRoute perm="committee.view">
+                  <Committees />
+                </PermissionRoute>
+              }
+            />
 
             <Route path="*" element={<NotFound />} />
           </Route>

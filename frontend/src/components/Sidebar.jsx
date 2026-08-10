@@ -1,12 +1,88 @@
+import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { GraduationCap, X } from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, GraduationCap, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { NAV_SECTIONS } from './nav'
 
+const WIDTH_KEY = 'gpms_sidebar_width'
+const MIN_W = 80 // icon rail
+const MAX_W = 400
+const DEFAULT_W = 288 // matches w-72
+const LABEL_W = 160 // below this the text labels are hidden
+
+function readWidth() {
+  try {
+    const raw = localStorage.getItem(WIDTH_KEY)
+    if (raw !== null && raw !== '') {
+      const n = Number(raw)
+      if (Number.isFinite(n)) return Math.min(MAX_W, Math.max(MIN_W, Math.round(n)))
+    }
+  } catch {
+    /* storage unavailable */
+  }
+  return DEFAULT_W
+}
+
 export default function Sidebar({ open, onClose }) {
   const { permissions } = useAuth()
-  const { t } = useLanguage()
+  const { t, dir } = useLanguage()
+  const [width, setWidth] = useState(readWidth)
+  const [dragging, setDragging] = useState(false)
+  const dragRef = useRef(null) // { startX, startW, moved }
+
+  // Persist the desktop width preference.
+  useEffect(() => {
+    try {
+      localStorage.setItem(WIDTH_KEY, String(width))
+    } catch {
+      /* storage unavailable — keep state in-memory */
+    }
+  }, [width])
+
+  // Prevent text selection while dragging.
+  useEffect(() => {
+    if (!dragging) return
+    const prev = document.body.style.userSelect
+    document.body.style.userSelect = 'none'
+    return () => {
+      document.body.style.userSelect = prev
+    }
+  }, [dragging])
+
+  const isRail = width <= MIN_W + 1
+  const showLabels = width >= LABEL_W
+
+  const onHandlePointerDown = (e) => {
+    dragRef.current = { startX: e.clientX, startW: width, moved: 0 }
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setDragging(true)
+  }
+
+  const onHandlePointerMove = (e) => {
+    const d = dragRef.current
+    if (!d) return
+    const delta = dir === 'rtl' ? d.startX - e.clientX : e.clientX - d.startX
+    d.moved = Math.max(d.moved, Math.abs(delta))
+    setWidth(Math.min(MAX_W, Math.max(MIN_W, d.startW + delta)))
+  }
+
+  const onHandlePointerEnd = () => {
+    const d = dragRef.current
+    dragRef.current = null
+    setDragging(false)
+    if (!d) return
+    if (d.moved < 6) {
+      // Plain click (no drag) — toggle between the icon rail and the default width.
+      setWidth((w) => (w <= MIN_W + 1 ? DEFAULT_W : MIN_W))
+    } else {
+      // Snap when the release point is near either edge.
+      setWidth((w) => (w <= MIN_W + 24 ? MIN_W : w >= MAX_W - 24 ? MAX_W : w))
+    }
+  }
+
+  // Chevron points toward the collapse direction; mirrored for RTL.
+  const HandleIcon = isRail === (dir === 'rtl') ? ChevronsLeft : ChevronsRight
 
   return (
     <>
@@ -19,17 +95,45 @@ export default function Sidebar({ open, onClose }) {
         />
       )}
 
+      {/* NOTE: base position must stay `fixed` (mobile drawer overlay); on
+          desktop use `lg:relative` — visually identical to static but it also
+          becomes the containing block for the absolute resize handle. The
+          width is a CSS variable so dragging can resize it smoothly. */}
       <aside
-        className={`fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-white shadow-xl transition-transform duration-200 dark:bg-slate-900 lg:static lg:translate-x-0 lg:shadow-none ${
-          open ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
+        className={`fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-white shadow-xl dark:bg-slate-900 lg:relative lg:shadow-none lg:w-[var(--sidebar-w)] ${
+          dragging ? '' : 'transition-all duration-200'
+        } ${
+          open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
         }`}
+        style={{ '--sidebar-w': `${width}px` }}
       >
+        {/* Resize / collapse handle (desktop only) */}
+        <button
+          onPointerDown={onHandlePointerDown}
+          onPointerMove={onHandlePointerMove}
+          onPointerUp={onHandlePointerEnd}
+          onPointerCancel={onHandlePointerEnd}
+          className={`absolute end-0 top-1/2 z-10 hidden h-24 w-4 -translate-y-1/2 touch-none items-center justify-center rounded-s-md border border-slate-200 border-e-0 bg-white text-slate-400 shadow-sm transition-colors hover:text-brand-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-500 dark:hover:text-brand-400 lg:flex ${
+            dragging
+              ? 'cursor-col-resize bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-300'
+              : 'cursor-col-resize'
+          }`}
+          aria-label={isRail ? t('common.expandMenu') : t('common.collapseMenu')}
+          title={t('common.resizeHint')}
+        >
+          <HandleIcon className="h-3.5 w-3.5" />
+        </button>
+
         {/* Brand */}
-        <div className="flex h-16 items-center gap-3 border-b border-slate-200 px-5 dark:border-slate-800">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/30">
+        <div
+          className={`flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5 dark:border-slate-800 ${
+            !showLabels ? 'lg:justify-center lg:px-0' : ''
+          }`}
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/30">
             <GraduationCap className="h-5 w-5" />
           </span>
-          <div className="min-w-0 flex-1">
+          <div className={`min-w-0 flex-1 ${!showLabels ? 'lg:hidden' : ''}`}>
             <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{t('app.short')}</p>
             <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{t('app.tagline')}</p>
           </div>
@@ -50,7 +154,11 @@ export default function Sidebar({ open, onClose }) {
 
             return (
               <div key={section.key}>
-                <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <p
+                  className={`px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 ${
+                    !showLabels ? 'lg:hidden' : ''
+                  }`}
+                >
                   {t(section.key)}
                 </p>
                 <ul className="space-y-0.5">
@@ -59,8 +167,11 @@ export default function Sidebar({ open, onClose }) {
                       <NavLink
                         to={to}
                         onClick={onClose}
+                        title={t(label)}
                         className={({ isActive }) =>
                           `group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                            !showLabels ? 'lg:justify-center lg:px-0' : ''
+                          } ${
                             isActive
                               ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
                               : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
@@ -68,7 +179,7 @@ export default function Sidebar({ open, onClose }) {
                         }
                       >
                         <Icon className="h-4.5 w-4.5 shrink-0" />
-                        <span className="truncate">{t(label)}</span>
+                        <span className={`truncate ${!showLabels ? 'lg:hidden' : ''}`}>{t(label)}</span>
                       </NavLink>
                     </li>
                   ))}
@@ -79,8 +190,8 @@ export default function Sidebar({ open, onClose }) {
         </nav>
 
         {/* Footer credit inside the sidebar */}
-        <div className="border-t border-slate-200 px-5 py-4 dark:border-slate-800">
-          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+        <div className={`border-t border-slate-200 px-5 py-4 dark:border-slate-800 ${!showLabels ? 'lg:px-0 lg:text-center' : ''}`}>
+          <p className={`text-[11px] text-slate-400 dark:text-slate-500 ${!showLabels ? 'lg:hidden' : ''}`}>
             © {new Date().getFullYear()} shuTech · {t('app.short')}
           </p>
         </div>

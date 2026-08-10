@@ -30,7 +30,7 @@ class SubjectController extends Controller
 
         $query = Subject::query()
             ->whereIn('semester_id', $allowedSemesters)
-            ->with('semester');
+            ->with('semester.class');
 
         if ($request->filled('semester_id')) {
             $query->where('semester_id', $request->integer('semester_id'));

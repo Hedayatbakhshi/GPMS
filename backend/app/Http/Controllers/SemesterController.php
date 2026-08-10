@@ -27,7 +27,7 @@ class SemesterController extends Controller
 
         $query = Semester::query()
             ->whereIn('class_id', $allowedClasses)
-            ->with('class');
+            ->with('class.educationalPlan');
 
         if ($request->filled('class_id')) {
             $query->where('class_id', $request->integer('class_id'));

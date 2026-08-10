@@ -48,6 +48,9 @@ const STATUS_META = {
   pending: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400',
   approved: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
   rejected: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400',
+  confirmed: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
+  not_confirmed: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400',
+  completed: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
 }
 
 const STATUS_KEY = {
@@ -57,10 +60,20 @@ const STATUS_KEY = {
   pending: 'fields.statusPending',
   approved: 'fields.statusApproved',
   rejected: 'fields.statusRejected',
+  confirmed: 'fields.statusConfirmed',
+  not_confirmed: 'fields.statusNotConfirmed',
+  completed: 'fields.statusCompleted',
 }
 
-/** Suggestion-form status options (value → translation key). */
-export const WORKFLOW_STATUS_OPTIONS = Object.entries(STATUS_KEY)
+/** Workflow status options (value → translation key) for filter dropdowns. */
+export const WORKFLOW_STATUS_OPTIONS = [
+  ['draft', 'fields.statusDraft'],
+  ['submitted', 'fields.statusSubmitted'],
+  ['under_review', 'fields.statusUnderReview'],
+  ['pending', 'fields.statusPending'],
+  ['approved', 'fields.statusApproved'],
+  ['rejected', 'fields.statusRejected'],
+]
 
 /** Color-coded badge for workflow statuses (suggestion / approval). */
 export function WorkflowStatusBadge({ status }) {

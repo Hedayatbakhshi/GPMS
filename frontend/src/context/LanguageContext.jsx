@@ -8,9 +8,11 @@ const STORAGE_KEY = 'gpms_lang'
 function detectInitial() {
   const saved = localStorage.getItem(STORAGE_KEY)
   if (saved && LANGUAGES.some((l) => l.code === saved)) return saved
-  // Fall back to a browser locale we support (fa/ps) or English.
-  const locale = (navigator.language || 'en').slice(0, 2).toLowerCase()
-  return LANGUAGES.some((l) => l.code === locale) ? locale : 'en'
+  // Native Dari/Pashto browsers keep their language; everyone else gets Dari
+  // — the institution's primary language — rather than English.
+  const locale = (navigator.language || 'fa').slice(0, 2).toLowerCase()
+  if (locale === 'fa' || locale === 'ps') return locale
+  return 'fa'
 }
 
 export function LanguageProvider({ children }) {

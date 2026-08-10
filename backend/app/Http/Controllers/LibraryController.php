@@ -22,7 +22,7 @@ class LibraryController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = Library::query()->with(['faculty.department', 'university']);
+        $query = Library::query()->with(['faculty', 'university'])->withCount('librarians');
 
         if ($request->filled('library_type')) {
             $query->where('library_type', $request->input('library_type'));
