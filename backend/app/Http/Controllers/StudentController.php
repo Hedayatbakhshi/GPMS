@@ -58,7 +58,7 @@ class StudentController extends Controller
     {
         $data = $request->validate([
             'registration_number' => ['required', 'string', 'max:50', 'unique:students,registration_number'],
-            'name'                => ['required', 'string', 'max:150'],
+            'name'                => ['required', 'string', 'min:2', 'max:150'],
             'father_name'         => ['nullable', 'string', 'max:150'],
             'last_name'           => ['nullable', 'string', 'max:150'],
             'contact_information' => ['nullable', 'string', 'max:100'],
@@ -92,7 +92,7 @@ class StudentController extends Controller
 
         $data = $request->validate([
             'registration_number' => ['sometimes', 'string', 'max:50', 'unique:students,registration_number,'.$student->student_id.',student_id'],
-            'name'                => ['sometimes', 'string', 'max:150'],
+            'name'                => ['sometimes', 'string', 'min:2', 'max:150'],
             'father_name'         => ['sometimes', 'nullable', 'string', 'max:150'],
             'last_name'           => ['sometimes', 'nullable', 'string', 'max:150'],
             'contact_information' => ['sometimes', 'nullable', 'string', 'max:100'],

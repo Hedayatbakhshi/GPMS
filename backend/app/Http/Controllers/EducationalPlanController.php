@@ -36,7 +36,7 @@ class EducationalPlanController extends Controller
         $data = $request->validate([
             'department_id' => ['required', 'integer', 'exists:departments,department_id'],
             'degree_id'     => ['required', 'integer', 'exists:degrees,degree_id'],
-            'plan_name'     => ['required', 'string', 'max:255'],
+            'plan_name'     => ['required', 'string', 'min:2', 'max:255'],
             'approval_date' => ['nullable', 'date'],
         ]);
 
@@ -71,7 +71,7 @@ class EducationalPlanController extends Controller
         }
 
         $data = $request->validate([
-            'plan_name'     => ['sometimes', 'string', 'max:255'],
+            'plan_name'     => ['sometimes', 'string', 'min:2', 'max:255'],
             'approval_date' => ['sometimes', 'nullable', 'date'],
         ]);
 

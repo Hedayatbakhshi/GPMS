@@ -43,7 +43,7 @@ class UserController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'username' => ['required', 'string', 'max:100', 'unique:users,username'],
+            'username' => ['required', 'string', 'min:3', 'max:100', 'unique:users,username'],
             'password' => ['required', 'string', 'min:8'],
             'email'    => ['nullable', 'email', 'max:255', 'unique:users,email'],
             'status'   => ['sometimes', 'in:active,inactive'],
@@ -86,7 +86,7 @@ class UserController extends Controller
     public function update(Request $request, User $user): JsonResponse
     {
         $data = $request->validate([
-            'username' => ['sometimes', 'string', 'max:100', 'unique:users,username,'.$user->user_id.',user_id'],
+            'username' => ['sometimes', 'string', 'min:3', 'max:100', 'unique:users,username,'.$user->user_id.',user_id'],
             'email'    => ['sometimes', 'nullable', 'email', 'max:255', 'unique:users,email,'.$user->user_id.',user_id'],
             'status'   => ['sometimes', 'in:active,inactive'],
             'password' => ['sometimes', 'nullable', 'string', 'min:8'],

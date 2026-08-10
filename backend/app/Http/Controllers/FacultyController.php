@@ -44,7 +44,7 @@ class FacultyController extends Controller
     {
         $data = $request->validate([
             'university_id' => ['required', 'integer', 'exists:universities,university_id'],
-            'faculty_name'  => ['required', 'string', 'max:255'],
+            'faculty_name'  => ['required', 'string', 'min:2', 'max:255'],
             'status'        => ['sometimes', 'in:active,inactive'],
         ]);
 
@@ -77,7 +77,7 @@ class FacultyController extends Controller
     public function update(Request $request, Faculty $faculty): JsonResponse
     {
         $data = $request->validate([
-            'faculty_name' => ['sometimes', 'string', 'max:255'],
+            'faculty_name' => ['sometimes', 'string', 'min:2', 'max:255'],
             'status'       => ['sometimes', 'in:active,inactive'],
         ]);
 

@@ -45,7 +45,7 @@ class CommitteeController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'committee_name'          => ['required', 'string', 'max:255'],
+            'committee_name'          => ['required', 'string', 'min:2', 'max:255'],
             'department_id'           => ['required', 'integer', 'exists:departments,department_id'],
             'degree_id'               => ['required', 'integer', 'exists:degrees,degree_id'],
             'academic_year'           => ['nullable', 'string', 'max:20'],
@@ -102,7 +102,7 @@ class CommitteeController extends Controller
         }
 
         $data = $request->validate([
-            'committee_name' => ['sometimes', 'string', 'max:255'],
+            'committee_name' => ['sometimes', 'string', 'min:2', 'max:255'],
             'department_id'  => ['sometimes', 'integer', 'exists:departments,department_id'],
             'degree_id'      => ['sometimes', 'integer', 'exists:degrees,degree_id'],
             'academic_year'  => ['sometimes', 'nullable', 'string', 'max:20'],

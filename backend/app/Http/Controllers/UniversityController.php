@@ -38,7 +38,7 @@ class UniversityController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'university_name' => ['required', 'string', 'max:255', 'unique:universities,university_name'],
+            'university_name' => ['required', 'string', 'min:2', 'max:255', 'unique:universities,university_name'],
             'address'         => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -63,7 +63,7 @@ class UniversityController extends Controller
     public function update(Request $request, University $university): JsonResponse
     {
         $data = $request->validate([
-            'university_name' => ['sometimes', 'string', 'max:255', 'unique:universities,university_name,'.$university->university_id.',university_id'],
+            'university_name' => ['sometimes', 'string', 'min:2', 'max:255', 'unique:universities,university_name,'.$university->university_id.',university_id'],
             'address'         => ['sometimes', 'nullable', 'string', 'max:500'],
             'status'          => ['sometimes', 'in:active,inactive'],
         ]);

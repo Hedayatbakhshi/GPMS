@@ -28,7 +28,7 @@ class DegreeController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'degree_name' => ['required', 'string', 'max:150', 'unique:degrees,degree_name'],
+            'degree_name' => ['required', 'string', 'min:2', 'max:150', 'unique:degrees,degree_name'],
             'description' => ['nullable', 'string'],
         ]);
 
@@ -47,7 +47,7 @@ class DegreeController extends Controller
     public function update(Request $request, Degree $degree): JsonResponse
     {
         $data = $request->validate([
-            'degree_name' => ['sometimes', 'string', 'max:150', 'unique:degrees,degree_name,'.$degree->degree_id.',degree_id'],
+            'degree_name' => ['sometimes', 'string', 'min:2', 'max:150', 'unique:degrees,degree_name,'.$degree->degree_id.',degree_id'],
             'description' => ['sometimes', 'nullable', 'string'],
         ]);
 

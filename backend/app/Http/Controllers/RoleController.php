@@ -36,7 +36,7 @@ class RoleController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'role_name'   => ['required', 'string', 'max:100', 'unique:roles,role_name'],
+            'role_name'   => ['required', 'string', 'min:2', 'max:100', 'unique:roles,role_name'],
             'description' => ['nullable', 'string'],
         ]);
 
@@ -66,7 +66,7 @@ class RoleController extends Controller
     public function update(Request $request, Role $role): JsonResponse
     {
         $data = $request->validate([
-            'role_name'   => ['sometimes', 'string', 'max:100', 'unique:roles,role_name,'.$role->role_id.',role_id'],
+            'role_name'   => ['sometimes', 'string', 'min:2', 'max:100', 'unique:roles,role_name,'.$role->role_id.',role_id'],
             'description' => ['sometimes', 'nullable', 'string'],
         ]);
 

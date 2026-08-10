@@ -50,7 +50,7 @@ class SuggestionController extends Controller
             'submission_date'          => ['nullable', 'date'],
             'status'                   => ['sometimes', 'in:draft,submitted,under_review,approved,rejected'],
             'topics'                   => ['nullable', 'array', 'min:1'],
-            'topics.*.topic_name'      => ['required', 'string', 'max:500'],
+            'topics.*.topic_name'      => ['required', 'string', 'min:3', 'max:500'],
             'supervisors'              => ['nullable', 'array', 'min:1'],
             'supervisors.*.supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
         ]);
@@ -102,7 +102,7 @@ class SuggestionController extends Controller
             'submission_date'          => ['sometimes', 'nullable', 'date'],
             'status'                   => ['sometimes', 'in:draft,submitted,under_review,approved,rejected'],
             'topics'                   => ['sometimes', 'array'],
-            'topics.*.topic_name'      => ['required', 'string', 'max:500'],
+            'topics.*.topic_name'      => ['required', 'string', 'min:3', 'max:500'],
             'supervisors'              => ['sometimes', 'array'],
             'supervisors.*.supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
         ]);

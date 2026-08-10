@@ -52,7 +52,7 @@ class SubjectController extends Controller
         $data = $request->validate([
             'semester_id'      => ['required', 'integer', 'exists:semesters,semester_id'],
             'subject_code'     => ['required', 'string', 'max:30'],
-            'subject_name'     => ['required', 'string', 'max:255'],
+            'subject_name'     => ['required', 'string', 'min:2', 'max:255'],
             'credit_hours'     => ['sometimes', 'numeric', 'min:0', 'max:10'],
             'subject_type'     => ['sometimes', 'in:theory,practical,seminar,mixed'],
             'theory_hours'     => ['sometimes', 'nullable', 'integer', 'min:0'],
@@ -93,7 +93,7 @@ class SubjectController extends Controller
         }
 
         $data = $request->validate([
-            'subject_name'     => ['sometimes', 'string', 'max:255'],
+            'subject_name'     => ['sometimes', 'string', 'min:2', 'max:255'],
             'subject_code'     => ['sometimes', 'string', 'max:30'],
             'credit_hours'     => ['sometimes', 'numeric', 'min:0', 'max:10'],
             'subject_type'     => ['sometimes', 'in:theory,practical,seminar,mixed'],

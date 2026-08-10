@@ -130,7 +130,7 @@ class LibraryController extends Controller
         }
 
         $data = $request->validate([
-            'librarian_name' => ['required', 'string', 'max:150'],
+            'librarian_name' => ['required', 'string', 'min:2', 'max:150'],
             'phone'          => ['nullable', 'string', 'max:50'],
             'signature'      => ['nullable', 'string', 'max:500'],
         ]);
@@ -169,7 +169,7 @@ class LibraryController extends Controller
     private function validated(Request $request, bool $partial = false): array
     {
         $rules = [
-            'library_name' => ['required', 'string', 'max:255'],
+            'library_name' => ['required', 'string', 'min:2', 'max:255'],
             'library_type' => ['required', 'in:faculty,university'],
             'faculty_id'   => ['nullable', 'integer', 'exists:faculties,faculty_id'],
             'university_id' => ['nullable', 'integer', 'exists:universities,university_id'],

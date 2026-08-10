@@ -48,7 +48,7 @@ class ProposalController extends Controller
     {
         $data = $request->validate([
             'student_program_id' => ['required', 'integer', 'exists:student_programs,student_program_id'],
-            'title'              => ['required', 'string', 'max:500'],
+            'title'              => ['required', 'string', 'min:3', 'max:500'],
             'pdf'                => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
             'word'               => ['nullable', 'file', 'mimes:doc,docx', 'max:20480'],
             'submission_date'    => ['nullable', 'date'],
@@ -81,7 +81,7 @@ class ProposalController extends Controller
     {
         $data = $request->validate([
             'student_program_id' => ['required', 'integer', 'exists:student_programs,student_program_id'],
-            'title'              => ['sometimes', 'string', 'max:500'],
+            'title'              => ['sometimes', 'string', 'min:3', 'max:500'],
             'pdf'                => ['nullable', 'file', 'mimes:pdf', 'max:20480', 'required_without:word'],
             'word'               => ['nullable', 'file', 'mimes:doc,docx', 'max:20480', 'required_without:pdf'],
         ]);
@@ -129,7 +129,7 @@ class ProposalController extends Controller
         }
 
         $data = $request->validate([
-            'title'           => ['sometimes', 'string', 'max:500'],
+            'title'           => ['sometimes', 'string', 'min:3', 'max:500'],
             'submission_date' => ['sometimes', 'nullable', 'date'],
         ]);
 

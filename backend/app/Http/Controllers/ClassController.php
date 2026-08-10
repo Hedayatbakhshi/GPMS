@@ -39,7 +39,7 @@ class ClassController extends Controller
     {
         $data = $request->validate([
             'educational_plan_id' => ['required', 'integer', 'exists:educational_plans,educational_plan_id'],
-            'class_name'          => ['required', 'string', 'max:150'],
+            'class_name'          => ['required', 'string', 'min:2', 'max:150'],
         ]);
 
         $plan = EducationalPlan::find($data['educational_plan_id']);
@@ -75,7 +75,7 @@ class ClassController extends Controller
         }
 
         $data = $request->validate([
-            'class_name' => ['sometimes', 'string', 'max:150'],
+            'class_name' => ['sometimes', 'string', 'min:2', 'max:150'],
         ]);
 
         $class->update($data);

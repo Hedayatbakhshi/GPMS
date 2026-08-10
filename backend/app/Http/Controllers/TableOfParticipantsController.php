@@ -82,7 +82,7 @@ class TableOfParticipantsController extends Controller
         }
 
         $data = $request->validate([
-            'name'                => ['required', 'string', 'max:150'],
+            'name'                => ['required', 'string', 'min:2', 'max:150'],
             'last_name'           => ['nullable', 'string', 'max:150'],
             'job'                 => ['nullable', 'string', 'max:150'],
             'workplace'           => ['nullable', 'string', 'max:255'],
@@ -107,7 +107,7 @@ class TableOfParticipantsController extends Controller
         }
 
         $data = $request->validate([
-            'name'                => ['sometimes', 'string', 'max:150'],
+            'name'                => ['sometimes', 'string', 'min:2', 'max:150'],
             'last_name'           => ['sometimes', 'nullable', 'string', 'max:150'],
             'job'                 => ['sometimes', 'nullable', 'string', 'max:150'],
             'workplace'           => ['sometimes', 'nullable', 'string', 'max:255'],
