@@ -14,6 +14,9 @@ import Students from './pages/Students'
 import StudentPrograms from './pages/StudentPrograms'
 import EducationalPlans from './pages/EducationalPlans'
 import SupervisorTeachers from './pages/SupervisorTeachers'
+import SuggestionForms from './pages/SuggestionForms'
+import Proposals from './pages/Proposals'
+import ProgressReports from './pages/ProgressReports'
 import ModulePlaceholder from './pages/ModulePlaceholder'
 import NotFound from './pages/NotFound'
 
@@ -23,11 +26,8 @@ const MODULE_ROUTES = [
   ['/classes', 'class.view'],
   ['/semesters', 'semester.view'],
   ['/subjects', 'subject.view'],
-  // Research workflow
-  ['/suggestion-forms', 'suggestion.view'],
+  // Committees
   ['/committees', 'committee.view'],
-  ['/proposals', 'proposal.view'],
-  ['/progress-reports', 'progress-report.view'],
   // Defense & evaluation
   ['/verification-forms', 'verification.view'],
   ['/defense-evaluations', 'evaluation.view'],
@@ -129,6 +129,30 @@ export default function App() {
               element={
                 <PermissionRoute perm="supervisor-teacher.view">
                   <SupervisorTeachers />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/suggestion-forms"
+              element={
+                <PermissionRoute perm="suggestion.view">
+                  <SuggestionForms />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/proposals"
+              element={
+                <PermissionRoute perm="proposal.view">
+                  <Proposals />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/progress-reports"
+              element={
+                <PermissionRoute perm="progress-report.view">
+                  <ProgressReports />
                 </PermissionRoute>
               }
             />
