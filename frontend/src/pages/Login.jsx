@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { AlertCircle, GraduationCap, Languages, Loader2, Lock, Moon, Sun, UserRound } from 'lucide-react'
+import { AlertCircle, GraduationCap, Languages, Loader2, Lock, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useLanguage } from '../context/LanguageContext'
+import Stars from '../components/Stars'
 
 export default function Login() {
   const { login, isAuthenticated, initializing } = useAuth()
@@ -20,8 +21,8 @@ export default function Login() {
   if (initializing) {
     // Session is being restored — avoid flashing the form to logged-in users.
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-950 via-slate-950 to-slate-950">
-        <Loader2 className="h-8 w-8 animate-spin text-brand-400" />
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-100 via-slate-50 to-slate-100 dark:from-brand-950 dark:via-slate-950 dark:to-slate-950">
+        <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
       </div>
     )
   }
@@ -58,28 +59,41 @@ export default function Login() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-950 via-slate-950 to-slate-950 px-4 py-10">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-100 via-slate-50 to-slate-100 px-4 py-10 dark:from-brand-950 dark:via-slate-950 dark:to-slate-950">
+      {/* Twinkling stars — visible only in dark mode (CSS-controlled) */}
+      <Stars />
+
       {/* Decorative glows */}
       <div className="pointer-events-none absolute -top-32 -start-32 h-96 w-96 rounded-full bg-brand-600/20 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -end-32 h-96 w-96 rounded-full bg-violet-600/10 blur-3xl" />
 
       {/* Top-right controls */}
-      <div className="absolute top-4 end-4 flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1 backdrop-blur">
+      <div className="absolute top-4 end-4 z-10 flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/70 p-1 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-none">
         {languages.map((l) => (
           <button
             key={l.code}
             onClick={() => setLang(l.code)}
             className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-              l.code === lang ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
+              l.code === lang
+                ? 'bg-brand-600/10 text-brand-700 dark:bg-white/15 dark:text-white'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
             aria-label={l.label}
           >
             {l.native}
           </button>
         ))}
-        <span className="mx-1 h-4 w-px bg-white/10" />
-        <button onClick={toggle} className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10" aria-label="Toggle theme">
-          {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        <span className="mx-1 h-4 w-px bg-slate-300 dark:bg-white/10" />
+        <button
+          onClick={(e) => toggle(e.currentTarget)}
+          className="theme-toggle-btn h-9 w-9 rounded-lg p-1.5 text-slate-300 hover:bg-white/10 dark:hover:bg-white/10"
+          aria-label="Toggle theme"
+          aria-pressed={theme === 'dark'}
+        >
+          <span className="disc-container">
+            <span className="sun-disc" />
+            <span className="moon-disc" />
+          </span>
         </button>
       </div>
 
@@ -89,13 +103,13 @@ export default function Login() {
           <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/40">
             <GraduationCap className="h-7 w-7" />
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-white">{t('app.name')}</h1>
-          <p className="mt-1 text-sm text-slate-400">{t('app.tagline')}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('app.name')}</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('app.tagline')}</p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-white/10 bg-white/95 p-7 shadow-2xl backdrop-blur dark:bg-slate-900/95"
+          className="rounded-2xl border border-slate-200/80 bg-white/95 p-7 shadow-2xl backdrop-blur dark:border-white/10 dark:bg-slate-900/95"
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
           <p className="mt-0.5 mb-6 text-sm text-slate-500 dark:text-slate-400">{t('auth.login.subtitle')}</p>
@@ -158,25 +172,25 @@ export default function Login() {
         </form>
 
         {/* Demo accounts */}
-        <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="mt-6 rounded-xl border border-slate-200/80 bg-white/70 p-4 backdrop-blur dark:border-white/10 dark:bg-white/5">
+          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             <Languages className="h-3.5 w-3.5" />
             {t('auth.login.demo')}
           </p>
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => fillDemo('admin', 'admin123')}
-              className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-start transition hover:bg-white/10"
+              className="rounded-lg border border-slate-200/80 bg-white/60 px-3 py-2 text-start transition hover:bg-white dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
             >
-              <p className="text-sm font-semibold text-white">admin</p>
-              <p className="text-xs text-slate-400">University Admin · admin123</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">admin</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">University Admin · admin123</p>
             </button>
             <button
               onClick={() => fillDemo('teacher01', '123456')}
-              className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-start transition hover:bg-white/10"
+              className="rounded-lg border border-slate-200/80 bg-white/60 px-3 py-2 text-start transition hover:bg-white dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
             >
-              <p className="text-sm font-semibold text-white">teacher01</p>
-              <p className="text-xs text-slate-400">Supervisor · 123456</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">teacher01</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Supervisor · 123456</p>
             </button>
           </div>
         </div>

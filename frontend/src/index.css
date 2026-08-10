@@ -101,3 +101,215 @@ body {
 *::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* ============================================================
+   Theme switching: disc-reveal view transition + sun/moon button
+   (logic ported from IMPLEMENT_THIS_LOGIC_SWITCHING.html)
+   ============================================================ */
+
+/* Disc origin/end radii — set from JS at the toggle button's position */
+:root {
+  --vt-disc-start: circle(0px at 50% 50%);
+  --vt-disc-end: circle(150% at 50% 50%);
+}
+
+@keyframes vt-disc-reveal {
+  from {
+    clip-path: var(--vt-disc-start);
+  }
+  to {
+    clip-path: var(--vt-disc-end);
+  }
+}
+
+/* FIX: prevent the white flash by removing the cross-fade */
+::view-transition-image-pair(root) {
+  isolation: isolate;
+}
+
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+
+/* Forward (light → dark): the new theme grows from the button */
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  clip-path: var(--vt-disc-start);
+  animation: vt-disc-reveal 2000ms ease-in-out forwards;
+  z-index: 10;
+}
+
+/* Reverse (dark → light): the old theme shrinks back to the button */
+.view-transition-reverse::view-transition-new(root) {
+  animation: none;
+  clip-path: none;
+  z-index: 1;
+}
+
+.view-transition-reverse::view-transition-old(root) {
+  clip-path: var(--vt-disc-start);
+  animation: vt-disc-reveal 2000ms ease-in-out forwards;
+  z-index: 10;
+}
+
+/* Freeze element transitions while the view transition captures snapshots */
+.view-transitioning *,
+.view-transitioning *::before,
+.view-transitioning *::after {
+  transition: none !important;
+}
+
+/* Reduced-motion support: kill the view transition, the disc spin, and the
+   star twinkle so nothing animates for users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+    clip-path: none !important;
+  }
+
+  .disc-container,
+  .sun-disc,
+  .moon-disc {
+    transition: none !important;
+  }
+
+  .star {
+    animation: none !important;
+  }
+}
+
+/* ---------- Sun/moon disc theme toggle button ---------- */
+.theme-toggle-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+  transform: scale(1.1);
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+/* Rotating disc container */
+.disc-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.6rem;
+  height: 1.6rem;
+  transform: translate(-50%, -50%);
+  transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* Rotate the disc when dark mode is active */
+.dark .disc-container {
+  transform: translate(-50%, -50%) rotate(360deg);
+}
+
+/* Sun disc */
+.sun-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fbbf24 0%, #f59e0b 100%);
+  box-shadow:
+    0 0 12px rgba(251, 191, 36, 0.6),
+    0 0 24px rgba(251, 191, 36, 0.3),
+    0 0 36px rgba(251, 191, 36, 0.15);
+  transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Moon disc */
+.moon-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #e2e8f0 0%, #cbd5e1 100%);
+  box-shadow:
+    0 0 12px rgba(203, 213, 225, 0.6),
+    0 0 24px rgba(203, 213, 225, 0.3),
+    0 0 36px rgba(203, 213, 225, 0.15);
+  transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+/* Moon craters */
+.moon-disc::before {
+  content: '';
+  position: absolute;
+  top: 25%;
+  right: 20%;
+  width: 22%;
+  height: 22%;
+  background: #94a3b8;
+  border-radius: 50%;
+  opacity: 0.6;
+}
+
+.moon-disc::after {
+  content: '';
+  position: absolute;
+  bottom: 25%;
+  left: 25%;
+  width: 15%;
+  height: 15%;
+  background: #94a3b8;
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+/* Dark mode: hide the sun, show the moon */
+.dark .sun-disc {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.dark .moon-disc {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ---------- Twinkling stars for dark mode ---------- */
+.stars-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.dark .stars-container {
+  opacity: 1;
+}
+
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 3s infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+}

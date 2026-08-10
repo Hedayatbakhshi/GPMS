@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Header from './Header'
 import Footer from './Footer'
+import Stars from './Stars'
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -15,6 +16,8 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen">
+      {/* Twinkling stars — visible only in dark mode (CSS-controlled) */}
+      <Stars />
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex min-w-0 flex-1 flex-col">

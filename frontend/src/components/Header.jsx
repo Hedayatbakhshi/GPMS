@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronDown, Languages, LogOut, Menu, Moon, Sun, UserRound } from 'lucide-react'
+import { ChevronDown, Languages, LogOut, Menu, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -93,13 +93,18 @@ export default function Header({ onMenuClick }) {
         )}
       </div>
 
-      {/* Dark mode toggle (FR-216) */}
+      {/* Dark mode toggle (FR-216) — sun/moon disc with disc-reveal view transition */}
       <button
-        onClick={toggle}
-        className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-amber-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-amber-300"
+        onClick={(e) => toggle(e.currentTarget)}
+        className="theme-toggle-btn h-9 w-9 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         aria-label="Toggle theme"
+        aria-pressed={theme === 'dark'}
+        title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
       >
-        {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+        <span className="disc-container">
+          <span className="sun-disc" />
+          <span className="moon-disc" />
+        </span>
       </button>
 
       {/* User menu */}

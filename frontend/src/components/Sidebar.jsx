@@ -29,16 +29,22 @@ export default function Sidebar({ open, onClose }) {
   const { t, dir } = useLanguage()
   const [width, setWidth] = useState(readWidth)
   const [dragging, setDragging] = useState(false)
-  const dragRef = useRef(null) // { startX, startW, moved }
+  const dragRef = useRef(null) // { startX, startW, moved, lastW }
+  const widthRef = useRef(width)
+  const pointerUsedRef = useRef(false) // guards onClick after pointer gestures
 
-  // Persist the desktop width preference.
+  // Mirror the width for handlers that need the latest value without re-rendering.
   useEffect(() => {
+    widthRef.current = width
+  }, [width])
+
+  const persist = (w) => {
     try {
-      localStorage.setItem(WIDTH_KEY, String(width))
+      localStorage.setItem(WIDTH_KEY, String(w))
     } catch {
       /* storage unavailable — keep state in-memory */
     }
-  }, [width])
+  }
 
   // Prevent text selection while dragging.
   useEffect(() => {
@@ -53,9 +59,20 @@ export default function Sidebar({ open, onClose }) {
   const isRail = width <= MIN_W + 1
   const showLabels = width >= LABEL_W
 
+  const toggle = () => {
+    const next = widthRef.current <= MIN_W + 1 ? DEFAULT_W : MIN_W
+    setWidth(next)
+    persist(next)
+  }
+
   const onHandlePointerDown = (e) => {
-    dragRef.current = { startX: e.clientX, startW: width, moved: 0 }
-    e.currentTarget.setPointerCapture(e.pointerId)
+    pointerUsedRef.current = true
+    dragRef.current = { startX: e.clientX, startW: widthRef.current, moved: 0, lastW: widthRef.current }
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* pointer already inactive — the button still receives its own events */
+    }
     setDragging(true)
   }
 
@@ -64,7 +81,9 @@ export default function Sidebar({ open, onClose }) {
     if (!d) return
     const delta = dir === 'rtl' ? d.startX - e.clientX : e.clientX - d.startX
     d.moved = Math.max(d.moved, Math.abs(delta))
-    setWidth(Math.min(MAX_W, Math.max(MIN_W, d.startW + delta)))
+    const next = Math.round(Math.min(MAX_W, Math.max(MIN_W, d.startW + delta)))
+    d.lastW = next
+    setWidth(next)
   }
 
   const onHandlePointerEnd = () => {
@@ -72,13 +91,37 @@ export default function Sidebar({ open, onClose }) {
     dragRef.current = null
     setDragging(false)
     if (!d) return
+    const cur = d.lastW ?? d.startW
+    let next
     if (d.moved < 6) {
       // Plain click (no drag) — toggle between the icon rail and the default width.
-      setWidth((w) => (w <= MIN_W + 1 ? DEFAULT_W : MIN_W))
+      next = cur <= MIN_W + 1 ? DEFAULT_W : MIN_W
     } else {
       // Snap when the release point is near either edge.
-      setWidth((w) => (w <= MIN_W + 24 ? MIN_W : w >= MAX_W - 24 ? MAX_W : w))
+      next = cur <= MIN_W + 24 ? MIN_W : cur >= MAX_W - 24 ? MAX_W : cur
     }
+    setWidth(next)
+    persist(next)
+  }
+
+  // Pointer gesture cancelled (OS gesture takeover, etc.) — keep the current width.
+  // No composed click follows a cancel, so release the guard flag.
+  const onHandlePointerCancel = () => {
+    pointerUsedRef.current = false
+    const d = dragRef.current
+    dragRef.current = null
+    setDragging(false)
+    if (d && d.lastW != null) persist(d.lastW)
+  }
+
+  // Keyboard activation (Enter/Space). Pointer gestures set the guard ref so the
+  // composed click after a drag/click is ignored instead of double-toggling.
+  const onHandleClick = () => {
+    if (pointerUsedRef.current) {
+      pointerUsedRef.current = false
+      return
+    }
+    toggle()
   }
 
   // Chevron points toward the collapse direction; mirrored for RTL.
@@ -95,12 +138,14 @@ export default function Sidebar({ open, onClose }) {
         />
       )}
 
-      {/* NOTE: base position must stay `fixed` (mobile drawer overlay); on
-          desktop use `lg:relative` — visually identical to static but it also
-          becomes the containing block for the absolute resize handle. The
-          width is a CSS variable so dragging can resize it smoothly. */}
+      {/* NOTE: base position must stay `fixed` (mobile drawer overlay). On
+          desktop use `lg:sticky lg:h-screen` — the sidebar keeps its own
+          viewport height so the nav scrolls internally (visible thin
+          scrollbar) instead of stretching with the page. Sticky is still a
+          positioned element, so the absolute resize handle anchors to it.
+          The width is a CSS variable so dragging can resize it smoothly. */}
       <aside
-        className={`fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-white shadow-xl dark:bg-slate-900 lg:relative lg:shadow-none lg:w-[var(--sidebar-w)] ${
+        className={`fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-white shadow-xl dark:bg-slate-900 lg:sticky lg:top-0 lg:h-screen lg:bottom-auto lg:shadow-none lg:w-[var(--sidebar-w)] ${
           dragging ? '' : 'transition-all duration-200'
         } ${
           open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
@@ -112,7 +157,8 @@ export default function Sidebar({ open, onClose }) {
           onPointerDown={onHandlePointerDown}
           onPointerMove={onHandlePointerMove}
           onPointerUp={onHandlePointerEnd}
-          onPointerCancel={onHandlePointerEnd}
+          onPointerCancel={onHandlePointerCancel}
+          onClick={onHandleClick}
           className={`absolute end-0 top-1/2 z-10 hidden h-24 w-4 -translate-y-1/2 touch-none items-center justify-center rounded-s-md border border-slate-200 border-e-0 bg-white text-slate-400 shadow-sm transition-colors hover:text-brand-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-500 dark:hover:text-brand-400 lg:flex ${
             dragging
               ? 'cursor-col-resize bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-300'
@@ -146,8 +192,10 @@ export default function Sidebar({ open, onClose }) {
           </button>
         </div>
 
-        {/* Navigation — filtered by permissions (FR-044) */}
-        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        {/* Navigation — filtered by permissions (FR-044). Scrolls internally
+            (the sidebar is viewport-height); stable gutter keeps the thin
+            scrollbar from shifting content when it appears. */}
+        <nav className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable]">
           {NAV_SECTIONS.map((section) => {
             const items = section.items.filter((item) => permissions.includes(item.perm))
             if (items.length === 0) return null
