@@ -1,5 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+
+// If a view transition hangs (Chromium can choke on pages with heavy
+// filter/backdrop-filter elements — the login page's blur glows + glass
+// pill are a classic trigger), `finished` never settles and `.view-transitioning`
+// would stay on <html> forever, freezing EVERY transition via the
+// `.view-transitioning *` rule. This watchdog force-skips the transition
+// so the cleanup ALWAYS runs. `toggle` accepts an override (tests use a
+// short one); production always uses the 2500ms default.
+export const VIEW_TRANSITION_WATCHDOG_MS = 2500
 
 const ThemeContext = createContext(null)
 
@@ -23,6 +32,7 @@ function applyTheme(theme) {
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(detectInitial)
+  const activeRef = useRef(null) // newest in-flight view transition (watchdog guard)
 
   // Keep the class in sync with the state. NOTE: the initial/system-derived
   // theme is applied but NOT persisted — only an explicit user toggle saves a
@@ -65,7 +75,7 @@ export function ThemeProvider({ children }) {
   // Stable identity: reads the current theme from the DOM and setTheme is
   // stable, so the callback never needs to change (keeps the shortcut effect
   // and the header's toggle prop from re-subscribing every render).
-  const toggle = useCallback((originEl) => {
+  const toggle = useCallback((originEl, watchdogMs = VIEW_TRANSITION_WATCHDOG_MS) => {
     const root = document.documentElement
     const next = root.classList.contains('dark') ? 'light' : 'dark'
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -78,7 +88,10 @@ export function ThemeProvider({ children }) {
     }
 
     const el = originEl || document.body
-    const rect = el.getBoundingClientRect()
+    // The disc grows from the KNOB's resting position — where the pointer
+    // actually is — not from the middle of the switch pill.
+    const knobEl = el.querySelector?.('.theme-switch-knob') ?? el
+    const rect = knobEl.getBoundingClientRect()
     const x = rect.left + rect.width / 2
     const y = rect.top + rect.height / 2
     // Radius large enough to cover the whole viewport.
@@ -107,14 +120,32 @@ export function ThemeProvider({ children }) {
       flushSync(() => setTheme(next))
     })
 
+    // Watchdog (see VIEW_TRANSITION_WATCHDOG_MS): if the browser never
+    // settles the transition, skip it so `.view-transitioning` is always
+    // removed — otherwise the freeze rule leaves the theme knob/icon stuck.
+    // activeRef guards rapid toggles: a stale toggle's watchdog can't kill
+    // a newer in-flight transition.
+    activeRef.current = transition
+    let watchdog = 0
+    const finish = () => {
+      window.clearTimeout(watchdog)
+      root.classList.remove('view-transitioning')
+      root.classList.remove('view-transition-reverse')
+      root.style.removeProperty('--vt-disc-start')
+      root.style.removeProperty('--vt-disc-end')
+    }
     transition.finished
       .catch(() => {})
       .finally(() => {
-        root.classList.remove('view-transitioning')
-        root.classList.remove('view-transition-reverse')
-        root.style.removeProperty('--vt-disc-start')
-        root.style.removeProperty('--vt-disc-end')
+        if (activeRef.current === transition) finish()
       })
+    watchdog = window.setTimeout(() => {
+      if (activeRef.current !== transition) return
+      // skipTransition's promise can reject if the transition settled in the
+      // exact tick the watchdog fired — swallow it (cleanup already ran).
+      transition.skipTransition?.()?.catch(() => {})
+      finish()
+    }, watchdogMs)
   }, [])
 
   // Keyboard shortcut: Shift+T toggles the theme (no browser or OS binds it,

@@ -150,8 +150,11 @@ export default function ThemeSwitch({ title }) {
       title={title}
     >
       <span className="theme-switch-knob">
-        <Sun className="theme-switch-icon theme-switch-sun h-4 w-4" />
-        <Moon className="theme-switch-icon theme-switch-moon h-4 w-4" />
+        {/* Icon box is sized in CSS to fill the knob exactly (100%) — the
+            lucide glyph's internal stroke padding is what provides the
+            breathing room, so no visible unfilled place remains. */}
+        <Sun className="theme-switch-icon theme-switch-sun" />
+        <Moon className="theme-switch-icon theme-switch-moon" />
       </span>
     </button>
   )

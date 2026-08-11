@@ -5,6 +5,7 @@ import Sidebar, { MIN_W, readWidth } from './Sidebar'
 import Header from './Header'
 import Footer from './Footer'
 import Stars from './Stars'
+import AmbientEdgeGlow from './AmbientEdgeGlow'
 import CommandPalette from './CommandPalette'
 
 export default function Layout() {
@@ -39,9 +40,16 @@ export default function Layout() {
   // detached from the screen edges (Dynamic-Island style). Mobile keeps zero
   // padding — the drawer and mobile chrome supply their own margins.
   return (
-    <div className="flex min-h-screen lg:gap-4 lg:p-4">
+    // isolate anchors the -z-10 edge glow behind ALL content even if an
+    // ancestor ever gains its own stacking context (transform/filter/opacity).
+    <div className="isolate flex min-h-screen lg:gap-4 lg:p-4">
       {/* Twinkling stars — visible only in dark mode (CSS-controlled) */}
       <Stars />
+
+      {/* Edge-reactive glow — blooms along the viewport edges as the pointer
+          approaches (dashboard and every routed page; fixed so it tracks the
+          cursor even while the page scrolls). Sits behind all content. */}
+      <AmbientEdgeGlow fixed />
 
       {/* Desktop left column: brand island above the sidebar with a gap so
           the two read as separate cards. Both collapse together to the rail. */}

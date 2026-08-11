@@ -4,6 +4,7 @@ import { AlertCircle, GraduationCap, Languages, Loader2, Lock, UserRound } from 
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import Stars from '../components/Stars'
+import AmbientEdgeGlow from '../components/AmbientEdgeGlow'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import ThemeSwitch from '../components/ThemeSwitch'
 
@@ -63,15 +64,15 @@ export default function Login() {
       {/* Twinkling stars — visible only in dark mode (CSS-controlled) */}
       <Stars />
 
-      {/* Decorative glows */}
-      <div className="pointer-events-none absolute -top-32 -start-32 h-96 w-96 rounded-full bg-brand-600/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -end-32 h-96 w-96 rounded-full bg-violet-600/10 blur-3xl" />
+      {/* Edge glows — bloom as the pointer nears each screen edge (login
+          keeps the approved left/right/bottom set; the dashboard adds top). */}
+      <AmbientEdgeGlow edges={['left', 'right', 'bottom']} />
 
       {/* Language & theme controls — pinned to the physical top-right corner so
           they never move when switching between LTR (English) and RTL (Dari/Pashto).
           The pill keeps dir="ltr" internally so the buttons stay in the same
           order in every language. */}
-      <LanguageSwitcher alwaysExpanded className="absolute right-4 top-4 z-10" pillClassName="lang-switcher-glow">
+      <LanguageSwitcher alwaysExpanded className="absolute right-4 top-4 z-10">
         <span className="mx-1 h-4 w-px bg-slate-300 dark:bg-white/10" />
         <ThemeSwitch />
       </LanguageSwitcher>

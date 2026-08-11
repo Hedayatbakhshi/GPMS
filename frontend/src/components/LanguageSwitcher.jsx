@@ -53,7 +53,9 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
   const current = languages.find((l) => l.code === lang) ?? languages[0]
 
   const buttonClass = (active) =>
-    `relative cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors duration-300 ${
+    // All labels are bold (font-bold) so the pill reads evenly; only the
+    // color marks the active language.
+    `relative cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-bold transition-colors duration-300 ${
       active
         ? 'text-brand-700 dark:text-white'
         : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -84,6 +86,8 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
         dir="ltr"
         className={`${alwaysExpanded ? 'flex' : 'hidden md:flex'} items-center gap-1 rounded-xl border border-slate-200/80 bg-white/70 p-1 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-none ${pillClassName}`}
       >
+        {/* Language icon — a quiet prefix that identifies the pill's purpose */}
+        <Languages className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
         <span
           className="switcher-indicator"
           style={{
@@ -121,7 +125,7 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
                 setOpen(false)
               }}
               className={`flex w-32 items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-slate-700 ${
-                l.code === lang ? 'font-semibold text-brand-600 dark:text-brand-400' : 'text-slate-600 dark:text-slate-300'
+                l.code === lang ? 'font-bold text-brand-600 dark:text-brand-400' : 'text-slate-600 dark:text-slate-300'
               }`}
               aria-label={l.label}
               aria-pressed={l.code === lang}

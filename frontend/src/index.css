@@ -198,6 +198,15 @@ body {
   transition: inset-inline-start 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
+/* And the knob's sun/moon icons: they keep their crossfade so the icon is
+   never caught half-frozen while the theme unfurls (and even if the view
+   transition ever hangs, the icon still settles on the new theme). */
+.view-transitioning .theme-switch-icon {
+  transition:
+    opacity 0.25s ease,
+    transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1) !important;
+}
+
 /* Reduced-motion support: kill the view transition, the disc spin, and the
    star twinkle so nothing animates for users who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
@@ -226,8 +235,8 @@ body {
    working. */
 .theme-toggle-btn {
   position: relative;
-  width: 3.5rem; /* 56px */
-  height: 2.125rem; /* 34px — room for a chunky 30px knob */
+  width: 3rem; /* 48px */
+  height: 1.75rem; /* 28px — room for a 24px knob */
   border-radius: 9999px;
   border: 1px solid rgb(203 213 225); /* slate-300 */
   background: rgb(241 245 249); /* slate-100 */
@@ -263,8 +272,8 @@ body {
   position: absolute;
   top: 2px;
   inset-inline-start: 2px;
-  width: calc(2.125rem - 4px); /* 30px */
-  height: calc(2.125rem - 4px);
+  width: calc(1.75rem - 4px); /* 24px */
+  height: calc(1.75rem - 4px);
   border-radius: 9999px;
   background: rgb(255 255 255);
   box-shadow:
@@ -280,20 +289,27 @@ body {
 }
 
 .dark .theme-switch-knob {
-  inset-inline-start: calc(100% - (2.125rem - 4px) - 2px);
+  inset-inline-start: calc(100% - (1.75rem - 4px) - 2px);
   background: rgb(51 65 85); /* slate-700 */
 }
 
-/* Sun / Moon icons inside the knob — crossfade + spin on switch */
+/* Sun / Moon icons inside the knob — crossfade + spin on switch.
+   The icon BOX fills the knob exactly (width/height 100%, centered via
+   inset:0 + margin:auto); the lucide glyph's internal stroke padding
+   provides the only breathing room, so no visible unfilled place remains. */
 .theme-switch-icon {
   position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
   transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
 }
 
 .theme-switch-sun {
   color: rgb(245 158 11); /* amber-500 */
   opacity: 1;
-  transform: rotate(0deg) scale(1);
+  transform: rotate(0deg) scale(1.12);
 }
 
 .theme-switch-moon {
@@ -309,7 +325,7 @@ body {
 
 .dark .theme-switch-moon {
   opacity: 1;
-  transform: rotate(0deg) scale(1);
+  transform: rotate(0deg) scale(1.12);
 }
 
 /* Live drag preview — the knob's icon swaps to the target theme while the
@@ -323,12 +339,12 @@ body {
 
 .theme-preview-dark .theme-switch-moon {
   opacity: 1;
-  transform: rotate(0deg) scale(1);
+  transform: rotate(0deg) scale(1.12);
 }
 
 .theme-preview-light .theme-switch-sun {
   opacity: 1;
-  transform: rotate(0deg) scale(1);
+  transform: rotate(0deg) scale(1.12);
 }
 
 .theme-preview-light .theme-switch-moon {
@@ -380,45 +396,91 @@ body {
   }
 }
 
-/* ---------- Language-switcher ambient glow (login page) ----------
-   A soft brand-colored breathing sheen INSIDE the switcher pill.
-   The ::before is contained to the pill's own box (inset: 0) so the
-   switcher keeps exactly its original size — nothing extends outside.
-   Purely decorative: pointer-events disabled, never touches layout
-   or the theme-toggle styles. */
-.lang-switcher-glow {
-  cursor: pointer;
-}
-
-.lang-switcher-glow::before {
-  content: '';
+/* ---------- Edge-reactive glows (login page) ----------
+   The background reacts to the pointer: as the cursor approaches a screen
+   edge (outer ~25%), that edge blooms with a brand-tinted glow. JS keeps
+   --px/--py (percent, gradient anchors) and --pxn/--pyn (0..1, opacity
+   math) in sync on the container via pointermove. The bloom center rides
+   the cursor along its edge; opacity fades in/out smoothly (transition).
+   Dimmed in dark mode so the starfield still leads; disabled for reduced
+   motion. */
+.edge-glow-left,
+.edge-glow-right,
+.edge-glow-top,
+.edge-glow-bottom {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    ellipse at 50% 0%,
-    rgba(99, 102, 241, 0.4),
-    rgba(124, 58, 237, 0.14) 55%,
-    transparent 80%
-  );
-  animation: switcher-glow 4.5s ease-in-out infinite;
   pointer-events: none;
-  z-index: -1;
+  filter: blur(34px);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  --edge-strength: 1;
 }
 
-@keyframes switcher-glow {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
+.edge-glow-left {
+  inset-block: -10%;
+  left: -6%;
+  width: 34%;
+  background: radial-gradient(
+    ellipse 50% 75% at 0% var(--py, 50%),
+    rgba(99, 102, 241, 0.5),
+    transparent 70%
+  );
+  opacity: calc(clamp(0, 1 - var(--pxn, 0.5) * 4, 1) * var(--edge-strength));
+}
+
+.edge-glow-right {
+  inset-block: -10%;
+  right: -6%;
+  width: 34%;
+  background: radial-gradient(
+    ellipse 50% 75% at 100% var(--py, 50%),
+    rgba(99, 102, 241, 0.5),
+    transparent 70%
+  );
+  opacity: calc(clamp(0, (var(--pxn, 0.5) - 0.75) * 4, 1) * var(--edge-strength));
+}
+
+.edge-glow-top {
+  left: -10%;
+  right: -10%;
+  top: -8%;
+  height: 34%;
+  background: radial-gradient(
+    ellipse 75% 50% at var(--px, 50%) 0%,
+    rgba(99, 102, 241, 0.45),
+    transparent 70%
+  );
+  opacity: calc(clamp(0, (0.25 - var(--pyn, 0.5)) * 4, 1) * var(--edge-strength));
+}
+
+.edge-glow-bottom {
+  left: -10%;
+  right: -10%;
+  bottom: -8%;
+  height: 34%;
+  background: radial-gradient(
+    ellipse 75% 50% at var(--px, 50%) 100%,
+    rgba(99, 102, 241, 0.45),
+    transparent 70%
+  );
+  opacity: calc(clamp(0, (var(--pyn, 0.5) - 0.75) * 4, 1) * var(--edge-strength));
+}
+
+/* Dark mode: the edge reaction stays but much dimmer — stars lead. */
+.dark .edge-glow-left,
+.dark .edge-glow-right,
+.dark .edge-glow-top,
+.dark .edge-glow-bottom {
+  --edge-strength: 0.3;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lang-switcher-glow::before {
-    animation: none;
+  .edge-glow-left,
+  .edge-glow-right,
+  .edge-glow-top,
+  .edge-glow-bottom {
+    transition: none;
+    opacity: 0 !important;
   }
 }
 
