@@ -146,7 +146,7 @@ export default function Login() {
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-200/80 bg-white/95 p-7 shadow-2xl backdrop-blur dark:border-white/10 dark:bg-slate-900/95"
+          className="rounded-2xl border border-slate-200 bg-white/85 p-7 shadow-xl shadow-slate-900/10 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/85"
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
           <p className="mt-0.5 mb-6 text-sm text-slate-500 dark:text-slate-400">{t('auth.login.subtitle')}</p>
@@ -209,7 +209,7 @@ export default function Login() {
         </form>
 
         {/* Demo accounts */}
-        <div className="mt-6 rounded-xl border border-slate-200/80 bg-white/70 p-4 backdrop-blur dark:border-white/10 dark:bg-white/5">
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white/70 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-slate-800 dark:bg-white/5">
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             <Languages className="h-3.5 w-3.5" />
             {t('auth.login.demo')}
