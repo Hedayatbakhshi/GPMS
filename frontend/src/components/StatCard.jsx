@@ -7,9 +7,20 @@ const ACCENTS = {
   violet: 'bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400',
 }
 
-export default function StatCard({ icon: Icon, label, value, hint, accent = 'brand' }) {
+// Aurora halo behind each icon chip — a soft two-tone blurred gradient that
+// matches the chip's accent. Hidden by default; fades in on card hover.
+const GLOWS = {
+  brand: 'from-indigo-500/25 to-violet-500/15',
+  emerald: 'from-emerald-500/25 to-teal-400/15',
+  amber: 'from-amber-500/25 to-orange-400/15',
+  rose: 'from-rose-500/25 to-pink-400/15',
+  sky: 'from-sky-500/25 to-cyan-400/15',
+  violet: 'from-violet-500/25 to-fuchsia-400/15',
+}
+
+export default function StatCard({ icon: Icon, label, value, hint, accent = 'brand', delay = 0 }) {
   return (
-    <div className="card card-hover group p-5">
+    <div className="card card-hover group p-5 card-entrance" style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
@@ -18,8 +29,16 @@ export default function StatCard({ icon: Icon, label, value, hint, accent = 'bra
           </p>
           {hint && <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{hint}</p>}
         </div>
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${ACCENTS[accent] ?? ACCENTS.brand}`}>
-          <Icon className="h-5.5 w-5.5" />
+        <span className="relative">
+          <span
+            aria-hidden
+            className={`absolute -inset-1 rounded-2xl bg-gradient-to-br blur-md opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${GLOWS[accent] ?? GLOWS.brand}`}
+          />
+          <span
+            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${ACCENTS[accent] ?? ACCENTS.brand}`}
+          >
+            <Icon className="h-5.5 w-5.5" />
+          </span>
         </span>
       </div>
     </div>

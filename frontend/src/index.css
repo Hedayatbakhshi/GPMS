@@ -356,6 +356,128 @@ body {
   }
 }
 
+/* ---------- Sidebar entrance animation (desktop only) ----------
+   The floating island fades + slides in once when the page loads.
+   Scoped to lg+ so it never fights the mobile drawer's off-canvas
+   translate classes; mirrored for RTL; disabled for reduced motion. */
+@media (min-width: 1024px) {
+  .sidebar-entrance {
+    animation: sidebar-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes sidebar-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+html[dir='rtl'] .sidebar-entrance {
+  animation-name: sidebar-in-rtl;
+}
+
+@keyframes sidebar-in-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ---------- Island entrance animations (header/footer, staggered) ----------
+   The header slides down and the footer slides up, each once on page load,
+   delayed slightly after the sidebar so the chrome cascades in. Vertical
+   motion needs no RTL mirroring; disabled for reduced motion. */
+.island-entrance-down {
+  animation: island-in-down 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 0.12s;
+}
+
+.island-entrance-up {
+  animation: island-in-up 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 0.24s;
+}
+
+@keyframes island-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes island-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-entrance,
+  .island-entrance-down,
+  .island-entrance-up,
+  .card-entrance {
+    animation: none !important;
+  }
+}
+
+/* ---------- Dashboard card entrance (cascading) ----------
+   Cards fade + rise in once they mount (after data loads), staggered by an
+   inline animation-delay. `backwards` fill applies the hidden start only
+   during the delay, so card-hover transforms keep working afterwards. */
+.card-entrance {
+  animation: card-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Glass catch-light for island chrome (header/footer) ----------
+   A soft light reflection along the top edge that sells the "glass" look.
+   Purely decorative (pointer-events: none). NOTE: no `position` here — the
+   header is `sticky` and the footer carries `relative`; a position rule on
+   this class would override them. */
+.glass-edge::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 1.5rem;
+  right: 1.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  pointer-events: none;
+}
+
+.dark .glass-edge::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+}
+
+
+
 /* ---------- Sliding active-language indicator (login page) ----------
    A thumb that glides between the language buttons when the active
    language changes. Position/width are set from JS (measured against

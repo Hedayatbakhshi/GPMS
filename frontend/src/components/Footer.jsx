@@ -10,7 +10,7 @@ export default function Footer() {
 
   // Floating rounded island footer (Dynamic-Island style)
   return (
-    <footer className="mx-3 mb-3 rounded-2xl border border-slate-200 bg-white/85 px-6 py-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 lg:mx-0 lg:mb-0">
+    <footer className="island-entrance-up relative glass-edge mx-3 mb-3 rounded-2xl border border-slate-200 bg-white/40 px-6 py-4 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/40 lg:mx-0 lg:mb-0">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-start">
         <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
           <GraduationCap className="h-4 w-4 text-brand-500" />

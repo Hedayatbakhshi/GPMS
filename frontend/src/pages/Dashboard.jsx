@@ -240,11 +240,11 @@ function buildCard(key, d, t) {
 
 // Research lifecycle funnel: suggestion → proposal → progress → defense → documents.
 const PIPELINE_STEPS = [
-  { key: 'suggestion', labelKey: 'dash.pipelineSuggestion', value: (d) => d.suggestions.total, icon: Lightbulb, color: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400' },
-  { key: 'proposal', labelKey: 'dash.pipelineProposal', value: (d) => d.proposals.total, icon: FileText, color: 'bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' },
-  { key: 'progress', labelKey: 'dash.pipelineProgress', value: (d) => d.progress_reports.total, icon: TrendingUp, color: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400' },
-  { key: 'defense', labelKey: 'dash.pipelineDefense', value: (d) => d.defenses.total, icon: Award, color: 'bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400' },
-  { key: 'document', labelKey: 'dash.pipelineDocument', value: (d) => d.documents.total, icon: BookOpen, color: 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400' },
+  { key: 'suggestion', labelKey: 'dash.pipelineSuggestion', value: (d) => d.suggestions.total, icon: Lightbulb, color: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400', glow: 'from-emerald-500/25 to-teal-400/15' },
+  { key: 'proposal', labelKey: 'dash.pipelineProposal', value: (d) => d.proposals.total, icon: FileText, color: 'bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400', glow: 'from-sky-500/25 to-cyan-400/15' },
+  { key: 'progress', labelKey: 'dash.pipelineProgress', value: (d) => d.progress_reports.total, icon: TrendingUp, color: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400', glow: 'from-amber-500/25 to-orange-400/15' },
+  { key: 'defense', labelKey: 'dash.pipelineDefense', value: (d) => d.defenses.total, icon: Award, color: 'bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400', glow: 'from-violet-500/25 to-fuchsia-400/15' },
+  { key: 'document', labelKey: 'dash.pipelineDocument', value: (d) => d.documents.total, icon: BookOpen, color: 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400', glow: 'from-rose-500/25 to-pink-400/15' },
 ]
 
 export default function Dashboard() {
@@ -336,7 +336,10 @@ export default function Dashboard() {
       {!loading && !error && data && (
         <>
           {/* Role context */}
-          <div className="relative overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-r from-brand-50 via-white to-white p-6 dark:border-brand-900 dark:from-brand-950/40 dark:via-slate-900 dark:to-slate-900">
+          <div
+            className="card-entrance relative overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-r from-brand-50 via-white to-white p-6 dark:border-brand-900 dark:from-brand-950/40 dark:via-slate-900 dark:to-slate-900"
+            style={{ animationDelay: '200ms' }}
+          >
             <div className="flex flex-wrap items-center gap-5">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/25">
                 <cfg.icon className="h-7 w-7" />
@@ -353,8 +356,8 @@ export default function Dashboard() {
 
           {/* Stat cards */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {cards.map(({ key, ...card }) => (
-              <StatCard key={key} {...card} />
+            {cards.map(({ key, ...card }, i) => (
+              <StatCard key={key} {...card} delay={260 + i * 60} />
             ))}
           </div>
 
@@ -363,14 +366,15 @@ export default function Dashboard() {
             <div className="card p-6">
               <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">{t('dash.orgStructure')}</h2>
               <div className="mt-4 flex flex-wrap gap-4">
-                {cfg.org.map((key) => {
+                {cfg.org.map((key, i) => {
                   const f = ORG_FETCHES.find((o) => o.key === key)
                   if (!f || org[key] === undefined) return null
                   const Icon = f.icon
                   return (
                     <div
                       key={key}
-                      className="flex min-w-40 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60"
+                      className="card-entrance flex min-w-40 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60"
+                      style={{ animationDelay: `${500 + i * 60}ms` }}
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 shadow-sm dark:bg-slate-700 dark:text-brand-300">
                         <Icon className="h-4.5 w-4.5" />
@@ -395,13 +399,20 @@ export default function Dashboard() {
               <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{t('dash.pipelineHint')}</p>
             </div>
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {pipeline.map((s) => (
+              {pipeline.map((s, i) => (
                 <div
                   key={s.key}
-                  className="flex flex-col items-center gap-2 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-5 text-center dark:border-slate-800 dark:bg-slate-800/40"
+                  className="card-entrance group flex flex-col items-center gap-2 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-5 text-center dark:border-slate-800 dark:bg-slate-800/40"
+                  style={{ animationDelay: `${550 + i * 70}ms` }}
                 >
-                  <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${s.color}`}>
-                    <s.icon className="h-5.5 w-5.5" />
+                  <span className="relative">
+                    <span
+                      aria-hidden
+                      className={`absolute -inset-1 rounded-2xl bg-gradient-to-br blur-md opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${s.glow}`}
+                    />
+                    <span className={`relative flex h-11 w-11 items-center justify-center rounded-xl ${s.color}`}>
+                      <s.icon className="h-5.5 w-5.5" />
+                    </span>
                   </span>
                   <p className="text-2xl font-bold text-slate-900 tabular-nums dark:text-white">{s.value}</p>
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{s.label}</p>
@@ -448,11 +459,12 @@ export default function Dashboard() {
             <div>
               <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">{t('dash.quickLinks')}</h2>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-                {links.map((l) => (
+                {links.map((l, i) => (
                   <Link
                     key={l.to}
                     to={l.to}
-                    className="card card-hover group flex items-center gap-3 p-4"
+                    className="card-entrance card card-hover group flex items-center gap-3 p-4"
+                    style={{ animationDelay: `${750 + i * 50}ms` }}
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-950/60 dark:text-brand-300">
                       <l.icon className="h-5 w-5" />
