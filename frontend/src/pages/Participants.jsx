@@ -166,7 +166,7 @@ export default function Participants() {
         const s = row.student_program?.student
         return (
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <UserCheck className="h-4.5 w-4.5" />
             </span>
             <div>
@@ -287,13 +287,13 @@ export default function Participants() {
 
           {editing && (
             <div className="space-y-4">
-              <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+              <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                 {t('pages.participants.manageHint')}
               </p>
 
               {/* Add participant */}
               {canCreate && (
-                <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
                   <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
                     <UserPlus className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                     {t('fields.addParticipant')}
@@ -340,7 +340,7 @@ export default function Participants() {
               {participants.length === 0 ? (
                 <p className="text-sm text-slate-400 dark:text-slate-500">{t('pages.participants.noParticipants')}</p>
               ) : (
-                <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
+                <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
                   {participants.map((p) => {
                     const isEditing = editingParticipant?.participant_id === p.participant_id
                     return (
@@ -428,7 +428,7 @@ export default function Participants() {
                                   </button>
                                   <button
                                     onClick={() => setRemoving(p)}
-                                    className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                                    className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
                                     aria-label={t('crud.delete')}
                                     title={t('crud.delete')}
                                   >

@@ -187,7 +187,7 @@ export default function Libraries() {
       header: t('fields.libraryName'),
       render: (row) => (
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <Library className="h-4.5 w-4.5" />
           </span>
           <div>
@@ -233,7 +233,7 @@ export default function Libraries() {
           {canDelete && (
             <button
               onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
               aria-label={t('crud.delete')}
               title={t('crud.delete')}
             >
@@ -285,19 +285,19 @@ export default function Libraries() {
       {loading ? (
         <p className="text-sm text-slate-400 dark:text-slate-500">{t('common.loading')}</p>
       ) : error ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
           {error}
           <button onClick={load} className="ms-3 underline">
             {t('common.retry')}
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 py-14 text-center dark:border-slate-700">
+        <div className="rounded-2xl border border-dashed border-slate-200 py-14 text-center dark:border-slate-700">
           <p className="text-sm text-slate-400 dark:text-slate-500">{t('crud.noResults')}</p>
           <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{t('crud.noResultsHint')}</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
           <table className="w-full text-start text-sm">
             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
               <tr>
@@ -431,7 +431,7 @@ export default function Libraries() {
               </div>
 
               {canUpdate && (
-                <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
                   <div className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
                     {t('fields.addLibrarian')}
                   </div>

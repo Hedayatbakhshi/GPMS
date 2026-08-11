@@ -32,7 +32,7 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
 
       <div
         ref={panelRef}
-        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl dark:border-slate-700 dark:bg-slate-900 ${
+        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl dark:border-slate-700 dark:bg-slate-900 ${
           wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'
         } animate-[gpms-modal-in_.2s_ease-out]`}
       >
@@ -40,7 +40,7 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
           <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800"
             aria-label="Close"
           >
             <X className="h-5 w-5" />

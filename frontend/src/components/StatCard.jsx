@@ -32,10 +32,10 @@ export default function StatCard({ icon: Icon, label, value, hint, accent = 'bra
         <span className="relative">
           <span
             aria-hidden
-            className={`absolute -inset-1 rounded-2xl bg-gradient-to-br blur-md opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${GLOWS[accent] ?? GLOWS.brand}`}
+            className={`absolute -inset-1 rounded-3xl bg-gradient-to-br blur-md opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${GLOWS[accent] ?? GLOWS.brand}`}
           />
           <span
-            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${ACCENTS[accent] ?? ACCENTS.brand}`}
+            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${ACCENTS[accent] ?? ACCENTS.brand}`}
           >
             <Icon className="h-5.5 w-5.5" />
           </span>

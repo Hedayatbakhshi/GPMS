@@ -91,7 +91,7 @@ export default function Faculties() {
       header: t('fields.facultyName'),
       render: (row) => (
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400">
             <Landmark className="h-4.5 w-4.5" />
           </span>
           <p className="font-semibold text-slate-900 dark:text-white">{row.faculty_name}</p>
@@ -118,7 +118,7 @@ export default function Faculties() {
           {canDelete && (
             <button
               onClick={() => setDeleting(row)}
-              className="rounded-lg p-2 text-rose-500 transition hover:bg-rose-50 dark:hover:bg-rose-950/40"
+              className="rounded-xl p-2 text-rose-500 transition hover:bg-rose-50 dark:hover:bg-rose-950/40"
               aria-label={t('crud.delete')}
               title={t('crud.delete')}
             >

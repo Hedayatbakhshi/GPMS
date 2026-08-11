@@ -100,7 +100,7 @@ export default function DataTable({
           <div className="relative" ref={colsRef}>
             <button
               onClick={() => setColsOpen((o) => !o)}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
                 colsOpen
                   ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
                   : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
@@ -113,12 +113,12 @@ export default function DataTable({
             </button>
             {colsOpen && (
               <div
-                className="absolute end-0 top-full z-20 mt-1 max-h-72 w-56 overflow-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-800"
+                className="absolute end-0 top-full z-20 mt-1 max-h-72 w-56 overflow-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-800"
               >
                 {columns.map((col) => (
                   <label
                     key={col.key}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700/60"
+                    className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700/60"
                   >
                     <input
                       type="checkbox"

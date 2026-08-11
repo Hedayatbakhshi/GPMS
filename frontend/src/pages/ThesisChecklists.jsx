@@ -139,7 +139,7 @@ export default function ThesisChecklists() {
         const s = row.student_program?.student
         return (
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <ListChecks className="h-4.5 w-4.5" />
             </span>
             <div>
@@ -195,7 +195,7 @@ export default function ThesisChecklists() {
           {canDelete && (
             <button
               onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
               aria-label={t('crud.delete')}
               title={t('crud.delete')}
             >
@@ -318,7 +318,7 @@ export default function ThesisChecklists() {
 
           {editing && (
             <>
-              <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+              <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
                     <ListChecks className="h-4 w-4 text-brand-600 dark:text-brand-400" />
@@ -338,7 +338,7 @@ export default function ThesisChecklists() {
                         {qs.map((q) => (
                           <div
                             key={q.question_id}
-                            className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700"
                           >
                             <p className="text-sm text-slate-700 dark:text-slate-200">{q.question_text}</p>
                             <div className="flex shrink-0 items-center gap-1">
@@ -346,7 +346,7 @@ export default function ThesisChecklists() {
                                 type="button"
                                 onClick={() => setAnswer(q.question_id, 'yes')}
                                 disabled={answerBusy}
-                                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                                className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition ${
                                   answers[q.question_id] === 'yes'
                                     ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
                                     : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -359,7 +359,7 @@ export default function ThesisChecklists() {
                                 type="button"
                                 onClick={() => setAnswer(q.question_id, 'no')}
                                 disabled={answerBusy}
-                                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                                className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition ${
                                   answers[q.question_id] === 'no'
                                     ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400'
                                     : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -394,7 +394,7 @@ export default function ThesisChecklists() {
                     }
                   }}
                   disabled={saving}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950/80"
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950/80"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   {saving ? t('crud.saving') : t('fields.complete')}

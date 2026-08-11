@@ -7,7 +7,7 @@ export default function NotFound() {
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <span className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+      <span className="mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
         <Compass className="h-8 w-8" />
       </span>
       <p className="text-5xl font-black tracking-tight text-slate-300 dark:text-slate-700">404</p>

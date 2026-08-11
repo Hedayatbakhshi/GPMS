@@ -27,7 +27,7 @@ export function SkeletonCard({ className = '' }) {
           <Skeleton className="mt-3 h-8 w-16" />
           <Skeleton className="mt-3 h-3 w-28" />
         </div>
-        <Skeleton className="h-11 w-11 shrink-0 rounded-xl" />
+        <Skeleton className="h-11 w-11 shrink-0 rounded-2xl" />
       </div>
     </div>
   )
@@ -55,9 +55,9 @@ export function SkeletonPage({ className = '' }) {
         </div>
         <Skeleton className="h-5 w-44" />
       </div>
-      <Skeleton className="h-28 w-full rounded-2xl" />
+      <Skeleton className="h-28 w-full rounded-3xl" />
       <SkeletonStatGrid />
-      <Skeleton className="h-44 w-full rounded-2xl" />
+      <Skeleton className="h-44 w-full rounded-3xl" />
     </div>
   )
 }

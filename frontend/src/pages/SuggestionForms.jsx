@@ -126,7 +126,7 @@ export default function SuggestionForms() {
         const sp = row.student_program
         return (
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <Lightbulb className="h-4.5 w-4.5" />
             </span>
             <div>
@@ -203,7 +203,7 @@ export default function SuggestionForms() {
           {canDelete && (
             <button
               onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
               aria-label={t('crud.delete')}
               title={t('crud.delete')}
             >
@@ -354,7 +354,7 @@ export default function SuggestionForms() {
                     <button
                       type="button"
                       onClick={() => setForm((f) => ({ ...f, topics: f.topics.filter((_, j) => j !== i) }))}
-                      className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                      className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
                       aria-label={t('crud.delete')}
                     >
                       <X className="h-4 w-4" />
@@ -403,7 +403,7 @@ export default function SuggestionForms() {
                   <button
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, supervisors: f.supervisors.filter((_, j) => j !== i) }))}
-                    className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                    className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
                     aria-label={t('crud.delete')}
                   >
                     <X className="h-4 w-4" />
@@ -414,7 +414,7 @@ export default function SuggestionForms() {
           </div>
 
           {editing && (
-            <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+            <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
               {t('pages.suggestionForms.blockedAfterDecision')}
             </p>
           )}

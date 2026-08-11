@@ -135,7 +135,7 @@ export default function ApprovalBell({ open, onToggle, onClose, refreshMs = REFR
     <div ref={rootRef} className="relative">
       <button
         onClick={handleToggle}
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+        className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         aria-label={t('header.notifications')}
         title={t('header.notifications')}
       >
@@ -149,7 +149,7 @@ export default function ApprovalBell({ open, onToggle, onClose, refreshMs = REFR
 
       {(open || closing) && (
         <div
-          className={`${closing ? 'notification-panel-out' : 'notification-panel'} absolute end-0 top-full z-30 mt-1 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800`}
+          className={`${closing ? 'notification-panel-out' : 'notification-panel'} absolute end-0 top-full z-30 mt-1 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800`}
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-700">
             <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t('header.notifications')}</p>

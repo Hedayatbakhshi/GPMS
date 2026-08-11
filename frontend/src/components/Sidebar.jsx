@@ -146,7 +146,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
           positioned element, so the absolute resize handle anchors to it.
           The width is a CSS variable so dragging can resize it smoothly. */}
       <aside
-        className={`sidebar-entrance glass-edge fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-white/40 shadow-xl backdrop-blur-xl dark:bg-slate-900/40 lg:sticky lg:top-24 lg:bottom-auto lg:h-[calc(100vh-7rem)] lg:w-[var(--sidebar-w)] lg:rounded-2xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-slate-800 ${
+        className={`sidebar-entrance glass-edge fixed inset-y-0 start-0 z-40 flex w-72 flex-col overflow-hidden bg-white/40 shadow-xl backdrop-blur-xl dark:bg-slate-900/40 lg:sticky lg:top-24 lg:bottom-auto lg:h-[calc(100vh-7rem)] lg:w-[var(--sidebar-w)] lg:rounded-3xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-slate-800 ${
           dragging ? '' : 'transition-all duration-200'
         } ${
           open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
@@ -174,7 +174,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
         {/* Brand — mobile drawer only; on desktop the standalone brand
             island sits above this sidebar in the layout column. */}
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5 dark:border-slate-800 lg:hidden">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/30">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/30">
             <GraduationCap className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -183,7 +183,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
             aria-label="Close menu"
           >
             <X className="h-5 w-5" />
@@ -215,7 +215,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
                         onClick={onClose}
                         title={t(label)}
                         className={({ isActive }) =>
-                          `group aurora-hover relative z-0 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                          `group aurora-hover relative z-0 flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                             !showLabels ? 'lg:justify-center lg:px-0' : ''
                           } ${
                             isActive

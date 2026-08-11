@@ -208,7 +208,7 @@ export default function Committees() {
       header: t('fields.committeeName'),
       render: (row) => (
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <ShieldCheck className="h-4.5 w-4.5" />
           </span>
           <div>
@@ -252,7 +252,7 @@ export default function Committees() {
           {canDelete && (
             <button
               onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
               aria-label={t('crud.delete')}
               title={t('crud.delete')}
             >
@@ -392,7 +392,7 @@ export default function Committees() {
           </Field>
 
           {!editing && (
-            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+            <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
                 <UserPlus className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                 {t('fields.members')}
@@ -438,7 +438,7 @@ export default function Committees() {
                       <button
                         type="button"
                         onClick={() => setMembers((prev) => prev.filter((_, j) => j !== i))}
-                        className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                        className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
                         aria-label={t('crud.delete')}
                       >
                         <X className="h-4 w-4" />
@@ -461,7 +461,7 @@ export default function Committees() {
           {editing && (
             <>
               {/* Members */}
-              <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+              <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
                 <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
                   <UserPlus className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                   {t('fields.members')}
@@ -526,7 +526,7 @@ export default function Committees() {
               </div>
 
               {/* Opinions */}
-              <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+              <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
                 <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
                   <MessageSquare className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                   {t('fields.opinion')}
@@ -534,7 +534,7 @@ export default function Committees() {
                 <ul className="space-y-2">
                   {(detail?.opinions ?? []).length === 0 && <p className="text-xs text-slate-400 dark:text-slate-500">—</p>}
                   {(detail?.opinions ?? []).map((o) => (
-                    <li key={o.committee_opinion_id} className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-sm dark:bg-slate-800/60">
+                    <li key={o.committee_opinion_id} className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm dark:bg-slate-800/60">
                       <p className="font-semibold text-slate-800 dark:text-slate-100">{o.supervisor_teacher?.name ?? teacherName(o.supervisor_teacher_id)}</p>
                       {o.opinion && <p className="mt-0.5 text-slate-600 dark:text-slate-300">{o.opinion}</p>}
                       {o.recommendation && (

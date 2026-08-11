@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { AlertCircle, GraduationCap, Languages, Loader2, Lock, UserRound } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff, GraduationCap, Languages, Loader2, Lock, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import Stars from '../components/Stars'
@@ -18,6 +18,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   if (initializing) {
     // Session is being restored — avoid flashing the form to logged-in users.
@@ -80,7 +81,7 @@ export default function Login() {
       <div className="relative w-full max-w-md">
         {/* Brand */}
         <div className="mb-8 flex flex-col items-center text-center">
-          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/40">
+          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40">
             <GraduationCap className="h-7 w-7" />
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('app.name')}</h1>
@@ -89,13 +90,13 @@ export default function Login() {
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-200 bg-white/85 p-7 shadow-xl shadow-slate-900/10 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/85"
+          className="glass-edge relative rounded-3xl border border-slate-200 bg-white/85 p-7 shadow-xl shadow-slate-900/10 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/85"
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
           <p className="mt-0.5 mb-6 text-sm text-slate-500 dark:text-slate-400">{t('auth.login.subtitle')}</p>
 
           {error && (
-            <div className="mb-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+            <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -111,6 +112,7 @@ export default function Login() {
                 <input
                   id="username"
                   type="text"
+                  autoFocus
                   autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -128,13 +130,21 @@ export default function Login() {
                 <Lock className="pointer-events-none absolute start-3 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
                 <input
                   id="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="input ps-10"
+                  className="input ps-10 pe-11"
                   placeholder="••••••••"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  className="absolute end-3 top-1/2 -translate-y-1/2 rounded-xl p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-slate-800 dark:hover:text-brand-400"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                </button>
               </div>
             </div>
 
@@ -152,7 +162,7 @@ export default function Login() {
         </form>
 
         {/* Demo accounts */}
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white/70 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-slate-800 dark:bg-white/5">
+        <div className="glass-edge relative mt-6 rounded-3xl border border-slate-200 bg-white/70 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-slate-800 dark:bg-white/5">
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             <Languages className="h-3.5 w-3.5" />
             {t('auth.login.demo')}
@@ -160,17 +170,19 @@ export default function Login() {
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => fillDemo('admin', 'admin123')}
-              className="rounded-lg border border-slate-200/80 bg-white/60 px-3 py-2 text-start transition hover:bg-white dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
+              title="admin / admin123"
+              className="group rounded-xl border border-slate-200/80 bg-white/60 px-3 py-2 text-start transition hover:border-brand-300 hover:bg-white hover:shadow-md hover:shadow-brand-600/10 dark:border-white/10 dark:bg-white/5 dark:hover:border-brand-700 dark:hover:bg-white/10"
             >
               <p className="text-sm font-semibold text-slate-900 dark:text-white">admin</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">University Admin · admin123</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">University Admin · ••••••••</p>
             </button>
             <button
               onClick={() => fillDemo('teacher01', '123456')}
-              className="rounded-lg border border-slate-200/80 bg-white/60 px-3 py-2 text-start transition hover:bg-white dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
+              title="teacher01 / 123456"
+              className="group rounded-xl border border-slate-200/80 bg-white/60 px-3 py-2 text-start transition hover:border-brand-300 hover:bg-white hover:shadow-md hover:shadow-brand-600/10 dark:border-white/10 dark:bg-white/5 dark:hover:border-brand-700 dark:hover:bg-white/10"
             >
               <p className="text-sm font-semibold text-slate-900 dark:text-white">teacher01</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Supervisor · 123456</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Supervisor · ••••••</p>
             </button>
           </div>
         </div>

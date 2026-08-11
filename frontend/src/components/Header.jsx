@@ -47,10 +47,10 @@ export default function Header({ onMenuClick, onSearchClick }) {
   // edges with its own gutter on mobile; on desktop it sits inside the
   // Layout's p-4 gutter and stays 16px from the top when pinned.
   return (
-    <header ref={rootRef} className="island-entrance-down glass-edge sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-2xl border border-slate-200 bg-white/40 px-4 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/40 lg:top-4 lg:mx-0">
+    <header ref={rootRef} className="island-entrance-down glass-edge sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-3xl border border-slate-200 bg-white/40 px-4 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/40 lg:top-4 lg:mx-0">
       <button
         onClick={onMenuClick}
-        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
+        className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
         aria-label="Open menu"
       >
         <Menu className="h-5 w-5" />
@@ -66,7 +66,7 @@ export default function Header({ onMenuClick, onSearchClick }) {
           setUserOpen(false)
           onSearchClick()
         }}
-        className="flex h-9 items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 text-slate-500 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+        className="flex h-9 items-center gap-1.5 rounded-xl bg-slate-100 px-2.5 text-slate-500 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         aria-label={t('header.search')}
         title={`${t('header.search')} (/ )`}
       >
@@ -109,7 +109,7 @@ export default function Header({ onMenuClick, onSearchClick }) {
           onClick={() => {
             setUserOpen((o) => !o)
           }}
-          className="flex items-center gap-2 rounded-lg p-1.5 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-slate-100 dark:hover:bg-slate-800"
           aria-label="Account menu"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm shadow-brand-600/30">
@@ -123,7 +123,7 @@ export default function Header({ onMenuClick, onSearchClick }) {
         </button>
 
         {userOpen && (
-          <div className="absolute end-0 top-full z-30 mt-1 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
+          <div className="absolute end-0 top-full z-30 mt-1 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
             <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-700">
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{user?.username}</p>
               <div className="mt-1.5 flex flex-wrap gap-1">

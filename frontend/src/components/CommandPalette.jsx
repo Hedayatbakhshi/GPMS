@@ -208,7 +208,7 @@ export default function CommandPalette({ open, onClose }) {
       aria-label={t('header.search')}
     >
       <div
-        className={`palette-panel glass-edge relative ${closing ? 'palette-panel-out' : ''} w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white/40 shadow-2xl shadow-slate-900/20 backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/40`}
+        className={`palette-panel glass-edge relative ${closing ? 'palette-panel-out' : ''} w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white/40 shadow-2xl shadow-slate-900/20 backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/40`}
       >
         {/* Input row */}
         <div className="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-slate-700">
@@ -261,12 +261,12 @@ export default function CommandPalette({ open, onClose }) {
                         data-active={idx === active}
                         onMouseEnter={() => setActive(idx)}
                         onClick={() => select(flat[idx])}
-                        className={`aurora-hover relative z-0 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start transition ${
+                        className={`aurora-hover relative z-0 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition ${
                           idx === active ? 'bg-brand-50 dark:bg-brand-950/60' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
                         }`}
                       >
                         <span
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                             idx === active
                               ? 'bg-brand-600 text-white'
                               : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'

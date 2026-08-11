@@ -89,7 +89,7 @@ export function WorkflowStatusBadge({ status }) {
 export function FormError({ message }) {
   if (!message) return null
   return (
-    <p className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+    <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
       {message}
     </p>
   )

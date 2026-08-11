@@ -13,7 +13,7 @@ export default function PermissionRoute({ perm, children }) {
   if (!hasPermission(perm)) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center text-center">
-        <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+        <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
           <ShieldAlert className="h-7 w-7" />
         </span>
         <h1 className="text-lg font-bold text-slate-900 dark:text-white">403 — {t('common.accessDenied')}</h1>

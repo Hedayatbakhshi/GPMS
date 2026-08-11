@@ -154,7 +154,7 @@ export default function Users() {
       header: t('fields.username'),
       render: (row) => (
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <UserRound className="h-4.5 w-4.5" />
           </span>
           <div className="min-w-0">
@@ -206,7 +206,7 @@ export default function Users() {
           {canDelete && (
             <button
               onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
               aria-label={t('crud.delete')}
               title={t('crud.delete')}
             >
@@ -315,7 +315,7 @@ export default function Users() {
           </Field>
 
           {editing && canUpdate && (
-            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+            <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
                 <KeyRound className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                 {t('fields.roles')}

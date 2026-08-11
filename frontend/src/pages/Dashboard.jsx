@@ -351,11 +351,11 @@ export default function Dashboard() {
         <>
           {/* Role context */}
           <div
-            className="card-entrance relative overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-r from-brand-50 via-white to-white p-6 dark:border-brand-900 dark:from-brand-950/40 dark:via-slate-900 dark:to-slate-900"
+            className="card-entrance relative overflow-hidden rounded-3xl border border-brand-100 bg-gradient-to-r from-brand-50 via-white to-white p-6 dark:border-brand-900 dark:from-brand-950/40 dark:via-slate-900 dark:to-slate-900"
             style={{ animationDelay: '200ms' }}
           >
             <div className="flex flex-wrap items-center gap-5">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/25">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/25">
                 <cfg.icon className="h-7 w-7" />
               </span>
               <div className="min-w-0 flex-1">
@@ -387,10 +387,10 @@ export default function Dashboard() {
                   return (
                     <div
                       key={key}
-                      className="card-entrance flex min-w-40 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60"
+                      className="card-entrance flex min-w-40 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60"
                       style={{ animationDelay: `${500 + i * 60}ms` }}
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 shadow-sm dark:bg-slate-700 dark:text-brand-300">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm dark:bg-slate-700 dark:text-brand-300">
                         <Icon className="h-4.5 w-4.5" />
                       </span>
                       <div>
@@ -455,7 +455,7 @@ export default function Dashboard() {
                     className="card-entrance card card-hover group flex items-center gap-3 p-4"
                     style={{ animationDelay: `${750 + i * 50}ms` }}
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-950/60 dark:text-brand-300">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-950/60 dark:text-brand-300">
                       <l.icon className="h-5 w-5" />
                     </span>
                     <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{t(l.label)}</span>
