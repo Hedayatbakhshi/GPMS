@@ -43,8 +43,11 @@ export default function Header({ onMenuClick }) {
     navigate('/login', { replace: true })
   }
 
+  // Floating rounded island (Dynamic-Island style): detached from the screen
+  // edges with its own gutter on mobile; on desktop it sits inside the
+  // Layout's p-4 gutter and stays 16px from the top when pinned.
   return (
-    <header ref={rootRef} className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/80 px-4 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80">
+    <header ref={rootRef} className="sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-2xl border border-slate-200 bg-white/85 px-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 lg:top-4 lg:mx-0">
       <button
         onClick={onMenuClick}
         className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"

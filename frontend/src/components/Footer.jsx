@@ -8,8 +8,9 @@ import { useLanguage } from '../context/LanguageContext'
 export default function Footer() {
   const { t } = useLanguage()
 
+  // Floating rounded island footer (Dynamic-Island style)
   return (
-    <footer className="border-t border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+    <footer className="mx-3 mb-3 rounded-2xl border border-slate-200 bg-white/85 px-6 py-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 lg:mx-0 lg:mb-0">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-start">
         <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
           <GraduationCap className="h-4 w-4 text-brand-500" />

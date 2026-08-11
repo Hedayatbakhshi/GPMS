@@ -14,8 +14,11 @@ export default function Layout() {
     setSidebarOpen(false)
   }, [location.pathname])
 
+  // Desktop gutter: the sidebar/header/footer float as rounded islands,
+  // detached from the screen edges (Dynamic-Island style). Mobile keeps zero
+  // padding — the drawer and mobile chrome supply their own margins.
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen lg:gap-4 lg:p-4">
       {/* Twinkling stars — visible only in dark mode (CSS-controlled) */}
       <Stars />
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />

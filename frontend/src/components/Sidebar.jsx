@@ -145,7 +145,7 @@ export default function Sidebar({ open, onClose }) {
           positioned element, so the absolute resize handle anchors to it.
           The width is a CSS variable so dragging can resize it smoothly. */}
       <aside
-        className={`fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-white shadow-xl dark:bg-slate-900 lg:sticky lg:top-0 lg:h-screen lg:bottom-auto lg:shadow-none lg:w-[var(--sidebar-w)] ${
+        className={`fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-white shadow-xl dark:bg-slate-900 lg:sticky lg:top-4 lg:bottom-auto lg:h-[calc(100vh-2rem)] lg:w-[var(--sidebar-w)] lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white/90 lg:shadow-xl lg:shadow-slate-900/5 lg:backdrop-blur-md dark:lg:border-slate-800 dark:lg:bg-slate-900/90 ${
           dragging ? '' : 'transition-all duration-200'
         } ${
           open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
