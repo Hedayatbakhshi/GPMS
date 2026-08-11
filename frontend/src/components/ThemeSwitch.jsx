@@ -20,7 +20,13 @@ export default function ThemeSwitch({ title }) {
   const [dragDark, setDragDark] = useState(null) // icon preview while dragging
   const dragDarkRef = useRef(null)
 
-  const isRTL = () => getComputedStyle(document.documentElement).direction === 'rtl'
+  // The knob's inset-inline-start resolves against the switch's nearest
+  // [dir] ancestor — the login pill is always dir="ltr" even on an RTL page,
+  // so the drag math must match that context, not the document root.
+  const isRTL = () => {
+    const dirEl = btnRef.current?.closest('[dir]') ?? document.documentElement
+    return dirEl.getAttribute('dir') === 'rtl'
+  }
 
   function startDrag(e) {
     if (e.button !== 0) return

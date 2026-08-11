@@ -30,6 +30,7 @@ describe('ThemeSwitch', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     document.documentElement.classList.remove('dark')
+    document.documentElement.removeAttribute('dir')
     localStorage.clear()
   })
 
@@ -101,7 +102,7 @@ describe('ThemeSwitch', () => {
   })
 
   it('mirrors the drag in RTL: dragging toward the inline-end flips the theme', () => {
-    vi.spyOn(window, 'getComputedStyle').mockReturnValue({ direction: 'rtl' })
+    document.documentElement.setAttribute('dir', 'rtl')
     // In RTL the knob rests at inline-start 2px = 2px from the physical
     // RIGHT edge, so its rect sits on the right side of the 56px track.
     const KNOB_RTL = { left: 24, right: 54, width: 30, top: 2, bottom: 32, height: 30, x: 24, y: 2 }
@@ -116,6 +117,28 @@ describe('ThemeSwitch', () => {
     fireEvent.pointerDown(sw, { pointerId: 3, clientX: 70, button: 0 })
     fireEvent.pointerMove(sw, { pointerId: 3, clientX: 10 })
     fireEvent.pointerUp(sw, { pointerId: 3 })
+
+    expect(isDark()).toBe(true)
+  })
+
+  it('treats a switch inside a dir="ltr" container as LTR even on an RTL page (login pill)', () => {
+    document.documentElement.setAttribute('dir', 'rtl')
+    render(
+      <ThemeProvider>
+        {/* The login language pill is always dir="ltr" to keep buttons in a
+            fixed order — the switch inside it must behave as an LTR control. */}
+        <div dir="ltr">
+          <ThemeSwitch />
+        </div>
+      </ThemeProvider>,
+    )
+    const sw = screen.getByRole('switch')
+    expect(isDark()).toBe(false)
+
+    // LTR behavior inside the pill: dragging RIGHT flips to dark.
+    fireEvent.pointerDown(sw, { pointerId: 9, clientX: 10, button: 0 })
+    fireEvent.pointerMove(sw, { pointerId: 9, clientX: 70 })
+    fireEvent.pointerUp(sw, { pointerId: 9 })
 
     expect(isDark()).toBe(true)
   })
