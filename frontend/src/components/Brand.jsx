@@ -12,7 +12,7 @@ export default function Brand({ collapsed = false }) {
 
   return (
     <div
-      className={`island-entrance-down glass-edge flex h-16 w-full shrink-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white/40 px-5 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/40 ${
+      className={`island-entrance-down glass-edge aurora-hover relative z-0 flex h-16 w-full shrink-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white/40 px-5 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/40 ${
         collapsed ? 'justify-center px-0' : ''
       }`}
     >

@@ -702,6 +702,60 @@ html[dir='rtl'] .sidebar-entrance {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
 }
 
+/* ---------- Hover aurora (header + brand island) ----------
+   A brand-tinted gradient that sweeps across glass chrome while the
+   pointer hovers it. It lives in a ::before overlay with z-index:-1 so it
+   paints above the glass but below every control. The host must create a
+   stacking context (the sticky header has z-20; the brand island carries
+   `relative z-0`) so the negative-z overlay stays contained. Purely
+   decorative. */
+header.glass-edge::before,
+.aurora-hover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 15%,
+    rgba(99, 102, 241, 0.3) 38%,
+    rgba(139, 92, 246, 0.24) 50%,
+    rgba(56, 189, 248, 0.18) 62%,
+    transparent 85%
+  );
+  /* Tile is exactly 2× the host, so sweeping 0% → 200% covers precisely
+     one full tile period — the loop wraps seamlessly (no visible blink).
+     The sweep ALWAYS runs; only opacity is toggled by hover, so leaving
+     fades the aura out smoothly (no position snap). */
+  background-size: 200% 100%;
+  animation: header-aurora 3.5s linear infinite;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+header.glass-edge:hover::before,
+.aurora-hover:hover::before {
+  opacity: 1;
+}
+
+@keyframes header-aurora {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header.glass-edge::before,
+  .aurora-hover::before {
+    animation: none;
+  }
+}
+
 
 
 /* ---------- Sliding active-language indicator (login page) ----------

@@ -215,7 +215,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
                         onClick={onClose}
                         title={t(label)}
                         className={({ isActive }) =>
-                          `group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                          `group aurora-hover relative z-0 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                             !showLabels ? 'lg:justify-center lg:px-0' : ''
                           } ${
                             isActive
