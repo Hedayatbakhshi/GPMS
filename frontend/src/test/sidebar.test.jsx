@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest'
+import { useState } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import Sidebar from '../components/Sidebar'
+import Sidebar, { DEFAULT_W } from '../components/Sidebar'
 import { AuthProvider } from '../context/AuthContext'
 import { LanguageProvider } from '../context/LanguageContext'
 import { mockApi, seedSession } from './utils'
+
+// The sidebar width is owned by Layout in production; mirror that here.
+function SidebarHarness() {
+  const [width, setWidth] = useState(DEFAULT_W)
+  return <Sidebar open={false} onClose={() => {}} width={width} onWidthChange={setWidth} />
+}
 
 function renderSidebar(permissions) {
   localStorage.setItem('gpms_lang', 'en')
@@ -20,7 +27,7 @@ function renderSidebar(permissions) {
     <MemoryRouter>
       <LanguageProvider>
         <AuthProvider>
-          <Sidebar open={false} onClose={() => {}} />
+          <SidebarHarness />
         </AuthProvider>
       </LanguageProvider>
     </MemoryRouter>,

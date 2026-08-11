@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AlertCircle, GraduationCap, Languages, Loader2, Lock, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { useTheme } from '../context/ThemeContext'
 import { useLanguage } from '../context/LanguageContext'
 import Stars from '../components/Stars'
+import LanguageSwitcher from '../components/LanguageSwitcher'
+import ThemeSwitch from '../components/ThemeSwitch'
 
 export default function Login() {
   const { login, isAuthenticated, initializing } = useAuth()
-  const { theme, toggle } = useTheme()
-  const { t, lang, setLang, languages } = useLanguage()
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -17,26 +17,6 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
-
-  // Sliding active-language indicator: measure the active button's position
-  // inside the pill whenever the language (or viewport) changes, and let CSS
-  // transition the thumb between positions. Pure positioning — no layout shift.
-  const pillRef = useRef(null)
-  const [indicator, setIndicator] = useState(null)
-
-  useEffect(() => {
-    const pill = pillRef.current
-    const btn = pill?.querySelector(`[data-lang="${lang}"]`)
-    if (!pill || !btn) return
-    const measure = () => {
-      const pr = pill.getBoundingClientRect()
-      const br = btn.getBoundingClientRect()
-      setIndicator({ left: br.left - pr.left, width: br.width })
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [lang])
 
   if (initializing) {
     // Session is being restored — avoid flashing the form to logged-in users.
@@ -89,50 +69,12 @@ export default function Login() {
 
       {/* Language & theme controls — pinned to the physical top-right corner so
           they never move when switching between LTR (English) and RTL (Dari/Pashto).
-          dir="ltr" keeps the buttons in the same order in every language. */}
-      <div
-        ref={pillRef}
-        dir="ltr"
-        className="lang-switcher-glow absolute right-4 top-4 z-10 flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/70 p-1 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-none"
-      >
-        {/* Sliding thumb behind the active language button */}
-        <span
-          className="switcher-indicator"
-          style={{
-            left: indicator?.left ?? 0,
-            width: indicator?.width ?? 0,
-            opacity: indicator ? 1 : 0,
-          }}
-        />
-        {languages.map((l) => (
-          <button
-            key={l.code}
-            data-lang={l.code}
-            onClick={() => setLang(l.code)}
-            className={`relative cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors duration-300 ${
-              l.code === lang
-                ? 'text-brand-700 dark:text-white'
-                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-            }`}
-            aria-label={l.label}
-            aria-pressed={l.code === lang}
-          >
-            {l.native}
-          </button>
-        ))}
+          The pill keeps dir="ltr" internally so the buttons stay in the same
+          order in every language. */}
+      <LanguageSwitcher alwaysExpanded className="absolute right-4 top-4 z-10" pillClassName="lang-switcher-glow">
         <span className="mx-1 h-4 w-px bg-slate-300 dark:bg-white/10" />
-        <button
-          onClick={(e) => toggle(e.currentTarget)}
-          className="theme-toggle-btn h-9 w-9 cursor-pointer rounded-lg p-1.5 text-slate-300 hover:bg-white/10 dark:hover:bg-white/10"
-          aria-label="Toggle theme"
-          aria-pressed={theme === 'dark'}
-        >
-          <span className="disc-container">
-            <span className="sun-disc" />
-            <span className="moon-disc" />
-          </span>
-        </button>
-      </div>
+        <ThemeSwitch />
+      </LanguageSwitcher>
 
       <div className="relative w-full max-w-md">
         {/* Brand */}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { Inbox, Pencil, Plus, Search } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
@@ -18,6 +19,9 @@ export default function DocumentApprovals() {
   const toast = useToast()
 
   const crud = useCrud('/document-approvals')
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+  const statusParam = searchParams.get('status')
   const [documents, setDocuments] = useState([])
   const [libraries, setLibraries] = useState([])
   const [librarians, setLibrarians] = useState([])
@@ -34,6 +38,13 @@ export default function DocumentApprovals() {
     // The libraries index returns a plain array.
     api('/libraries').then((res) => setLibraries(res.data ?? [])).catch(() => {})
   }, [])
+
+  // Apply ?status= from the URL (e.g. when arriving from the approval bell).
+  // Keyed on location.key so re-clicking a bell link re-applies the filter.
+  useEffect(() => {
+    if (statusParam && crud.filters.status !== statusParam) crud.setFilter('status', statusParam)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key])
 
   async function onLibraryChange(libraryId) {
     setForm((f) => ({ ...f, library_id: libraryId, librarian_id: '' }))

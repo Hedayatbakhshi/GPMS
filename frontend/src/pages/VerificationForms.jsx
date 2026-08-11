@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { BadgeCheck, Pencil, Plus, Search, UserCheck, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
@@ -17,6 +18,9 @@ export default function VerificationForms() {
   const toast = useToast()
 
   const crud = useCrud('/verification-forms')
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+  const statusParam = searchParams.get('status')
   const [programs, setPrograms] = useState([])
   const [teachers, setTeachers] = useState([])
   const [form, setForm] = useState(EMPTY)
@@ -33,6 +37,13 @@ export default function VerificationForms() {
     api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
     api('/supervisor-teachers?per_page=500').then((res) => setTeachers(res.data.data ?? [])).catch(() => {})
   }, [])
+
+  // Apply ?status= from the URL (e.g. when arriving from the approval bell).
+  // Keyed on location.key so re-clicking a bell link re-applies the filter.
+  useEffect(() => {
+    if (statusParam && crud.filters.status !== statusParam) crud.setFilter('status', statusParam)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key])
 
   function openCreate() {
     setEditing(null)

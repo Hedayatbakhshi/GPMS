@@ -6,12 +6,14 @@ import { useLanguage } from '../context/LanguageContext'
 import { NAV_SECTIONS } from './nav'
 
 const WIDTH_KEY = 'gpms_sidebar_width'
-const MIN_W = 80 // icon rail
-const MAX_W = 400
-const DEFAULT_W = 288 // matches w-72
+export const MIN_W = 80 // icon rail
+export const MAX_W = 400
+export const DEFAULT_W = 288 // matches w-72
 const LABEL_W = 160 // below this the text labels are hidden
 
-function readWidth() {
+// The sidebar's width is owned by Layout (so the brand island above it can
+// react to the collapsed rail state); it is persisted here.
+export function readWidth() {
   try {
     const raw = localStorage.getItem(WIDTH_KEY)
     if (raw !== null && raw !== '') {
@@ -24,10 +26,9 @@ function readWidth() {
   return DEFAULT_W
 }
 
-export default function Sidebar({ open, onClose }) {
+export default function Sidebar({ open, onClose, width, onWidthChange }) {
   const { permissions } = useAuth()
   const { t, dir } = useLanguage()
-  const [width, setWidth] = useState(readWidth)
   const [dragging, setDragging] = useState(false)
   const dragRef = useRef(null) // { startX, startW, moved, lastW }
   const widthRef = useRef(width)
@@ -61,7 +62,7 @@ export default function Sidebar({ open, onClose }) {
 
   const toggle = () => {
     const next = widthRef.current <= MIN_W + 1 ? DEFAULT_W : MIN_W
-    setWidth(next)
+    onWidthChange(next)
     persist(next)
   }
 
@@ -83,7 +84,7 @@ export default function Sidebar({ open, onClose }) {
     d.moved = Math.max(d.moved, Math.abs(delta))
     const next = Math.round(Math.min(MAX_W, Math.max(MIN_W, d.startW + delta)))
     d.lastW = next
-    setWidth(next)
+    onWidthChange(next)
   }
 
   const onHandlePointerEnd = () => {
@@ -100,7 +101,7 @@ export default function Sidebar({ open, onClose }) {
       // Snap when the release point is near either edge.
       next = cur <= MIN_W + 24 ? MIN_W : cur >= MAX_W - 24 ? MAX_W : cur
     }
-    setWidth(next)
+    onWidthChange(next)
     persist(next)
   }
 
@@ -145,7 +146,7 @@ export default function Sidebar({ open, onClose }) {
           positioned element, so the absolute resize handle anchors to it.
           The width is a CSS variable so dragging can resize it smoothly. */}
       <aside
-        className={`sidebar-entrance glass-edge fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-white/40 shadow-xl backdrop-blur-xl dark:bg-slate-900/40 lg:sticky lg:top-4 lg:bottom-auto lg:h-[calc(100vh-2rem)] lg:w-[var(--sidebar-w)] lg:rounded-2xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-slate-800 ${
+        className={`sidebar-entrance glass-edge fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-white/40 shadow-xl backdrop-blur-xl dark:bg-slate-900/40 lg:sticky lg:top-24 lg:bottom-auto lg:h-[calc(100vh-7rem)] lg:w-[var(--sidebar-w)] lg:rounded-2xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-slate-800 ${
           dragging ? '' : 'transition-all duration-200'
         } ${
           open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
@@ -170,22 +171,19 @@ export default function Sidebar({ open, onClose }) {
           <HandleIcon className="h-3.5 w-3.5" />
         </button>
 
-        {/* Brand */}
-        <div
-          className={`flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5 dark:border-slate-800 ${
-            !showLabels ? 'lg:justify-center lg:px-0' : ''
-          }`}
-        >
+        {/* Brand — mobile drawer only; on desktop the standalone brand
+            island sits above this sidebar in the layout column. */}
+        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5 dark:border-slate-800 lg:hidden">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/30">
             <GraduationCap className="h-5 w-5" />
           </span>
-          <div className={`min-w-0 flex-1 ${!showLabels ? 'lg:hidden' : ''}`}>
+          <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{t('app.short')}</p>
             <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{t('app.tagline')}</p>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
             aria-label="Close menu"
           >
             <X className="h-5 w-5" />

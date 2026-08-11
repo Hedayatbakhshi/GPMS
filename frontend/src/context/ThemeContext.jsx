@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 const ThemeContext = createContext(null)
@@ -62,7 +62,10 @@ export function ThemeProvider({ children }) {
   // light → dark grows a circle from the toggle button; dark → light shrinks
   // the old theme back into it. Falls back to a plain switch when the View
   // Transitions API is unavailable or the user prefers reduced motion.
-  const toggle = (originEl) => {
+  // Stable identity: reads the current theme from the DOM and setTheme is
+  // stable, so the callback never needs to change (keeps the shortcut effect
+  // and the header's toggle prop from re-subscribing every render).
+  const toggle = useCallback((originEl) => {
     const root = document.documentElement
     const next = root.classList.contains('dark') ? 'light' : 'dark'
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -112,9 +115,27 @@ export function ThemeProvider({ children }) {
         root.style.removeProperty('--vt-disc-start')
         root.style.removeProperty('--vt-disc-end')
       })
-  }
+  }, [])
 
-  const value = useMemo(() => ({ theme, setTheme, toggle }), [theme])
+  // Keyboard shortcut: Shift+T toggles the theme (no browser or OS binds it,
+  // so it can never conflict — unlike a bare key or Ctrl/Alt combos).
+  // Ignored while typing in editable fields. The disc expands from the
+  // header's toggle button when present.
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key.toLowerCase() !== 't' || !e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return
+      const el = e.target
+      const tag = el?.tagName
+      const editable = el?.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+      if (editable) return
+      const btn = document.querySelector('.theme-toggle-btn')
+      toggle(btn ?? document.body)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [toggle])
+
+  const value = useMemo(() => ({ theme, setTheme, toggle }), [theme, toggle])
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }

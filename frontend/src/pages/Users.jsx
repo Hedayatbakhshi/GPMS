@@ -8,6 +8,7 @@ import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader, StatusBadge } from '../components/ui'
 
 const EMPTY = { username: '', email: '', password: '', status: 'active' }
@@ -156,8 +157,11 @@ export default function Users() {
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <UserRound className="h-4.5 w-4.5" />
           </span>
-          <div>
-            <p className="font-semibold text-slate-900 dark:text-white">{row.username}</p>
+          <div className="min-w-0">
+            <p className="flex items-center gap-1 font-semibold text-slate-900 dark:text-white">
+              <span className="truncate">{row.username}</span>
+              <CopyButton value={row.username} />
+            </p>
             {row.email && <p className="text-xs text-slate-400 dark:text-slate-500">{row.email}</p>}
           </div>
         </div>

@@ -26,7 +26,7 @@ export default function DataTable({ columns, rows, meta, loading, error, onRetry
   const { t } = useLanguage()
 
   return (
-    <div className="card overflow-hidden">
+    <div className="card card-entrance overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-start text-sm">
           <thead>

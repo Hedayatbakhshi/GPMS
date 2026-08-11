@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader } from '../components/ui'
 
 const EMPTY = { registration_number: '', name: '', father_name: '', last_name: '', contact_information: '', email: '' }
@@ -110,9 +111,12 @@ export default function Students() {
       key: 'registration_number',
       header: t('fields.registrationNumber'),
       render: (row) => (
-        <code className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-          {row.registration_number}
-        </code>
+        <span className="inline-flex items-center gap-1">
+          <code className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            {row.registration_number}
+          </code>
+          <CopyButton value={row.registration_number} />
+        </span>
       ),
     },
     {

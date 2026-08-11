@@ -7,6 +7,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
+import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader } from '../components/ui'
 
 const EMPTY = {
@@ -112,7 +113,14 @@ export default function Subjects() {
     {
       key: 'code',
       header: t('fields.subjectCode'),
-      render: (row) => <span className="badge bg-slate-100 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">{row.subject_code}</span>,
+      render: (row) => (
+        <span className="inline-flex items-center gap-1">
+          <span className="badge bg-slate-100 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            {row.subject_code}
+          </span>
+          <CopyButton value={row.subject_code} />
+        </span>
+      ),
     },
     {
       key: 'name',
