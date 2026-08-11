@@ -67,8 +67,10 @@ export default function Login() {
       <div className="pointer-events-none absolute -top-32 -start-32 h-96 w-96 rounded-full bg-brand-600/20 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -end-32 h-96 w-96 rounded-full bg-violet-600/10 blur-3xl" />
 
-      {/* Top-right controls */}
-      <div className="absolute top-4 end-4 z-10 flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/70 p-1 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-none">
+      {/* Language & theme controls — pinned to the physical top-right corner so
+          they never move when switching between LTR (English) and RTL (Dari/Pashto).
+          dir="ltr" keeps the buttons in the same order in every language. */}
+      <div dir="ltr" className="absolute right-4 top-4 z-10 flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/70 p-1 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-none">
         {languages.map((l) => (
           <button
             key={l.code}
