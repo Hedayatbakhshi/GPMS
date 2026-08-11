@@ -1,0 +1,28 @@
+import { GraduationCap } from 'lucide-react'
+import { useLanguage } from '../context/LanguageContext'
+
+/**
+ * Standalone brand island — fused to the top of the sidebar on desktop
+ * (shared glass column, no gap). When the sidebar collapses to the icon
+ * rail, the brand collapses with it to just the logo. Desktop only; the
+ * mobile drawer keeps its own compact brand bar.
+ */
+export default function Brand({ collapsed = false }) {
+  const { t } = useLanguage()
+
+  return (
+    <div
+      className={`island-entrance-down glass-edge flex h-16 w-full shrink-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white/40 px-5 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/40 ${
+        collapsed ? 'justify-center px-0' : ''
+      }`}
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/30">
+        <GraduationCap className="h-5 w-5" />
+      </span>
+      <div className={`min-w-0 flex-1 ${collapsed ? 'hidden' : ''}`}>
+        <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{t('app.short')}</p>
+        <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{t('app.tagline')}</p>
+      </div>
+    </div>
+  )
+}
