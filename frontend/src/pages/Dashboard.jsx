@@ -12,7 +12,6 @@ import {
   Landmark,
   Lightbulb,
   ListChecks,
-  Loader2,
   School,
   TrendingUp,
   UserCheck,
@@ -22,6 +21,8 @@ import { api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import StatCard from '../components/StatCard'
+import { BarChart, DonutChart } from '../components/Charts'
+import { SkeletonPage } from '../components/Skeleton'
 
 // Role-specific dashboards (roadmap Phase 3): the primary role selects the
 // variant. Backend stats are already org-scoped (OrgScopeService), so each
@@ -247,6 +248,24 @@ const PIPELINE_STEPS = [
   { key: 'document', labelKey: 'dash.pipelineDocument', value: (d) => d.documents.total, icon: BookOpen, color: 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400', glow: 'from-rose-500/25 to-pink-400/15' },
 ]
 
+// Solid fill colors for the pipeline bar chart (keyed by stage).
+const PIPELINE_COLORS = {
+  suggestion: '#10b981',
+  proposal: '#0ea5e9',
+  progress: '#f59e0b',
+  defense: '#8b5cf6',
+  document: '#f43f5e',
+}
+
+// Solid fill colors for the program-status donut (keyed by status value,
+// matching the classic status palette).
+const STATUS_COLORS = {
+  active: '#10b981',
+  graduated: '#6366f1',
+  suspended: '#f59e0b',
+  withdrawn: '#f43f5e',
+}
+
 export default function Dashboard() {
   const { user, roles, hasPermission } = useAuth()
   const { t } = useLanguage()
@@ -291,10 +310,10 @@ export default function Dashboard() {
 
   const programStatus = data
     ? [
-        { label: t('dash.programsActive'), value: data.programs.active, color: 'bg-emerald-500' },
-        { label: t('dash.programsGraduated'), value: data.programs.graduated, color: 'bg-brand-500' },
-        { label: t('dash.programsSuspended'), value: data.programs.suspended, color: 'bg-amber-500' },
-        { label: t('dash.programsWithdrawn'), value: data.programs.withdrawn, color: 'bg-rose-500' },
+        { key: 'active', label: t('dash.programsActive'), value: data.programs.active, color: 'bg-emerald-500' },
+        { key: 'graduated', label: t('dash.programsGraduated'), value: data.programs.graduated, color: 'bg-brand-500' },
+        { key: 'suspended', label: t('dash.programsSuspended'), value: data.programs.suspended, color: 'bg-amber-500' },
+        { key: 'withdrawn', label: t('dash.programsWithdrawn'), value: data.programs.withdrawn, color: 'bg-rose-500' },
       ]
     : []
   const totalPrograms = programStatus.reduce((sum, s) => sum + s.value, 0)
@@ -317,12 +336,7 @@ export default function Dashboard() {
         </p>
       </div>
 
-      {loading && (
-        <div className="card flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-slate-400">
-          <Loader2 className="h-5 w-5 animate-spin text-brand-600" />
-          {t('common.loading')}
-        </div>
-      )}
+      {loading && <SkeletonPage />}
 
       {error && (
         <div className="card flex flex-col items-center gap-3 py-16">
@@ -392,63 +406,38 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Research pipeline */}
+          {/* Research pipeline — animated horizontal bars */}
           <div className="card p-6">
             <div>
               <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">{t('dash.pipeline')}</h2>
               <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{t('dash.pipelineHint')}</p>
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {pipeline.map((s, i) => (
-                <div
-                  key={s.key}
-                  className="card-entrance group flex flex-col items-center gap-2 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-5 text-center dark:border-slate-800 dark:bg-slate-800/40"
-                  style={{ animationDelay: `${550 + i * 70}ms` }}
-                >
-                  <span className="relative">
-                    <span
-                      aria-hidden
-                      className={`absolute -inset-1 rounded-2xl bg-gradient-to-br blur-md opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${s.glow}`}
-                    />
-                    <span className={`relative flex h-11 w-11 items-center justify-center rounded-xl ${s.color}`}>
-                      <s.icon className="h-5.5 w-5.5" />
-                    </span>
-                  </span>
-                  <p className="text-2xl font-bold text-slate-900 tabular-nums dark:text-white">{s.value}</p>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{s.label}</p>
-                </div>
-              ))}
+            <div className="mt-6">
+              <BarChart
+                items={pipeline.map((s) => ({
+                  label: s.label,
+                  value: s.value,
+                  color: PIPELINE_COLORS[s.key] ?? '#6366f1',
+                  icon: <s.icon className="h-4 w-4" />,
+                }))}
+              />
             </div>
           </div>
 
-          {/* Program status distribution */}
+          {/* Program status distribution — donut */}
           <div className="card p-6">
             <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">{t('dash.programStatus')}</h2>
             {totalPrograms > 0 ? (
-              <>
-                <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                  {programStatus.map(
-                    (s) =>
-                      s.value > 0 && (
-                        <div
-                          key={s.label}
-                          className={`${s.color} transition-all duration-500`}
-                          style={{ width: `${(s.value / totalPrograms) * 100}%` }}
-                          title={`${s.label}: ${s.value}`}
-                        />
-                      ),
-                  )}
-                </div>
-                <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-                  {programStatus.map((s) => (
-                    <div key={s.label} className="flex items-center gap-2 text-sm">
-                      <span className={`h-2.5 w-2.5 rounded-full ${s.color}`} />
-                      <span className="text-slate-600 dark:text-slate-300">{s.label}</span>
-                      <span className="font-semibold text-slate-900 tabular-nums dark:text-white">{s.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </>
+              <div className="mt-6">
+                <DonutChart
+                  segments={programStatus.map((s) => ({
+                    label: s.label,
+                    value: s.value,
+                    color: STATUS_COLORS[s.key] ?? '#6366f1',
+                  }))}
+                  center={{ value: totalPrograms, label: t('dash.programs') }}
+                />
+              </div>
             ) : (
               <p className="mt-3 text-sm text-slate-400 dark:text-slate-500">{t('dash.noData')}</p>
             )}

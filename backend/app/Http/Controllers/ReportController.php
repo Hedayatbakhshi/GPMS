@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\DefenseEvaluation;
+use App\Models\Degree;
+use App\Models\Department;
+use App\Models\LocationOfPresentation;
 use App\Models\Proposal;
 use App\Models\ReceivingDocument;
 use App\Models\ResearchProgressReport;
@@ -39,6 +42,14 @@ class ReportController extends Controller
             ->with(['student', 'department.faculty.university', 'degree', 'supervisorTeacher']);
 
         $this->applyProgramFilters($query, $request);
+        $this->applySort($query, $request, [
+            'student'    => fn () => Student::select('name')->whereColumn('students.student_id', 'student_programs.student_id'),
+            'org'        => fn () => Department::select('department_name')->whereColumn('departments.department_id', 'student_programs.department_id'),
+            'degree'     => fn () => Degree::select('degree_name')->whereColumn('degrees.degree_id', 'student_programs.degree_id'),
+            'supervisor' => fn () => SupervisorTeacher::select('name')->whereColumn('supervisor_teachers.supervisor_teacher_id', 'student_programs.supervisor_teacher_id'),
+            'status'     => 'academic_status',
+            'year'       => 'graduation_year',
+        ]);
 
         return $this->success(
             $query->orderByDesc('created_at')->paginate((int) $request->input('per_page', 20)),
@@ -59,6 +70,13 @@ class ReportController extends Controller
             ->with(['student', 'department.faculty.university', 'degree', 'supervisorTeacher']);
 
         $this->applyProgramFilters($query, $request);
+        $this->applySort($query, $request, [
+            'student'    => fn () => Student::select('name')->whereColumn('students.student_id', 'student_programs.student_id'),
+            'org'        => fn () => Department::select('department_name')->whereColumn('departments.department_id', 'student_programs.department_id'),
+            'degree'     => fn () => Degree::select('degree_name')->whereColumn('degrees.degree_id', 'student_programs.degree_id'),
+            'supervisor' => fn () => SupervisorTeacher::select('name')->whereColumn('supervisor_teachers.supervisor_teacher_id', 'student_programs.supervisor_teacher_id'),
+            'year'       => 'graduation_year',
+        ]);
 
         return $this->success(
             $query->orderByDesc('graduation_year')->paginate((int) $request->input('per_page', 20)),
@@ -90,6 +108,17 @@ class ReportController extends Controller
         $this->applyDepartmentFilter($query, $request, viaProgram: true);
         $this->applyDegreeFilter($query, $request, viaProgram: true);
         $this->applySupervisorFilter($query, $request, viaProgram: true);
+        $this->applySort($query, $request, [
+            'student' => fn () => Student::select('name')
+                ->whereColumn('students.student_id', 'student_programs.student_id')
+                ->whereColumn('student_programs.student_program_id', 'defense_evaluations.student_program_id'),
+            'location' => fn () => LocationOfPresentation::select('location_name')
+                ->whereColumn('locations_of_presentation.location_id', 'defense_evaluations.location_id'),
+            'total' => 'total_score',
+            'grade' => 'final_grade',
+            'status' => 'status',
+            'date' => 'defense_date',
+        ]);
 
         return $this->success(
             $query->orderByDesc('defense_date')->paginate((int) $request->input('per_page', 20)),
@@ -115,6 +144,12 @@ class ReportController extends Controller
         $this->applyDepartmentFilter($query, $request, viaProgram: true);
         $this->applyDegreeFilter($query, $request, viaProgram: true);
         $this->applySupervisorFilter($query, $request, viaProgram: true);
+        $this->applySort($query, $request, [
+            'student' => fn () => Student::select('name')
+                ->whereColumn('students.student_id', 'student_programs.student_id')
+                ->whereColumn('student_programs.student_program_id', 'receiving_documents.student_program_id'),
+            'received' => 'received_date',
+        ]);
 
         return $this->success(
             $query->orderByDesc('received_date')->paginate((int) $request->input('per_page', 20)),
@@ -184,6 +219,31 @@ class ReportController extends Controller
                 'completed' => (clone $checklistQuery)->where('status', 'completed')->count(),
             ],
         ], 'Dashboard statistics retrieved');
+    }
+
+    /**
+     * Whitelisted server-side sorting (used by the report tables). Maps the
+     * frontend column keys to either a plain column name or a closure that
+     * returns a correlated subquery Builder (Laravel wraps Builder values in
+     * an ORDER BY (SELECT ...) — no joins needed, nothing injectable).
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     */
+    private function applySort($query, Request $request, array $columns): void
+    {
+        $key = $request->input('sort_by');
+        if (! $key || ! isset($columns[$key])) {
+            return;
+        }
+
+        $dir = strtolower((string) $request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $target = $columns[$key];
+
+        if (is_callable($target)) {
+            $query->orderBy($target($query->getModel()), $dir);
+        } else {
+            $query->orderBy($target, $dir);
+        }
     }
 
     /**

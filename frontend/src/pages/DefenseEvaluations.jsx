@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Award, CheckCircle2, Pencil, Plus, Search, UserCheck } from 'lucide-react'
+import { Award, CheckCircle2, Pencil, Plus, Printer, Search, UserCheck } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useAuth } from '../context/AuthContext'
@@ -8,6 +8,7 @@ import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { buildDefenseFormHtml, openPrintWindow } from '../utils/officialForms'
 
 const EMPTY = { student_program_id: '', location_id: '', defense_date: '' }
 
@@ -145,6 +146,17 @@ export default function DefenseEvaluations() {
     }
   }
 
+  // FR-218: print the official defense-evaluation form for this record.
+  async function printOfficialForm(row) {
+    try {
+      const res = await api(`/defense-evaluations/${row.defense_evaluation_id}`)
+      const ok = openPrintWindow(buildDefenseFormHtml(res.data, t, document.documentElement.dir))
+      if (!ok) toast.error(t('forms.popupBlocked'))
+    } catch (err) {
+      toast.error(err.message)
+    }
+  }
+
   async function completeDefense() {
     if (!editing) return
     const reqId = detailReqRef.current
@@ -216,6 +228,14 @@ export default function DefenseEvaluations() {
       className: 'w-20 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
+          <button
+            onClick={() => printOfficialForm(row)}
+            className="btn-ghost p-2"
+            aria-label={t('forms.print')}
+            title={t('forms.print')}
+          >
+            <Printer className="h-4 w-4" />
+          </button>
           {canUpdate && (
             <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
               <Pencil className="h-4 w-4" />

@@ -22,3 +22,7 @@ dist/
 Thumbs.db
 nohup.out
 /tmp/
+
+# ─── Database backups (SEC-039..042) — keep out of git ───────────
+/database/backup/*.sql.gz
+/database/backup/*.sql

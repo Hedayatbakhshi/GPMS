@@ -261,7 +261,7 @@ export default function CommandPalette({ open, onClose }) {
                         data-active={idx === active}
                         onMouseEnter={() => setActive(idx)}
                         onClick={() => select(flat[idx])}
-                        className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start transition ${
+                        className={`aurora-hover relative z-0 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start transition ${
                           idx === active ? 'bg-brand-50 dark:bg-brand-950/60' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
                         }`}
                       >

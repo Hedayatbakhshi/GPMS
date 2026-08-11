@@ -17,6 +17,7 @@ import {
   Lightbulb,
   ListChecks,
   Lock,
+  ScrollText,
   ShieldCheck,
   Stamp,
   TrendingUp,
@@ -96,6 +97,7 @@ export const NAV_SECTIONS = [
       { to: '/users', label: 'nav.users', icon: UsersRound, perm: 'user.view' },
       { to: '/roles', label: 'nav.roles', icon: KeyRound, perm: 'role.view' },
       { to: '/permissions', label: 'nav.permissions', icon: Lock, perm: 'permission.view' },
+      { to: '/activity-logs', label: 'nav.activityLogs', icon: ScrollText, perm: 'user.view' },
     ],
   },
   {

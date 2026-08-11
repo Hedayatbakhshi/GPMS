@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Brand from './Brand'
 import Sidebar, { MIN_W, readWidth } from './Sidebar'
 import Header from './Header'
@@ -7,13 +7,35 @@ import Footer from './Footer'
 import Stars from './Stars'
 import AmbientEdgeGlow from './AmbientEdgeGlow'
 import CommandPalette from './CommandPalette'
+import ShortcutsCheatSheet from './ShortcutsCheatSheet'
+
+// g-prefix navigation map: press `g` then a letter (e.g. g d → dashboard).
+// Browsers don't reserve these, so they can never conflict.
+const GO_KEYS = {
+  d: '/dashboard',
+  r: '/reports',
+  s: '/students',
+  u: '/users',
+  p: '/proposals',
+  a: '/activity-logs',
+}
+
+function isEditable(el) {
+  const tag = el?.tagName
+  return el?.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+}
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
   // Sidebar width is owned here so the brand island can collapse with it.
   const [sidebarWidth, setSidebarWidth] = useState(readWidth)
   const location = useLocation()
+  const navigate = useNavigate()
+  // Pending `g` prefix — the next letter navigates within a short window.
+  const goPrefix = useRef(false)
+  const goTimer = useRef(null)
 
   // Close the mobile drawer on navigation.
   useEffect(() => {
@@ -25,16 +47,63 @@ export default function Layout() {
   useEffect(() => {
     function onKey(e) {
       if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
-      const el = e.target
-      const tag = el?.tagName
-      const editable = el?.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
-      if (editable) return
+      if (isEditable(e.target)) return
       e.preventDefault()
       setPaletteOpen(true)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  // Keyboard shortcuts:
+  //   ?  (Shift+/)  → shortcuts cheat-sheet
+  //   g <letter>    → navigate (g d = dashboard, g r = reports, ...)
+  // Both are ignored while typing in editable fields and never collide with
+  // browser/OS bindings (unlike bare keys or Ctrl/Alt combos).
+  useEffect(() => {
+    function onKey(e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+
+      // `?` — help sheet.
+      if (e.key === '?' && e.shiftKey) {
+        if (isEditable(e.target)) return
+        e.preventDefault()
+        setSheetOpen((o) => !o)
+        return
+      }
+
+      if (isEditable(e.target)) return
+
+      // `g` — arm the prefix (1.5s window).
+      if (e.key.toLowerCase() === 'g' && !e.shiftKey) {
+        goPrefix.current = true
+        clearTimeout(goTimer.current)
+        goTimer.current = setTimeout(() => {
+          goPrefix.current = false
+        }, 1500)
+        return
+      }
+
+      // Second key of the `g x` chord.
+      if (goPrefix.current) {
+        const to = GO_KEYS[e.key.toLowerCase()]
+        goPrefix.current = false
+        clearTimeout(goTimer.current)
+        if (to && to !== location.pathname) {
+          e.preventDefault()
+          navigate(to)
+          // Drop any open overlay so it can't survive the route change.
+          setSheetOpen(false)
+          setPaletteOpen(false)
+        }
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      clearTimeout(goTimer.current)
+    }
+  }, [navigate, location.pathname])
 
   // Desktop gutter: the sidebar/header/footer float as rounded islands,
   // detached from the screen edges (Dynamic-Island style). Mobile keeps zero
@@ -78,6 +147,7 @@ export default function Layout() {
       </div>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <ShortcutsCheatSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
     </div>
   )
 }

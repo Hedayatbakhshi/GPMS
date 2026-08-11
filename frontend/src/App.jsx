@@ -4,6 +4,7 @@ import PermissionRoute from './components/PermissionRoute'
 import Layout from './components/Layout'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
+import ActivityLogs from './pages/ActivityLogs'
 import Universities from './pages/Universities'
 import Faculties from './pages/Faculties'
 import Departments from './pages/Departments'
@@ -208,6 +209,14 @@ export default function App() {
               element={
                 <PermissionRoute perm="report.view">
                   <Reports />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/activity-logs"
+              element={
+                <PermissionRoute perm="user.view">
+                  <ActivityLogs />
                 </PermissionRoute>
               }
             />

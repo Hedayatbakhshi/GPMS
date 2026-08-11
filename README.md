@@ -54,6 +54,17 @@ npm run dev                   # → http://localhost:5173
 
 The Vite dev server proxies `/api` requests to the Laravel backend on `:8000`.
 
+**Database backup & restore (SEC-039..042)** — gzipped `mysqldump` snapshots,
+pruned to the latest 14 (configurable via `GPMS_BACKUP_KEEP`):
+
+```bash
+./scripts/backup.sh                     # → database/backup/gpms-<stamp>.sql.gz
+./scripts/restore.sh                    # pick interactively (DROPS + recreates gpms)
+./scripts/restore.sh database/backup/gpms-20260101-020000.sql.gz
+```
+
+Backups live in `database/backup/` (git-ignored).
+
 > **Database note:** the app connects to MariaDB/MySQL using the credentials in
 > `backend/.env` (the project was developed against a MariaDB on port 3307 —
 > change `DB_PORT` to match your server). Backend tests inherit the same DB
@@ -72,7 +83,15 @@ Sign in with the demo accounts: `admin` / `admin123` (University Admin) or
 - **Research workflow** — suggestion forms, committees, proposals, progress reports,
   verification forms, defense evaluations, participant tables
 - **Documents** — receiving documents, libraries, librarian approvals, thesis checklists
-- **Reports** — students, graduates, defense, documents + role-scoped dashboard
+- **Reports** — students, graduates, defense, documents + role-scoped dashboard;
+  every tab exports to **CSV** (UTF-8 + BOM for Dari/Pashto) or opens a **print/PDF**
+  view, and tables sort **server-side** with whitelisted columns (no injection)
+- **Official report forms (FR-218)** — printable A4 forms reproducing the scanned
+  official templates: **Defense Evaluation** and **Verification of Completion**
+  (printer button on each row; populated live from GPMS data, RTL-aware, escape-safe)
+- **Activity logs** — admin audit-trail viewer (`user.view`) with search, action
+  filter, server-side sort and a sticky table; the trail is written automatically
+  by `ActivityLogger` on every create/update/delete (SEC-035..038)
 - **i18n & RTL** — English / Dari / Pashto with automatic RTL layout; a shared
   sliding language pill (with icon + bold labels) lives on the login page and header
 - **Theme switching** — sliding knob you can click **or drag** (RTL-mirrored, spring
@@ -82,6 +101,12 @@ Sign in with the demo accounts: `admin` / `admin123` (University Admin) or
 - **Ambient UI** — Dynamic-Island style floating glass chrome (sidebar, header,
   footer with staggered entrances), twinkling stars in dark mode, and an
   **edge-reactive glow** that blooms along the screen edges as the pointer approaches
+- **Dashboard charts** — dependency-free animated SVG **donut** (program status) and
+  **horizontal bars** (research pipeline)
+- **Skeleton loaders** — shimmer placeholders while data loads (dashboard, tables)
+- **Table upgrades** — sticky headers on long tables, per-column sort (server-side
+  on reports/activity logs, client-side elsewhere), and a persisted column
+  show/hide menu (per table, localStorage)
 - **Global search palette** — press `/` (not reserved by browsers) for the frosted
   search plate that searches sidebar navigation and records
 - **Approval bell** — pending document approvals & verifications with a 300ms
@@ -91,10 +116,17 @@ Sign in with the demo accounts: `admin` / `admin123` (University Admin) or
 
 ## Keyboard shortcuts
 
-| Shortcut | Action                        |
-| -------- | ----------------------------- |
-| `/`      | Open the global search palette |
-| `Shift+T`| Toggle dark / light mode      |
+| Shortcut   | Action                        |
+| ---------- | ----------------------------- |
+| `/`        | Open the global search palette |
+| `Shift+T`  | Toggle dark / light mode      |
+| `?`        | Show the shortcuts cheat-sheet |
+| `g` then `d`| Go to Dashboard               |
+| `g` then `r`| Go to Reports                 |
+| `g` then `s`| Go to Students                |
+| `g` then `u`| Go to Users                   |
+| `g` then `p`| Go to Proposals               |
+| `g` then `a`| Go to Activity Logs           |
 
 ## Testing
 
@@ -102,19 +134,21 @@ Sign in with the demo accounts: `admin` / `admin123` (University Admin) or
 
 ```bash
 cd backend
-php artisan test        # 32 tests / 155 assertions, all passing
+php artisan test        # 39 tests / 173 assertions, all passing
 ```
 
 **Frontend** — Vitest + Testing Library (jsdom):
 
 ```bash
 cd frontend
-npm test                # 10 test files / 46 tests, all passing
+npm test                # 13 test files / 61 tests, all passing
 ```
 
 The frontend suite covers auth flow, theme switching (click, drag, RTL, live
 preview, hung-transition recovery), the language switcher, notification bell,
-global search, sidebar resize, and the ambient edge glow.
+global search, sidebar resize, the ambient edge glow, table sorting/columns,
+the dashboard charts, and the official report forms. Backend suites also cover
+the activity-log viewer and server-side report sorting.
 
 ## Project status (SDLC)
 
@@ -123,7 +157,7 @@ global search, sidebar resize, and the ambient edge glow.
 | Requirements | ✅ Complete (`docs/03_...SRS.txt`)            |
 | Design       | ✅ Complete (SDD, DB dictionary, API spec)    |
 | Implementation | ✅ Complete (all roadmap phases)            |
-| Testing      | 🔄 In progress — backend 32/32, frontend 46/46 unit tests green; browser QA ongoing |
+| Testing      | 🔄 In progress — backend 39/39, frontend 58/58 unit tests green; browser QA ongoing |
 | Deployment   | ⬜ Not started (no container/prod config yet) |
 
 ## Docs

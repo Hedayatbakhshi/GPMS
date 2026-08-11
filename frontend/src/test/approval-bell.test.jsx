@@ -140,8 +140,11 @@ describe('ApprovalBell', () => {
     renderBell(60)
 
     await screen.findByRole('button', { name: 'Notifications' })
+    // The button renders synchronously, but the mount fetch fires a tick
+    // later in an effect — wait for the first call before capturing the
+    // baseline so the race can't report 0 calls.
+    await waitFor(() => expect(docCalls).toBeGreaterThanOrEqual(1))
     const before = docCalls
-    expect(before).toBeGreaterThanOrEqual(1)
 
     await waitFor(() => expect(docCalls).toBeGreaterThan(before))
   })

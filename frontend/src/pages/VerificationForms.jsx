@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { BadgeCheck, Pencil, Plus, Search, UserCheck, X } from 'lucide-react'
+import { BadgeCheck, Pencil, Plus, Printer, Search, UserCheck, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useAuth } from '../context/AuthContext'
@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { buildVerificationFormHtml, openPrintWindow } from '../utils/officialForms'
 
 const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '' }
 
@@ -102,6 +103,17 @@ export default function VerificationForms() {
       toast.error(err.message)
     } finally {
       setSaving(false)
+    }
+  }
+
+  // FR-218: print the official verification form for this record.
+  async function printOfficialForm(row) {
+    try {
+      const res = await api(`/verification-forms/${row.verification_form_id}`)
+      const ok = openPrintWindow(buildVerificationFormHtml(res.data, t, document.documentElement.dir))
+      if (!ok) toast.error(t('forms.popupBlocked'))
+    } catch (err) {
+      toast.error(err.message)
     }
   }
 
@@ -207,6 +219,14 @@ export default function VerificationForms() {
       className: 'w-20 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
+          <button
+            onClick={() => printOfficialForm(row)}
+            className="btn-ghost p-2"
+            aria-label={t('forms.print')}
+            title={t('forms.print')}
+          >
+            <Printer className="h-4 w-4" />
+          </button>
           {canUpdate && (
             <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
               <Pencil className="h-4 w-4" />

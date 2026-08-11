@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CommitteeController;
@@ -191,7 +192,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('checklists/{thesisChecklist}/answers', [ThesisChecklistController::class, 'storeAnswer'])->middleware('permission:checklist.update');
     Route::get('constants', [ReferenceDataController::class, 'constants'])->middleware('permission:checklist.view');
 
-    // ---- 15. REPORTS API (FR-210..215) ----
+    // ---- 15. AUDIT TRAIL API (SEC-035..038) ----
+    Route::get('activity-logs/actions', [ActivityLogController::class, 'actions'])->middleware('permission:user.view');
+    Route::get('activity-logs', [ActivityLogController::class, 'index'])->middleware('permission:user.view');
+
+    // ---- 16. REPORTS API (FR-210..215) ----
     Route::get('reports/students', [ReportController::class, 'students'])->middleware('permission:report.view');
     Route::get('reports/graduates', [ReportController::class, 'graduates'])->middleware('permission:report.view');
     Route::get('reports/defense', [ReportController::class, 'defense'])->middleware('permission:report.view');

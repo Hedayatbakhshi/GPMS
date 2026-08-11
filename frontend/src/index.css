@@ -135,7 +135,7 @@ body {
 
 /* ============================================================
    Theme switching: disc-reveal view transition + sliding switch
-   (logic ported from IMPLEMENT_THIS_LOGIC_SWITCHING.html)
+   (originally prototyped in a standalone HTML mock)
    ============================================================ */
 
 /* Disc origin/end radii — set from JS at the toggle button's position */
@@ -396,14 +396,13 @@ body {
   }
 }
 
-/* ---------- Edge-reactive glows (login page) ----------
-   The background reacts to the pointer: as the cursor approaches a screen
-   edge (outer ~25%), that edge blooms with a brand-tinted glow. JS keeps
-   --px/--py (percent, gradient anchors) and --pxn/--pyn (0..1, opacity
-   math) in sync on the container via pointermove. The bloom center rides
-   the cursor along its edge; opacity fades in/out smoothly (transition).
-   Dimmed in dark mode so the starfield still leads; disabled for reduced
-   motion. */
+/* ---------- Edge-reactive gradients (login + dashboard) ----------
+   As the cursor approaches a screen edge (outer ~25%), that edge blooms
+   with a static brand-tinted radial gradient whose center rides the cursor
+   along the edge. JS keeps --px/--py (percent, gradient anchors) and
+   --pxn/--pyn (0..1, opacity math) on the container via pointermove;
+   opacity fades in/out smoothly. Dimmed in dark mode; disabled for
+   reduced motion. */
 .edge-glow-left,
 .edge-glow-right,
 .edge-glow-top,
@@ -481,6 +480,7 @@ body {
   .edge-glow-bottom {
     transition: none;
     opacity: 0 !important;
+    animation: none;
   }
 }
 
@@ -844,6 +844,73 @@ header.glass-edge:hover::before,
   .lang-popover,
   .notification-panel,
   .notification-panel-out {
+    animation: none;
+  }
+}
+
+/* ---------- Skeleton loaders ----------
+   Shimmer: a soft gradient tile glides across the base fill. The base
+   color is transparent so the fill comes from the element's own class. */
+.skeleton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(148, 163, 184, 0.18) 45%,
+    rgba(148, 163, 184, 0.32) 50%,
+    rgba(148, 163, 184, 0.18) 55%,
+    transparent 100%
+  );
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+.dark .skeleton::before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(148, 163, 184, 0.1) 45%,
+    rgba(148, 163, 184, 0.22) 50%,
+    rgba(148, 163, 184, 0.1) 55%,
+    transparent 100%
+  );
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::before {
+    animation: none;
+  }
+}
+
+/* ---------- Shortcuts cheat-sheet ---------- */
+.shortcuts-panel {
+  animation: shortcuts-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes shortcuts-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shortcuts-panel {
     animation: none;
   }
 }

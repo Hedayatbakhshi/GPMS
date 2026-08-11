@@ -14,6 +14,8 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState({})
+  const [sortBy, setSortBy] = useState(null)
+  const [sortDir, setSortDir] = useState('asc')
   const requestId = useRef(0)
 
   const load = useCallback(
@@ -29,6 +31,10 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
       Object.entries(opts.filters ?? filters).forEach(([key, value]) => {
         if (value !== '' && value !== null && value !== undefined) params.set(key, String(value))
       })
+      if (opts.sortBy ?? sortBy) {
+        params.set('sort_by', opts.sortBy ?? sortBy)
+        params.set('sort_dir', opts.sortDir ?? sortDir)
+      }
 
       try {
         const res = await api(`${basePath}?${params.toString()}`)
@@ -70,6 +76,12 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
     [],
   )
 
+  const setSort = useCallback((key, dir) => {
+    setSortBy(key)
+    setSortDir(dir)
+    setPage(1)
+  }, [])
+
   const goToPage = useCallback((p) => {
     setPage(Math.max(1, p))
   }, [])
@@ -106,8 +118,11 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
     page,
     search,
     filters,
+    sortBy,
+    sortDir,
     setSearch: setSearchValue,
     setFilter: setFilterValue,
+    setSort,
     goToPage,
     create,
     update,
