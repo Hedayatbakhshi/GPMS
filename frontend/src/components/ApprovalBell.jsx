@@ -5,70 +5,98 @@ import { api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 
+const REFRESH_MS = 30000 // keep the badge fresh while the app is open
+const CLOSE_MS = 300 // exit animation duration (matches the CSS)
+
 /**
  * Header approval bell: surfaces pending library approvals and verification
  * forms. Each source is permission-gated; the badge shows the combined
  * pending count, and the dropdown links straight to the filtered pages.
  */
-export default function ApprovalBell({ open, onToggle, onClose }) {
+export default function ApprovalBell({ open, onToggle, onClose, refreshMs = REFRESH_MS }) {
   const { hasPermission } = useAuth()
   const { t, dir } = useLanguage()
   const navigate = useNavigate()
   const [approvals, setApprovals] = useState([])
   const [verifications, setVerifications] = useState([])
   const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(false)
+  const [closing, setClosing] = useState(false) // panel stays mounted during the exit
   const rootRef = useRef(null)
+  const reqRef = useRef(0) // staleness guard for overlapping fetches
+  const closeTimerRef = useRef(null)
 
   const canApprove = hasPermission('document.approve')
   const canVerify = hasPermission('verification.view')
 
+  // Every refresh is silent: the panel always renders the last known data
+  // (there is no loading flip that could hide the empty state), and stale
+  // responses from overlapping fetches are dropped so the badge/panel can't
+  // flicker out of order.
   const load = useCallback(async () => {
-    setLoading(true)
-    let count = 0
-    if (canApprove) {
-      try {
-        const res = await api('/document-approvals?status=pending&per_page=5')
-        setApprovals(res.data?.data ?? [])
-        count += res.data?.total ?? 0
-      } catch {
-        setApprovals([])
-      }
-    } else {
-      setApprovals([])
+    const id = ++reqRef.current
+    const [a, v] = await Promise.all([
+      canApprove
+        ? api('/document-approvals?status=pending&per_page=5')
+            .then((res) => ({ list: res.data?.data ?? [], total: res.data?.total ?? 0 }))
+            .catch(() => null)
+        : Promise.resolve({ list: [], total: 0 }),
+      canVerify
+        ? api('/verification-forms?status=pending&per_page=5')
+            .then((res) => ({ list: res.data?.data ?? [], total: res.data?.total ?? 0 }))
+            .catch(() => null)
+        : Promise.resolve({ list: [], total: 0 }),
+    ])
+    if (id !== reqRef.current) return
+    // Keep last-known data unless every active source refreshed successfully,
+    // so a transient API error never blanks the badge/panel.
+    if ((!canApprove || a) && (!canVerify || v)) {
+      setApprovals(canApprove ? a.list : [])
+      setVerifications(canVerify ? v.list : [])
+      setTotal((a?.total ?? 0) + (v?.total ?? 0))
     }
-    if (canVerify) {
-      try {
-        const res = await api('/verification-forms?status=pending&per_page=5')
-        setVerifications(res.data?.data ?? [])
-        count += res.data?.total ?? 0
-      } catch {
-        setVerifications([])
-      }
-    } else {
-      setVerifications([])
-    }
-    setTotal(count)
-    setLoading(false)
   }, [canApprove, canVerify])
 
-  // Refresh on mount and whenever the dropdown is reopened.
+  // Load once on mount; reopening refreshes silently — the panel content
+  // (including the empty state) never flashes or "blinks".
   useEffect(() => {
     load()
   }, [load])
+
+  // Periodic silent refresh so the badge stays fresh without reopening.
+  useEffect(() => {
+    if (refreshMs <= 0) return
+    const id = window.setInterval(load, refreshMs)
+    return () => window.clearInterval(id)
+  }, [load, refreshMs])
 
   useEffect(() => {
     if (open) load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  // Close on outside click or Escape.
+  // Play the 500ms exit animation, then tell the header to close. The `open`
+  // guard matters: the outside-click/Escape listeners are always active, so
+  // without it a stray click while the panel is closed would flash it open.
+  const requestClose = useCallback(() => {
+    if (!open || closing) return
+    setClosing(true)
+    window.clearTimeout(closeTimerRef.current)
+    closeTimerRef.current = window.setTimeout(() => {
+      setClosing(false)
+      onClose()
+    }, CLOSE_MS)
+  }, [open, closing, onClose])
+
+  // Clear any pending close timer on unmount.
+  useEffect(() => () => window.clearTimeout(closeTimerRef.current), [])
+
+  // Close on outside click or Escape — with the exit animation.
   useEffect(() => {
     function onPointerDown(e) {
-      if (rootRef.current && !rootRef.current.contains(e.target)) onClose()
+      if (rootRef.current && !rootRef.current.contains(e.target)) requestClose()
     }
     function onKey(e) {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') requestClose()
     }
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKey)
@@ -76,14 +104,29 @@ export default function ApprovalBell({ open, onToggle, onClose }) {
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKey)
     }
-  }, [onClose])
+  }, [requestClose])
+
+  // Clicking the bell: open, close (animated), or cancel a mid-exit close.
+  function handleToggle() {
+    if (closing) {
+      // Reopening during the exit cancels it — the panel glides back open.
+      window.clearTimeout(closeTimerRef.current)
+      setClosing(false)
+      return
+    }
+    if (open) {
+      requestClose()
+    } else {
+      onToggle()
+    }
+  }
 
   function go(path) {
-    onClose()
+    requestClose()
     navigate(path)
   }
 
-  const empty = total === 0 && !loading
+  const empty = total === 0
 
   // No approval surfaces visible to this user — hide the bell entirely.
   if (!canApprove && !canVerify) return null
@@ -91,7 +134,7 @@ export default function ApprovalBell({ open, onToggle, onClose }) {
   return (
     <div ref={rootRef} className="relative">
       <button
-        onClick={onToggle}
+        onClick={handleToggle}
         className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         aria-label={t('header.notifications')}
         title={t('header.notifications')}
@@ -104,8 +147,10 @@ export default function ApprovalBell({ open, onToggle, onClose }) {
         )}
       </button>
 
-      {open && (
-        <div className="absolute end-0 top-full z-30 mt-1 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
+      {(open || closing) && (
+        <div
+          className={`${closing ? 'notification-panel-out' : 'notification-panel'} absolute end-0 top-full z-30 mt-1 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800`}
+        >
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-700">
             <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t('header.notifications')}</p>
             {total > 0 && (

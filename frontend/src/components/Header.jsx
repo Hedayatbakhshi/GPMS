@@ -17,18 +17,17 @@ export default function Header({ onMenuClick, onSearchClick }) {
   const [bellOpen, setBellOpen] = useState(false)
   const rootRef = useRef(null)
 
-  // Close dropdowns on outside click or Escape.
+  // Close the user menu on outside click or Escape. The bell panel dismisses
+  // itself (with its exit animation) via ApprovalBell's own handlers.
   useEffect(() => {
     function onPointerDown(e) {
       if (rootRef.current && !rootRef.current.contains(e.target)) {
         setUserOpen(false)
-        setBellOpen(false)
       }
     }
     function onKey(e) {
       if (e.key === 'Escape') {
         setUserOpen(false)
-        setBellOpen(false)
       }
     }
     document.addEventListener('pointerdown', onPointerDown)
@@ -65,7 +64,6 @@ export default function Header({ onMenuClick, onSearchClick }) {
       <button
         onClick={() => {
           setUserOpen(false)
-          setBellOpen(false)
           onSearchClick()
         }}
         className="flex h-9 items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 text-slate-500 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
@@ -110,7 +108,6 @@ export default function Header({ onMenuClick, onSearchClick }) {
         <button
           onClick={() => {
             setUserOpen((o) => !o)
-            setBellOpen(false)
           }}
           className="flex items-center gap-2 rounded-lg p-1.5 transition hover:bg-slate-100 dark:hover:bg-slate-800"
           aria-label="Account menu"

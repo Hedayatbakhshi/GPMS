@@ -685,12 +685,49 @@ html[dir='rtl'] .sidebar-entrance {
   }
 }
 
+/* Notification bell panel — 300ms entrance AND exit (mirror images). The
+   panel stays mounted during the exit (see requestClose in ApprovalBell),
+   so the close glides out instead of vanishing. */
+.notification-panel {
+  transform-origin: top;
+  animation: notification-panel-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.notification-panel-out {
+  transform-origin: top;
+  animation: notification-panel-out 300ms ease-in both;
+}
+
+@keyframes notification-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes notification-panel-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .switcher-indicator {
     transition: none;
   }
 
-  .lang-popover {
+  .lang-popover,
+  .notification-panel,
+  .notification-panel-out {
     animation: none;
   }
 }
