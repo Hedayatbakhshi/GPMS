@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from 'react'
+
+/**
+ * Lightweight, dependency-free SVG charts (no recharts). Two primitives:
+ *
+ *  - DonutChart — a single-ring donut with a center total, used for the
+ *    program-status distribution on the dashboard.
+ *  - BarChart — animated horizontal bars with labels, used for the
+ *    research pipeline.
+ *
+ * Both animate in on mount with a CSS transition and respect
+ * prefers-reduced-motion via the shared CSS.
+ */
+
+const TAU = Math.PI * 2
+
+/**
+ * DonutChart
+ * segments: [{ label, value, color }]  — color is a hex/tailwind-safe value.
+ * size:    outer diameter in px. thickness: ring width in px.
+ * center:  { value, label } shown in the middle of the ring.
+ */
+export function DonutChart({ segments = [], size = 180, thickness = 22, center, className = '' }) {
+  const [ready, setReady] = useState(false)
+  const timer = useRef(null)
+
+  useEffect(() => {
+    // Kick off the ring-draw transition one frame after mount.
+    timer.current = setTimeout(() => setReady(true), 50)
+    return () => clearTimeout(timer.current)
+  }, [])
+
+  const total = segments.reduce((sum, s) => sum + (s.value || 0), 0)
+  const radius = (size - thickness) / 2
+  const circumference = TAU * radius
+  let acc = 0
+
+  const arcs = segments.map((s) => {
+    const frac = total > 0 ? s.value / total : 0
+    const arc = { ...s, start: acc, end: acc + frac }
+    acc += frac
+    return arc
+  })
+
+  return (
+    <div className={`flex flex-wrap items-center justify-center gap-6 ${className}`}>
+      <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label="Donut chart">
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            strokeWidth={thickness}
+            className="stroke-slate-100 dark:stroke-slate-800"
+          />
+          {total > 0 &&
+            arcs.map((a, i) => (
+              <circle
+                key={a.label}
+                cx={size / 2}
+                cy={size / 2}
+                r={radius}
+                fill="none"
+                stroke={a.color}
+                strokeWidth={thickness}
+                strokeDasharray={`${Math.max((a.end - a.start) * circumference, 2)} ${circumference}`}
+                strokeDashoffset={-a.start * circumference}
+                className="donut-arc"
+                style={{ transitionDelay: `${i * 80}ms`, opacity: ready ? 1 : 0 }}
+              />
+            ))}
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{center?.value ?? total}</span>
+          <span className="text-xs text-slate-400 dark:text-slate-500">{center?.label ?? ''}</span>
+        </div>
+      </div>
+
+      {/* Legend */}
+      <ul className="space-y-2">
+        {segments.map((s) => (
+          <li key={s.label} className="flex items-center gap-2 text-sm">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+            <span className="text-slate-600 dark:text-slate-300">{s.label}</span>
+            <span className="ms-auto ps-4 font-semibold tabular-nums text-slate-900 dark:text-white">{s.value}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/**
+ * BarChart — horizontal animated bars.
+ * items: [{ label, value, color, icon?, hint? }]
+ * max:   optional override for the 100% scale (defaults to max value).
+ */
+export function BarChart({ items = [], max, className = '' }) {
+  const [ready, setReady] = useState(false)
+  const timer = useRef(null)
+
+  useEffect(() => {
+    timer.current = setTimeout(() => setReady(true), 80)
+    return () => clearTimeout(timer.current)
+  }, [])
+
+  const peak = max ?? Math.max(1, ...items.map((i) => i.value ?? 0))
+
+  return (
+    <div className={`space-y-3 ${className}`}>
+      {items.map((item, i) => {
+        const pct = Math.max(0, Math.min(100, ((item.value ?? 0) / peak) * 100))
+        return (
+          <div key={item.label} className="flex items-center gap-3">
+            <div className="flex w-28 shrink-0 items-center gap-2 text-sm">
+              {item.icon && <span className="shrink-0 text-slate-400 dark:text-slate-500">{item.icon}</span>}
+              <span className="truncate text-slate-600 dark:text-slate-300" title={item.label}>
+                {item.label}
+              </span>
+            </div>
+            <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div
+                className="h-full rounded-full transition-[width] duration-700 ease-out"
+                style={{
+                  width: ready ? `${pct}%` : '0%',
+                  backgroundColor: item.color,
+                  transitionDelay: `${i * 90}ms`,
+                }}
+              />
+            </div>
+            <span className="w-10 shrink-0 text-end text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
+              {item.value ?? 0}
+            </span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
