@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import Sidebar from '../components/Sidebar'
+import { AuthProvider } from '../context/AuthContext'
+import { LanguageProvider } from '../context/LanguageContext'
+import { mockApi, seedSession } from './utils'
+
+function renderSidebar(permissions) {
+  localStorage.setItem('gpms_lang', 'en')
+  seedSession()
+  mockApi(() => ({
+    body: {
+      success: true,
+      data: { user: { id: 1, username: 'admin' }, roles: ['University Admin'], permissions },
+    },
+  }))
+
+  const utils = render(
+    <MemoryRouter>
+      <LanguageProvider>
+        <AuthProvider>
+          <Sidebar open={false} onClose={() => {}} />
+        </AuthProvider>
+      </LanguageProvider>
+    </MemoryRouter>,
+  )
+  return utils
+}
+
+function linkHrefs() {
+  return screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+}
+
+describe('Sidebar', () => {
+  it('renders only nav items the user has permission to see (FR-044)', async () => {
+    const { container } = renderSidebar(['dashboard.view', 'student.view', 'university.view'])
+    expect(container.querySelector('aside')).toBeInTheDocument()
+
+    await waitFor(() => {
+      const hrefs = linkHrefs()
+      expect(hrefs).toContain('/dashboard')
+      expect(hrefs).toContain('/universities')
+      expect(hrefs).toContain('/students')
+      // No student-program / user / role permission granted — hidden.
+      expect(hrefs).not.toContain('/student-programs')
+      expect(hrefs).not.toContain('/users')
+      expect(hrefs).not.toContain('/roles')
+    })
+  })
+
+  it('hides entire sections when none of their items are permitted', async () => {
+    renderSidebar(['dashboard.view'])
+
+    await waitFor(() => {
+      const hrefs = linkHrefs()
+      // Only the dashboard item survives — Organization, Academic,
+      // Administration etc. are fully filtered out.
+      expect(hrefs).toEqual(['/dashboard'])
+    })
+  })
+
+  it('clicking the resize handle collapses to the icon rail and expands back', async () => {
+    const { container } = renderSidebar(['dashboard.view'])
+    await waitFor(() => expect(linkHrefs()).toEqual(['/dashboard']))
+
+    const aside = container.querySelector('aside')
+    const handle = aside.querySelector('button')
+
+    // A pointer-down + pointer-up without movement is treated as a click,
+    // toggling between the default width (288px) and the icon rail (80px).
+    fireEvent.pointerDown(handle, { clientX: 100, clientY: 10 })
+    fireEvent.pointerUp(handle, { clientX: 100, clientY: 10 })
+
+    expect(aside.style.getPropertyValue('--sidebar-w')).toBe('80px')
+
+    fireEvent.pointerDown(handle, { clientX: 100, clientY: 10 })
+    fireEvent.pointerUp(handle, { clientX: 100, clientY: 10 })
+
+    expect(aside.style.getPropertyValue('--sidebar-w')).toBe('288px')
+  })
+})
