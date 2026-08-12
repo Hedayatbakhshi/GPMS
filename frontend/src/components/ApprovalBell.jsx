@@ -5,7 +5,7 @@ import { api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 
-const REFRESH_MS = 30000 // keep the badge fresh while the app is open
+const REFRESH_MS = 60000 // keep the badge fresh while the app is open (silent)
 const CLOSE_MS = 300 // exit animation duration (matches the CSS)
 
 /**

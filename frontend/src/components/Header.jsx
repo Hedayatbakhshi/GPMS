@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronDown, LogOut, Menu, Search, UserRound } from 'lucide-react'
+import { ChevronDown, ChevronRight, LogOut, Menu, Search, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -8,8 +8,9 @@ import ApprovalBell from './ApprovalBell'
 import LanguageSwitcher from './LanguageSwitcher'
 import ThemeSwitch from './ThemeSwitch'
 
-// Logout requires a 1.5-second press-and-hold (accidental-click protection).
-const LOGOUT_HOLD_MS = 1500
+// Logout is an iPhone-style "slide to power off": drag the knob across the
+// track to sign out; releasing early springs it back (accidental-click
+// protection).
 
 export default function Header({ onMenuClick, onSearchClick }) {
   const { user, roles, logout } = useAuth()
@@ -46,48 +47,89 @@ export default function Header({ onMenuClick, onSearchClick }) {
     navigate('/login', { replace: true })
   }
 
-  // --- Hold-to-logout ------------------------------------------------------
-  // Pointer users must press-and-hold the logout item for 3 seconds (a color
-  // fill sweeps across its background from the start edge). Releasing early
-  // cancels. Keyboard activation (Enter/Space → click with detail 0) still
+  // --- Swipe-to-logout (iPhone slide-to-power-off style) -------------------
+  // The Sign out row is a track: drag the knob from the start edge to the
+  // opposite end to log out. Release early → it springs back. The track
+  // reverses automatically in RTL. Keyboard (Enter/Space on the row) still
   // logs out at once, so the control stays fully accessible.
-  const [holdProgress, setHoldProgress] = useState(0)
-  const holdRaf = useRef(null)
+  const KNOB_SIZE = 36
+  const TRACK_PAD = 4
+  const SNAP_THRESHOLD = 0.85 // drag this far → it locks in and snaps home
+  const SNAP_MS = 300 // settle time after the snap before signing out
+  const [swipeProgress, setSwipeProgress] = useState(0) // 0 → 1
+  const [swiping, setSwiping] = useState(false) // disables spring transition mid-drag
+  const trackRef = useRef(null)
+  // Drag state lives in a ref so handlers always see the latest value (no
+  // stale-closure races), including the "snapped" lock that waits for logout.
+  const swipeRef = useRef({ startX: 0, dir: 1, max: 0, active: false })
+  const snappedRef = useRef(false)
+  const snapTimer = useRef(null)
 
-  function beginHold(e) {
+  function onSwipeStart(e) {
+    const rect = trackRef.current.getBoundingClientRect()
+    swipeRef.current = {
+      startX: e.clientX,
+      dir: document.documentElement.dir === 'rtl' ? -1 : 1,
+      max: Math.max(0, rect.width - KNOB_SIZE - TRACK_PAD * 2),
+      active: true,
+    }
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
     } catch {
-      /* pointer already inactive — its own events still fire */
+      /* pointer already inactive — the window release listeners still catch it */
     }
-    const start = performance.now()
-    const tick = (now) => {
-      const pct = Math.min(100, ((now - start) / LOGOUT_HOLD_MS) * 100)
-      setHoldProgress(pct)
-      if (pct >= 100) {
-        holdRaf.current = null
-        handleLogout()
-        return
-      }
-      holdRaf.current = requestAnimationFrame(tick)
+    setSwiping(true)
+    setSwipeProgress(0)
+  }
+
+  function onSwipeMove(e) {
+    const { startX, dir, max, active } = swipeRef.current
+    if (!active || !max || snappedRef.current) return
+    const pct = Math.min(1, Math.max(0, ((e.clientX - startX) * dir) / max))
+    setSwipeProgress(pct)
+    if (pct >= SNAP_THRESHOLD) {
+      // Far enough — lock in: the knob snaps to the end on the spring curve,
+      // then signs out after the settle (deliberate, not abrupt).
+      snappedRef.current = true
+      setSwiping(false)
+      setSwipeProgress(1)
+      snapTimer.current = setTimeout(() => {
+        snapTimer.current = null
+        handleLogout().catch(() => {
+          // Logout failed — release the lock so the user can retry.
+          snappedRef.current = false
+          setSwiping(false)
+          setSwipeProgress(0)
+        })
+      }, SNAP_MS)
     }
-    holdRaf.current = requestAnimationFrame(tick)
   }
 
-  function cancelHold() {
-    if (holdRaf.current != null) cancelAnimationFrame(holdRaf.current)
-    holdRaf.current = null
-    setHoldProgress(0)
+  // Ends the drag no matter WHERE the pointer was released — window-level
+  // so the knob always springs back even if the cursor left the track
+  // (or the window) before letting go.
+  function endSwipe() {
+    swipeRef.current.active = false
+    if (snappedRef.current) return // settle phase — logout is already queued
+    // Released before the threshold — spring back to the start.
+    setSwiping(false)
+    setSwipeProgress(0)
   }
 
-  function handleLogoutClick(e) {
-    // Pointer-produced clicks (detail > 0) are handled by the hold; ignore
-    // them so a quick tap never logs out. Keyboard clicks have detail 0.
-    if (e.detail > 0) return
-    handleLogout()
-  }
+  useEffect(() => {
+    window.addEventListener('pointerup', endSwipe)
+    window.addEventListener('pointercancel', endSwipe)
+    window.addEventListener('lostpointercapture', endSwipe)
+    return () => {
+      window.removeEventListener('pointerup', endSwipe)
+      window.removeEventListener('pointercancel', endSwipe)
+      window.removeEventListener('lostpointercapture', endSwipe)
+    }
+  }, [])
 
-  useEffect(() => () => cancelHold(), [])
+  useEffect(() => () => {
+    if (snapTimer.current) clearTimeout(snapTimer.current)
+  }, [])
 
   // Floating rounded island (Dynamic-Island style): detached from the screen
   // edges with its own gutter on mobile; on desktop it sits inside the
@@ -182,27 +224,59 @@ export default function Header({ onMenuClick, onSearchClick }) {
                 ))}
               </div>
             </div>
-            <button
-              onPointerDown={beginHold}
-              onPointerUp={cancelHold}
-              onPointerCancel={cancelHold}
-              onPointerLeave={cancelHold}
-              onClick={handleLogoutClick}
-              title={t('auth.logoutHold')}
-              className="relative flex w-full select-none items-center overflow-hidden px-4 py-2.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+            {/* Swipe-to-sign-out track — iPhone slide-to-power-off style */}
+            <div
+              ref={trackRef}
+              onPointerDown={onSwipeStart}
+              onPointerMove={onSwipeMove}
+              onPointerUp={endSwipe}
+              onPointerCancel={endSwipe}
+              onLostPointerCapture={endSwipe}
+              role="slider"
+              aria-label={t('auth.logoutSwipe')}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(swipeProgress * 100)}
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  handleLogout()
+                }
+              }}
+              title={t('auth.logoutSwipe')}
+              className="relative mx-2 mb-2 flex h-10 cursor-grab touch-none select-none items-center overflow-hidden rounded-full bg-slate-100 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-rose-400 dark:bg-neutral-900/70 active:cursor-grabbing"
             >
-              {/* Hold-progress fill — sweeps across the background from the
-                  start edge (left in LTR, right in RTL) over the 3s hold */}
+              {/* Progress tint — trails the knob as it travels */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 start-0 bg-rose-500/20 dark:bg-rose-500/25"
-                style={{ width: `${holdProgress}%` }}
+                className="pointer-events-none absolute inset-y-0 start-0 bg-rose-500/15 dark:bg-rose-500/20"
+                style={{ width: `${swipeProgress * 100}%` }}
               />
-              <span className="relative flex items-center gap-2">
-                <LogOut className="h-4 w-4" />
-                {t('auth.logout')}
+              {/* Hint label — fades as the knob approaches the end */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400"
+                style={{ opacity: 1 - swipeProgress * 0.6 }}
+              >
+                {t('auth.logoutSwipe')}
+                <ChevronRight
+                  className={`h-3.5 w-3.5 ${document.documentElement.dir === 'rtl' ? 'rotate-180' : ''}`}
+                />
               </span>
-            </button>
+              {/* Draggable knob */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-rose-600 text-white shadow-md shadow-rose-600/30"
+                style={{
+                  insetInlineStart: TRACK_PAD,
+                  transform: `translate(${swipeProgress * swipeRef.current.max * swipeRef.current.dir}px, -50%)`,
+                  transition: swiping ? 'none' : 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                }}
+              >
+                <LogOut className="h-4 w-4" />
+              </span>
+            </div>
           </div>
         )}
       </div>

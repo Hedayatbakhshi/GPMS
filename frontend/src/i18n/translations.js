@@ -24,7 +24,7 @@ export const translations = {
     'auth.login.required': 'Username and password are required',
     'auth.login.demo': 'Demo accounts',
     'auth.logout': 'Sign out',
-    'auth.logoutHold': 'Hold for 1.5 seconds to sign out',
+    'auth.logoutSwipe': 'Slide to sign out',
     'auth.profile': 'My account',
 
     'nav.dashboard': 'Dashboard',
@@ -518,7 +518,7 @@ export const translations = {
     'auth.login.required': 'نام کاربری و رمز عبور الزامی است',
     'auth.login.demo': 'حساب‌های نمایشی',
     'auth.logout': 'خروج',
-    'auth.logoutHold': 'برای خروج ۱٫۵ ثانیه نگه دارید',
+    'auth.logoutSwipe': 'برای خروج بکشید',
     'auth.profile': 'حساب من',
 
     'nav.dashboard': 'داشبورد',
@@ -1013,7 +1013,7 @@ export const translations = {
     'auth.login.required': 'کارن نوم او پاسورډ اړین دي',
     'auth.login.demo': 'نمایشي حسابونه',
     'auth.logout': 'وتل',
-    'auth.logoutHold': 'د وتلو لپاره ۱٫۵ ثانیې ونیسئ',
+    'auth.logoutSwipe': 'د وتلو لپاره کش یې کړئ',
     'auth.profile': 'زما حساب',
 
     'nav.dashboard': 'ډشبورډ',
