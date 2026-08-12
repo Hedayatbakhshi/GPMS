@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import { bulkDelete } from '../utils/bulkActions'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import CopyButton from '../components/CopyButton'
@@ -13,7 +14,7 @@ import { Field, FormError, PageHeader } from '../components/ui'
 const EMPTY = { registration_number: '', name: '', father_name: '', last_name: '', contact_information: '', email: '' }
 
 export default function Students() {
-  const { t } = useLanguage()
+  const { t, formatNumber } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -188,7 +189,8 @@ export default function Students() {
         loading={crud.loading}
         error={crud.error}
         onRetry={crud.reload}
-        onPage={crud.goToPage}
+Students
+        {...bulkDelete(crud, t, toast, 'student_id', canDelete, formatNumber)}
       />
 
       <Modal

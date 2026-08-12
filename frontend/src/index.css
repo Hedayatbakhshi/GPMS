@@ -87,6 +87,12 @@ body {
 
   .card {
     @apply rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900;
+    /* Host the orbit ring: `relative` anchors the ring's absolute inset,
+       and `isolation` gives the card its own stacking context so the ring
+       (z-index: -1) paints above the card's own background but below its
+       content — exactly like the glass islands. */
+    position: relative;
+    isolation: isolate;
   }
 
   .card-hover {
@@ -447,6 +453,42 @@ body {
   }
 }
 
+/* ---------- Sliding active-nav indicator ----------
+   A soft brand-tinted pill that glides behind the active sidebar row when
+   the route changes (position/height are set from JS against the <ul>; CSS
+   only transitions between them). Sits at z-index: 0 below the rows, which
+   are `relative z-0` and come later in DOM order, so it never intercepts
+   clicks. Mirrored for RTL via inset-inline. */
+.nav-thumb {
+  position: absolute;
+  inset-inline: 6px;
+  border-radius: 0.75rem;
+  background: rgb(99 102 241 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(99 102 241 / 0.16);
+  transition:
+    top 0.35s cubic-bezier(0.34, 1.2, 0.64, 1),
+    height 0.35s cubic-bezier(0.34, 1.2, 0.64, 1),
+    opacity 0.3s ease;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nav-thumb-visible {
+  opacity: 1;
+}
+
+.dark .nav-thumb {
+  background: rgb(99 102 241 / 0.18);
+  box-shadow: inset 0 0 0 1px rgb(99 102 241 / 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-thumb {
+    transition: none;
+  }
+}
+
 /* ---------- Sidebar entrance animation (desktop only) ----------
    The floating island fades + slides in once when the page loads.
    Scoped to lg+ so it never fights the mobile drawer's off-canvas
@@ -682,8 +724,14 @@ html[dir='rtl'] .sidebar-entrance {
   inherits: false;
 }
 
+/* Shared ring: the islands (span + sidebar pseudo) AND every .card. The
+   islands keep it always visible; cards override opacity below so their
+   ring only shows on hover. `content` is required for the pseudo elements
+   (harmless on the real spans). */
 .orbit-ring,
-.sidebar-orbit::before {
+.sidebar-orbit::before,
+.card::before {
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -709,7 +757,8 @@ html[dir='rtl'] .sidebar-entrance {
    a violet streak instead (matching the hover-aurora violet stop). Dark mode
    keeps the white light, which reads best on the near-black glass. */
 .dark .orbit-ring,
-.dark .sidebar-orbit::before {
+.dark .sidebar-orbit::before,
+.dark .card::before {
   background-image: conic-gradient(
     from var(--orbit-angle),
     transparent 0deg,
@@ -717,6 +766,22 @@ html[dir='rtl'] .sidebar-entrance {
     rgb(255 255 255 / 0.2) 75deg,
     transparent 110deg
   );
+}
+
+/* ---------- Cards: island ring on hover ----------
+   Every .card gets the same orbiting ring as the glass islands — hidden by
+   default, fading in while the pointer hovers it. Unlike the always-on
+   island rings, the spin animation only runs while hovered, so idle cards
+   don't burn CPU on per-frame conic-gradient recomputes. */
+.card::before {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.45s ease;
+}
+
+.card:hover::before {
+  opacity: 0.65;
+  animation: sidebar-orbit-spin 6s linear infinite;
 }
 
 /* The sidebar's ring is a pseudo-element — it needs `content`, and it only
@@ -739,6 +804,12 @@ html[dir='rtl'] .sidebar-entrance {
   .sidebar-orbit::before {
     animation: none;
     opacity: 0.3; /* faint static ring for users who prefer less motion */
+  }
+
+  /* Cards: keep the fade-in, but no spinning — a static ring on hover. */
+  .card::before,
+  .card:hover::before {
+    animation: none;
   }
 }
 

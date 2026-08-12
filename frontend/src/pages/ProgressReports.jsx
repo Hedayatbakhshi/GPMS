@@ -14,7 +14,7 @@ const APPROVAL_STATUS = ['pending', 'approved', 'rejected']
 const EMPTY = { student_program_id: '', report_date: '', supervisor_opinion: '', approval_status: 'pending', remarks: '' }
 
 export default function ProgressReports() {
-  const { t } = useLanguage()
+  const { t , formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -112,7 +112,7 @@ export default function ProgressReports() {
       header: t('fields.reportDate'),
       render: (row) => (
         <span className="text-sm text-slate-600 dark:text-neutral-300">
-          {row.report_date ? String(row.report_date).slice(0, 10) : '—'}
+          {formatDate(row.report_date)}
         </span>
       ),
     },

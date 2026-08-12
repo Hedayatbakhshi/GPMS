@@ -18,7 +18,7 @@ function fileLabel(path) {
 }
 
 export default function Proposals() {
-  const { t } = useLanguage()
+  const { t , formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -177,7 +177,7 @@ export default function Proposals() {
       header: t('fields.submissionDate'),
       render: (row) => (
         <span className="text-xs text-slate-500 dark:text-neutral-400">
-          {row.submission_date ? String(row.submission_date).slice(0, 10) : '—'}
+          {formatDate(row.submission_date)}
         </span>
       ),
     },

@@ -6,12 +6,13 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import { bulkDelete } from '../utils/bulkActions'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, StatusBadge } from '../components/ui'
 
 export default function Departments() {
-  const { t } = useLanguage()
+  const { t, formatNumber } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -177,7 +178,8 @@ export default function Departments() {
         loading={crud.loading}
         error={crud.error}
         onRetry={crud.reload}
-        onPage={crud.goToPage}
+Departments
+        {...bulkDelete(crud, t, toast, 'department_id', canDelete, formatNumber)}
       />
 
       <Modal

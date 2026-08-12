@@ -32,7 +32,7 @@ function CommitteeStatusBadge({ status }) {
 }
 
 export default function Committees() {
-  const { t } = useLanguage()
+  const { t, formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -542,7 +542,7 @@ export default function Committees() {
                           {t('fields.recommendation')}: {o.recommendation}
                         </p>
                       )}
-                      {o.opinion_date && <p className="mt-0.5 text-xs text-slate-400 dark:text-neutral-500">{String(o.opinion_date).slice(0, 10)}</p>}
+                      {o.opinion_date && <p className="mt-0.5 text-xs text-slate-400 dark:text-neutral-500">{formatDate(o.opinion_date)}</p>}
                     </li>
                   ))}
                 </ul>

@@ -8,6 +8,9 @@ import ApprovalBell from './ApprovalBell'
 import LanguageSwitcher from './LanguageSwitcher'
 import ThemeSwitch from './ThemeSwitch'
 
+// Logout requires a 1.5-second press-and-hold (accidental-click protection).
+const LOGOUT_HOLD_MS = 1500
+
 export default function Header({ onMenuClick, onSearchClick }) {
   const { user, roles, logout } = useAuth()
   const { theme } = useTheme()
@@ -42,6 +45,49 @@ export default function Header({ onMenuClick, onSearchClick }) {
     await logout()
     navigate('/login', { replace: true })
   }
+
+  // --- Hold-to-logout ------------------------------------------------------
+  // Pointer users must press-and-hold the logout item for 3 seconds (a color
+  // fill sweeps across its background from the start edge). Releasing early
+  // cancels. Keyboard activation (Enter/Space → click with detail 0) still
+  // logs out at once, so the control stays fully accessible.
+  const [holdProgress, setHoldProgress] = useState(0)
+  const holdRaf = useRef(null)
+
+  function beginHold(e) {
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* pointer already inactive — its own events still fire */
+    }
+    const start = performance.now()
+    const tick = (now) => {
+      const pct = Math.min(100, ((now - start) / LOGOUT_HOLD_MS) * 100)
+      setHoldProgress(pct)
+      if (pct >= 100) {
+        holdRaf.current = null
+        handleLogout()
+        return
+      }
+      holdRaf.current = requestAnimationFrame(tick)
+    }
+    holdRaf.current = requestAnimationFrame(tick)
+  }
+
+  function cancelHold() {
+    if (holdRaf.current != null) cancelAnimationFrame(holdRaf.current)
+    holdRaf.current = null
+    setHoldProgress(0)
+  }
+
+  function handleLogoutClick(e) {
+    // Pointer-produced clicks (detail > 0) are handled by the hold; ignore
+    // them so a quick tap never logs out. Keyboard clicks have detail 0.
+    if (e.detail > 0) return
+    handleLogout()
+  }
+
+  useEffect(() => () => cancelHold(), [])
 
   // Floating rounded island (Dynamic-Island style): detached from the screen
   // edges with its own gutter on mobile; on desktop it sits inside the
@@ -137,11 +183,25 @@ export default function Header({ onMenuClick, onSearchClick }) {
               </div>
             </div>
             <button
-              onClick={handleLogout}
-              className="flex w-full items-center gap-2 px-4 py-2.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+              onPointerDown={beginHold}
+              onPointerUp={cancelHold}
+              onPointerCancel={cancelHold}
+              onPointerLeave={cancelHold}
+              onClick={handleLogoutClick}
+              title={t('auth.logoutHold')}
+              className="relative flex w-full select-none items-center overflow-hidden px-4 py-2.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
             >
-              <LogOut className="h-4 w-4" />
-              {t('auth.logout')}
+              {/* Hold-progress fill — sweeps across the background from the
+                  start edge (left in LTR, right in RTL) over the 3s hold */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 start-0 bg-rose-500/20 dark:bg-rose-500/25"
+                style={{ width: `${holdProgress}%` }}
+              />
+              <span className="relative flex items-center gap-2">
+                <LogOut className="h-4 w-4" />
+                {t('auth.logout')}
+              </span>
             </button>
           </div>
         )}

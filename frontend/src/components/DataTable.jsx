@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, Inbox, Loader2 } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  Columns3,
+  Inbox,
+  Loader2,
+  Rows3,
+  X,
+} from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import SkeletonRows from './SkeletonRows'
 
@@ -14,6 +25,11 @@ import SkeletonRows from './SkeletonRows'
  * sticky: keeps the header visible while scrolling a tall table.
  * tableId: enables the column-visibility menu and persists choices to
  *   localStorage under `gpms:table-cols:<tableId>`.
+ * selectable: shows a checkbox column for bulk actions.
+ * rowKey: the row field that uniquely identifies a row (default 'id').
+ * bulkActions: [{ key, label, icon, variant, onClick(selectedKeys) }] — shown
+ *   in a selection bar when rows are checked; selection clears after the
+ *   action's promise resolves.
  */
 export default function DataTable({
   columns,
@@ -27,13 +43,20 @@ export default function DataTable({
   sticky = false,
   tableId,
   onSort,
+  selectable = false,
+  rowKey = 'id',
+  bulkActions = [],
 }) {
-  const { t } = useLanguage()
+  const { t, formatNumber } = useLanguage()
   const [sortKey, setSortKey] = useState(null)
   const [sortDir, setSortDir] = useState('asc')
   const [hiddenCols, setHiddenCols] = useState(() => readHidden(tableId))
   const [colsOpen, setColsOpen] = useState(false)
   const colsRef = useRef(null)
+  const [density, setDensity] = useState(readDensity)
+  const [selected, setSelected] = useState(() => new Set())
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const selectAllRef = useRef(null)
 
   // Close the columns menu on outside click / Escape.
   useEffect(() => {
@@ -52,13 +75,16 @@ export default function DataTable({
     }
   }, [colsOpen])
 
+  // Selection is per loaded page — drop stale keys whenever the data changes.
+  useEffect(() => {
+    setSelected(new Set())
+  }, [rows])
+
   const visibleColumns = useMemo(
     () => columns.filter((c) => !hiddenCols.includes(c.key)),
     [columns, hiddenCols],
   )
 
-  // Client-side sort is only used when no server-side `onSort` is provided
-  // (server-sorted tables get their rows back already ordered).
   const sortedRows = useMemo(() => {
     if (onSort || !sortKey) return rows
     const col = columns.find((c) => c.key === sortKey)
@@ -71,13 +97,22 @@ export default function DataTable({
     })
   }, [rows, sortKey, sortDir, columns, onSort])
 
+  const getKey = (row) => String(row[rowKey] ?? '')
+  const allSelected = sortedRows.length > 0 && sortedRows.every((row) => selected.has(getKey(row)))
+  const someSelected = selected.size > 0 && !allSelected
+
+  // Reflect the tri-state (all / some / none) on the select-all checkbox.
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someSelected
+    }
+  }, [someSelected, sortedRows, selected])
+
   function toggleSort(col) {
     if (!col.sortable) return
     const nextDir = sortKey === col.key && sortDir === 'asc' ? 'desc' : 'asc'
     setSortKey(col.key)
     setSortDir(nextDir)
-    // Server-side tables re-query with sort params; client-side tables
-    // re-sort the loaded rows locally.
     if (onSort) onSort(col.key, nextDir)
   }
 
@@ -89,48 +124,151 @@ export default function DataTable({
     })
   }
 
+  function toggleDensity() {
+    setDensity((d) => {
+      const next = d === 'compact' ? 'comfortable' : 'compact'
+      writeDensity(next)
+      return next
+    })
+  }
+
+  function toggleRow(row) {
+    const key = getKey(row)
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  function toggleAll() {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (allSelected) {
+        sortedRows.forEach((row) => next.delete(getKey(row)))
+      } else {
+        sortedRows.forEach((row) => next.add(getKey(row)))
+      }
+      return next
+    })
+  }
+
+  async function runBulk(action) {
+    const keys = [...selected]
+    setBulkBusy(true)
+    try {
+      await action.onClick(keys)
+      // The action reported its own result — drop the finished selection.
+      setSelected(new Set())
+    } catch {
+      // The action surfaces its own error toast; keep the selection so the
+      // user can retry instead of silently losing it.
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
+  const dense = density === 'compact'
+  const thClass = dense ? 'px-3 py-2' : 'px-4 py-3'
+  const tdClass = dense ? 'px-3 py-1.5' : 'px-4 py-3.5'
+  // The density toggle is available on every table; the column-visibility
+  // menu and its count only when a tableId is provided.
+  const showToolbar = columns.length > 0
+
   return (
     <div className="card card-entrance overflow-hidden">
-      {/* Column-visibility toolbar */}
-      {tableId && columns.length > 0 && (
+      {/* Toolbar: column visibility + density toggle */}
+      {showToolbar && (
         <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-2 dark:border-neutral-800">
           <span className="text-xs text-slate-400 dark:text-neutral-500">
-            {visibleColumns.length} / {columns.length} {t('crud.columns')}
+            {tableId && columns.length > 0
+              ? `${formatNumber(visibleColumns.length)} / ${formatNumber(columns.length)} ${t('crud.columns')}`
+              : ''}
           </span>
-          <div className="relative" ref={colsRef}>
+          <div className="flex items-center gap-1">
             <button
-              onClick={() => setColsOpen((o) => !o)}
+              onClick={toggleDensity}
               className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
-                colsOpen
+                dense
                   ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
                   : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
               }`}
-              aria-haspopup="menu"
-              aria-expanded={colsOpen}
+              title={dense ? t('crud.comfortable') : t('crud.compact')}
+              aria-pressed={dense}
             >
-              <Columns3 className="h-3.5 w-3.5" />
-              {t('crud.columns')}
+              <Rows3 className="h-3.5 w-3.5" />
+              {dense ? t('crud.compact') : t('crud.comfortable')}
             </button>
-            {colsOpen && (
-              <div
-                className="absolute end-0 top-full z-20 mt-1 max-h-72 w-56 overflow-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-neutral-700 dark:bg-neutral-800"
-              >
-                {columns.map((col) => (
-                  <label
-                    key={col.key}
-                    className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50 dark:text-neutral-300 dark:hover:bg-neutral-700/60"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={!hiddenCols.includes(col.key)}
-                      onChange={() => toggleColumn(col.key)}
-                      className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-neutral-600 dark:bg-neutral-700"
-                    />
-                    <span className="truncate">{col.header}</span>
-                  </label>
-                ))}
+            {tableId && columns.length > 0 && (
+              <div className="relative" ref={colsRef}>
+                <button
+                  onClick={() => setColsOpen((o) => !o)}
+                  className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
+                    colsOpen
+                      ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
+                      : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
+                  }`}
+                  aria-haspopup="menu"
+                  aria-expanded={colsOpen}
+                >
+                  <Columns3 className="h-3.5 w-3.5" />
+                  {t('crud.columns')}
+                </button>
+                {colsOpen && (
+                  <div className="absolute end-0 top-full z-20 mt-1 max-h-72 w-56 overflow-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+                    {columns.map((col) => (
+                      <label
+                        key={col.key}
+                        className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50 dark:text-neutral-300 dark:hover:bg-neutral-700/60"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={!hiddenCols.includes(col.key)}
+                          onChange={() => toggleColumn(col.key)}
+                          className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-neutral-600 dark:bg-neutral-700"
+                        />
+                        <span className="truncate">{col.header}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Bulk selection bar */}
+      {selectable && selected.size > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-100 bg-brand-50/60 px-4 py-2 dark:border-brand-900 dark:bg-brand-950/30">
+          <span className="text-xs font-semibold text-brand-700 dark:text-brand-300">
+            {t('crud.selectedCount').replace('{count}', formatNumber(selected.size))}
+          </span>
+          <div className="flex items-center gap-1.5">
+            {bulkActions.map((action) => (
+              <button
+                key={action.key}
+                onClick={() => runBulk(action)}
+                disabled={bulkBusy}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
+                  action.variant === 'danger'
+                    ? 'bg-rose-600 text-white hover:bg-rose-700'
+                    : 'bg-brand-600 text-white hover:bg-brand-700'
+                }`}
+              >
+                {bulkBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : action.icon && <action.icon className="h-3.5 w-3.5" />}
+                {action.label}
+              </button>
+            ))}
+            <button
+              onClick={() => setSelected(new Set())}
+              className="inline-flex items-center gap-1 rounded-xl px-2 py-1.5 text-xs text-brand-700 transition hover:bg-brand-100/70 dark:text-brand-300 dark:hover:bg-brand-950/40"
+              aria-label={t('crud.clearSelection')}
+            >
+              <X className="h-3.5 w-3.5" />
+              {t('crud.clearSelection')}
+            </button>
           </div>
         </div>
       )}
@@ -145,10 +283,23 @@ export default function DataTable({
             }
           >
             <tr className="border-b border-slate-200 bg-slate-50 text-start dark:border-neutral-800 dark:bg-neutral-800/50">
+              {selectable && (
+                <th className={`${thClass} w-10`}>
+                  <input
+                    ref={selectAllRef}
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={toggleAll}
+                    disabled={sortedRows.length === 0}
+                    className="h-4 w-4 cursor-pointer rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-neutral-600 dark:bg-neutral-700"
+                    aria-label={t('crud.selectAll')}
+                  />
+                </th>
+              )}
               {visibleColumns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400 ${col.className ?? ''} ${col.sortable ? 'cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
+                  className={`${thClass} text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400 ${col.className ?? ''} ${col.sortable ? 'cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
                   onClick={col.sortable ? () => toggleSort(col) : undefined}
                   aria-sort={col.sortable && sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
                 >
@@ -174,7 +325,7 @@ export default function DataTable({
               <SkeletonRows columns={visibleColumns} />
             ) : error ? (
               <tr>
-                <td colSpan={visibleColumns.length} className="px-4 py-12 text-center">
+                <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="px-4 py-12 text-center">
                   <p className="text-sm font-medium text-rose-600 dark:text-rose-400">{error}</p>
                   <button onClick={onRetry} className="btn-ghost mt-3">
                     {t('common.retry')}
@@ -183,25 +334,41 @@ export default function DataTable({
               </tr>
             ) : sortedRows.length === 0 ? (
               <tr>
-                <td colSpan={visibleColumns.length} className="px-4 py-14 text-center">
+                <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="px-4 py-14 text-center">
                   <Inbox className="mx-auto mb-3 h-10 w-10 text-slate-300 dark:text-neutral-700" />
                   <p className="text-sm font-medium text-slate-500 dark:text-neutral-400">{t('crud.noResults')}</p>
                   <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{emptyHint ?? t('crud.noResultsHint')}</p>
                 </td>
               </tr>
             ) : (
-              sortedRows.map((row, i) => (
-                <tr
-                  key={row.id ?? i}
-                  className="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/70 dark:border-neutral-800 dark:hover:bg-neutral-800/40"
-                >
-                  {visibleColumns.map((col) => (
-                    <td key={col.key} className={`px-4 py-3.5 align-middle text-slate-700 dark:text-neutral-300 ${col.className ?? ''}`}>
-                      {col.render ? col.render(row) : row[col.key] ?? '—'}
-                    </td>
-                  ))}
-                </tr>
-              ))
+              sortedRows.map((row, i) => {
+                const key = getKey(row)
+                return (
+                  <tr
+                    key={key || i}
+                    className={`border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/70 dark:border-neutral-800 dark:hover:bg-neutral-800/40 ${
+                      selected.has(key) ? 'bg-brand-50/50 dark:bg-brand-950/25' : ''
+                    }`}
+                  >
+                    {selectable && (
+                      <td className={`${tdClass} w-10 align-middle`}>
+                        <input
+                          type="checkbox"
+                          checked={selected.has(key)}
+                          onChange={() => toggleRow(row)}
+                          className="h-4 w-4 cursor-pointer rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-neutral-600 dark:bg-neutral-700"
+                          aria-label={t('crud.selectRow')}
+                        />
+                      </td>
+                    )}
+                    {visibleColumns.map((col) => (
+                      <td key={col.key} className={`${tdClass} align-middle text-slate-700 dark:text-neutral-300 ${col.className ?? ''}`}>
+                        {col.render ? col.render(row) : row[col.key] ?? '—'}
+                      </td>
+                    ))}
+                  </tr>
+                )
+              })
             )}
           </tbody>
         </table>
@@ -211,7 +378,10 @@ export default function DataTable({
       {!loading && !error && meta.total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-neutral-800">
           <p className="text-xs text-slate-500 dark:text-neutral-400">
-            {t('crud.total').replace('{from}', String(meta.from)).replace('{to}', String(meta.to)).replace('{total}', String(meta.total))}
+            {t('crud.total')
+              .replace('{from}', formatNumber(meta.from))
+              .replace('{to}', formatNumber(meta.to))
+              .replace('{total}', formatNumber(meta.total))}
           </p>
           <div className="flex items-center gap-1">
             <button
@@ -223,8 +393,8 @@ export default function DataTable({
               <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
               {t('crud.previous')}
             </button>
-            <span className="px-2 text-xs font-semibold text-slate-600 dark:text-neutral-300 tabular-nums">
-              {meta.current_page} / {meta.last_page}
+            <span className="px-2 text-xs font-semibold text-slate-600 tabular-nums dark:text-neutral-300">
+              {formatNumber(meta.current_page)} / {formatNumber(meta.last_page)}
             </span>
             <button
               onClick={() => onPage?.(meta.current_page + 1)}
@@ -259,6 +429,23 @@ function writeHidden(tableId, keys) {
     localStorage.setItem(`gpms:table-cols:${tableId}`, JSON.stringify(keys))
   } catch {
     /* storage unavailable (private mode) — menu still works for this tab */
+  }
+}
+
+/** Read the persisted table density preference. */
+function readDensity() {
+  try {
+    return localStorage.getItem('gpms:table-density') === 'compact' ? 'compact' : 'comfortable'
+  } catch {
+    return 'comfortable'
+  }
+}
+
+function writeDensity(density) {
+  try {
+    localStorage.setItem('gpms:table-density', density)
+  } catch {
+    /* storage unavailable — preference stays in memory */
   }
 }
 

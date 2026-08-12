@@ -1,3 +1,5 @@
+import { useLanguage } from '../context/LanguageContext'
+
 const ACCENTS = {
   brand: 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400',
   emerald: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
@@ -19,13 +21,15 @@ const GLOWS = {
 }
 
 export default function StatCard({ icon: Icon, label, value, hint, accent = 'brand', delay = 0 }) {
+  const { formatNumber } = useLanguage()
+
   return (
     <div className="card card-hover group p-5 card-entrance" style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-slate-500 dark:text-neutral-400">{label}</p>
           <p className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
-            {value ?? '—'}
+            {formatNumber(value) ?? '—'}
           </p>
           {hint && <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{hint}</p>}
         </div>

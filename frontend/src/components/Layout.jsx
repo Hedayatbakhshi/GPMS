@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useLanguage } from '../context/LanguageContext'
 import Brand from './Brand'
 import Sidebar, { MIN_W, readWidth } from './Sidebar'
 import Header from './Header'
@@ -7,6 +8,13 @@ import Footer from './Footer'
 import AmbientEdgeGlow from './AmbientEdgeGlow'
 import CommandPalette from './CommandPalette'
 import ShortcutsCheatSheet from './ShortcutsCheatSheet'
+import { NAV_SECTIONS } from './nav'
+
+// Route → translation key for the browser-tab title (reuses the sidebar nav
+// labels, so titles are localized in all three languages automatically).
+const ROUTE_TITLES = Object.fromEntries(
+  NAV_SECTIONS.flatMap((s) => s.items.map((i) => [i.to, i.label])),
+)
 
 // g-prefix navigation map: press `g` then a letter (e.g. g d → dashboard).
 // Browsers don't reserve these, so they can never conflict.
@@ -32,6 +40,13 @@ export default function Layout() {
   const [sidebarWidth, setSidebarWidth] = useState(readWidth)
   const location = useLocation()
   const navigate = useNavigate()
+  const { t } = useLanguage()
+
+  // Keep the browser tab title in sync with the current route (localized).
+  useEffect(() => {
+    const label = ROUTE_TITLES[location.pathname]
+    document.title = label ? `${t(label)} · ${t('app.short')}` : t('app.short')
+  }, [location.pathname, t])
   // Pending `g` prefix — the next letter navigates within a short window.
   const goPrefix = useRef(false)
   const goTimer = useRef(null)

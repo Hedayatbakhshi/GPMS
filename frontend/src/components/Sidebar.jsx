@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { ChevronsLeft, ChevronsRight, GraduationCap, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -10,6 +10,61 @@ export const MIN_W = 80 // icon rail
 export const MAX_W = 400
 export const DEFAULT_W = 288 // matches w-72
 const LABEL_W = 160 // below this the text labels are hidden
+
+// A section's list of nav links with a gliding active indicator: a soft pill
+// sits behind the active row and animates (top/height) to the next active
+// row when the route changes. Measured against the <ul> so each section
+// keeps its own indicator; hidden when the section has no active link.
+// (Uses aria-current="page", which react-router's NavLink sets for us.)
+function NavList({ items, showLabels, onClose, t }) {
+  const ulRef = useRef(null)
+  const location = useLocation()
+  const [thumb, setThumb] = useState({ top: 0, height: 0, visible: false })
+
+  useEffect(() => {
+    const ul = ulRef.current
+    if (!ul) return
+    const active = ul.querySelector('a[aria-current="page"]')
+    if (!active) {
+      setThumb((th) => (th.visible ? { ...th, visible: false } : th))
+      return
+    }
+    const ur = ul.getBoundingClientRect()
+    const ar = active.getBoundingClientRect()
+    setThumb({ top: ar.top - ur.top, height: ar.height, visible: true })
+  }, [location.pathname, showLabels, items])
+
+  return (
+    <ul ref={ulRef} className="relative space-y-0.5">
+      <span
+        aria-hidden="true"
+        className={`nav-thumb ${thumb.visible ? 'nav-thumb-visible' : ''}`}
+        style={{ top: thumb.top, height: thumb.height }}
+      />
+      {items.map(({ to, label, icon: Icon }) => (
+        <li key={to}>
+          <NavLink
+            to={to}
+            onClick={onClose}
+            title={t(label)}
+            className={({ isActive }) =>
+              `group aurora-hover relative z-0 flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                !showLabels ? 'lg:justify-center lg:px-0' : ''
+              } ${
+                isActive
+                  ? 'text-brand-700 dark:text-brand-300'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
+              }`
+            }
+          >
+            <Icon className="h-4.5 w-4.5 shrink-0" />
+            <span className={`truncate ${!showLabels ? 'lg:hidden' : ''}`}>{t(label)}</span>
+          </NavLink>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 // The sidebar's width is owned by Layout (so the brand island above it can
 // react to the collapsed rail state); it is persisted here.
@@ -207,29 +262,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
                 >
                   {t(section.key)}
                 </p>
-                <ul className="space-y-0.5">
-                  {items.map(({ to, label, icon: Icon }) => (
-                    <li key={to}>
-                      <NavLink
-                        to={to}
-                        onClick={onClose}
-                        title={t(label)}
-                        className={({ isActive }) =>
-                          `group aurora-hover relative z-0 flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
-                            !showLabels ? 'lg:justify-center lg:px-0' : ''
-                          } ${
-                            isActive
-                              ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
-                          }`
-                        }
-                      >
-                        <Icon className="h-4.5 w-4.5 shrink-0" />
-                        <span className={`truncate ${!showLabels ? 'lg:hidden' : ''}`}>{t(label)}</span>
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
+                <NavList items={items} showLabels={showLabels} onClose={onClose} t={t} />
               </div>
             )
           })}

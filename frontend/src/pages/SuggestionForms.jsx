@@ -13,7 +13,7 @@ import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBa
 const EMPTY = { student_program_id: '', submission_date: '', status: 'draft', topics: [{ topic_name: '' }], supervisors: [] }
 
 export default function SuggestionForms() {
-  const { t } = useLanguage()
+  const { t , formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -186,7 +186,7 @@ export default function SuggestionForms() {
       key: 'date',
       header: t('fields.submissionDate'),
       render: (row) => (
-        <span className="text-xs text-slate-500 dark:text-neutral-400">{row.submission_date ? String(row.submission_date).slice(0, 10) : '—'}</span>
+        <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.submission_date)}</span>
       ),
     },
     {

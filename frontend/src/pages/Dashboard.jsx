@@ -145,7 +145,7 @@ const ORG_LABELS = {
 
 // Stat card definitions per key — all values come from /reports/dashboard,
 // which is already scoped to the current user's organization.
-function buildCard(key, d, t) {
+function buildCard(key, d, t, fmt) {
   switch (key) {
     case 'students':
       return { key, icon: Users, label: t('dash.students'), value: d.students.total, accent: 'brand' }
@@ -155,7 +155,7 @@ function buildCard(key, d, t) {
         icon: ClipboardList,
         label: t('dash.programs'),
         value: d.programs.total,
-        hint: `${d.programs.active} ${t('dash.programsActive')}`,
+        hint: `${fmt(d.programs.active)} ${t('dash.programsActive')}`,
         accent: 'emerald',
       }
     case 'programsActive':
@@ -164,7 +164,7 @@ function buildCard(key, d, t) {
         icon: ClipboardList,
         label: t('dash.programsActive'),
         value: d.programs.active,
-        hint: `${d.programs.graduated} ${t('dash.programsGraduated')}`,
+        hint: `${fmt(d.programs.graduated)} ${t('dash.programsGraduated')}`,
         accent: 'emerald',
       }
     case 'supervisors':
@@ -177,7 +177,7 @@ function buildCard(key, d, t) {
         icon: Award,
         label: t('dash.defenses'),
         value: d.defenses.pending,
-        hint: `${d.defenses.completed} ${t('dash.defensesCompleted')}`,
+        hint: `${fmt(d.defenses.completed)} ${t('dash.defensesCompleted')}`,
         accent: 'amber',
       }
     case 'defensesCompleted':
@@ -188,7 +188,7 @@ function buildCard(key, d, t) {
         value: d.defenses.completed,
         hint:
           d.defenses.average_total_score !== null
-            ? `${t('dash.defensesAvg')}: ${d.defenses.average_total_score}`
+            ? `${t('dash.defensesAvg')}: ${fmt(d.defenses.average_total_score)}`
             : undefined,
         accent: 'violet',
       }
@@ -198,7 +198,7 @@ function buildCard(key, d, t) {
         icon: BadgeCheck,
         label: t('dash.suggestions'),
         value: d.suggestions.total,
-        hint: `${d.suggestions.approved} ${t('dash.suggestionsApproved')}`,
+        hint: `${fmt(d.suggestions.approved)} ${t('dash.suggestionsApproved')}`,
         accent: 'emerald',
       }
     case 'proposals':
@@ -209,7 +209,7 @@ function buildCard(key, d, t) {
         icon: TrendingUp,
         label: t('dash.progressPending'),
         value: d.progress_reports.pending,
-        hint: `${d.progress_reports.total} ${t('nav.progressReports')}`,
+        hint: `${fmt(d.progress_reports.total)} ${t('nav.progressReports')}`,
         accent: 'rose',
       }
     case 'documents':
@@ -218,7 +218,7 @@ function buildCard(key, d, t) {
         icon: Inbox,
         label: t('dash.documents'),
         value: d.documents.total,
-        hint: `${d.documents.approved} ${t('dash.documentsApproved')}`,
+        hint: `${fmt(d.documents.approved)} ${t('dash.documentsApproved')}`,
         accent: 'sky',
       }
     case 'checklists':
@@ -227,7 +227,7 @@ function buildCard(key, d, t) {
         icon: ListChecks,
         label: t('dash.checklists'),
         value: d.checklists.total,
-        hint: `${d.checklists.completed} ${t('dash.checklistsCompleted')}`,
+        hint: `${fmt(d.checklists.completed)} ${t('dash.checklistsCompleted')}`,
         accent: 'amber',
       }
     case 'graduated':
@@ -268,7 +268,7 @@ const STATUS_COLORS = {
 
 export default function Dashboard() {
   const { user, roles, hasPermission } = useAuth()
-  const { t } = useLanguage()
+  const { t, formatNumber } = useLanguage()
   const [data, setData] = useState(null)
   const [org, setOrg] = useState({})
   const [error, setError] = useState(null)
@@ -302,7 +302,7 @@ export default function Dashboard() {
   const hour = new Date().getHours()
   const greetingKey = hour < 12 ? 'dash.greetingMorning' : hour < 18 ? 'dash.greetingAfternoon' : 'dash.greetingEvening'
 
-  const cards = data ? cfg.cards.map((k) => buildCard(k, data, t)).filter(Boolean) : []
+  const cards = data ? cfg.cards.map((k) => buildCard(k, data, t, formatNumber)).filter(Boolean) : []
   const links = cfg.links.filter((l) => hasPermission(l.perm))
   const pipeline = data
     ? PIPELINE_STEPS.map((s) => ({ ...s, label: t(s.labelKey), value: s.value(data) }))
@@ -396,7 +396,7 @@ export default function Dashboard() {
                       <div>
                         <p className="text-xs text-slate-500 dark:text-neutral-400">{t(ORG_LABELS[key])}</p>
                         <p className="text-xl font-bold leading-tight text-slate-900 tabular-nums dark:text-white">
-                          {org[key]}
+                          {formatNumber(org[key])}
                         </p>
                       </div>
                     </div>

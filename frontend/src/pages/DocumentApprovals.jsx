@@ -14,7 +14,7 @@ const EMPTY = { receiving_document_id: '', library_id: '', librarian_id: '', sta
 const STATUS_OPTIONS = ['pending', 'approved', 'rejected']
 
 export default function DocumentApprovals() {
-  const { t } = useLanguage()
+  const { t , formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -148,7 +148,7 @@ export default function DocumentApprovals() {
       key: 'approval_date',
       header: t('fields.approvalDate'),
       render: (row) => (
-        <span className="text-xs text-slate-500 dark:text-neutral-400">{row.approval_date ? String(row.approval_date).slice(0, 10) : '—'}</span>
+        <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.approval_date)}</span>
       ),
     },
     {

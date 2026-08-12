@@ -14,7 +14,7 @@ import { buildVerificationFormHtml, openPrintWindow } from '../utils/officialFor
 const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '' }
 
 export default function VerificationForms() {
-  const { t } = useLanguage()
+  const { t , formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -210,7 +210,7 @@ export default function VerificationForms() {
       key: 'defense_date',
       header: t('fields.defenseDate'),
       render: (row) => (
-        <span className="text-xs text-slate-500 dark:text-neutral-400">{row.defense_date ? String(row.defense_date).slice(0, 10) : '—'}</span>
+        <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.defense_date)}</span>
       ),
     },
     {

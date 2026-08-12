@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLanguage } from '../context/LanguageContext'
 
 /**
  * Lightweight, dependency-free SVG charts (no recharts). Two primitives:
@@ -21,6 +22,7 @@ const TAU = Math.PI * 2
  * center:  { value, label } shown in the middle of the ring.
  */
 export function DonutChart({ segments = [], size = 180, thickness = 22, center, className = '' }) {
+  const { formatNumber } = useLanguage()
   const [ready, setReady] = useState(false)
   const timer = useRef(null)
 
@@ -52,7 +54,7 @@ export function DonutChart({ segments = [], size = 180, thickness = 22, center, 
             r={radius}
             fill="none"
             strokeWidth={thickness}
-            className="stroke-slate-100 dark:stroke-slate-800"
+            className="stroke-slate-100 dark:stroke-neutral-800"
           />
           {total > 0 &&
             arcs.map((a, i) => (
@@ -72,7 +74,7 @@ export function DonutChart({ segments = [], size = 180, thickness = 22, center, 
             ))}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{center?.value ?? total}</span>
+          <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{formatNumber(center?.value ?? total)}</span>
           <span className="text-xs text-slate-400 dark:text-neutral-500">{center?.label ?? ''}</span>
         </div>
       </div>
@@ -83,7 +85,7 @@ export function DonutChart({ segments = [], size = 180, thickness = 22, center, 
           <li key={s.label} className="flex items-center gap-2 text-sm">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
             <span className="text-slate-600 dark:text-neutral-300">{s.label}</span>
-            <span className="ms-auto ps-4 font-semibold tabular-nums text-slate-900 dark:text-white">{s.value}</span>
+            <span className="ms-auto ps-4 font-semibold tabular-nums text-slate-900 dark:text-white">{formatNumber(s.value)}</span>
           </li>
         ))}
       </ul>
@@ -97,6 +99,7 @@ export function DonutChart({ segments = [], size = 180, thickness = 22, center, 
  * max:   optional override for the 100% scale (defaults to max value).
  */
 export function BarChart({ items = [], max, className = '' }) {
+  const { formatNumber } = useLanguage()
   const [ready, setReady] = useState(false)
   const timer = useRef(null)
 
@@ -130,7 +133,7 @@ export function BarChart({ items = [], max, className = '' }) {
               />
             </div>
             <span className="w-10 shrink-0 text-end text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
-              {item.value ?? 0}
+              {formatNumber(item.value ?? 0)}
             </span>
           </div>
         )

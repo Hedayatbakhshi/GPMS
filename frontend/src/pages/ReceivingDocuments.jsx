@@ -12,7 +12,7 @@ import { Field, FormError, PageHeader } from '../components/ui'
 const EMPTY = { student_program_id: '', teacher_id: '', file: null, received_date: '', remarks: '' }
 
 export default function ReceivingDocuments() {
-  const { t } = useLanguage()
+  const { t , formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -127,7 +127,7 @@ export default function ReceivingDocuments() {
       header: t('fields.receivedDate'),
       render: (row) => (
         <span className="text-xs text-slate-500 dark:text-neutral-400">
-          {row.received_date ? String(row.received_date).slice(0, 10) : '—'}
+          {formatDate(row.received_date)}
         </span>
       ),
     },

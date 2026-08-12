@@ -110,6 +110,23 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
     return res
   }, [basePath, load, rows.length, meta.current_page])
 
+  // Bulk delete — deletes each id via the existing endpoint (best-effort:
+  // failures are counted, not thrown), then refreshes the list.
+  const removeMany = useCallback(
+    async (ids) => {
+      const results = await Promise.allSettled(ids.map((id) => api(`${basePath}/${id}`, { method: 'DELETE' })))
+      const failed = results.filter((r) => r.status === 'rejected').length
+      // Step back a page if this page emptied entirely.
+      if (rows.length === ids.length && meta.current_page > 1) {
+        setPage(meta.current_page - 1)
+      } else {
+        await load()
+      }
+      return { removed: ids.length - failed, failed }
+    },
+    [basePath, load, rows.length, meta.current_page],
+  )
+
   return {
     rows,
     meta,
@@ -127,6 +144,7 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
     create,
     update,
     remove,
+    removeMany,
     reload: load,
   }
 }

@@ -1,10 +1,20 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { LanguageProvider } from '../context/LanguageContext'
 import { BarChart, DonutChart } from '../components/Charts'
 
+function wrap(node) {
+  return render(<LanguageProvider>{node}</LanguageProvider>)
+}
+
 describe('DonutChart', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    localStorage.setItem('gpms_lang', 'en')
+  })
+
   it('shows the center total and legend values', () => {
-    render(
+    wrap(
       <DonutChart
         segments={[
           { label: 'Active', value: 8, color: '#10b981' },
@@ -24,14 +34,19 @@ describe('DonutChart', () => {
   })
 
   it('renders an empty ring when total is zero', () => {
-    render(<DonutChart segments={[]} center={{ value: 0, label: '' }} />)
+    wrap(<DonutChart segments={[]} center={{ value: 0, label: '' }} />)
     expect(screen.getByLabelText('Donut chart')).toBeInTheDocument()
   })
 })
 
 describe('BarChart', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    localStorage.setItem('gpms_lang', 'en')
+  })
+
   it('renders labels and values for each item', () => {
-    render(
+    wrap(
       <BarChart
         items={[
           { label: 'Suggestion', value: 5, color: '#10b981' },
@@ -47,7 +62,7 @@ describe('BarChart', () => {
   })
 
   it('handles an empty item list without crashing', () => {
-    const { container } = render(<BarChart items={[]} />)
+    const { container } = wrap(<BarChart items={[]} />)
     expect(container).toBeTruthy()
   })
 })

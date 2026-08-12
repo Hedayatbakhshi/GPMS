@@ -280,7 +280,7 @@ const TABS = [
 ]
 
 export default function Reports() {
-  const { t } = useLanguage()
+  const { t, formatDate } = useLanguage()
   const [tab, setTab] = useState('students')
   const [ref, setRef] = useState({ universities: [], faculties: [], departments: [], degrees: [], supervisors: [] })
 
@@ -332,7 +332,7 @@ export default function Reports() {
     { key: 'total', header: t('fields.totalScore'), render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">{row.total_score ?? '—'}</span>, sortable: true, sortValue: (row) => row.total_score ?? '', exportValue: (row) => row.total_score ?? '' },
     { key: 'grade', header: t('fields.finalGrade'), render: (row) => (row.final_grade ? <GradeBadge grade={row.final_grade} /> : '—'), sortable: true, sortValue: (row) => row.final_grade ?? '', exportValue: (row) => row.final_grade ?? '' },
     { key: 'status', header: t('fields.status'), render: (row) => <WorkflowStatusBadge status={row.status} />, sortable: true, sortValue: (row) => row.status ?? '', exportValue: (row) => row.status ?? '' },
-    { key: 'date', header: t('fields.defenseDate'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{shortDate(row.defense_date)}</span>, sortable: true, sortValue: (row) => row.defense_date ?? '', exportValue: (row) => shortDate(row.defense_date) },
+    { key: 'date', header: t('fields.defenseDate'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.defense_date)}</span>, sortable: true, sortValue: (row) => row.defense_date ?? '', exportValue: (row) => shortDate(row.defense_date) },
   ]
 
   const documentsColumns = [
@@ -340,7 +340,7 @@ export default function Reports() {
     { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{orgLine(row)}</span>, exportValue: orgLine },
     { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row)}</span>, exportValue: degreeName },
     { key: 'teacher', header: t('fields.supervisorTeacher'), render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.teacher?.name ?? '—'}</span>, exportValue: (row) => row.teacher?.name ?? '' },
-    { key: 'received', header: t('fields.receivedDate'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{shortDate(row.received_date)}</span>, sortable: true, sortValue: (row) => row.received_date ?? '', exportValue: (row) => shortDate(row.received_date) },
+    { key: 'received', header: t('fields.receivedDate'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.received_date)}</span>, sortable: true, sortValue: (row) => row.received_date ?? '', exportValue: (row) => shortDate(row.received_date) },
     {
       key: 'approvals',
       header: t('fields.approvalStatus'),
