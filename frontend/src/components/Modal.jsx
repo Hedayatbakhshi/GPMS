@@ -28,19 +28,19 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
       aria-modal="true"
       aria-label={title}
     >
-      <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
 
       <div
         ref={panelRef}
-        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl dark:border-slate-700 dark:bg-slate-900 ${
+        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900 ${
           wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'
         } animate-[gpms-modal-in_.2s_ease-out]`}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-700">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-neutral-700">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>
           <button
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -49,7 +49,7 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
 
         <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
 
-        {footer && <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4 dark:border-slate-700">{footer}</div>}
+        {footer && <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4 dark:border-neutral-700">{footer}</div>}
       </div>
     </div>
   )

@@ -199,7 +199,7 @@ export default function CommandPalette({ open, onClose }) {
 
   return (
     <div
-      className={`palette-backdrop ${closing ? 'palette-backdrop-out' : ''} fixed inset-0 z-50 flex items-center justify-center bg-white/35 px-4 pb-[8vh] backdrop-blur-lg dark:bg-slate-950/50`}
+      className={`palette-backdrop ${closing ? 'palette-backdrop-out' : ''} fixed inset-0 z-50 flex items-center justify-center bg-white/35 px-4 pb-[8vh] backdrop-blur-lg dark:bg-black/50`}
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) requestClose()
       }}
@@ -208,10 +208,10 @@ export default function CommandPalette({ open, onClose }) {
       aria-label={t('header.search')}
     >
       <div
-        className={`palette-panel glass-edge relative ${closing ? 'palette-panel-out' : ''} w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white/40 shadow-2xl shadow-slate-900/20 backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/40`}
+        className={`palette-panel glass-edge relative ${closing ? 'palette-panel-out' : ''} w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white/40 shadow-2xl shadow-slate-900/20 backdrop-blur-xl dark:border-neutral-700 dark:bg-neutral-900/40`}
       >
         {/* Input row */}
-        <div className="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-slate-700">
+        <div className="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-neutral-700">
           <Search className="h-5 w-5 shrink-0 text-slate-400" />
           <input
             ref={inputRef}
@@ -219,10 +219,10 @@ export default function CommandPalette({ open, onClose }) {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={t('palette.placeholder')}
-            className="h-14 w-full bg-transparent text-base text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100"
+            className="h-14 w-full bg-transparent text-base text-slate-800 outline-none placeholder:text-slate-400 dark:text-neutral-100"
             aria-label={t('header.search')}
           />
-          <kbd className="shrink-0 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800">
+          <kbd className="shrink-0 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-neutral-700 dark:bg-neutral-800">
             ESC
           </kbd>
         </div>
@@ -230,11 +230,11 @@ export default function CommandPalette({ open, onClose }) {
         {/* Results */}
         <div ref={listRef} className="max-h-80 overflow-y-auto p-2">
           {query.trim() && loading && (
-            <p className="px-3 py-6 text-center text-sm text-slate-400 dark:text-slate-500">{t('common.loading')}</p>
+            <p className="px-3 py-6 text-center text-sm text-slate-400 dark:text-neutral-500">{t('common.loading')}</p>
           )}
 
           {query.trim() && !loading && flat.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-slate-400 dark:text-slate-500">{t('palette.noResults')}</p>
+            <p className="px-3 py-6 text-center text-sm text-slate-400 dark:text-neutral-500">{t('palette.noResults')}</p>
           )}
 
           {!loading &&
@@ -244,7 +244,7 @@ export default function CommandPalette({ open, onClose }) {
               const Icon = src.icon
               return (
                 <div key={src.key} className="mb-1">
-                  <p className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                  <p className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-neutral-500">
                     <Icon className="h-3.5 w-3.5" />
                     {src.label}
                   </p>
@@ -262,23 +262,23 @@ export default function CommandPalette({ open, onClose }) {
                         onMouseEnter={() => setActive(idx)}
                         onClick={() => select(flat[idx])}
                         className={`aurora-hover relative z-0 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition ${
-                          idx === active ? 'bg-brand-50 dark:bg-brand-950/60' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                          idx === active ? 'bg-brand-50 dark:bg-brand-950/60' : 'hover:bg-slate-50 dark:hover:bg-neutral-800/60'
                         }`}
                       >
                         <span
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                             idx === active
                               ? 'bg-brand-600 text-white'
-                              : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                              : 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'
                           }`}
                         >
                           <RowIcon className="h-4 w-4" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+                          <span className="block truncate text-sm font-medium text-slate-800 dark:text-neutral-100">
                             {src.local ? row.label : src.key === 'programs' ? row.student?.name : row.name}
                           </span>
-                          <span className="block truncate text-xs text-slate-400 dark:text-slate-500">
+                          <span className="block truncate text-xs text-slate-400 dark:text-neutral-500">
                             {itemSubtitle(src, row)}
                           </span>
                         </span>
@@ -292,15 +292,15 @@ export default function CommandPalette({ open, onClose }) {
         </div>
 
         {/* Footer hints */}
-        <div className="flex items-center justify-between gap-3 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-400 dark:border-slate-700 dark:text-slate-500">
+        <div className="flex items-center justify-between gap-3 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-400 dark:border-neutral-700 dark:text-neutral-500">
           <span>{t('palette.hint')}</span>
           <span className="flex shrink-0 items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800">/</kbd>
+              <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-neutral-700 dark:bg-neutral-800">/</kbd>
               {t('header.search')}
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800">⇧T</kbd>
+              <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-neutral-700 dark:bg-neutral-800">⇧T</kbd>
               {t('header.theme')}
             </span>
           </span>

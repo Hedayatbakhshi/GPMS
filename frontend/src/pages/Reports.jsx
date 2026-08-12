@@ -39,7 +39,7 @@ const ACADEMIC_KEY = {
 function AcademicStatusBadge({ status }) {
   const { t } = useLanguage()
   return (
-    <span className={`badge ${ACADEMIC_META[status] ?? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+    <span className={`badge ${ACADEMIC_META[status] ?? 'bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300'}`}>
       {t(ACADEMIC_KEY[status] ?? status)}
     </span>
   )
@@ -66,7 +66,7 @@ function StudentCell({ row }) {
       </span>
       <div>
         <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-        <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+        <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
       </div>
     </div>
   )
@@ -309,44 +309,44 @@ export default function Reports() {
 
   const studentsColumns = [
     { key: 'student', header: t('fields.student'), render: (row) => <StudentCell row={row} />, sortable: true, sortValue: (row) => row.student?.name ?? '', exportValue: (row) => `${row.student?.name ?? ''} ${row.student?.registration_number ?? ''}` },
-    { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-slate-400">{orgLine(row)}</span>, sortable: true, sortValue: orgLine, exportValue: orgLine },
-    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{degreeName(row)}</span>, sortable: true, sortValue: degreeName, exportValue: degreeName },
-    { key: 'supervisor', header: t('fields.supervisorTeacher'), render: (row) => <span className="text-sm text-slate-600 dark:text-slate-300">{supervisorName(row)}</span>, sortable: true, sortValue: supervisorName, exportValue: supervisorName },
+    { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{orgLine(row)}</span>, sortable: true, sortValue: orgLine, exportValue: orgLine },
+    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row)}</span>, sortable: true, sortValue: degreeName, exportValue: degreeName },
+    { key: 'supervisor', header: t('fields.supervisorTeacher'), render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{supervisorName(row)}</span>, sortable: true, sortValue: supervisorName, exportValue: supervisorName },
     { key: 'status', header: t('fields.status'), render: (row) => <AcademicStatusBadge status={row.academic_status} />, sortable: true, sortValue: (row) => row.academic_status ?? '', exportValue: (row) => t(ACADEMIC_KEY[row.academic_status] ?? row.academic_status ?? '') },
-    { key: 'year', header: t('fields.graduationYear'), render: (row) => <span className="text-sm tabular-nums text-slate-600 dark:text-slate-300">{row.graduation_year ?? '—'}</span>, sortable: true, sortValue: (row) => row.graduation_year ?? '', exportValue: (row) => row.graduation_year ?? '' },
+    { key: 'year', header: t('fields.graduationYear'), render: (row) => <span className="text-sm tabular-nums text-slate-600 dark:text-neutral-300">{row.graduation_year ?? '—'}</span>, sortable: true, sortValue: (row) => row.graduation_year ?? '', exportValue: (row) => row.graduation_year ?? '' },
   ]
 
   const graduatesColumns = [
     { key: 'student', header: t('fields.student'), render: (row) => <StudentCell row={row} />, sortable: true, sortValue: (row) => row.student?.name ?? '', exportValue: (row) => `${row.student?.name ?? ''} ${row.student?.registration_number ?? ''}` },
-    { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-slate-400">{orgLine(row)}</span>, sortable: true, sortValue: orgLine, exportValue: orgLine },
-    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{degreeName(row)}</span>, sortable: true, sortValue: degreeName, exportValue: degreeName },
-    { key: 'supervisor', header: t('fields.supervisorTeacher'), render: (row) => <span className="text-sm text-slate-600 dark:text-slate-300">{supervisorName(row)}</span>, sortable: true, sortValue: supervisorName, exportValue: supervisorName },
+    { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{orgLine(row)}</span>, sortable: true, sortValue: orgLine, exportValue: orgLine },
+    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row)}</span>, sortable: true, sortValue: degreeName, exportValue: degreeName },
+    { key: 'supervisor', header: t('fields.supervisorTeacher'), render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{supervisorName(row)}</span>, sortable: true, sortValue: supervisorName, exportValue: supervisorName },
     { key: 'year', header: t('fields.graduationYear'), render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{row.graduation_year ?? '—'}</span>, sortable: true, sortValue: (row) => row.graduation_year ?? '', exportValue: (row) => row.graduation_year ?? '' },
   ]
 
   const defenseColumns = [
     { key: 'student', header: t('fields.student'), render: (row) => <StudentCell row={row} />, sortable: true, sortValue: (row) => row.student_program?.student?.name ?? '', exportValue: (row) => `${row.student_program?.student?.name ?? ''} ${row.student_program?.student?.registration_number ?? ''}` },
-    { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-slate-400">{orgLine(row)}</span>, exportValue: orgLine },
-    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{degreeName(row)}</span>, exportValue: degreeName },
-    { key: 'location', header: t('fields.location'), render: (row) => <span className="text-sm text-slate-500 dark:text-slate-400">{row.location?.location_name ?? '—'}</span>, sortable: true, sortValue: (row) => row.location?.location_name ?? '', exportValue: (row) => row.location?.location_name ?? '' },
-    { key: 'total', header: t('fields.totalScore'), render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">{row.total_score ?? '—'}</span>, sortable: true, sortValue: (row) => row.total_score ?? '', exportValue: (row) => row.total_score ?? '' },
+    { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{orgLine(row)}</span>, exportValue: orgLine },
+    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row)}</span>, exportValue: degreeName },
+    { key: 'location', header: t('fields.location'), render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.location?.location_name ?? '—'}</span>, sortable: true, sortValue: (row) => row.location?.location_name ?? '', exportValue: (row) => row.location?.location_name ?? '' },
+    { key: 'total', header: t('fields.totalScore'), render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">{row.total_score ?? '—'}</span>, sortable: true, sortValue: (row) => row.total_score ?? '', exportValue: (row) => row.total_score ?? '' },
     { key: 'grade', header: t('fields.finalGrade'), render: (row) => (row.final_grade ? <GradeBadge grade={row.final_grade} /> : '—'), sortable: true, sortValue: (row) => row.final_grade ?? '', exportValue: (row) => row.final_grade ?? '' },
     { key: 'status', header: t('fields.status'), render: (row) => <WorkflowStatusBadge status={row.status} />, sortable: true, sortValue: (row) => row.status ?? '', exportValue: (row) => row.status ?? '' },
-    { key: 'date', header: t('fields.defenseDate'), render: (row) => <span className="text-xs text-slate-500 dark:text-slate-400">{shortDate(row.defense_date)}</span>, sortable: true, sortValue: (row) => row.defense_date ?? '', exportValue: (row) => shortDate(row.defense_date) },
+    { key: 'date', header: t('fields.defenseDate'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{shortDate(row.defense_date)}</span>, sortable: true, sortValue: (row) => row.defense_date ?? '', exportValue: (row) => shortDate(row.defense_date) },
   ]
 
   const documentsColumns = [
     { key: 'student', header: t('fields.student'), render: (row) => <StudentCell row={row} />, sortable: true, sortValue: (row) => row.student_program?.student?.name ?? '', exportValue: (row) => `${row.student_program?.student?.name ?? ''} ${row.student_program?.student?.registration_number ?? ''}` },
-    { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-slate-400">{orgLine(row)}</span>, exportValue: orgLine },
-    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{degreeName(row)}</span>, exportValue: degreeName },
-    { key: 'teacher', header: t('fields.supervisorTeacher'), render: (row) => <span className="text-sm text-slate-600 dark:text-slate-300">{row.teacher?.name ?? '—'}</span>, exportValue: (row) => row.teacher?.name ?? '' },
-    { key: 'received', header: t('fields.receivedDate'), render: (row) => <span className="text-xs text-slate-500 dark:text-slate-400">{shortDate(row.received_date)}</span>, sortable: true, sortValue: (row) => row.received_date ?? '', exportValue: (row) => shortDate(row.received_date) },
+    { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{orgLine(row)}</span>, exportValue: orgLine },
+    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row)}</span>, exportValue: degreeName },
+    { key: 'teacher', header: t('fields.supervisorTeacher'), render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.teacher?.name ?? '—'}</span>, exportValue: (row) => row.teacher?.name ?? '' },
+    { key: 'received', header: t('fields.receivedDate'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{shortDate(row.received_date)}</span>, sortable: true, sortValue: (row) => row.received_date ?? '', exportValue: (row) => shortDate(row.received_date) },
     {
       key: 'approvals',
       header: t('fields.approvalStatus'),
       render: (row) => {
         const approvals = row.approvals ?? []
-        if (approvals.length === 0) return <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+        if (approvals.length === 0) return <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
         return (
           <div className="flex flex-wrap gap-1">
             {approvals.map((a) => (
@@ -364,15 +364,15 @@ export default function Reports() {
       <PageHeader title={t('pages.reports.title')} subtitle={t('pages.reports.subtitle')} />
 
       {/* Tabs */}
-      <div className="mb-5 flex flex-wrap gap-1 rounded-2xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-5 flex flex-wrap gap-1 rounded-2xl border border-slate-200 bg-slate-50 p-1 dark:border-neutral-800 dark:bg-neutral-900">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             onClick={() => setTab(id)}
             className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
               tab === id
-                ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-800 dark:text-brand-300'
-                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-white text-brand-700 shadow-sm dark:bg-neutral-800 dark:text-brand-300'
+                : 'text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-slate-200'
             }`}
           >
             <Icon className="h-4 w-4" />

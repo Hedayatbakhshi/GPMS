@@ -154,7 +154,7 @@ export default function Roles() {
           </span>
           <div>
             <p className="font-semibold text-slate-900 dark:text-white">{row.role_name}</p>
-            {row.description && <p className="text-xs text-slate-400 dark:text-slate-500">{row.description}</p>}
+            {row.description && <p className="text-xs text-slate-400 dark:text-neutral-500">{row.description}</p>}
           </div>
         </div>
       ),
@@ -163,7 +163,7 @@ export default function Roles() {
       key: 'permissions',
       header: t('fields.permissions'),
       render: (row) => (
-        <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+        <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
           <KeyRound className="h-3 w-3" />
           {t('fields.permissionsCount').replace('{count}', String(row.permissions_count ?? 0))}
         </span>
@@ -268,18 +268,18 @@ export default function Roles() {
           </Field>
 
           {editing && canAssign && (
-            <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+            <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
               <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                   <ShieldCheck className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                   {t('fields.permissions')}
                 </div>
-                <span className="text-xs text-slate-400 dark:text-slate-500">
+                <span className="text-xs text-slate-400 dark:text-neutral-500">
                   {t('fields.permissionsCount').replace('{count}', String(checkedPerms.size))}
                 </span>
               </div>
               {permsState === 'loading' && (
-                <p className="py-6 text-center text-sm text-slate-400 dark:text-slate-500">{t('common.loading')}</p>
+                <p className="py-6 text-center text-sm text-slate-400 dark:text-neutral-500">{t('common.loading')}</p>
               )}
               {permsState === 'error' && (
                 <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
@@ -295,7 +295,7 @@ export default function Roles() {
                       className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-sm transition ${
                         checkedPerms.has(p.permission_id)
                           ? 'border-brand-300 bg-brand-50 dark:border-brand-800 dark:bg-brand-950/40'
-                          : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/50'
+                          : 'border-slate-200 hover:bg-slate-50 dark:border-neutral-700 dark:hover:bg-neutral-800/50'
                       }`}
                     >
                       <input
@@ -306,11 +306,11 @@ export default function Roles() {
                         className="h-4 w-4 accent-brand-600"
                       />
                       <span className="min-w-0">
-                        <span className="block truncate font-medium text-slate-800 dark:text-slate-200">
+                        <span className="block truncate font-medium text-slate-800 dark:text-neutral-200">
                           {p.permission_name}
                         </span>
                         {p.description && (
-                          <span className="block truncate text-xs text-slate-400 dark:text-slate-500">
+                          <span className="block truncate text-xs text-slate-400 dark:text-neutral-500">
                             {p.description}
                           </span>
                         )}
@@ -319,13 +319,13 @@ export default function Roles() {
                   ))}
                 </div>
               )}
-              <p className="mt-3 text-xs text-slate-400 dark:text-slate-500">
+              <p className="mt-3 text-xs text-slate-400 dark:text-neutral-500">
                 {permBusy ? t('common.loading') : ''}
               </p>
             </div>
           )}
           {editing && !canAssign && (
-            <p className="text-xs text-slate-400 dark:text-slate-500">
+            <p className="text-xs text-slate-400 dark:text-neutral-500">
               {t('fields.permissionsCount').replace('{count}', String(checkedPerms.size))}
             </p>
           )}

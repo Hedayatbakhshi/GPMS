@@ -20,7 +20,7 @@ const DOT_COLORS = { active: 'bg-emerald-500', graduated: 'bg-sky-500', suspende
 
 export function AcademicStatusBadge({ status }) {
   return (
-    <span className={`badge ${STATUS_COLORS[status] ?? 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>
+    <span className={`badge ${STATUS_COLORS[status] ?? 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${DOT_COLORS[status] ?? 'bg-slate-400'}`} />
       {status}
     </span>
@@ -183,7 +183,7 @@ export default function StudentPrograms() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -194,15 +194,15 @@ export default function StudentPrograms() {
       header: t('fields.degree'),
       render: (row) => (
         <div>
-          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{row.degree?.degree_name ?? '—'}</p>
-          <p className="text-xs text-slate-400 dark:text-slate-500">{row.department?.department_name}</p>
+          <p className="text-sm font-medium text-slate-700 dark:text-neutral-200">{row.degree?.degree_name ?? '—'}</p>
+          <p className="text-xs text-slate-400 dark:text-neutral-500">{row.department?.department_name}</p>
         </div>
       ),
     },
     {
       key: 'supervisor',
       header: t('fields.supervisorTeacher'),
-      render: (row) => <span className="text-sm text-slate-600 dark:text-slate-300">{row.supervisor_teacher?.name ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.supervisor_teacher?.name ?? '—'}</span>,
     },
     {
       key: 'status',

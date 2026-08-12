@@ -41,7 +41,7 @@ export default function CopyButton({ value, className = '' }) {
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex shrink-0 items-center justify-center rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-slate-800 dark:hover:text-brand-400 ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-neutral-800 dark:hover:text-brand-400 ${className}`}
       aria-label={t('crud.copy')}
       title={copied ? t('crud.copied') : t('crud.copy')}
     >

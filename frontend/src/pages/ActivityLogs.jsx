@@ -16,7 +16,7 @@ function ActionBadge({ action }) {
   const { module, op } = actionParts(action)
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{module}</span>
+      <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{module}</span>
       <span className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">{op}</span>
     </span>
   )
@@ -27,8 +27,8 @@ function TimeCell({ value }) {
   const d = new Date(value)
   return (
     <div className="leading-tight">
-      <p className="text-sm text-slate-700 dark:text-slate-200">{d.toLocaleDateString()}</p>
-      <p className="text-xs text-slate-400 dark:text-slate-500">{d.toLocaleTimeString()}</p>
+      <p className="text-sm text-slate-700 dark:text-neutral-200">{d.toLocaleDateString()}</p>
+      <p className="text-xs text-slate-400 dark:text-neutral-500">{d.toLocaleTimeString()}</p>
     </div>
   )
 }
@@ -62,10 +62,10 @@ export default function ActivityLogs() {
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-300">
               <UserRound className="h-4 w-4" />
             </span>
-            <span className="text-sm font-medium text-slate-800 dark:text-slate-100">{row.user.username}</span>
+            <span className="text-sm font-medium text-slate-800 dark:text-neutral-100">{row.user.username}</span>
           </div>
         ) : (
-          <span className="text-xs text-slate-400 dark:text-slate-500">{t('activity.system')}</span>
+          <span className="text-xs text-slate-400 dark:text-neutral-500">{t('activity.system')}</span>
         ),
       sortable: true,
       sortValue: (row) => row.user?.username ?? '',
@@ -81,7 +81,7 @@ export default function ActivityLogs() {
       key: 'affected_record',
       header: t('fields.affectedRecord'),
       render: (row) => (
-        <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+        <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
           {row.affected_record ?? '—'}
         </code>
       ),
@@ -91,7 +91,7 @@ export default function ActivityLogs() {
     {
       key: 'description',
       header: t('fields.description'),
-      render: (row) => <span className="text-sm text-slate-600 dark:text-slate-300">{row.description ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.description ?? '—'}</span>,
     },
   ]
 
@@ -139,7 +139,7 @@ export default function ActivityLogs() {
         emptyHint={t('activity.emptyHint')}
       />
 
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500">
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-400 dark:text-neutral-500">
         <ScrollText className="h-3.5 w-3.5" />
         {t('activity.readOnly')}
       </p>

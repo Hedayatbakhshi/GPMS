@@ -137,7 +137,7 @@ export default function Proposals() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -147,14 +147,14 @@ export default function Proposals() {
       key: 'title',
       header: t('fields.title'),
       render: (row) => (
-        <span className="block max-w-xs truncate text-sm font-medium text-slate-700 dark:text-slate-200">{row.title}</span>
+        <span className="block max-w-xs truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{row.title}</span>
       ),
     },
     {
       key: 'version',
       header: t('fields.version'),
       render: (row) => (
-        <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">v{row.version}</span>
+        <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">v{row.version}</span>
       ),
     },
     {
@@ -168,7 +168,7 @@ export default function Proposals() {
           {row.word_path && (
             <span className="badge bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400">DOC</span>
           )}
-          {!row.pdf_path && !row.word_path && <span className="text-xs text-slate-400 dark:text-slate-500">—</span>}
+          {!row.pdf_path && !row.word_path && <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>}
         </div>
       ),
     },
@@ -176,7 +176,7 @@ export default function Proposals() {
       key: 'date',
       header: t('fields.submissionDate'),
       render: (row) => (
-        <span className="text-xs text-slate-500 dark:text-slate-400">
+        <span className="text-xs text-slate-500 dark:text-neutral-400">
           {row.submission_date ? String(row.submission_date).slice(0, 10) : '—'}
         </span>
       ),
@@ -309,7 +309,7 @@ export default function Proposals() {
             </div>
           )}
           {editing && (
-            <div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+            <div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
               {rowLabel(editing)}
             </div>
           )}

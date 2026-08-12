@@ -115,7 +115,7 @@ export default function Subjects() {
       header: t('fields.subjectCode'),
       render: (row) => (
         <span className="inline-flex items-center gap-1">
-          <span className="badge bg-slate-100 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          <span className="badge bg-slate-100 font-mono text-xs text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
             {row.subject_code}
           </span>
           <CopyButton value={row.subject_code} />
@@ -132,7 +132,7 @@ export default function Subjects() {
           </span>
           <div>
             <p className="font-semibold text-slate-900 dark:text-white">{row.subject_name}</p>
-            <p className="text-xs text-slate-400 dark:text-slate-500">
+            <p className="text-xs text-slate-400 dark:text-neutral-500">
               {t('fields.semester')} {row.semester?.semester_number} · {row.semester?.class?.class_name ?? ''}
             </p>
           </div>
@@ -147,7 +147,7 @@ export default function Subjects() {
     {
       key: 'credits',
       header: t('fields.creditHours'),
-      render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">{row.credit_hours ?? '—'}</span>,
+      render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">{row.credit_hours ?? '—'}</span>,
     },
     {
       key: 'actions',

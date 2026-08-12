@@ -111,7 +111,7 @@ export default function SupervisorTeachers() {
           </span>
           <div>
             <p className="font-semibold text-slate-900 dark:text-white">{row.name}</p>
-            {row.academic_rank && <p className="text-xs text-slate-400 dark:text-slate-500">{row.academic_rank}</p>}
+            {row.academic_rank && <p className="text-xs text-slate-400 dark:text-neutral-500">{row.academic_rank}</p>}
           </div>
         </div>
       ),
@@ -119,12 +119,12 @@ export default function SupervisorTeachers() {
     {
       key: 'department',
       header: t('fields.department'),
-      render: (row) => <span className="text-slate-500 dark:text-slate-400">{row.department?.department_name ?? '—'}</span>,
+      render: (row) => <span className="text-slate-500 dark:text-neutral-400">{row.department?.department_name ?? '—'}</span>,
     },
     {
       key: 'contact',
       header: t('fields.contactInformation'),
-      render: (row) => <span className="text-sm text-slate-500 dark:text-slate-400">{row.contact_information ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.contact_information ?? '—'}</span>,
     },
     {
       key: 'actions',
@@ -245,7 +245,7 @@ export default function SupervisorTeachers() {
             </Field>
           )}
           {editing && (
-            <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+            <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
               {t('fields.department')}: {editing.department?.department_name}
             </p>
           )}

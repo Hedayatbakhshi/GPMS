@@ -5,7 +5,7 @@
  */
 
 export function Skeleton({ className = '' }) {
-  return <div aria-hidden className={`skeleton relative overflow-hidden rounded-md bg-slate-100 dark:bg-slate-800 ${className}`} />
+  return <div aria-hidden className={`skeleton relative overflow-hidden rounded-md bg-slate-100 dark:bg-neutral-800 ${className}`} />
 }
 
 export function SkeletonText({ lines = 1, className = '' }) {

@@ -101,7 +101,7 @@ export default function ProgressReports() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -111,7 +111,7 @@ export default function ProgressReports() {
       key: 'date',
       header: t('fields.reportDate'),
       render: (row) => (
-        <span className="text-sm text-slate-600 dark:text-slate-300">
+        <span className="text-sm text-slate-600 dark:text-neutral-300">
           {row.report_date ? String(row.report_date).slice(0, 10) : '—'}
         </span>
       ),
@@ -120,7 +120,7 @@ export default function ProgressReports() {
       key: 'opinion',
       header: t('fields.supervisorOpinion'),
       render: (row) => (
-        <span className="block max-w-xs truncate text-sm text-slate-500 dark:text-slate-400">
+        <span className="block max-w-xs truncate text-sm text-slate-500 dark:text-neutral-400">
           {row.supervisor_opinion || '—'}
         </span>
       ),

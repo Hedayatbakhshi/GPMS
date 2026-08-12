@@ -190,7 +190,7 @@ export default function DefenseEvaluations() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -199,13 +199,13 @@ export default function DefenseEvaluations() {
     {
       key: 'location',
       header: t('fields.location'),
-      render: (row) => <span className="text-sm text-slate-500 dark:text-slate-400">{row.location?.location_name ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.location?.location_name ?? '—'}</span>,
     },
     {
       key: 'total',
       header: t('fields.totalScore'),
       render: (row) => (
-        <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+        <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">
           {row.total_score ?? '—'}
         </span>
       ),
@@ -214,7 +214,7 @@ export default function DefenseEvaluations() {
       key: 'grade',
       header: t('fields.finalGrade'),
       render: (row) => (
-        <span className="badge bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">{row.final_grade ?? '—'}</span>
+        <span className="badge bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-200">{row.final_grade ?? '—'}</span>
       ),
     },
     {
@@ -359,7 +359,7 @@ export default function DefenseEvaluations() {
           </div>
 
           {!editing && (
-            <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+            <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
               {t('pages.defenseEvaluations.verifyFirst')}
             </p>
           )}
@@ -367,24 +367,24 @@ export default function DefenseEvaluations() {
           {editing && (
             <>
               {/* Scores */}
-              <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+              <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
                 <div className="mb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                     <Award className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                     {t('fields.criterion')}
                   </div>
-                  <span className="text-xs text-slate-400 dark:text-slate-500">
-                    {t('fields.totalScore')}: <b className="tabular-nums text-slate-700 dark:text-slate-200">{totalFromDetail ?? '—'}</b>
+                  <span className="text-xs text-slate-400 dark:text-neutral-500">
+                    {t('fields.totalScore')}: <b className="tabular-nums text-slate-700 dark:text-neutral-200">{totalFromDetail ?? '—'}</b>
                     {gradeFromDetail && <> · {t('fields.finalGrade')}: <b>{gradeFromDetail}</b></>}
                   </span>
                 </div>
                 <div className="space-y-1.5">
-                  {criteria.length === 0 && <p className="text-sm text-slate-400 dark:text-slate-500">{t('common.loading')}</p>}
+                  {criteria.length === 0 && <p className="text-sm text-slate-400 dark:text-neutral-500">{t('common.loading')}</p>}
                   {criteria.map((c) => (
                     <div key={c.criterion_id} className="flex items-center gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-slate-700 dark:text-slate-200">{c.criterion_name}</p>
-                        <p className="text-xs text-slate-400 dark:text-slate-500">
+                        <p className="truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{c.criterion_name}</p>
+                        <p className="text-xs text-slate-400 dark:text-neutral-500">
                           {t('fields.maximumScore')}: {c.maximum_score}
                         </p>
                       </div>
@@ -415,8 +415,8 @@ export default function DefenseEvaluations() {
 
               {/* Referees */}
               {(detail?.referees ?? []).length > 0 && (
-                <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
-                  <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+                  <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                     <UserCheck className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                     {t('fields.referees')}
                   </div>

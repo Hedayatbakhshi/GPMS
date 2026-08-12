@@ -15,16 +15,18 @@ export default function Brand({ collapsed = false }) {
   // brand's 64px + gap sitting above it).
   return (
     <div
-      className={`island-entrance-down glass-edge aurora-hover relative z-0 flex h-16 w-full shrink-0 items-center gap-3 rounded-3xl border border-slate-200 bg-white/40 px-5 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/40 lg:sticky lg:top-4 ${
+      className={`island-entrance-down glass-edge aurora-hover relative z-0 flex h-16 w-full shrink-0 items-center gap-3 rounded-3xl border border-slate-200 bg-white/40 px-5 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-900/40 lg:sticky lg:top-4 ${
         collapsed ? 'justify-center px-0' : ''
       }`}
     >
+      {/* Orbiting light ring around the island (see .orbit-ring in index.css) */}
+      <span className="orbit-ring" aria-hidden="true" />
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm shadow-brand-600/30">
         <GraduationCap className="h-5 w-5" />
       </span>
       <div className={`min-w-0 flex-1 ${collapsed ? 'hidden' : ''}`}>
         <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{t('app.short')}</p>
-        <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{t('app.tagline')}</p>
+        <p className="truncate text-[11px] text-slate-500 dark:text-neutral-400">{t('app.tagline')}</p>
       </div>
     </div>
   )

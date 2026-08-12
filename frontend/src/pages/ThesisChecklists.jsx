@@ -144,7 +144,7 @@ export default function ThesisChecklists() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -158,13 +158,13 @@ export default function ThesisChecklists() {
         const done = (row.answers ?? []).length
         return (
           <div className="flex items-center gap-2">
-            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-800">
               <div
                 className="h-full rounded-full bg-brand-500 transition-all"
                 style={{ width: total ? `${Math.round((done / total) * 100)}%` : '0%' }}
               />
             </div>
-            <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+            <span className="text-xs tabular-nums text-slate-500 dark:text-neutral-400">
               {done}/{total}
             </span>
           </div>
@@ -174,7 +174,7 @@ export default function ThesisChecklists() {
     {
       key: 'year',
       header: t('fields.graduationYear'),
-      render: (row) => <span className="text-sm text-slate-600 dark:text-slate-300">{row.graduation_year ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.graduation_year ?? '—'}</span>,
     },
     {
       key: 'status',
@@ -318,29 +318,29 @@ export default function ThesisChecklists() {
 
           {editing && (
             <>
-              <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+              <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
                 <div className="mb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                     <ListChecks className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                     {t('fields.question')}
                   </div>
-                  <span className="text-xs tabular-nums text-slate-400 dark:text-slate-500">
+                  <span className="text-xs tabular-nums text-slate-400 dark:text-neutral-500">
                     {answeredCount}/{questions.length}
                   </span>
                 </div>
                 <div className="max-h-72 space-y-4 overflow-y-auto pe-1">
                   {Object.entries(grouped).map(([category, qs]) => (
                     <div key={category}>
-                      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-neutral-500">
                         {category}
                       </p>
                       <div className="space-y-1.5">
                         {qs.map((q) => (
                           <div
                             key={q.question_id}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-neutral-700"
                           >
-                            <p className="text-sm text-slate-700 dark:text-slate-200">{q.question_text}</p>
+                            <p className="text-sm text-slate-700 dark:text-neutral-200">{q.question_text}</p>
                             <div className="flex shrink-0 items-center gap-1">
                               <button
                                 type="button"
@@ -349,7 +349,7 @@ export default function ThesisChecklists() {
                                 className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition ${
                                   answers[q.question_id] === 'yes'
                                     ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-                                    : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                    : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-neutral-800'
                                 }`}
                               >
                                 <CheckCircle2 className="h-3.5 w-3.5" />
@@ -362,7 +362,7 @@ export default function ThesisChecklists() {
                                 className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition ${
                                   answers[q.question_id] === 'no'
                                     ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400'
-                                    : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                    : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-neutral-800'
                                 }`}
                               >
                                 <XCircle className="h-3.5 w-3.5" />

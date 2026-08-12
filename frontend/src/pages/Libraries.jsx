@@ -192,7 +192,7 @@ export default function Libraries() {
           </span>
           <div>
             <p className="font-semibold text-slate-900 dark:text-white">{row.library_name}</p>
-            <p className="text-xs text-slate-400 dark:text-slate-500">
+            <p className="text-xs text-slate-400 dark:text-neutral-500">
               {row.faculty_id ? `${row.faculty?.faculty_name ?? `#${row.faculty_id}`}${row.faculty?.department ? ` · ${row.faculty.department.department_name}` : ''}` : row.university?.university_name ?? `#${row.university_id}`}
             </p>
           </div>
@@ -217,7 +217,7 @@ export default function Libraries() {
     {
       key: 'librarians',
       header: t('fields.librarians'),
-      render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{row.librarians_count ?? 0}</span>,
+      render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{row.librarians_count ?? 0}</span>,
     },
     {
       key: 'actions',
@@ -283,7 +283,7 @@ export default function Libraries() {
       />
 
       {loading ? (
-        <p className="text-sm text-slate-400 dark:text-slate-500">{t('common.loading')}</p>
+        <p className="text-sm text-slate-400 dark:text-neutral-500">{t('common.loading')}</p>
       ) : error ? (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
           {error}
@@ -292,14 +292,14 @@ export default function Libraries() {
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 py-14 text-center dark:border-slate-700">
-          <p className="text-sm text-slate-400 dark:text-slate-500">{t('crud.noResults')}</p>
-          <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{t('crud.noResultsHint')}</p>
+        <div className="rounded-2xl border border-dashed border-slate-200 py-14 text-center dark:border-neutral-700">
+          <p className="text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
+          <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{t('crud.noResultsHint')}</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-neutral-800">
           <table className="w-full text-start text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-neutral-900 dark:text-neutral-400">
               <tr>
                 {columns.map((c) => (
                   <th key={c.key} className={`px-4 py-3 font-semibold ${c.className ?? ''}`}>
@@ -308,9 +308,9 @@ export default function Libraries() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-100 dark:divide-neutral-800">
               {filtered.map((row) => (
-                <tr key={row.library_id} className="bg-white transition hover:bg-slate-50 dark:bg-slate-950 dark:hover:bg-slate-900">
+                <tr key={row.library_id} className="bg-white transition hover:bg-slate-50 dark:bg-black dark:hover:bg-neutral-900">
                   {columns.map((c) => (
                     <td key={c.key} className={`px-4 py-3 align-middle ${c.className ?? ''}`}>
                       {c.render(row)}
@@ -397,18 +397,18 @@ export default function Libraries() {
               </Field>
             )}
           </div>
-          <p className="text-xs text-slate-400 dark:text-slate-500">{t('pages.libraries.orgLevelHint')}</p>
+          <p className="text-xs text-slate-400 dark:text-neutral-500">{t('pages.libraries.orgLevelHint')}</p>
 
           {editing && (
             <div className="space-y-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                 <UserRound className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                 {t('fields.librarians')}
               </div>
 
               <div className="flex flex-wrap gap-1.5">
                 {librarians.length === 0 && (
-                  <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+                  <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
                 )}
                 {librarians.map((l) => (
                   <span
@@ -431,8 +431,8 @@ export default function Libraries() {
               </div>
 
               {canUpdate && (
-                <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
-                  <div className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+                  <div className="mb-3 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                     {t('fields.addLibrarian')}
                   </div>
                   <div className="grid gap-3 sm:grid-cols-3">

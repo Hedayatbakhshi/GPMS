@@ -3,7 +3,6 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AlertCircle, Eye, EyeOff, GraduationCap, Languages, Loader2, Lock, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
-import Stars from '../components/Stars'
 import AmbientEdgeGlow from '../components/AmbientEdgeGlow'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import ThemeSwitch from '../components/ThemeSwitch'
@@ -23,7 +22,7 @@ export default function Login() {
   if (initializing) {
     // Session is being restored — avoid flashing the form to logged-in users.
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-100 via-slate-50 to-slate-100 dark:from-brand-950 dark:via-slate-950 dark:to-slate-950">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-100 via-slate-50 to-slate-100 dark:from-brand-950 dark:via-black dark:to-black">
         <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
       </div>
     )
@@ -61,10 +60,7 @@ export default function Login() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-100 via-slate-50 to-slate-100 px-4 py-10 dark:from-brand-950 dark:via-slate-950 dark:to-slate-950">
-      {/* Twinkling stars — visible only in dark mode (CSS-controlled) */}
-      <Stars />
-
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-100 via-slate-50 to-slate-100 px-4 py-10 dark:from-brand-950 dark:via-black dark:to-black">
       {/* Edge glows — bloom as the pointer nears each screen edge (login
           keeps the approved left/right/bottom set; the dashboard adds top). */}
       <AmbientEdgeGlow edges={['left', 'right', 'bottom']} />
@@ -85,15 +81,15 @@ export default function Login() {
             <GraduationCap className="h-7 w-7" />
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('app.name')}</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('app.tagline')}</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{t('app.tagline')}</p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="glass-edge relative rounded-3xl border border-slate-200 bg-white/85 p-7 shadow-xl shadow-slate-900/10 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/85"
+          className="glass-edge relative rounded-3xl border border-slate-200 bg-white/85 p-7 shadow-xl shadow-slate-900/10 backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-900/85"
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
-          <p className="mt-0.5 mb-6 text-sm text-slate-500 dark:text-slate-400">{t('auth.login.subtitle')}</p>
+          <p className="mt-0.5 mb-6 text-sm text-slate-500 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
 
           {error && (
             <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
@@ -140,7 +136,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 rounded-xl p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-slate-800 dark:hover:text-brand-400"
+                  className="absolute end-3 top-1/2 -translate-y-1/2 rounded-xl p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-neutral-800 dark:hover:text-brand-400"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
@@ -162,8 +158,8 @@ export default function Login() {
         </form>
 
         {/* Demo accounts */}
-        <div className="glass-edge relative mt-6 rounded-3xl border border-slate-200 bg-white/70 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-slate-800 dark:bg-white/5">
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="glass-edge relative mt-6 rounded-3xl border border-slate-200 bg-white/70 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5">
+          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
             <Languages className="h-3.5 w-3.5" />
             {t('auth.login.demo')}
           </p>
@@ -174,7 +170,7 @@ export default function Login() {
               className="group rounded-xl border border-slate-200/80 bg-white/60 px-3 py-2 text-start transition hover:border-brand-300 hover:bg-white hover:shadow-md hover:shadow-brand-600/10 dark:border-white/10 dark:bg-white/5 dark:hover:border-brand-700 dark:hover:bg-white/10"
             >
               <p className="text-sm font-semibold text-slate-900 dark:text-white">admin</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">University Admin · ••••••••</p>
+              <p className="text-xs text-slate-500 dark:text-neutral-400">University Admin · ••••••••</p>
             </button>
             <button
               onClick={() => fillDemo('teacher01', '123456')}
@@ -182,7 +178,7 @@ export default function Login() {
               className="group rounded-xl border border-slate-200/80 bg-white/60 px-3 py-2 text-start transition hover:border-brand-300 hover:bg-white hover:shadow-md hover:shadow-brand-600/10 dark:border-white/10 dark:bg-white/5 dark:hover:border-brand-700 dark:hover:bg-white/10"
             >
               <p className="text-sm font-semibold text-slate-900 dark:text-white">teacher01</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Supervisor · ••••••</p>
+              <p className="text-xs text-slate-500 dark:text-neutral-400">Supervisor · ••••••</p>
             </button>
           </div>
         </div>

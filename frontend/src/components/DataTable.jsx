@@ -93,8 +93,8 @@ export default function DataTable({
     <div className="card card-entrance overflow-hidden">
       {/* Column-visibility toolbar */}
       {tableId && columns.length > 0 && (
-        <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-2 dark:border-slate-800">
-          <span className="text-xs text-slate-400 dark:text-slate-500">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-2 dark:border-neutral-800">
+          <span className="text-xs text-slate-400 dark:text-neutral-500">
             {visibleColumns.length} / {columns.length} {t('crud.columns')}
           </span>
           <div className="relative" ref={colsRef}>
@@ -103,7 +103,7 @@ export default function DataTable({
               className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
                 colsOpen
                   ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                  : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+                  : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
               }`}
               aria-haspopup="menu"
               aria-expanded={colsOpen}
@@ -113,18 +113,18 @@ export default function DataTable({
             </button>
             {colsOpen && (
               <div
-                className="absolute end-0 top-full z-20 mt-1 max-h-72 w-56 overflow-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-800"
+                className="absolute end-0 top-full z-20 mt-1 max-h-72 w-56 overflow-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-neutral-700 dark:bg-neutral-800"
               >
                 {columns.map((col) => (
                   <label
                     key={col.key}
-                    className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700/60"
+                    className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50 dark:text-neutral-300 dark:hover:bg-neutral-700/60"
                   >
                     <input
                       type="checkbox"
                       checked={!hiddenCols.includes(col.key)}
                       onChange={() => toggleColumn(col.key)}
-                      className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-700"
+                      className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-neutral-600 dark:bg-neutral-700"
                     />
                     <span className="truncate">{col.header}</span>
                   </label>
@@ -140,15 +140,15 @@ export default function DataTable({
           <thead
             className={
               sticky
-                ? 'sticky top-0 z-10 bg-slate-50/95 shadow-[0_1px_0_0] shadow-slate-200 backdrop-blur dark:bg-slate-900/95 dark:shadow-slate-800'
+                ? 'sticky top-0 z-10 bg-slate-50/95 shadow-[0_1px_0_0] shadow-slate-200 backdrop-blur dark:bg-neutral-900/95 dark:shadow-neutral-800'
                 : ''
             }
           >
-            <tr className="border-b border-slate-200 bg-slate-50 text-start dark:border-slate-800 dark:bg-slate-800/50">
+            <tr className="border-b border-slate-200 bg-slate-50 text-start dark:border-neutral-800 dark:bg-neutral-800/50">
               {visibleColumns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 ${col.className ?? ''} ${col.sortable ? 'cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
+                  className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400 ${col.className ?? ''} ${col.sortable ? 'cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
                   onClick={col.sortable ? () => toggleSort(col) : undefined}
                   aria-sort={col.sortable && sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
                 >
@@ -184,19 +184,19 @@ export default function DataTable({
             ) : sortedRows.length === 0 ? (
               <tr>
                 <td colSpan={visibleColumns.length} className="px-4 py-14 text-center">
-                  <Inbox className="mx-auto mb-3 h-10 w-10 text-slate-300 dark:text-slate-700" />
-                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{t('crud.noResults')}</p>
-                  <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{emptyHint ?? t('crud.noResultsHint')}</p>
+                  <Inbox className="mx-auto mb-3 h-10 w-10 text-slate-300 dark:text-neutral-700" />
+                  <p className="text-sm font-medium text-slate-500 dark:text-neutral-400">{t('crud.noResults')}</p>
+                  <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{emptyHint ?? t('crud.noResultsHint')}</p>
                 </td>
               </tr>
             ) : (
               sortedRows.map((row, i) => (
                 <tr
                   key={row.id ?? i}
-                  className="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/70 dark:border-slate-800 dark:hover:bg-slate-800/40"
+                  className="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/70 dark:border-neutral-800 dark:hover:bg-neutral-800/40"
                 >
                   {visibleColumns.map((col) => (
-                    <td key={col.key} className={`px-4 py-3.5 align-middle text-slate-700 dark:text-slate-300 ${col.className ?? ''}`}>
+                    <td key={col.key} className={`px-4 py-3.5 align-middle text-slate-700 dark:text-neutral-300 ${col.className ?? ''}`}>
                       {col.render ? col.render(row) : row[col.key] ?? '—'}
                     </td>
                   ))}
@@ -209,8 +209,8 @@ export default function DataTable({
 
       {/* Pagination */}
       {!loading && !error && meta.total > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-neutral-800">
+          <p className="text-xs text-slate-500 dark:text-neutral-400">
             {t('crud.total').replace('{from}', String(meta.from)).replace('{to}', String(meta.to)).replace('{total}', String(meta.total))}
           </p>
           <div className="flex items-center gap-1">
@@ -223,7 +223,7 @@ export default function DataTable({
               <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
               {t('crud.previous')}
             </button>
-            <span className="px-2 text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+            <span className="px-2 text-xs font-semibold text-slate-600 dark:text-neutral-300 tabular-nums">
               {meta.current_page} / {meta.last_page}
             </span>
             <button
@@ -264,7 +264,7 @@ function writeHidden(tableId, keys) {
 
 export function LoadingState() {
   return (
-    <div className="card flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-slate-400">
+    <div className="card flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-neutral-400">
       <Loader2 className="h-5 w-5 animate-spin text-brand-600" />
       Loading…
     </div>

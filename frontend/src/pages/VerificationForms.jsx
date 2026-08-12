@@ -177,7 +177,7 @@ export default function VerificationForms() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -189,7 +189,7 @@ export default function VerificationForms() {
       render: (row) => (
         <div className="flex flex-wrap gap-1">
           {(row.referees ?? []).length === 0 ? (
-            <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+            <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
           ) : (
             (row.referees ?? []).map((r) => (
               <span key={r.defense_referee_id} className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
@@ -210,7 +210,7 @@ export default function VerificationForms() {
       key: 'defense_date',
       header: t('fields.defenseDate'),
       render: (row) => (
-        <span className="text-xs text-slate-500 dark:text-slate-400">{row.defense_date ? String(row.defense_date).slice(0, 10) : '—'}</span>
+        <span className="text-xs text-slate-500 dark:text-neutral-400">{row.defense_date ? String(row.defense_date).slice(0, 10) : '—'}</span>
       ),
     },
     {
@@ -353,14 +353,14 @@ export default function VerificationForms() {
           </Field>
 
           {editing && (
-            <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+            <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                 <UserCheck className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                 {t('fields.referees')}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {(editing.referees ?? []).length === 0 && (
-                  <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+                  <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
                 )}
                 {(editing.referees ?? []).map((r) => (
                   <span

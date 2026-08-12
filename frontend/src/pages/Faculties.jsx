@@ -101,7 +101,7 @@ export default function Faculties() {
     {
       key: 'university',
       header: t('fields.university'),
-      render: (row) => <span className="text-slate-500 dark:text-slate-400">{row.university?.university_name ?? '—'}</span>,
+      render: (row) => <span className="text-slate-500 dark:text-neutral-400">{row.university?.university_name ?? '—'}</span>,
     },
     { key: 'status', header: t('fields.status'), render: (row) => <StatusBadge status={row.status} /> },
     {

@@ -23,11 +23,11 @@ export default function StatCard({ icon: Icon, label, value, hint, accent = 'bra
     <div className="card card-hover group p-5 card-entrance" style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
+          <p className="text-sm font-medium text-slate-500 dark:text-neutral-400">{label}</p>
           <p className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
             {value ?? '—'}
           </p>
-          {hint && <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{hint}</p>}
+          {hint && <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{hint}</p>}
         </div>
         <span className="relative">
           <span

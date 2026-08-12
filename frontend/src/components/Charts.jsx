@@ -73,7 +73,7 @@ export function DonutChart({ segments = [], size = 180, thickness = 22, center, 
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{center?.value ?? total}</span>
-          <span className="text-xs text-slate-400 dark:text-slate-500">{center?.label ?? ''}</span>
+          <span className="text-xs text-slate-400 dark:text-neutral-500">{center?.label ?? ''}</span>
         </div>
       </div>
 
@@ -82,7 +82,7 @@ export function DonutChart({ segments = [], size = 180, thickness = 22, center, 
         {segments.map((s) => (
           <li key={s.label} className="flex items-center gap-2 text-sm">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
-            <span className="text-slate-600 dark:text-slate-300">{s.label}</span>
+            <span className="text-slate-600 dark:text-neutral-300">{s.label}</span>
             <span className="ms-auto ps-4 font-semibold tabular-nums text-slate-900 dark:text-white">{s.value}</span>
           </li>
         ))}
@@ -114,12 +114,12 @@ export function BarChart({ items = [], max, className = '' }) {
         return (
           <div key={item.label} className="flex items-center gap-3">
             <div className="flex w-28 shrink-0 items-center gap-2 text-sm">
-              {item.icon && <span className="shrink-0 text-slate-400 dark:text-slate-500">{item.icon}</span>}
-              <span className="truncate text-slate-600 dark:text-slate-300" title={item.label}>
+              {item.icon && <span className="shrink-0 text-slate-400 dark:text-neutral-500">{item.icon}</span>}
+              <span className="truncate text-slate-600 dark:text-neutral-300" title={item.label}>
                 {item.label}
               </span>
             </div>
-            <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-800">
               <div
                 className="h-full rounded-full transition-[width] duration-700 ease-out"
                 style={{

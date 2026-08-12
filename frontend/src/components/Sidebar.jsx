@@ -133,7 +133,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
       {/* Mobile backdrop */}
       {open && (
         <div
-          className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -146,7 +146,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
           positioned element, so the absolute resize handle anchors to it.
           The width is a CSS variable so dragging can resize it smoothly. */}
       <aside
-        className={`sidebar-entrance glass-edge fixed inset-y-0 start-0 z-40 flex w-72 flex-col overflow-hidden bg-white/40 shadow-xl backdrop-blur-xl dark:bg-slate-900/40 lg:sticky lg:top-24 lg:bottom-auto lg:h-[calc(100vh-7rem)] lg:w-[var(--sidebar-w)] lg:rounded-3xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-slate-800 ${
+        className={`sidebar-entrance glass-edge sidebar-orbit fixed inset-y-0 start-0 z-40 flex w-72 flex-col overflow-hidden bg-white/40 shadow-xl backdrop-blur-xl dark:bg-neutral-900/40 lg:sticky lg:top-24 lg:bottom-auto lg:h-[calc(100vh-7rem)] lg:w-[var(--sidebar-w)] lg:rounded-3xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-neutral-800 ${
           dragging ? '' : 'transition-all duration-200'
         } ${
           open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
@@ -160,7 +160,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
           onPointerUp={onHandlePointerEnd}
           onPointerCancel={onHandlePointerCancel}
           onClick={onHandleClick}
-          className={`absolute end-0 top-1/2 z-10 hidden h-24 w-4 -translate-y-1/2 touch-none items-center justify-center rounded-s-md border border-slate-200 border-e-0 bg-white text-slate-400 shadow-sm transition-colors hover:text-brand-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-500 dark:hover:text-brand-400 lg:flex ${
+          className={`absolute end-0 top-1/2 z-10 hidden h-24 w-4 -translate-y-1/2 touch-none items-center justify-center rounded-s-md border border-slate-200 border-e-0 bg-white text-slate-400 shadow-sm transition-colors hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-500 dark:hover:text-brand-400 lg:flex ${
             dragging
               ? 'cursor-col-resize bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-300'
               : 'cursor-col-resize'
@@ -173,17 +173,17 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
 
         {/* Brand — mobile drawer only; on desktop the standalone brand
             island sits above this sidebar in the layout column. */}
-        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5 dark:border-slate-800 lg:hidden">
+        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5 dark:border-neutral-800 lg:hidden">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/30">
             <GraduationCap className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{t('app.short')}</p>
-            <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{t('app.tagline')}</p>
+            <p className="truncate text-[11px] text-slate-500 dark:text-neutral-400">{t('app.tagline')}</p>
           </div>
           <button
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-neutral-800"
             aria-label="Close menu"
           >
             <X className="h-5 w-5" />
@@ -201,7 +201,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
             return (
               <div key={section.key}>
                 <p
-                  className={`px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 ${
+                  className={`px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500 ${
                     !showLabels ? 'lg:hidden' : ''
                   }`}
                 >
@@ -220,7 +220,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
                           } ${
                             isActive
                               ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
                           }`
                         }
                       >
@@ -236,8 +236,8 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
         </nav>
 
         {/* Footer credit inside the sidebar */}
-        <div className={`border-t border-slate-200 px-5 py-4 dark:border-slate-800 ${!showLabels ? 'lg:px-0 lg:text-center' : ''}`}>
-          <p className={`text-[11px] text-slate-400 dark:text-slate-500 ${!showLabels ? 'lg:hidden' : ''}`}>
+        <div className={`border-t border-slate-200 px-5 py-4 dark:border-neutral-800 ${!showLabels ? 'lg:px-0 lg:text-center' : ''}`}>
+          <p className={`text-[11px] text-slate-400 dark:text-neutral-500 ${!showLabels ? 'lg:hidden' : ''}`}>
             © {new Date().getFullYear()} shuTech · {t('app.short')}
           </p>
         </div>

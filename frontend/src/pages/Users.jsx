@@ -162,7 +162,7 @@ export default function Users() {
               <span className="truncate">{row.username}</span>
               <CopyButton value={row.username} />
             </p>
-            {row.email && <p className="text-xs text-slate-400 dark:text-slate-500">{row.email}</p>}
+            {row.email && <p className="text-xs text-slate-400 dark:text-neutral-500">{row.email}</p>}
           </div>
         </div>
       ),
@@ -173,7 +173,7 @@ export default function Users() {
       render: (row) => (
         <div className="flex flex-wrap gap-1">
           {(row.roles ?? []).length === 0 ? (
-            <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+            <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
           ) : (
             (row.roles ?? []).map((r) => (
               <span
@@ -315,14 +315,14 @@ export default function Users() {
           </Field>
 
           {editing && canUpdate && (
-            <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+            <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                 <KeyRound className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                 {t('fields.roles')}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {(editing.roles ?? []).length === 0 && (
-                  <span className="text-xs text-slate-400 dark:text-slate-500">{t('fields.noRoles')}</span>
+                  <span className="text-xs text-slate-400 dark:text-neutral-500">{t('fields.noRoles')}</span>
                 )}
                 {(editing.roles ?? []).map((r) => (
                   <span

@@ -123,7 +123,7 @@ export default function DocumentApprovals() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -132,12 +132,12 @@ export default function DocumentApprovals() {
     {
       key: 'library',
       header: t('fields.library'),
-      render: (row) => <span className="text-sm text-slate-600 dark:text-slate-300">{row.library?.library_name ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.library?.library_name ?? '—'}</span>,
     },
     {
       key: 'librarian',
       header: t('fields.librarian'),
-      render: (row) => <span className="text-sm text-slate-500 dark:text-slate-400">{row.librarian?.librarian_name ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.librarian?.librarian_name ?? '—'}</span>,
     },
     {
       key: 'status',
@@ -148,7 +148,7 @@ export default function DocumentApprovals() {
       key: 'approval_date',
       header: t('fields.approvalDate'),
       render: (row) => (
-        <span className="text-xs text-slate-500 dark:text-slate-400">{row.approval_date ? String(row.approval_date).slice(0, 10) : '—'}</span>
+        <span className="text-xs text-slate-500 dark:text-neutral-400">{row.approval_date ? String(row.approval_date).slice(0, 10) : '—'}</span>
       ),
     },
     {

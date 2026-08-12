@@ -22,7 +22,7 @@ function CommitteeStatusBadge({ status }) {
       className={`badge ${
         active
           ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-          : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+          : 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'
       }`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-slate-400'}`} />
@@ -213,7 +213,7 @@ export default function Committees() {
           </span>
           <div>
             <p className="font-semibold text-slate-900 dark:text-white">{row.committee_name}</p>
-            <p className="text-xs text-slate-400 dark:text-slate-500">{row.academic_year || '—'}</p>
+            <p className="text-xs text-slate-400 dark:text-neutral-500">{row.academic_year || '—'}</p>
           </div>
         </div>
       ),
@@ -222,7 +222,7 @@ export default function Committees() {
       key: 'org',
       header: t('fields.department'),
       render: (row) => (
-        <span className="text-sm text-slate-600 dark:text-slate-300">
+        <span className="text-sm text-slate-600 dark:text-neutral-300">
           {row.department?.department_name ?? '—'}
           <span className="text-xs text-slate-400"> · {row.degree?.degree_name ?? ''}</span>
         </span>
@@ -231,7 +231,7 @@ export default function Committees() {
     {
       key: 'members',
       header: t('fields.members'),
-      render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{(row.members ?? []).length}</span>,
+      render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{(row.members ?? []).length}</span>,
     },
     {
       key: 'status',
@@ -392,8 +392,8 @@ export default function Committees() {
           </Field>
 
           {!editing && (
-            <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+            <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                 <UserPlus className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                 {t('fields.members')}
               </div>
@@ -461,13 +461,13 @@ export default function Committees() {
           {editing && (
             <>
               {/* Members */}
-              <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
-                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                   <UserPlus className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                   {t('fields.members')}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {(detail?.members ?? []).length === 0 && <span className="text-xs text-slate-400 dark:text-slate-500">—</span>}
+                  {(detail?.members ?? []).length === 0 && <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>}
                   {(detail?.members ?? []).map((m) => (
                     <span
                       key={m.committee_member_id}
@@ -526,23 +526,23 @@ export default function Committees() {
               </div>
 
               {/* Opinions */}
-              <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
-                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                   <MessageSquare className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                   {t('fields.opinion')}
                 </div>
                 <ul className="space-y-2">
-                  {(detail?.opinions ?? []).length === 0 && <p className="text-xs text-slate-400 dark:text-slate-500">—</p>}
+                  {(detail?.opinions ?? []).length === 0 && <p className="text-xs text-slate-400 dark:text-neutral-500">—</p>}
                   {(detail?.opinions ?? []).map((o) => (
-                    <li key={o.committee_opinion_id} className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm dark:bg-slate-800/60">
-                      <p className="font-semibold text-slate-800 dark:text-slate-100">{o.supervisor_teacher?.name ?? teacherName(o.supervisor_teacher_id)}</p>
-                      {o.opinion && <p className="mt-0.5 text-slate-600 dark:text-slate-300">{o.opinion}</p>}
+                    <li key={o.committee_opinion_id} className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm dark:bg-neutral-800/60">
+                      <p className="font-semibold text-slate-800 dark:text-neutral-100">{o.supervisor_teacher?.name ?? teacherName(o.supervisor_teacher_id)}</p>
+                      {o.opinion && <p className="mt-0.5 text-slate-600 dark:text-neutral-300">{o.opinion}</p>}
                       {o.recommendation && (
-                        <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
+                        <p className="mt-0.5 text-xs text-slate-400 dark:text-neutral-500">
                           {t('fields.recommendation')}: {o.recommendation}
                         </p>
                       )}
-                      {o.opinion_date && <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{String(o.opinion_date).slice(0, 10)}</p>}
+                      {o.opinion_date && <p className="mt-0.5 text-xs text-slate-400 dark:text-neutral-500">{String(o.opinion_date).slice(0, 10)}</p>}
                     </li>
                   ))}
                 </ul>

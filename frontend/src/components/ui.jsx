@@ -5,7 +5,7 @@ export function PageHeader({ title, subtitle, actions }) {
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="page-title">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{subtitle}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>
@@ -19,7 +19,7 @@ export function StatusBadge({ status }) {
       className={`badge ${
         active
           ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-          : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+          : 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'
       }`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-slate-400'}`} />
@@ -36,13 +36,13 @@ export function Field({ label, children, hint, required }) {
         {required && <span className="ms-0.5 text-rose-500">*</span>}
       </label>
       {children}
-      {hint && <p className="mt-1.5 text-xs text-slate-400 dark:text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1.5 text-xs text-slate-400 dark:text-neutral-500">{hint}</p>}
     </div>
   )
 }
 
 const STATUS_META = {
-  draft: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  draft: 'bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300',
   submitted: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400',
   under_review: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400',
   pending: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400',
@@ -79,7 +79,7 @@ export const WORKFLOW_STATUS_OPTIONS = [
 export function WorkflowStatusBadge({ status }) {
   const { t } = useLanguage()
   return (
-    <span className={`badge ${STATUS_META[status] ?? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+    <span className={`badge ${STATUS_META[status] ?? 'bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300'}`}>
       <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
       {t(STATUS_KEY[status] ?? status)}
     </span>

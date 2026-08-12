@@ -101,7 +101,7 @@ export default function Departments() {
     {
       key: 'faculty',
       header: t('fields.faculty'),
-      render: (row) => <span className="text-slate-500 dark:text-slate-400">{row.faculty?.faculty_name ?? '—'}</span>,
+      render: (row) => <span className="text-slate-500 dark:text-neutral-400">{row.faculty?.faculty_name ?? '—'}</span>,
     },
     { key: 'status', header: t('fields.status'), render: (row) => <StatusBadge status={row.status} /> },
     {

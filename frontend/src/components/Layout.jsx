@@ -4,7 +4,6 @@ import Brand from './Brand'
 import Sidebar, { MIN_W, readWidth } from './Sidebar'
 import Header from './Header'
 import Footer from './Footer'
-import Stars from './Stars'
 import AmbientEdgeGlow from './AmbientEdgeGlow'
 import CommandPalette from './CommandPalette'
 import ShortcutsCheatSheet from './ShortcutsCheatSheet'
@@ -112,9 +111,6 @@ export default function Layout() {
     // isolate anchors the -z-10 edge glow behind ALL content even if an
     // ancestor ever gains its own stacking context (transform/filter/opacity).
     <div className="isolate flex min-h-screen lg:gap-4 lg:p-4">
-      {/* Twinkling stars — visible only in dark mode (CSS-controlled) */}
-      <Stars />
-
       {/* Edge-reactive glow — blooms along the viewport edges as the pointer
           approaches (dashboard and every routed page; fixed so it tracks the
           cursor even while the page scrolls). Sits behind all content. */}

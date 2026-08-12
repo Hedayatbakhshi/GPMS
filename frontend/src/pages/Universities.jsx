@@ -89,7 +89,7 @@ export default function Universities() {
           </span>
           <div>
             <p className="font-semibold text-slate-900 dark:text-white">{row.university_name}</p>
-            {row.address && <p className="text-xs text-slate-400 dark:text-slate-500">{row.address}</p>}
+            {row.address && <p className="text-xs text-slate-400 dark:text-neutral-500">{row.address}</p>}
           </div>
         </div>
       ),

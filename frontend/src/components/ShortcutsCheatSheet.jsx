@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext'
 
 function Kbd({ children }) {
   return (
-    <kbd className="inline-flex min-w-7 items-center justify-center rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 shadow-sm dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300">
+    <kbd className="inline-flex min-w-7 items-center justify-center rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 shadow-sm dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-300">
       {children}
     </kbd>
   )
@@ -48,9 +48,9 @@ export default function ShortcutsCheatSheet({ open, onClose }) {
       aria-modal="true"
       aria-label={t('shortcuts.title')}
     >
-      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="shortcuts-panel relative w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white/90 shadow-2xl shadow-slate-900/20 backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/90">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+      <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="shortcuts-panel relative w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white/90 shadow-2xl shadow-slate-900/20 backdrop-blur-xl dark:border-neutral-700 dark:bg-neutral-900/90">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-neutral-800">
           <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white">
               <Keyboard className="h-4 w-4" />
@@ -59,7 +59,7 @@ export default function ShortcutsCheatSheet({ open, onClose }) {
           </h2>
           <button
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-neutral-800 dark:hover:text-slate-200"
             aria-label={t('shortcuts.close')}
           >
             <X className="h-4 w-4" />
@@ -70,9 +70,9 @@ export default function ShortcutsCheatSheet({ open, onClose }) {
           {rows.map((row) => (
             <li
               key={row.desc}
-              className="flex items-center justify-between gap-4 rounded-xl px-3 py-2.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/50"
+              className="flex items-center justify-between gap-4 rounded-xl px-3 py-2.5 transition hover:bg-slate-50 dark:hover:bg-neutral-800/50"
             >
-              <span className="text-sm text-slate-600 dark:text-slate-300">{row.desc}</span>
+              <span className="text-sm text-slate-600 dark:text-neutral-300">{row.desc}</span>
               <span className="flex shrink-0 items-center gap-1">
                 {row.keys.map((k, i) => (
                   <span key={i} className="flex items-center gap-1">
@@ -85,7 +85,7 @@ export default function ShortcutsCheatSheet({ open, onClose }) {
           ))}
         </ul>
 
-        <div className="border-t border-slate-200 px-5 py-3 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
+        <div className="border-t border-slate-200 px-5 py-3 text-xs text-slate-400 dark:border-neutral-800 dark:text-neutral-500">
           {t('shortcuts.hint')}
         </div>
       </div>

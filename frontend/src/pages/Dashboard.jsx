@@ -324,10 +324,10 @@ export default function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">{t(cfg.titleKey)}</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t(cfg.subtitleKey)}</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{t(cfg.subtitleKey)}</p>
         </div>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          {t(greetingKey)}, <span className="font-semibold text-slate-800 dark:text-slate-100">{user?.username}</span>
+        <p className="text-sm text-slate-500 dark:text-neutral-400">
+          {t(greetingKey)}, <span className="font-semibold text-slate-800 dark:text-neutral-100">{user?.username}</span>
           {roles[0] ? (
             <span className="badge ms-2 bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
               {roles[0]}
@@ -360,7 +360,7 @@ export default function Dashboard() {
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t(cfg.titleKey)}</h2>
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t(cfg.descKey)}</p>
+                <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{t(cfg.descKey)}</p>
               </div>
               <span className="rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-medium text-brand-700 dark:border-brand-800 dark:bg-brand-950/60 dark:text-brand-300">
                 {t(cfg.scopeKey)}
@@ -378,7 +378,7 @@ export default function Dashboard() {
           {/* Organization structure */}
           {cfg.org.filter((k) => org[k] !== undefined).length > 0 && (
             <div className="card p-6">
-              <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">{t('dash.orgStructure')}</h2>
+              <h2 className="text-base font-semibold text-slate-800 dark:text-neutral-100">{t('dash.orgStructure')}</h2>
               <div className="mt-4 flex flex-wrap gap-4">
                 {cfg.org.map((key, i) => {
                   const f = ORG_FETCHES.find((o) => o.key === key)
@@ -387,14 +387,14 @@ export default function Dashboard() {
                   return (
                     <div
                       key={key}
-                      className="card-entrance flex min-w-40 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60"
+                      className="card-entrance flex min-w-40 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/60"
                       style={{ animationDelay: `${500 + i * 60}ms` }}
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm dark:bg-slate-700 dark:text-brand-300">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm dark:bg-neutral-700 dark:text-brand-300">
                         <Icon className="h-4.5 w-4.5" />
                       </span>
                       <div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">{t(ORG_LABELS[key])}</p>
+                        <p className="text-xs text-slate-500 dark:text-neutral-400">{t(ORG_LABELS[key])}</p>
                         <p className="text-xl font-bold leading-tight text-slate-900 tabular-nums dark:text-white">
                           {org[key]}
                         </p>
@@ -409,8 +409,8 @@ export default function Dashboard() {
           {/* Research pipeline — animated horizontal bars */}
           <div className="card p-6">
             <div>
-              <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">{t('dash.pipeline')}</h2>
-              <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{t('dash.pipelineHint')}</p>
+              <h2 className="text-base font-semibold text-slate-800 dark:text-neutral-100">{t('dash.pipeline')}</h2>
+              <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{t('dash.pipelineHint')}</p>
             </div>
             <div className="mt-6">
               <BarChart
@@ -426,7 +426,7 @@ export default function Dashboard() {
 
           {/* Program status distribution — donut */}
           <div className="card p-6">
-            <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">{t('dash.programStatus')}</h2>
+            <h2 className="text-base font-semibold text-slate-800 dark:text-neutral-100">{t('dash.programStatus')}</h2>
             {totalPrograms > 0 ? (
               <div className="mt-6">
                 <DonutChart
@@ -439,14 +439,14 @@ export default function Dashboard() {
                 />
               </div>
             ) : (
-              <p className="mt-3 text-sm text-slate-400 dark:text-slate-500">{t('dash.noData')}</p>
+              <p className="mt-3 text-sm text-slate-400 dark:text-neutral-500">{t('dash.noData')}</p>
             )}
           </div>
 
           {/* Quick links */}
           {links.length > 0 && (
             <div>
-              <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">{t('dash.quickLinks')}</h2>
+              <h2 className="text-base font-semibold text-slate-800 dark:text-neutral-100">{t('dash.quickLinks')}</h2>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                 {links.map((l, i) => (
                   <Link
@@ -458,7 +458,7 @@ export default function Dashboard() {
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-950/60 dark:text-brand-300">
                       <l.icon className="h-5 w-5" />
                     </span>
-                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{t(l.label)}</span>
+                    <span className="text-sm font-medium text-slate-700 dark:text-neutral-200">{t(l.label)}</span>
                   </Link>
                 ))}
               </div>

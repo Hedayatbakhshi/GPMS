@@ -98,7 +98,7 @@ export default function ReceivingDocuments() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-slate-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -107,7 +107,7 @@ export default function ReceivingDocuments() {
     {
       key: 'teacher',
       header: t('fields.supervisorTeacher'),
-      render: (row) => <span className="text-sm text-slate-500 dark:text-slate-400">{row.teacher?.name ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.teacher?.name ?? '—'}</span>,
     },
     {
       key: 'file',
@@ -119,14 +119,14 @@ export default function ReceivingDocuments() {
             {String(row.file_path).split('/').pop()}
           </span>
         ) : (
-          <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+          <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
         ),
     },
     {
       key: 'date',
       header: t('fields.receivedDate'),
       render: (row) => (
-        <span className="text-xs text-slate-500 dark:text-slate-400">
+        <span className="text-xs text-slate-500 dark:text-neutral-400">
           {row.received_date ? String(row.received_date).slice(0, 10) : '—'}
         </span>
       ),

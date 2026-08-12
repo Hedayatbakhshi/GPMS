@@ -83,7 +83,7 @@ export default function Classes() {
       key: 'plan',
       header: t('fields.educationalPlan'),
       render: (row) => (
-        <span className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
+        <span className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-neutral-300">
           <BookOpen className="h-3.5 w-3.5 text-slate-400" />
           {row.educational_plan?.plan_name ?? '—'}
         </span>

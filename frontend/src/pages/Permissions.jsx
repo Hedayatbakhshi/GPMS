@@ -25,7 +25,7 @@ export default function Permissions() {
       key: 'description',
       header: t('fields.description'),
       render: (row) => (
-        <span className="text-sm text-slate-500 dark:text-slate-400">{row.description ?? '—'}</span>
+        <span className="text-sm text-slate-500 dark:text-neutral-400">{row.description ?? '—'}</span>
       ),
     },
   ]

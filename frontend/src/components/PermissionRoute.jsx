@@ -17,7 +17,7 @@ export default function PermissionRoute({ perm, children }) {
           <ShieldAlert className="h-7 w-7" />
         </span>
         <h1 className="text-lg font-bold text-slate-900 dark:text-white">403 — {t('common.accessDenied')}</h1>
-        <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-neutral-400">
           {t('common.accessDeniedHint')}
         </p>
       </div>

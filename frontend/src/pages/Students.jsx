@@ -99,7 +99,7 @@ export default function Students() {
           <div>
             <p className="font-semibold text-slate-900 dark:text-white">{row.name}</p>
             {(row.father_name || row.last_name) && (
-              <p className="text-xs text-slate-400 dark:text-slate-500">
+              <p className="text-xs text-slate-400 dark:text-neutral-500">
                 {[row.father_name, row.last_name].filter(Boolean).join(' · ')}
               </p>
             )}
@@ -112,7 +112,7 @@ export default function Students() {
       header: t('fields.registrationNumber'),
       render: (row) => (
         <span className="inline-flex items-center gap-1">
-          <code className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          <code className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
             {row.registration_number}
           </code>
           <CopyButton value={row.registration_number} />
@@ -123,7 +123,7 @@ export default function Students() {
       key: 'contact',
       header: t('fields.contactInformation'),
       render: (row) => (
-        <span className="text-sm text-slate-500 dark:text-slate-400">
+        <span className="text-sm text-slate-500 dark:text-neutral-400">
           {row.email || row.contact_information || '—'}
         </span>
       ),
