@@ -28,6 +28,8 @@ import { SkeletonPage } from '../components/Skeleton'
 // variant. Backend stats are already org-scoped (OrgScopeService), so each
 // variant only changes what is emphasized and which actions are surfaced.
 const ROLE_KEYS = {
+  'Super Admin': 'university',
+  'University System Admin': 'university',
   'University Admin': 'university',
   'Faculty Admin': 'faculty',
   'Department Admin': 'department',

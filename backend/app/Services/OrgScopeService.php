@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\Department;
+use App\Models\Faculty;
+use App\Models\University;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -14,9 +17,25 @@ use Illuminate\Support\Collection;
  *   - faculty scope     → every department within the faculty
  *   - university scope  → everything within the university
  * A user may hold multiple scope rows (e.g. across universities).
+ *
+ * The Super Admin role is a system-level scope (SUPER ADMIN REQUIREMENT): it
+ * operates independently of any university, so every organization is
+ * considered allowed regardless of user_organizations rows.
  */
 class OrgScopeService
 {
+    /** Role name granting system-wide (cross-university) visibility. */
+    public const SYSTEM_ROLE = 'Super Admin';
+
+    /**
+     * True when the user holds the Super Admin role and therefore has
+     * system-level scope (SUPER ADMIN REQUIREMENT §1).
+     */
+    public static function hasSystemScope(User $user): bool
+    {
+        return $user->roles->contains(fn ($role) => $role->role_name === self::SYSTEM_ROLE);
+    }
+
     public static function organizations(User $user): Collection
     {
         return $user->organizations()
@@ -27,6 +46,10 @@ class OrgScopeService
     /** @return int[] */
     public static function allowedUniversityIds(User $user): array
     {
+        if (self::hasSystemScope($user)) {
+            return University::query()->pluck('university_id')->all();
+        }
+
         $ids = [];
 
         foreach (self::organizations($user) as $org) {
@@ -47,6 +70,10 @@ class OrgScopeService
     /** @return int[] */
     public static function allowedFacultyIds(User $user): array
     {
+        if (self::hasSystemScope($user)) {
+            return Faculty::query()->pluck('faculty_id')->all();
+        }
+
         $ids = [];
 
         foreach (self::organizations($user) as $org) {
@@ -69,6 +96,10 @@ class OrgScopeService
     /** @return int[] */
     public static function allowedDepartmentIds(User $user): array
     {
+        if (self::hasSystemScope($user)) {
+            return Department::query()->pluck('department_id')->all();
+        }
+
         $ids = [];
 
         foreach (self::organizations($user) as $org) {
@@ -94,6 +125,10 @@ class OrgScopeService
 
     public static function canAccess(User $user, string $level, int $id): bool
     {
+        if (self::hasSystemScope($user)) {
+            return true;
+        }
+
         return match ($level) {
             'university' => in_array($id, self::allowedUniversityIds($user), true),
             'faculty'    => in_array($id, self::allowedFacultyIds($user), true),

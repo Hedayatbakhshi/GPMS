@@ -27,8 +27,19 @@ class AuthTest extends BaseTestCase
             ->assertJsonStructure(['data' => ['token', 'roles', 'permissions']]);
 
         $this->assertContains('University Admin', $response->json('data.roles'));
-        $this->assertContains('university.create', $response->json('data.permissions'));
         $this->assertContains('student.view', $response->json('data.permissions'));
+        // University creation is a system-level permission — reserved for
+        // the Super Admin, never granted to university-scoped admins.
+        $this->assertNotContains('university.create', $response->json('data.permissions'));
+
+        $super = $this->postJson('/api/auth/login', [
+            'username' => 'superadmin',
+            'password' => 'admin123',
+        ])->assertOk();
+
+        $this->assertContains('Super Admin', $super->json('data.roles'));
+        $this->assertContains('university.create', $super->json('data.permissions'));
+        $this->assertContains('university.manage-admin', $super->json('data.permissions'));
     }
 
     /**

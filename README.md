@@ -34,6 +34,20 @@ logs to `/tmp/gpms-*.log`):
 It is idempotent — already-running services are left untouched — and prints the
 app URL and demo accounts when done.
 
+**One command with Docker** (for teammates — no local PHP/Node/MariaDB needed):
+
+The docker files live in `../docker/` (next to this repo), not inside GPMS.
+
+```bash
+cd ../docker
+docker compose up --build     # first time; afterwards: docker compose up
+```
+
+Starts MariaDB (auto-seeded from `database/schema.sql` + `seed.sql`), the
+Laravel API on `:8000`, and the Vite UI on `:5173`. Open
+http://localhost:5173 and sign in with `admin` / `admin123`. Stop with
+`docker compose down` (add `-v` to also delete the seeded database volume).
+
 **Manual setup** (if you prefer to run services yourself):
 
 ```bash
@@ -70,13 +84,23 @@ Backups live in `database/backup/` (git-ignored).
 > change `DB_PORT` to match your server). Backend tests inherit the same DB
 > settings from `.env`, so they work on any port without edits.
 
-Sign in with the demo accounts: `admin` / `admin123` (University Admin) or
+Sign in with the demo accounts: `superadmin` / `admin123` (Super Admin —
+system-wide, manages universities and assigns University System Admins),
+`admin` / `admin123` (University Admin — scoped to one university) or
 `teacher01` / `123456` (Supervisor Teacher).
+
+The RBAC model separates system-level administration (Super Admin: create
+universities, manage roles/permissions, assign University System Admins) from
+university-scoped administration (University Admin / University System Admin:
+manage only their assigned university's faculties, departments and users).
+Data isolation is enforced at the backend — a university-scoped admin can
+never see or touch records belonging to another university.
 
 ## Features
 
 - **Auth & RBAC** — Sanctum token auth, role/permission management, page-level
-  permission gates, and hierarchical organizational scoping (university → faculty → department)
+  permission gates, and hierarchical organizational scoping (university → faculty → department);
+  system-level **Super Admin** role plus university-scoped **University System Admin** role
 - **Organization** — universities → faculties → departments
 - **Academic** — degrees, educational plans, classes, semesters, subjects, students,
   student programs, supervisor teachers, academic status tracking
@@ -158,7 +182,7 @@ the activity-log viewer and server-side report sorting.
 | Design       | ✅ Complete (SDD, DB dictionary, API spec)    |
 | Implementation | ✅ Complete (all roadmap phases)            |
 | Testing      | 🔄 In progress — backend 39/39, frontend 58/58 unit tests green; browser QA ongoing |
-| Deployment   | ⬜ Not started (no container/prod config yet) |
+| Deployment   | 🔄 Dev container setup (`docker compose`) ready; prod deployment not started |
 
 ## Docs
 

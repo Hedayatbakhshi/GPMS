@@ -67,7 +67,7 @@ fi
 # --- Summary -----------------------------------------------------------------
 printf '\n'
 log "All services are up:"
-printf '   • App:      \033[1mhttp://127.0.0.1:5173\033[0m  (login: admin / admin123)\n'
+printf '   • App:      \033[1mhttp://127.0.0.1:5173\033[0m  (superadmin / admin123, admin / admin123, teacher01 / 123456)\n'
 printf '   • API:      http://127.0.0.1:8000\n'
 printf '   • Database: 127.0.0.1:3307 (gpms, root, no password)\n'
 printf '   • Logs:     %s/gpms-backend.log | %s/gpms-frontend.log\n' "$LOG_DIR" "$LOG_DIR"

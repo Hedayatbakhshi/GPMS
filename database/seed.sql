@@ -17,11 +17,13 @@ SET NAMES utf8mb4;
 -- ROLES (BR-043..046)
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO roles (role_id, role_name, description) VALUES
-  (1, 'University Admin',       'Manages universities, global users, roles, permissions and all reports (SRS 2.3).'),
+  (1, 'University Admin',       'Administers a single university: manages its users, faculties, departments and academic data. Cannot create universities or manage other universities (SUPER ADMIN REQUIREMENT).'),
   (2, 'Faculty Admin',          'Manages faculty info, departments, graduate students, committees, supervisors, reports.'),
   (3, 'Department Admin',       'Manages departmental graduate programs, students, proposals, defenses, evaluations.'),
   (4, 'Teaching Administration','Registers student programs, updates records, records proposals/defenses, generates reports. Cannot delete (BR-048).'),
-  (5, 'Supervisor Teacher',     'Accesses assigned students, reviews proposals, submits opinions, approves progress, participates in defenses.');
+  (5, 'Supervisor Teacher',     'Accesses assigned students, reviews proposals, submits opinions, approves progress, participates in defenses.'),
+  (6, 'Super Admin',            'System-level administration: visible and in control of every university, creates universities, assigns/changes University System Admins (SUPER ADMIN REQUIREMENT).'),
+  (7, 'University System Admin','Administers exactly one assigned university: manages its faculties, departments, users and data. Cannot add universities or manage other universities (SUPER ADMIN REQUIREMENT).');
 
 -- ---------------------------------------------------------------------
 -- PERMISSIONS (FR-041..053) — codes follow module.operation convention
@@ -123,15 +125,48 @@ INSERT IGNORE INTO permissions (permission_id, permission_name, description) VAL
   (94, 'checklist.create',           'Create thesis checklists'),
   (95, 'checklist.update',           'Update thesis checklists'),
   (96, 'report.view',                'View and generate reports'),
-  (97, 'dashboard.view',             'View role dashboard');
+  (97, 'dashboard.view',             'View role dashboard'),
+  (98, 'university.manage-admin',    'Assign or change the University System Admin of a university (Super Admin only)');
 
 -- ---------------------------------------------------------------------
 -- ROLE → PERMISSION MAPPING
 -- ---------------------------------------------------------------------
 
--- University Admin: every permission (global scope)
+-- System-level permissions are reserved for the Super Admin: university
+-- creation/deletion, administrator assignment, and role/permission
+-- management. University-scoped admins (roles 1 and 7) never receive them.
+-- The DELETE makes re-running the seed on an existing database safe.
+DELETE FROM role_permission
+WHERE role_id IN (1, 7)
+  AND permission_id IN (
+    SELECT permission_id FROM permissions WHERE permission_name IN (
+      'university.create','university.delete','university.manage-admin',
+      'role.create','role.update','role.delete','role.assign-permission',
+      'permission.view'
+    )
+  );
+
+-- University Admin: university-scoped (no system-level permissions)
 INSERT IGNORE INTO role_permission (role_id, permission_id)
-SELECT 1, permission_id FROM permissions;
+SELECT 1, permission_id FROM permissions
+WHERE permission_name NOT IN (
+  'university.create','university.delete','university.manage-admin',
+  'role.create','role.update','role.delete','role.assign-permission',
+  'permission.view'
+);
+
+-- Super Admin: every permission, including system-level ones (system scope)
+INSERT IGNORE INTO role_permission (role_id, permission_id)
+SELECT 6, permission_id FROM permissions;
+
+-- University System Admin: university-scoped (same set as University Admin)
+INSERT IGNORE INTO role_permission (role_id, permission_id)
+SELECT 7, permission_id FROM permissions
+WHERE permission_name NOT IN (
+  'university.create','university.delete','university.manage-admin',
+  'role.create','role.update','role.delete','role.assign-permission',
+  'permission.view'
+);
 
 -- Faculty Admin: faculty-level management (no user/role/permission/university admin)
 INSERT IGNORE INTO role_permission (role_id, permission_id)
@@ -265,16 +300,22 @@ INSERT IGNORE INTO subjects (subject_id, semester_id, subject_code, subject_name
 -- USERS (passwords are bcrypt hashes — never plain text, SEC-003/004)
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO users (user_id, username, password_hash, email, status) VALUES
-  (1, 'admin',     '$2y$12$qU0cfVHrMnbA0xBJYjml1eq3PNYNawT./Le79O5QdCxd/pWz/aYbK', 'admin@gpms.local',      'active'),  -- admin123
-  (2, 'teacher01', '$2y$12$n5D6WEIcttILrjgk2daqZOkz7w/c5b1Hz7CkczFuUYoF.ToeHAkwu', 'teacher01@gpms.local',  'active'); -- 123456
+  (1, 'admin',      '$2y$12$qU0cfVHrMnbA0xBJYjml1eq3PNYNawT./Le79O5QdCxd/pWz/aYbK', 'admin@gpms.local',      'active'),  -- admin123
+  (2, 'teacher01',  '$2y$12$n5D6WEIcttILrjgk2daqZOkz7w/c5b1Hz7CkczFuUYoF.ToeHAkwu', 'teacher01@gpms.local',  'active'), -- 123456
+  (3, 'superadmin', '$2y$12$qU0cfVHrMnbA0xBJYjml1eq3PNYNawT./Le79O5QdCxd/pWz/aYbK', 'superadmin@gpms.local', 'active'); -- admin123
 
 INSERT IGNORE INTO user_role (user_id, role_id) VALUES
-  (1, 1),  -- admin → University Admin
-  (2, 5);  -- teacher01 → Supervisor Teacher
+  (1, 1),  -- admin      → University Admin (university-scoped)
+  (2, 5),  -- teacher01  → Supervisor Teacher
+  (3, 6);  -- superadmin → Super Admin (system scope — deliberately no
+           --             user_organizations row, see OrgScopeService)
 
 -- Organizational scope (SEC-015..019): the deepest level assigned governs
 -- access. University Admin holds university-level scope; the Supervisor
--- Teacher is scoped strictly to their department (SEC-019).
+-- Teacher is scoped strictly to their department (SEC-019). The Super
+-- Admin has no row here on purpose — system scope comes from the role.
+-- The DELETE keeps re-runs idempotent (no unique key on this table).
+DELETE FROM user_organizations;
 INSERT IGNORE INTO user_organizations (user_id, university_id, faculty_id, department_id) VALUES
   (1, 1, NULL, NULL),
   (2, NULL, NULL, 1);

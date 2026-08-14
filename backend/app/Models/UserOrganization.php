@@ -15,6 +15,10 @@ class UserOrganization extends Model
 
     protected $primaryKey = 'user_organization_id';
 
+    // The table only defines a nullable created_at (no updated_at), so let
+    // Eloquent manage neither; the audit trail records scope changes.
+    public $timestamps = false;
+
     protected $fillable = [
         'user_id',
         'university_id',

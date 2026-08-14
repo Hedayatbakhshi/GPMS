@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { KeyRound, Pencil, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
+import { Building2, KeyRound, Pencil, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useAuth } from '../context/AuthContext'
@@ -29,10 +29,91 @@ export default function Users() {
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [assigning, setAssigning] = useState(false)
+  const [orgLevel, setOrgLevel] = useState('university')
+  const [orgValue, setOrgValue] = useState('')
+  const [orgOptions, setOrgOptions] = useState([])
+  const [orgBusy, setOrgBusy] = useState(false)
+  const [orgError, setOrgError] = useState(null)
 
   const canCreate = hasPermission('user.create')
   const canUpdate = hasPermission('user.update')
   const canDelete = hasPermission('user.delete')
+
+  // Organizational levels a scope row can target, with the permission
+  // required to view that level's list and the id/name columns used by the
+  // corresponding API response.
+  const ORG_LEVELS = [
+    { level: 'university', perm: 'university.view', idKey: 'university_id', nameKey: 'university_name' },
+    { level: 'faculty', perm: 'faculty.view', idKey: 'faculty_id', nameKey: 'faculty_name' },
+    { level: 'department', perm: 'department.view', idKey: 'department_id', nameKey: 'department_name' },
+  ]
+  const ORG_PATHS = {
+    university: '/universities?per_page=100',
+    faculty: '/faculties?per_page=100',
+    department: '/departments?per_page=100',
+  }
+
+  function orgName(org) {
+    if (org?.university) return org.university.university_name
+    if (org?.faculty) return org.faculty.faculty_name
+    if (org?.department) return org.department.department_name
+    return '—'
+  }
+
+  function loadOrgOptions(level) {
+    const path = ORG_PATHS[level]
+    if (!path) return
+    api(path)
+      .then((res) => setOrgOptions(res.data.data ?? []))
+      .catch(() => setOrgOptions([]))
+  }
+
+  function onOrgLevelChange(level) {
+    setOrgLevel(level)
+    setOrgValue('')
+    setOrgOptions([])
+    loadOrgOptions(level)
+  }
+
+  async function refreshOrganizations() {
+    if (!editing) return
+    const res = await api(`/users/${editing.user_id}`)
+    setEditing((prev) => (prev ? { ...prev, organizations: res.data.organizations ?? [] } : prev))
+  }
+
+  async function assignOrganization() {
+    if (!editing || !orgValue) return
+    setOrgBusy(true)
+    setOrgError(null)
+    try {
+      await api(`/users/${editing.user_id}/organizations`, {
+        method: 'POST',
+        body: { [orgLevel]: Number(orgValue) },
+      })
+      toast.success(t('crud.updated'))
+      await refreshOrganizations()
+      setOrgValue('')
+    } catch (err) {
+      setOrgError(err.message)
+    } finally {
+      setOrgBusy(false)
+    }
+  }
+
+  async function removeOrganization(org) {
+    if (!editing) return
+    setOrgBusy(true)
+    setOrgError(null)
+    try {
+      await api(`/users/${editing.user_id}/organizations/${org.user_organization_id}`, { method: 'DELETE' })
+      toast.success(t('crud.updated'))
+      await refreshOrganizations()
+    } catch (err) {
+      setOrgError(err.message)
+    } finally {
+      setOrgBusy(false)
+    }
+  }
 
   useEffect(() => {
     api('/roles?per_page=100')
@@ -44,6 +125,10 @@ export default function Users() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setOrgError(null)
+    setOrgValue('')
+    setOrgOptions([])
+    loadOrgOptions(orgLevel)
     setModalOpen(true)
   }
 
@@ -51,7 +136,17 @@ export default function Users() {
     setEditing(row)
     setForm({ username: row.username, email: row.email ?? '', password: '', status: row.status })
     setFormError(null)
+    setOrgError(null)
     setModalOpen(true)
+    // Fetch full details so the organizational scope section can render the
+    // user's current university/faculty/department assignments.
+    api(`/users/${row.user_id}`)
+      .then((res) =>
+        setEditing((prev) => (prev ? { ...prev, organizations: res.data.organizations ?? [] } : prev)),
+      )
+      .catch(() => {})
+    setOrgOptions([])
+    loadOrgOptions(orgLevel)
   }
 
   async function handleSave(e) {
@@ -64,6 +159,10 @@ export default function Users() {
       status: form.status,
     }
     if (form.password) payload.password = form.password
+    // A new user can be created together with their organizational scope
+    // (university, faculty or department), so admins can register users
+    // inside their own university in one step.
+    if (!editing && orgValue) payload[orgLevel] = Number(orgValue)
     try {
       if (editing) {
         await crud.update(editing.user_id, payload)
@@ -85,6 +184,7 @@ export default function Users() {
           roles: [],
         })
         setForm((f) => ({ ...f, password: '' }))
+        setOrgValue('')
       }
     } catch (err) {
       setFormError(err.message)
@@ -253,7 +353,6 @@ export default function Users() {
         loading={crud.loading}
         error={crud.error}
         onRetry={crud.reload}
-Users
         {...bulkDelete(crud, t, toast, 'user_id', canDelete, formatNumber)}
       />
 
@@ -316,8 +415,113 @@ Users
             </select>
           </Field>
 
+          {!editing && ORG_LEVELS.some((l) => hasPermission(l.perm)) && (
+            <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+              <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                <Building2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                {t('fields.organizationScope')}
+              </div>
+              <p className="mb-3 text-xs text-slate-400 dark:text-neutral-500">{t('pages.users.scopeHint')}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  className="input py-1.5 text-sm"
+                  value={orgLevel}
+                  onChange={(e) => onOrgLevelChange(e.target.value)}
+                >
+                  {ORG_LEVELS.filter((l) => hasPermission(l.perm)).map((l) => (
+                    <option key={l.level} value={l.level}>
+                      {t(`fields.${l.level}`)}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  className="input py-1.5 text-sm"
+                  value={orgValue}
+                  onChange={(e) => setOrgValue(e.target.value)}
+                >
+                  <option value="">{t('fields.selectOption')}…</option>
+                  {orgOptions.map((o) => (
+                    <option
+                      key={o[ORG_LEVELS.find((l) => l.level === orgLevel)?.idKey]}
+                      value={o[ORG_LEVELS.find((l) => l.level === orgLevel)?.idKey]}
+                    >
+                      {o[ORG_LEVELS.find((l) => l.level === orgLevel)?.nameKey]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+
           {editing && canUpdate && (
             <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+              {ORG_LEVELS.some((l) => hasPermission(l.perm)) && (
+                <div className="mb-3">
+                  <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                    <Building2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                    {t('fields.organizationScope')}
+                  </div>
+                  <div className="mb-3 flex flex-wrap gap-1.5">
+                    {(editing.organizations ?? []).length === 0 && (
+                      <span className="text-xs text-slate-400 dark:text-neutral-500">{t('fields.noScope')}</span>
+                    )}
+                    {(editing.organizations ?? []).map((org) => (
+                      <span
+                        key={org.user_organization_id}
+                        className="inline-flex items-center gap-1 rounded-full bg-sky-50 py-1 pe-1.5 ps-3 text-xs font-medium text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
+                      >
+                        {orgName(org)}
+                        <button
+                          type="button"
+                          onClick={() => removeOrganization(org)}
+                          disabled={orgBusy}
+                          className="rounded-full p-0.5 transition hover:bg-sky-100 dark:hover:bg-sky-900"
+                          aria-label={t('crud.delete')}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      className="input py-1.5 text-sm"
+                      value={orgLevel}
+                      onChange={(e) => onOrgLevelChange(e.target.value)}
+                      disabled={orgBusy}
+                    >
+                      {ORG_LEVELS.filter((l) => hasPermission(l.perm)).map((l) => (
+                        <option key={l.level} value={l.level}>
+                          {t(`fields.${l.level}`)}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      className="input py-1.5 text-sm"
+                      value={orgValue}
+                      onChange={(e) => setOrgValue(e.target.value)}
+                      disabled={orgBusy}
+                    >
+                      <option value="">{t('fields.selectOption')}…</option>
+                      {orgOptions.map((o) => (
+                        <option key={o[ORG_LEVELS.find((l) => l.level === orgLevel)?.idKey]} value={o[ORG_LEVELS.find((l) => l.level === orgLevel)?.idKey]}>
+                          {o[ORG_LEVELS.find((l) => l.level === orgLevel)?.nameKey]}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={assignOrganization}
+                      disabled={orgBusy || !orgValue}
+                      className="btn-primary text-sm"
+                    >
+                      <Plus className="h-4 w-4" />
+                      {t('fields.assignScope')}
+                    </button>
+                  </div>
+                  {orgError && <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{orgError}</p>}
+                </div>
+              )}
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                 <KeyRound className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                 {t('fields.roles')}

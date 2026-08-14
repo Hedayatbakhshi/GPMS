@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Models\UserOrganization;
 use App\Services\ActivityLogger;
+use App\Services\OrgScopeService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,11 +18,48 @@ class UserController extends Controller
     use ApiResponse;
 
     /**
+     * Roles that designate a university's administrator. Assigning or
+     * removing them is reserved for users with system-level authority
+     * (SUPER ADMIN REQUIREMENT §1, §4) — enforced by hasPermission on the
+     * `university.manage-admin` permission, which only the Super Admin holds.
+     */
+    private const ADMIN_ROLES = ['Super Admin', 'University System Admin'];
+
+    /**
      * GET /api/users — search, filter and paginate users (FR-027..029).
+     *
+     * Users are scoped to the caller's organization (SUPER ADMIN
+     * REQUIREMENT §3): a university-scoped admin only sees users attached to
+     * their own universities/faculties/departments, never another
+     * university's accounts. The Super Admin (system scope) sees everyone.
      */
     public function index(Request $request): JsonResponse
     {
+        $actor = $request->user();
+
         $query = User::query()->with('roles');
+
+        if (! OrgScopeService::hasSystemScope($actor)) {
+            $universityIds = OrgScopeService::allowedUniversityIds($actor);
+            $facultyIds = OrgScopeService::allowedFacultyIds($actor);
+            $departmentIds = OrgScopeService::allowedDepartmentIds($actor);
+
+            $query->where(function ($q) use ($actor, $universityIds, $facultyIds, $departmentIds) {
+                $q->whereHas('organizations', function ($org) use ($universityIds, $facultyIds, $departmentIds) {
+                    $org->where(function ($o) use ($universityIds, $facultyIds, $departmentIds) {
+                        if ($universityIds !== []) {
+                            $o->orWhereIn('university_id', $universityIds);
+                        }
+                        if ($facultyIds !== []) {
+                            $o->orWhereIn('faculty_id', $facultyIds);
+                        }
+                        if ($departmentIds !== []) {
+                            $o->orWhereIn('department_id', $departmentIds);
+                        }
+                    });
+                })->orWhere('users.user_id', $actor->user_id);
+            });
+        }
 
         if ($request->filled('search')) {
             $query->where('username', 'like', "%{$request->input('search')}%");
@@ -39,22 +78,51 @@ class UserController extends Controller
 
     /**
      * POST /api/users (FR-016)
+     *
+     * A user may be created together with their organizational scope so that
+     * a university-scoped admin can register a faculty/department admin
+     * inside their own university in one step (SUPER ADMIN REQUIREMENT §3).
+     * The scope, when given, must lie within the creator's own scope.
      */
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'username' => ['required', 'string', 'min:3', 'max:100', 'unique:users,username'],
-            'password' => ['required', 'string', 'min:8'],
-            'email'    => ['nullable', 'email', 'max:255', 'unique:users,email'],
-            'status'   => ['sometimes', 'in:active,inactive'],
+            'username'      => ['required', 'string', 'min:3', 'max:100', 'unique:users,username'],
+            'password'      => ['required', 'string', 'min:8'],
+            'email'         => ['nullable', 'email', 'max:255', 'unique:users,email'],
+            'status'        => ['sometimes', 'in:active,inactive'],
+            'university_id' => ['nullable', 'integer', 'exists:universities,university_id'],
+            'faculty_id'    => ['nullable', 'integer', 'exists:faculties,faculty_id'],
+            'department_id' => ['nullable', 'integer', 'exists:departments,department_id'],
         ]);
 
-        $user = User::create([
-            'username'      => $data['username'],
-            'password_hash' => Hash::make($data['password']),
-            'email'         => $data['email'] ?? null,
-            'status'        => $data['status'] ?? 'active',
+        $org = array_filter([
+            'university_id' => $data['university_id'] ?? null,
+            'faculty_id'    => $data['faculty_id'] ?? null,
+            'department_id' => $data['department_id'] ?? null,
         ]);
+
+        if (count($org) > 1) {
+            return $this->error('Provide exactly one organizational level (university, faculty or department)', [], 422);
+        }
+        if ($org !== [] && ! $this->orgWithinScope($request->user(), $org)) {
+            return $this->outOfScope();
+        }
+
+        $user = DB::transaction(function () use ($data, $org) {
+            $user = User::create([
+                'username'      => $data['username'],
+                'password_hash' => Hash::make($data['password']),
+                'email'         => $data['email'] ?? null,
+                'status'        => $data['status'] ?? 'active',
+            ]);
+
+            if ($org !== []) {
+                UserOrganization::create(['user_id' => $user->user_id] + $org);
+            }
+
+            return $user;
+        });
 
         ActivityLogger::log($request->user(), 'user.create', "user:{$user->user_id}", "Created user {$user->username}");
 
@@ -66,7 +134,11 @@ class UserController extends Controller
      */
     public function show(Request $request, User $user): JsonResponse
     {
-        $user->load('roles', 'organizations');
+        if (! $this->canManage($request->user(), $user)) {
+            return $this->outOfScope();
+        }
+
+        $user->load('roles', 'organizations.university', 'organizations.faculty', 'organizations.department');
 
         return $this->success([
             'id'            => $user->user_id,
@@ -85,6 +157,10 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user): JsonResponse
     {
+        if (! $this->canManage($request->user(), $user)) {
+            return $this->outOfScope();
+        }
+
         $data = $request->validate([
             'username' => ['sometimes', 'string', 'min:3', 'max:100', 'unique:users,username,'.$user->user_id.',user_id'],
             'email'    => ['sometimes', 'nullable', 'email', 'max:255', 'unique:users,email,'.$user->user_id.',user_id'],
@@ -114,6 +190,10 @@ class UserController extends Controller
      */
     public function destroy(Request $request, User $user): JsonResponse
     {
+        if (! $this->canManage($request->user(), $user)) {
+            return $this->outOfScope();
+        }
+
         if ($user->user_id === $request->user()->user_id) {
             return $this->error('You cannot delete your own account', [], 409);
         }
@@ -134,11 +214,20 @@ class UserController extends Controller
      */
     public function assignRole(Request $request, User $user): JsonResponse
     {
+        if (! $this->canManage($request->user(), $user)) {
+            return $this->outOfScope();
+        }
+
         $data = $request->validate([
             'role_id' => ['required', 'integer', 'exists:roles,role_id'],
         ]);
 
+        if ($this->isAdminRole($data['role_id']) && ! $this->mayManageAdmins($request->user())) {
+            return $this->error('Only a Super Admin may assign or change university administrators', [], 403);
+        }
+
         $user->roles()->syncWithoutDetaching([$data['role_id']]);
+        $user->unsetRelation('roles');
 
         ActivityLogger::log($request->user(), 'user.assign-role', "user:{$user->user_id}", "Assigned role {$data['role_id']}");
 
@@ -150,7 +239,16 @@ class UserController extends Controller
      */
     public function removeRole(Request $request, User $user, Role $role): JsonResponse
     {
+        if (! $this->canManage($request->user(), $user)) {
+            return $this->outOfScope();
+        }
+
+        if ($this->isAdminRole($role->role_id) && ! $this->mayManageAdmins($request->user())) {
+            return $this->error('Only a Super Admin may assign or change university administrators', [], 403);
+        }
+
         $user->roles()->detach($role->role_id);
+        $user->unsetRelation('roles');
 
         ActivityLogger::log($request->user(), 'user.remove-role', "user:{$user->user_id}", "Removed role {$role->role_id}");
 
@@ -162,6 +260,202 @@ class UserController extends Controller
      */
     public function permissions(Request $request, User $user): JsonResponse
     {
+        if (! $this->canManage($request->user(), $user)) {
+            return $this->outOfScope();
+        }
+
         return $this->success($user->permissionCodes(), 'Permissions retrieved');
+    }
+
+    /**
+     * POST /api/users/{user}/organizations — attach an organizational scope
+     * (university, faculty or department) to a user (FR-019..022).
+     *
+     * A University System Admin is assigned by attaching a university-level
+     * scope row to a user holding the University System Admin role; both
+     * steps are gated (scope assignment requires user.update + within-scope
+     * org ids; the role itself requires university.manage-admin).
+     */
+    public function storeOrganization(Request $request, User $user): JsonResponse
+    {
+        if (! $this->canManage($request->user(), $user)) {
+            return $this->outOfScope();
+        }
+
+        $data = $this->validateOrganization($request);
+
+        if (! $this->orgWithinScope($request->user(), $data)) {
+            return $this->outOfScope();
+        }
+
+        $org = UserOrganization::create(['user_id' => $user->user_id] + $data);
+
+        ActivityLogger::log(
+            $request->user(),
+            'user.assign-organization',
+            "user:{$user->user_id}",
+            "Assigned organizational scope {$this->describeScope($data)} to user {$user->username}"
+        );
+
+        return $this->success(['id' => $org->user_organization_id], 'Organizational scope assigned', 201);
+    }
+
+    /**
+     * PUT /api/users/{user}/organizations/{userOrganization} — change an
+     * existing organizational scope row.
+     */
+    public function updateOrganization(Request $request, User $user, UserOrganization $userOrganization): JsonResponse
+    {
+        if ($userOrganization->user_id !== $user->user_id) {
+            return $this->error('Organization scope does not belong to this user', [], 422);
+        }
+        if (! $this->canManage($request->user(), $user)) {
+            return $this->outOfScope();
+        }
+
+        $data = $this->validateOrganization($request);
+
+        if (! $this->orgWithinScope($request->user(), $data)) {
+            return $this->outOfScope();
+        }
+
+        $userOrganization->update($data);
+
+        ActivityLogger::log(
+            $request->user(),
+            'user.update-organization',
+            "user:{$user->user_id}",
+            "Changed organizational scope of user {$user->username} to {$this->describeScope($data)}"
+        );
+
+        return $this->success(['id' => $userOrganization->user_organization_id], 'Organizational scope updated');
+    }
+
+    /**
+     * DELETE /api/users/{user}/organizations/{userOrganization}
+     */
+    public function destroyOrganization(Request $request, User $user, UserOrganization $userOrganization): JsonResponse
+    {
+        if ($userOrganization->user_id !== $user->user_id) {
+            return $this->error('Organization scope does not belong to this user', [], 422);
+        }
+        if (! $this->canManage($request->user(), $user)) {
+            return $this->outOfScope();
+        }
+
+        ActivityLogger::log(
+            $request->user(),
+            'user.remove-organization',
+            "user:{$user->user_id}",
+            "Removed organizational scope from user {$user->username}"
+        );
+
+        $userOrganization->delete();
+
+        return $this->success([], 'Organizational scope removed');
+    }
+
+    /**
+     * Whether the acting user may manage the target user. System scope sees
+     * everyone; otherwise the target must share at least one university,
+     * faculty or department with the actor (SUPER ADMIN REQUIREMENT §3, §5).
+     */
+    private function canManage(User $actor, User $target): bool
+    {
+        if ($actor->user_id === $target->user_id) {
+            return true;
+        }
+        if (OrgScopeService::hasSystemScope($actor)) {
+            return true;
+        }
+
+        $targetIds = [
+            OrgScopeService::allowedUniversityIds($target),
+            OrgScopeService::allowedFacultyIds($target),
+            OrgScopeService::allowedDepartmentIds($target),
+        ];
+        $actorIds = [
+            OrgScopeService::allowedUniversityIds($actor),
+            OrgScopeService::allowedFacultyIds($actor),
+            OrgScopeService::allowedDepartmentIds($actor),
+        ];
+
+        for ($i = 0; $i < count($targetIds); $i++) {
+            if (array_intersect($targetIds[$i], $actorIds[$i]) !== []) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function isAdminRole(int $roleId): bool
+    {
+        return Role::whereIn('role_name', self::ADMIN_ROLES)
+            ->pluck('role_id')
+            ->contains($roleId);
+    }
+
+    private function mayManageAdmins(User $actor): bool
+    {
+        return $actor->hasPermission('university.manage-admin');
+    }
+
+    /**
+     * Validate that exactly one of university_id / faculty_id /
+     * department_id is provided (scope rows are single-level).
+     *
+     * @return array{university_id?: int, faculty_id?: int, department_id?: int}
+     */
+    private function validateOrganization(Request $request): array
+    {
+        $data = $request->validate([
+            'university_id' => ['nullable', 'integer', 'exists:universities,university_id'],
+            'faculty_id'    => ['nullable', 'integer', 'exists:faculties,faculty_id'],
+            'department_id' => ['nullable', 'integer', 'exists:departments,department_id'],
+        ]);
+
+        $levels = array_filter($data);
+
+        if ($levels === []) {
+            abort(422, 'Provide a university, faculty or department scope');
+        }
+        if (count($levels) > 1) {
+            abort(422, 'Provide exactly one organizational level (university, faculty or department)');
+        }
+
+        return $data;
+    }
+
+    /**
+     * @param  array{university_id?: int, faculty_id?: int, department_id?: int}  $data
+     */
+    private function orgWithinScope(User $actor, array $data): bool
+    {
+        if (OrgScopeService::hasSystemScope($actor)) {
+            return true;
+        }
+
+        // Keys arrive as university_id / faculty_id / department_id —
+        // OrgScopeService::canAccess expects the bare level name.
+        $level = str_replace('_id', '', (string) key($data));
+        $id = (int) $data[key($data)];
+
+        return OrgScopeService::canAccess($actor, $level, $id);
+    }
+
+    /**
+     * @param  array{university_id?: int, faculty_id?: int, department_id?: int}  $data
+     */
+    private function describeScope(array $data): string
+    {
+        $level = key($data);
+
+        return "{$level}#{$data[$level]}";
+    }
+
+    private function outOfScope(): JsonResponse
+    {
+        return $this->error('Access outside your organizational scope', [], 403);
     }
 }

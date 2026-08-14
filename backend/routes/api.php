@@ -58,6 +58,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('users/{user}/roles', [UserController::class, 'assignRole'])->middleware('permission:user.update');
     Route::delete('users/{user}/roles/{role}', [UserController::class, 'removeRole'])->middleware('permission:user.update');
     Route::get('users/{user}/permissions', [UserController::class, 'permissions'])->middleware('permission:user.view');
+    // Organizational scope assignment (SUPER ADMIN REQUIREMENT §1, §3) —
+    // attaching a university/faculty/department scope to a user account.
+    Route::post('users/{user}/organizations', [UserController::class, 'storeOrganization'])->middleware('permission:user.update');
+    Route::put('users/{user}/organizations/{userOrganization}', [UserController::class, 'updateOrganization'])->middleware('permission:user.update');
+    Route::delete('users/{user}/organizations/{userOrganization}', [UserController::class, 'destroyOrganization'])->middleware('permission:user.update');
 
     // ---- 6. ROLE AND PERMISSION API ----
     Route::get('roles', [RoleController::class, 'index'])->middleware('permission:role.view');
