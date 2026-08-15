@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { FileText, Pencil, Plus, Search, Upload, FileUp } from 'lucide-react'
-import { api, apiUpload, downloadFile } from '../api/client'
+import { Eye, FileText, FileUp, Loader2, Pencil, Plus, Search, Upload } from 'lucide-react'
+import { api, apiUpload, downloadFile, fetchFile } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
+import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -29,6 +30,10 @@ export default function Proposals() {
   const [modalOpen, setModalOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Document preview modal state
+  const [preview, setPreview] = useState(null) // { url, name, type, row }
+  const [previewBusy, setPreviewBusy] = useState(false)
+  const [previewError, setPreviewError] = useState(null)
   // Version-upload modal state
   const [versioning, setVersioning] = useState(null)
   const [versionFile, setVersionFile] = useState({ pdf: null, word: null })
@@ -39,12 +44,43 @@ export default function Proposals() {
   const canUpdate = hasPermission('proposal.update')
   const canView = hasPermission('proposal.view')
 
+  // Guard against leaving the page with unsaved edits in the create/edit modal.
+  const dirty = useDirtyModalForm(form, modalOpen)
+  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
+
   async function handleDownload(row, type) {
     try {
       const ext = type === 'pdf' ? 'pdf' : 'docx'
       await downloadFile(`/proposals/${row.proposal_id}/download/${type}`, `proposal-v${row.version}.${ext}`)
     } catch (err) {
       toast.error(err.message)
+    }
+  }
+
+  function closePreview() {
+    if (preview?.url) URL.revokeObjectURL(preview.url)
+    setPreview(null)
+    setPreviewError(null)
+  }
+
+  // PDFs preview inline via an auth'd blob URL; Word docs can't render in a
+  // browser, so the modal offers the download instead.
+  async function openPreview(row, type) {
+    const ext = type === 'pdf' ? 'pdf' : 'docx'
+    const name = `proposal-v${row.version}.${ext}`
+    if (type !== 'pdf') {
+      setPreview({ url: null, name, type, row })
+      return
+    }
+    setPreviewBusy(true)
+    setPreviewError(null)
+    try {
+      const blob = await fetchFile(`/proposals/${row.proposal_id}/download/${type}`)
+      setPreview({ url: URL.createObjectURL(blob), name, type, row })
+    } catch (err) {
+      setPreviewError(err.message)
+    } finally {
+      setPreviewBusy(false)
     }
   }
 
@@ -171,28 +207,52 @@ export default function Proposals() {
       key: 'files',
       header: t('fields.file'),
       render: (row) => (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           {row.pdf_path && (
-            <button
-              type="button"
-              onClick={() => handleDownload(row, 'pdf')}
-              disabled={!canView}
-              className="badge cursor-pointer bg-rose-50 text-rose-700 transition hover:bg-rose-100 disabled:cursor-default disabled:opacity-60 dark:bg-rose-950/60 dark:text-rose-400 dark:hover:bg-rose-950/80"
-              title={canView ? t('crud.downloadFile') : undefined}
-            >
-              PDF ↓
-            </button>
+            <span className="inline-flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => openPreview(row, 'pdf')}
+                disabled={!canView}
+                className="rounded-lg p-1 text-slate-400 transition hover:bg-brand-50 hover:text-brand-600 disabled:cursor-default disabled:opacity-60 dark:hover:bg-brand-950/50 dark:hover:text-brand-300"
+                aria-label={t('crud.preview')}
+                title={canView ? t('crud.preview') : undefined}
+              >
+                <Eye className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDownload(row, 'pdf')}
+                disabled={!canView}
+                className="badge cursor-pointer bg-rose-50 text-rose-700 transition hover:bg-rose-100 disabled:cursor-default disabled:opacity-60 dark:bg-rose-950/60 dark:text-rose-400 dark:hover:bg-rose-950/80"
+                title={canView ? t('crud.downloadFile') : undefined}
+              >
+                PDF ↓
+              </button>
+            </span>
           )}
           {row.word_path && (
-            <button
-              type="button"
-              onClick={() => handleDownload(row, 'word')}
-              disabled={!canView}
-              className="badge cursor-pointer bg-sky-50 text-sky-700 transition hover:bg-sky-100 disabled:cursor-default disabled:opacity-60 dark:bg-sky-950/60 dark:text-sky-400 dark:hover:bg-sky-950/80"
-              title={canView ? t('crud.downloadFile') : undefined}
-            >
-              DOC ↓
-            </button>
+            <span className="inline-flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => openPreview(row, 'word')}
+                disabled={!canView}
+                className="rounded-lg p-1 text-slate-400 transition hover:bg-brand-50 hover:text-brand-600 disabled:cursor-default disabled:opacity-60 dark:hover:bg-brand-950/50 dark:hover:text-brand-300"
+                aria-label={t('crud.preview')}
+                title={canView ? t('crud.preview') : undefined}
+              >
+                <Eye className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDownload(row, 'word')}
+                disabled={!canView}
+                className="badge cursor-pointer bg-sky-50 text-sky-700 transition hover:bg-sky-100 disabled:cursor-default disabled:opacity-60 dark:bg-sky-950/60 dark:text-sky-400 dark:hover:bg-sky-950/80"
+                title={canView ? t('crud.downloadFile') : undefined}
+              >
+                DOC ↓
+              </button>
+            </span>
           )}
           {!row.pdf_path && !row.word_path && <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>}
         </div>
@@ -350,6 +410,32 @@ export default function Proposals() {
         </form>
       </Modal>
 
+      {/* Document preview modal */}
+      <Modal open={Boolean(preview)} onClose={closePreview} title={preview?.name ?? ''} wide>
+        {previewBusy ? (
+          <div className="flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-neutral-400">
+            <Loader2 className="h-5 w-5 animate-spin text-brand-600" />
+            {t('crud.loading')}
+          </div>
+        ) : preview?.type === 'pdf' && preview.url ? (
+          <iframe src={preview.url} title={preview.name} className="h-[70vh] w-full rounded-xl border border-slate-200 bg-white dark:border-neutral-700" />
+        ) : preview?.type === 'word' ? (
+          <div className="flex flex-col items-center gap-4 py-12 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-3xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+              <FileText className="h-7 w-7" />
+            </span>
+            <div>
+              <p className="text-sm font-medium text-slate-800 dark:text-neutral-200">{t('pages.proposals.previewUnavailable')}</p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{t('pages.proposals.previewDownloadHint')}</p>
+            </div>
+            <button onClick={() => preview.row && handleDownload(preview.row, 'word')} className="btn-primary">
+              {t('crud.downloadFile')}
+            </button>
+          </div>
+        ) : null}
+        {previewError && <FormError message={previewError} />}
+      </Modal>
+
       {/* Version upload modal */}
       <Modal
         open={Boolean(versioning)}
@@ -392,6 +478,9 @@ export default function Proposals() {
           </div>
         </form>
       </Modal>
+
+      {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
+      {unsavedDialog}
     </div>
   )
 }

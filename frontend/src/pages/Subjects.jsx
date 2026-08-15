@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BookMarked, Pencil, Plus, Search } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
+import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -37,6 +38,10 @@ export default function Subjects() {
 
   const canCreate = hasPermission('subject.create')
   const canUpdate = hasPermission('subject.update')
+
+  // Guard against leaving the page with unsaved edits in the modal.
+  const dirty = useDirtyModalForm(form, modalOpen)
+  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
 
   useEffect(() => {
     api('/semesters?per_page=500').then((res) => setSemesters(res.data.data ?? [])).catch(() => {})
@@ -322,6 +327,9 @@ export default function Subjects() {
           </Field>
         </form>
       </Modal>
+
+      {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
+      {unsavedDialog}
     </div>
   )
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Award, CheckCircle2, Pencil, Plus, Printer, Search, UserCheck } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
+import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -26,6 +27,10 @@ export default function DefenseEvaluations() {
   const [detail, setDetail] = useState(null) // fetched show() payload
   const [scores, setScores] = useState({})
   const [modalOpen, setModalOpen] = useState(false)
+
+  // Guard against leaving the page with unsaved edits in the modal.
+  const dirty = useDirtyModalForm(form, modalOpen)
+  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
   const [scoreBusy, setScoreBusy] = useState(false)
@@ -449,6 +454,9 @@ export default function DefenseEvaluations() {
           )}
         </form>
       </Modal>
+
+      {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
+      {unsavedDialog}
     </div>
   )
 }

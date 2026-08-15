@@ -86,7 +86,7 @@ body {
   }
 
   .card {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900;
+    @apply rounded-2xl border border-slate-200 bg-white/40 shadow-sm backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/40;
     /* Host the orbit ring: `relative` anchors the ring's absolute inset,
        and `isolation` gives the card its own stacking context so the ring
        (z-index: -1) paints above the card's own background but below its
@@ -106,6 +106,28 @@ body {
   .page-title {
     @apply text-2xl font-bold tracking-tight text-slate-900 dark:text-white;
   }
+}
+
+/* ---------- Autofill (login + any input) ----------
+   Browsers paint autofilled inputs with their default yellow/blue, which
+   clashes with the frosted white cards. Match the input's own surface
+   instead (white in light mode, neutral-900 in dark). The 9999s
+   background transition keeps the paint from flashing in. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: rgb(15 23 42); /* slate-800 */
+  caret-color: rgb(15 23 42);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #171717 inset; /* neutral-900 */
+  -webkit-text-fill-color: rgb(229 229 229); /* neutral-200 */
+  caret-color: rgb(229 229 229);
 }
 
 /* Subtle scrollbars */
@@ -131,7 +153,7 @@ body {
 /* Sidebar nav scrollbar — a touch wider than the app-wide thin one so the
    scrollable nav reads clearly (Firefox keeps its thin scrollbar-width). */
 .sidebar-scroll::-webkit-scrollbar {
-  width: 14px;
+  width: 16px;
 }
 
 .sidebar-scroll::-webkit-scrollbar-thumb {
@@ -363,94 +385,6 @@ body {
 
 .theme-preview-light .theme-switch-knob {
   background: rgb(255 255 255);
-}
-
-/* ---------- Edge-reactive gradients (login + dashboard) ----------
-   As the cursor approaches a screen edge (outer ~25%), that edge blooms
-   with a static brand-tinted radial gradient whose center rides the cursor
-   along the edge. JS keeps --px/--py (percent, gradient anchors) and
-   --pxn/--pyn (0..1, opacity math) on the container via pointermove;
-   opacity fades in/out smoothly. Dimmed in dark mode; disabled for
-   reduced motion. */
-.edge-glow-left,
-.edge-glow-right,
-.edge-glow-top,
-.edge-glow-bottom {
-  position: absolute;
-  pointer-events: none;
-  filter: blur(34px);
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  --edge-strength: 1;
-}
-
-.edge-glow-left {
-  inset-block: -10%;
-  left: -6%;
-  width: 34%;
-  background: radial-gradient(
-    ellipse 50% 75% at 0% var(--py, 50%),
-    rgba(99, 102, 241, 0.5),
-    transparent 70%
-  );
-  opacity: calc(clamp(0, 1 - var(--pxn, 0.5) * 4, 1) * var(--edge-strength));
-}
-
-.edge-glow-right {
-  inset-block: -10%;
-  right: -6%;
-  width: 34%;
-  background: radial-gradient(
-    ellipse 50% 75% at 100% var(--py, 50%),
-    rgba(99, 102, 241, 0.5),
-    transparent 70%
-  );
-  opacity: calc(clamp(0, (var(--pxn, 0.5) - 0.75) * 4, 1) * var(--edge-strength));
-}
-
-.edge-glow-top {
-  left: -10%;
-  right: -10%;
-  top: -8%;
-  height: 34%;
-  background: radial-gradient(
-    ellipse 75% 50% at var(--px, 50%) 0%,
-    rgba(99, 102, 241, 0.45),
-    transparent 70%
-  );
-  opacity: calc(clamp(0, (0.25 - var(--pyn, 0.5)) * 4, 1) * var(--edge-strength));
-}
-
-.edge-glow-bottom {
-  left: -10%;
-  right: -10%;
-  bottom: -8%;
-  height: 34%;
-  background: radial-gradient(
-    ellipse 75% 50% at var(--px, 50%) 100%,
-    rgba(99, 102, 241, 0.45),
-    transparent 70%
-  );
-  opacity: calc(clamp(0, (var(--pyn, 0.5) - 0.75) * 4, 1) * var(--edge-strength));
-}
-
-/* Dark mode: the edge reaction stays but much dimmer. */
-.dark .edge-glow-left,
-.dark .edge-glow-right,
-.dark .edge-glow-top,
-.dark .edge-glow-bottom {
-  --edge-strength: 0.3;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .edge-glow-left,
-  .edge-glow-right,
-  .edge-glow-top,
-  .edge-glow-bottom {
-    transition: none;
-    opacity: 0 !important;
-    animation: none;
-  }
 }
 
 /* ---------- Sliding active-nav indicator ----------
@@ -1025,3 +959,93 @@ header.glass-edge:hover::before,
     animation: none;
   }
 }
+
+/* ---------- Print (official forms & documents) ----------
+   Paper output should be flat, white and chrome-free: kill the glass/blur
+   and shadows, hide the app chrome (sidebar/header/footer also carry
+   `print:hidden` in their components), keep rows and cards from splitting
+   across pages, and repeat table headers on every page. */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* Frosted surfaces and shadows don't survive paper — flatten them. */
+  * {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .glass-edge::after,
+  .sidebar-orbit::before,
+  .orbit-ring {
+    display: none !important;
+  }
+
+  .card,
+  .glass-edge {
+    background: #fff !important;
+    border-color: #cbd5e1 !important; /* slate-300 */
+  }
+
+  /* Belt-and-braces chrome removal (components already use print:hidden). */
+  aside,
+  header,
+  footer {
+    display: none !important;
+  }
+
+  /* Keep rows and cards together; repeat table headers per page. */
+  tr,
+  .card {
+    break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  /* Interactive controls are useless on paper. */
+  button,
+  [role='button'] {
+    display: none !important;
+  }
+}
+
+/* ---------- Stat-card ambient aura (dashboard) ----------
+   The glass stat cards breathe: while hovered, the accent aura slowly pulses
+   in brightness so the frosted surface reads as catching ambient light. The
+   pulse animates `filter` (not opacity), so it never fights the card's
+   fade-in transition. Paused by default — only the hovered card animates —
+   and disabled for reduced-motion. */
+.card-aura {
+  animation: card-aura-glow 4s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.group:hover .card-aura {
+  animation-play-state: running;
+}
+
+@keyframes card-aura-glow {
+  0%,
+  100% {
+    filter: brightness(0.7);
+  }
+  50% {
+    filter: brightness(1.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-aura {
+    animation: none;
+  }
+}
+

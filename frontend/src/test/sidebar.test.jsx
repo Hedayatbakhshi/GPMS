@@ -71,19 +71,22 @@ describe('Sidebar', () => {
     const { container } = renderSidebar(['dashboard.view'])
     await waitFor(() => expect(linkHrefs()).toEqual(['/dashboard']))
 
-    const aside = container.querySelector('aside')
-    const handle = aside.querySelector('button')
+    // The collapse button lives outside the <aside> (it pokes past the
+    // sidebar's edge), so target it by its accessible name.
+    const handle = screen.getByRole('button', { name: 'Collapse menu' })
+    // The --sidebar-w variable lives on the wrapper that carries the width.
+    const wrapper = container.querySelector('aside').parentElement
 
     // A pointer-down + pointer-up without movement is treated as a click,
     // toggling between the default width (288px) and the icon rail (80px).
     fireEvent.pointerDown(handle, { clientX: 100, clientY: 10 })
     fireEvent.pointerUp(handle, { clientX: 100, clientY: 10 })
 
-    expect(aside.style.getPropertyValue('--sidebar-w')).toBe('80px')
+    expect(wrapper.style.getPropertyValue('--sidebar-w')).toBe('80px')
 
     fireEvent.pointerDown(handle, { clientX: 100, clientY: 10 })
     fireEvent.pointerUp(handle, { clientX: 100, clientY: 10 })
 
-    expect(aside.style.getPropertyValue('--sidebar-w')).toBe('288px')
+    expect(wrapper.style.getPropertyValue('--sidebar-w')).toBe('288px')
   })
 })

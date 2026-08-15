@@ -5,7 +5,6 @@ import Brand from './Brand'
 import Sidebar, { MIN_W, readWidth } from './Sidebar'
 import Header from './Header'
 import Footer from './Footer'
-import AmbientEdgeGlow from './AmbientEdgeGlow'
 import CommandPalette from './CommandPalette'
 import ShortcutsCheatSheet from './ShortcutsCheatSheet'
 import { NAV_SECTIONS } from './nav'
@@ -125,15 +124,10 @@ export default function Layout() {
   return (
     // isolate anchors the -z-10 edge glow behind ALL content even if an
     // ancestor ever gains its own stacking context (transform/filter/opacity).
-    <div className="isolate flex min-h-screen lg:gap-4 lg:p-4">
-      {/* Edge-reactive glow — blooms along the viewport edges as the pointer
-          approaches (dashboard and every routed page; fixed so it tracks the
-          cursor even while the page scrolls). Sits behind all content. */}
-      <AmbientEdgeGlow fixed />
-
+    <div className="isolate flex min-h-screen lg:gap-4 lg:p-4 print:gap-0 print:p-0">
       {/* Desktop left column: brand island above the sidebar with a gap so
           the two read as separate cards. Both collapse together to the rail. */}
-      <div className="hidden shrink-0 flex-col gap-4 lg:flex">
+      <div className="hidden shrink-0 flex-col gap-4 lg:flex print:hidden">
         <Brand collapsed={sidebarWidth <= MIN_W + 1} />
         <Sidebar
           open={sidebarOpen}
@@ -146,7 +140,7 @@ export default function Layout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Header onMenuClick={() => setSidebarOpen((o) => !o)} onSearchClick={() => setPaletteOpen(true)} />
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
           {/* Keyed by pathname so every sidebar navigation (and reload)
               replays the page entrance animation. */}
           <div key={location.pathname} className="page-entrance mx-auto max-w-7xl">

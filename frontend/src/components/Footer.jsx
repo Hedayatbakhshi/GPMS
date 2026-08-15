@@ -10,7 +10,7 @@ export default function Footer() {
 
   // Floating rounded island footer (Dynamic-Island style)
   return (
-    <footer className="island-entrance-up glass-edge aurora-hover relative z-0 mx-3 mb-3 rounded-3xl border border-slate-200 bg-white/40 px-6 py-4 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-900/40 lg:mx-0 lg:mb-0">
+    <footer className="island-entrance-up glass-edge aurora-hover relative z-0 mx-3 mb-3 rounded-3xl border border-slate-200 bg-white/30 px-6 py-4 shadow-md shadow-slate-900/5 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/30 lg:mx-0 lg:mb-0 print:hidden">
       {/* Orbiting light ring around the island (see .orbit-ring in index.css) */}
       <span className="orbit-ring" aria-hidden="true" />
       <div className="flex flex-col items-center justify-center gap-1.5 text-center">

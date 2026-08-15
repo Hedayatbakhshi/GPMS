@@ -58,10 +58,11 @@ export function apiUpload(path, formData) {
 }
 
 /**
- * Authenticated file download — fetch the file with the Bearer token and
- * trigger a browser download (a plain <a href> can't carry the token).
+ * Authenticated file fetch — GET a file with the Bearer token and return it
+ * as a blob (a plain <a href> can't carry the token). Used by both the
+ * download helper and the in-app document preview.
  */
-export async function downloadFile(path, fallbackName = 'download') {
+export async function fetchFile(path) {
   const token = localStorage.getItem('gpms_token')
   const res = await fetch(`${API_BASE}${path}`, {
     headers: { Accept: 'application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,application/octet-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -80,7 +81,15 @@ export async function downloadFile(path, fallbackName = 'download') {
     throw error
   }
 
-  const blob = await res.blob()
+  return res.blob()
+}
+
+/**
+ * Authenticated file download — fetch the file as a blob and trigger a
+ * browser download.
+ */
+export async function downloadFile(path, fallbackName = 'download') {
+  const blob = await fetchFile(path)
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

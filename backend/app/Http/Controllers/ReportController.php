@@ -167,20 +167,33 @@ class ReportController extends Controller
         $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
         $scope = fn ($q) => $q->whereIn('department_id', $allowedDepartments);
 
-        $programQuery = StudentProgram::query()->where($scope);
+        // Optional created_at window (inclusive full days) so the dashboard
+        // can be scoped to a period, e.g. the current semester.
+        $from = $request->input('from');
+        $to = $request->input('to');
+        $dateScope = function ($q) use ($from, $to) {
+            if ($from) {
+                $q->whereDate('created_at', '>=', $from);
+            }
+            if ($to) {
+                $q->whereDate('created_at', '<=', $to);
+            }
+        };
 
-        $suggestionQuery = SuggestionForm::query()->whereHas('studentProgram', $scope);
-        $proposalQuery = Proposal::query()->whereHas('studentProgram', $scope);
-        $progressQuery = ResearchProgressReport::query()->whereHas('studentProgram', $scope);
-        $evaluationQuery = DefenseEvaluation::query()->whereHas('studentProgram', $scope);
-        $documentQuery = ReceivingDocument::query()->whereHas('studentProgram', $scope);
-        $checklistQuery = ThesisChecklist::query()->whereHas('studentProgram', $scope);
+        $programQuery = StudentProgram::query()->where($scope)->where($dateScope);
+
+        $suggestionQuery = SuggestionForm::query()->whereHas('studentProgram', $scope)->where($dateScope);
+        $proposalQuery = Proposal::query()->whereHas('studentProgram', $scope)->where($dateScope);
+        $progressQuery = ResearchProgressReport::query()->whereHas('studentProgram', $scope)->where($dateScope);
+        $evaluationQuery = DefenseEvaluation::query()->whereHas('studentProgram', $scope)->where($dateScope);
+        $documentQuery = ReceivingDocument::query()->whereHas('studentProgram', $scope)->where($dateScope);
+        $checklistQuery = ThesisChecklist::query()->whereHas('studentProgram', $scope)->where($dateScope);
 
         $averageScore = (clone $evaluationQuery)->avg('total_score');
 
         return $this->success([
             'students' => [
-                'total' => Student::whereHas('studentPrograms', $scope)->count(),
+                'total' => Student::whereHas('studentPrograms', $scope)->where($dateScope)->count(),
             ],
             'programs' => [
                 'total'      => $programQuery->count(),
@@ -190,7 +203,7 @@ class ReportController extends Controller
                 'withdrawn'  => (clone $programQuery)->where('academic_status', 'withdrawn')->count(),
             ],
             'supervisors' => [
-                'total' => SupervisorTeacher::whereIn('department_id', $allowedDepartments)->count(),
+                'total' => SupervisorTeacher::whereIn('department_id', $allowedDepartments)->where($dateScope)->count(),
             ],
             'suggestions' => [
                 'total'    => $suggestionQuery->count(),
@@ -211,7 +224,7 @@ class ReportController extends Controller
             ],
             'documents' => [
                 'total'    => $documentQuery->count(),
-                'approved' => ReceivingDocument::whereHas('studentProgram', $scope)
+                'approved' => ReceivingDocument::whereHas('studentProgram', $scope)->where($dateScope)
                     ->whereHas('approvals', fn ($q) => $q->where('status', 'approved'))->count(),
             ],
             'checklists' => [

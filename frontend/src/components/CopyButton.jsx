@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
+import { useToast } from '../context/ToastContext'
 
 /**
  * Small copy-to-clipboard button for codes (registration numbers, subject
@@ -9,6 +10,7 @@ import { useLanguage } from '../context/LanguageContext'
  */
 export default function CopyButton({ value, className = '' }) {
   const { t } = useLanguage()
+  const toast = useToast()
   const [copied, setCopied] = useState(false)
   const timeoutRef = useRef(null)
 
@@ -33,6 +35,7 @@ export default function CopyButton({ value, className = '' }) {
       document.body.removeChild(ta)
     }
     setCopied(true)
+    toast.success(t('crud.copied'))
     window.clearTimeout(timeoutRef.current)
     timeoutRef.current = window.setTimeout(() => setCopied(false), 1500)
   }

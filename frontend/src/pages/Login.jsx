@@ -3,7 +3,6 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AlertCircle, Eye, EyeOff, GraduationCap, Languages, Loader2, Lock, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
-import AmbientEdgeGlow from '../components/AmbientEdgeGlow'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import ThemeSwitch from '../components/ThemeSwitch'
 
@@ -61,9 +60,20 @@ export default function Login() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-100 via-slate-50 to-slate-100 px-4 py-10 dark:from-brand-950 dark:via-black dark:to-black">
-      {/* Edge glows — bloom as the pointer nears each screen edge (login
-          keeps the approved left/right/bottom set; the dashboard adds top). */}
-      <AmbientEdgeGlow edges={['left', 'right', 'bottom']} />
+      {/* Decorative backdrop — soft brand-tinted blobs and a faint dot grid
+          give the frosted card something to blur in light mode. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-28 -top-28 h-[26rem] w-[26rem] rounded-full bg-brand-300/60 blur-3xl dark:bg-brand-800/30" />
+        <div className="absolute -bottom-32 -right-20 h-[24rem] w-[24rem] rounded-full bg-violet-300/50 blur-3xl dark:bg-violet-900/25" />
+        <div className="absolute left-1/2 top-1/4 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-200/60 blur-3xl dark:bg-sky-900/20" />
+        <div
+          className="absolute inset-0 opacity-40 dark:opacity-15"
+          style={{
+            backgroundImage: 'radial-gradient(circle, rgb(79 70 229 / 0.16) 1px, transparent 1px)',
+            backgroundSize: '22px 22px',
+          }}
+        />
+      </div>
 
       {/* Language & theme controls — pinned to the physical top-right corner so
           they never move when switching between LTR (English) and RTL (Dari/Pashto).
@@ -77,7 +87,9 @@ export default function Login() {
       <div className="relative w-full max-w-md">
         {/* Brand */}
         <div className="mb-8 flex flex-col items-center text-center">
-          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40">
+          <span className="relative z-0 mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40">
+            {/* Animated light ring — same orbit-ring as the glass islands */}
+            <span className="orbit-ring" aria-hidden="true" />
             <GraduationCap className="h-7 w-7" />
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('app.name')}</h1>
@@ -86,7 +98,7 @@ export default function Login() {
 
         <form
           onSubmit={handleSubmit}
-          className="glass-edge relative rounded-3xl border border-slate-200 bg-white/85 p-7 shadow-xl shadow-slate-900/10 backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-900/85"
+          className="glass-edge card-entrance relative rounded-3xl border border-slate-300/70 bg-white/40 p-7 shadow-2xl shadow-brand-900/10 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/50"
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
           <p className="mt-0.5 mb-6 text-sm text-slate-500 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
@@ -158,7 +170,10 @@ export default function Login() {
         </form>
 
         {/* Demo accounts */}
-        <div className="glass-edge relative mt-6 rounded-3xl border border-slate-200 bg-white/70 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5">
+        <div
+          className="glass-edge card-entrance relative mt-6 rounded-3xl border border-slate-200 bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5"
+          style={{ animationDelay: '120ms' }}
+        >
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
             <Languages className="h-3.5 w-3.5" />
             {t('auth.login.demo')}

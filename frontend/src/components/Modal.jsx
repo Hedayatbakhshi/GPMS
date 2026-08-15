@@ -7,8 +7,46 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
   useEffect(() => {
     if (!open) return
 
+    // Remember what opened the modal so focus can return on close.
+    const previouslyFocused = document.activeElement
+
+    // Move focus into the panel — first focusable control, or the panel
+    // itself (tabIndex=-1 makes it focusable without a visible ring).
+    const panel = panelRef.current
+    const focusables = () =>
+      panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+    if (panel) {
+      const first = focusables()[0]
+      if (first) first.focus()
+      else panel.focus()
+    }
+
     function onKey(e) {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key === 'Tab') {
+        // Trap Tab / Shift+Tab inside the panel so focus can't escape
+        // into the page behind the modal.
+        const list = focusables()
+        if (list.length === 0) {
+          e.preventDefault()
+          return
+        }
+        const first = list[0]
+        const last = list[list.length - 1]
+        const active = document.activeElement
+        if (e.shiftKey) {
+          if (active === first || active === panel) {
+            e.preventDefault()
+            last.focus()
+          }
+        } else if (active === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -16,6 +54,7 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
+      previouslyFocused?.focus?.()
     }
   }, [open, onClose])
 
@@ -32,7 +71,8 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
 
       <div
         ref={panelRef}
-        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900 ${
+        tabIndex={-1}
+        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl outline-none sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900 ${
           wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'
         } animate-[gpms-modal-in_.2s_ease-out]`}
       >

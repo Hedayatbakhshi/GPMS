@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { ChevronsLeft, ChevronsRight, GraduationCap, X } from 'lucide-react'
+import { GraduationCap, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { NAV_SECTIONS } from './nav'
@@ -180,8 +180,10 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
     toggle()
   }
 
-  // Chevron points toward the collapse direction; mirrored for RTL.
-  const HandleIcon = isRail === (dir === 'rtl') ? ChevronsLeft : ChevronsRight
+  // Panel icon points toward the collapse direction; mirrored for RTL (the
+  // sidebar sits on the right edge there, so the panel + arrow flip side).
+  const HandleIcon =
+    dir === 'rtl' ? (isRail ? PanelRightOpen : PanelRightClose) : isRail ? PanelLeftOpen : PanelLeftClose
 
   return (
     <>
@@ -194,37 +196,22 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
         />
       )}
 
-      {/* NOTE: base position must stay `fixed` (mobile drawer overlay). On
-          desktop use `lg:sticky lg:h-screen` — the sidebar keeps its own
-          viewport height so the nav scrolls internally (visible thin
-          scrollbar) instead of stretching with the page. Sticky is still a
-          positioned element, so the absolute resize handle anchors to it.
-          The width is a CSS variable so dragging can resize it smoothly. */}
-      <aside
-        className={`sidebar-entrance glass-edge sidebar-orbit fixed inset-y-0 start-0 z-40 flex w-72 flex-col overflow-hidden bg-white/40 shadow-xl backdrop-blur-xl dark:bg-neutral-900/40 lg:sticky lg:top-24 lg:bottom-auto lg:h-[calc(100vh-7rem)] lg:w-[var(--sidebar-w)] lg:rounded-3xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-neutral-800 ${
+      {/* Desktop wrapper: carries the sticky positioning the aside used to
+          have so the collapse button can live OUTSIDE the aside and poke
+          past its right edge. The aside itself keeps overflow-hidden — that
+          is what clips the nav scrollbar to the rounded corner. The width
+          is a CSS variable so dragging can resize it smoothly. */}
+      <div
+        className={`relative lg:sticky lg:top-24 lg:h-[calc(100vh-7rem)] lg:w-[var(--sidebar-w)] ${
           dragging ? '' : 'transition-all duration-200'
-        } ${
-          open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
         }`}
         style={{ '--sidebar-w': `${width}px` }}
       >
-        {/* Resize / collapse handle (desktop only) */}
-        <button
-          onPointerDown={onHandlePointerDown}
-          onPointerMove={onHandlePointerMove}
-          onPointerUp={onHandlePointerEnd}
-          onPointerCancel={onHandlePointerCancel}
-          onClick={onHandleClick}
-          className={`absolute end-0 top-1/2 z-10 hidden h-24 w-4 -translate-y-1/2 touch-none items-center justify-center rounded-s-md border border-slate-200 border-e-0 bg-white text-slate-400 shadow-sm transition-colors hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-500 dark:hover:text-brand-400 lg:flex ${
-            dragging
-              ? 'cursor-col-resize bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-300'
-              : 'cursor-col-resize'
+        <aside
+          className={`sidebar-entrance glass-edge sidebar-orbit fixed inset-y-0 start-0 z-40 flex w-72 flex-col overflow-hidden bg-white/40 shadow-xl backdrop-blur-xl dark:bg-neutral-900/40 lg:static lg:h-full lg:w-full lg:rounded-3xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-neutral-800 ${
+            open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
           }`}
-          aria-label={isRail ? t('common.expandMenu') : t('common.collapseMenu')}
-          title={t('common.resizeHint')}
         >
-          <HandleIcon className="h-3.5 w-3.5" />
-        </button>
 
         {/* Brand — mobile drawer only; on desktop the standalone brand
             island sits above this sidebar in the layout column. */}
@@ -274,7 +261,30 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
             © {new Date().getFullYear()} shuTech · {t('app.short')}
           </p>
         </div>
-      </aside>
+        </aside>
+
+        {/* Resize / collapse handle (desktop only) — a floating circular
+            button straddling the sidebar's right edge, half poking out like
+            a modern tab. It lives outside the aside (which clips at its
+            rounded border) so it can extend past the edge. Drag it to
+            resize; a plain click collapses to the icon rail / expands back. */}
+        <button
+          onPointerDown={onHandlePointerDown}
+          onPointerMove={onHandlePointerMove}
+          onPointerUp={onHandlePointerEnd}
+          onPointerCancel={onHandlePointerCancel}
+          onClick={onHandleClick}
+          className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white/80 text-slate-500 shadow-sm shadow-slate-900/5 backdrop-blur transition-all duration-200 hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
+            dragging
+              ? 'cursor-col-resize scale-105 border-brand-400 bg-brand-50 text-brand-600 dark:border-brand-500 dark:bg-brand-950/60 dark:text-brand-300'
+              : 'cursor-col-resize'
+          }`}
+          aria-label={isRail ? t('common.expandMenu') : t('common.collapseMenu')}
+          title={t('common.resizeHint')}
+        >
+          <HandleIcon className="h-4 w-4" />
+        </button>
+      </div>
     </>
   )
 }

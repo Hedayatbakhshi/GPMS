@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Landmark, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
+import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -28,6 +29,10 @@ export default function Faculties() {
   const [form, setForm] = useState({ university_id: '', faculty_name: '', status: 'active' })
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
+
+  // Guard against leaving the page with unsaved edits in the modal.
+  const dirty = useDirtyModalForm(form, modalOpen)
+  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
   const [deleting, setDeleting] = useState(null)
@@ -244,6 +249,9 @@ Faculties
         busy={deleteBusy}
         hint={t('pages.faculties.deleteHint')}
       />
+
+      {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
+      {unsavedDialog}
     </div>
   )
 }

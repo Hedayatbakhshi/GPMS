@@ -135,7 +135,7 @@ export default function Header({ onMenuClick, onSearchClick }) {
   // edges with its own gutter on mobile; on desktop it sits inside the
   // Layout's p-4 gutter and stays 16px from the top when pinned.
   return (
-    <header ref={rootRef} className="island-entrance-down glass-edge sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-3xl border border-slate-200 bg-white/40 px-4 shadow-md shadow-slate-900/5 backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-900/40 lg:top-4 lg:mx-0">
+    <header ref={rootRef} className="island-entrance-down glass-edge sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-3xl border border-slate-200 bg-white/30 px-4 shadow-md shadow-slate-900/5 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/30 lg:top-4 lg:mx-0 print:hidden">
       {/* Orbiting light ring around the island (see .orbit-ring in index.css) */}
       <span className="orbit-ring" aria-hidden="true" />
       <button

@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
+import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
@@ -26,6 +27,10 @@ export default function Libraries() {
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
+
+  // Guard against leaving the page with unsaved edits in the modal.
+  const dirty = useDirtyModalForm(form, modalOpen)
+  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
   const [deleting, setDeleting] = useState(null)
@@ -478,6 +483,9 @@ export default function Libraries() {
         busy={deleteBusy}
         hint={t('pages.libraries.deleteHint')}
       />
+
+      {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
+      {unsavedDialog}
     </div>
   )
 }

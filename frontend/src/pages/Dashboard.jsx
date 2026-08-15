@@ -5,6 +5,7 @@ import {
   BadgeCheck,
   BookOpen,
   Building2,
+  CalendarRange,
   ClipboardList,
   FileText,
   GraduationCap,
@@ -21,6 +22,7 @@ import { api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import StatCard from '../components/StatCard'
+import WheelDatePicker from '../components/WheelDatePicker'
 import { BarChart, DonutChart } from '../components/Charts'
 import { SkeletonPage } from '../components/Skeleton'
 
@@ -148,9 +150,11 @@ const ORG_LABELS = {
 // Stat card definitions per key — all values come from /reports/dashboard,
 // which is already scoped to the current user's organization.
 function buildCard(key, d, t, fmt) {
+  // `to` makes the card click-through — it navigates to the entity's list
+  // page (the pages keep their own filters, so the count is just the entry).
   switch (key) {
     case 'students':
-      return { key, icon: Users, label: t('dash.students'), value: d.students.total, accent: 'brand' }
+      return { key, icon: Users, label: t('dash.students'), value: d.students.total, accent: 'brand', to: '/students' }
     case 'programs':
       return {
         key,
@@ -159,6 +163,7 @@ function buildCard(key, d, t, fmt) {
         value: d.programs.total,
         hint: `${fmt(d.programs.active)} ${t('dash.programsActive')}`,
         accent: 'emerald',
+        to: '/student-programs',
       }
     case 'programsActive':
       return {
@@ -168,11 +173,19 @@ function buildCard(key, d, t, fmt) {
         value: d.programs.active,
         hint: `${fmt(d.programs.graduated)} ${t('dash.programsGraduated')}`,
         accent: 'emerald',
+        to: '/student-programs',
       }
     case 'supervisors':
-      return { key, icon: GraduationCap, label: t('dash.supervisors'), value: d.supervisors.total, accent: 'sky' }
+      return {
+        key,
+        icon: GraduationCap,
+        label: t('dash.supervisors'),
+        value: d.supervisors.total,
+        accent: 'sky',
+        to: '/supervisor-teachers',
+      }
     case 'defenses':
-      return { key, icon: Award, label: t('dash.defenses'), value: d.defenses.total, accent: 'violet' }
+      return { key, icon: Award, label: t('dash.defenses'), value: d.defenses.total, accent: 'violet', to: '/defense-evaluations' }
     case 'defensesPending':
       return {
         key,
@@ -181,6 +194,7 @@ function buildCard(key, d, t, fmt) {
         value: d.defenses.pending,
         hint: `${fmt(d.defenses.completed)} ${t('dash.defensesCompleted')}`,
         accent: 'amber',
+        to: '/defense-evaluations',
       }
     case 'defensesCompleted':
       return {
@@ -193,6 +207,7 @@ function buildCard(key, d, t, fmt) {
             ? `${t('dash.defensesAvg')}: ${fmt(d.defenses.average_total_score)}`
             : undefined,
         accent: 'violet',
+        to: '/defense-evaluations',
       }
     case 'suggestions':
       return {
@@ -202,9 +217,10 @@ function buildCard(key, d, t, fmt) {
         value: d.suggestions.total,
         hint: `${fmt(d.suggestions.approved)} ${t('dash.suggestionsApproved')}`,
         accent: 'emerald',
+        to: '/suggestion-forms',
       }
     case 'proposals':
-      return { key, icon: FileText, label: t('dash.proposals'), value: d.proposals.total, accent: 'amber' }
+      return { key, icon: FileText, label: t('dash.proposals'), value: d.proposals.total, accent: 'amber', to: '/proposals' }
     case 'progressPending':
       return {
         key,
@@ -213,6 +229,7 @@ function buildCard(key, d, t, fmt) {
         value: d.progress_reports.pending,
         hint: `${fmt(d.progress_reports.total)} ${t('nav.progressReports')}`,
         accent: 'rose',
+        to: '/progress-reports',
       }
     case 'documents':
       return {
@@ -222,6 +239,7 @@ function buildCard(key, d, t, fmt) {
         value: d.documents.total,
         hint: `${fmt(d.documents.approved)} ${t('dash.documentsApproved')}`,
         accent: 'sky',
+        to: '/receiving-documents',
       }
     case 'checklists':
       return {
@@ -231,11 +249,19 @@ function buildCard(key, d, t, fmt) {
         value: d.checklists.total,
         hint: `${fmt(d.checklists.completed)} ${t('dash.checklistsCompleted')}`,
         accent: 'amber',
+        to: '/checklists',
       }
     case 'graduated':
-      return { key, icon: GraduationCap, label: t('dash.programsGraduated'), value: d.programs.graduated, accent: 'emerald' }
+      return {
+        key,
+        icon: GraduationCap,
+        label: t('dash.programsGraduated'),
+        value: d.programs.graduated,
+        accent: 'emerald',
+        to: '/student-programs',
+      }
     case 'active':
-      return { key, icon: TrendingUp, label: t('dash.programsActive'), value: d.programs.active, accent: 'brand' }
+      return { key, icon: TrendingUp, label: t('dash.programsActive'), value: d.programs.active, accent: 'brand', to: '/student-programs' }
     default:
       return null
   }
@@ -268,6 +294,20 @@ const STATUS_COLORS = {
   withdrawn: '#f43f5e',
 }
 
+// Quick period presets for the dashboard date filter (rolling window).
+const PERIOD_PRESETS = [
+  { key: '7d', label: '7D', days: 7 },
+  { key: '30d', label: '30D', days: 30 },
+  { key: '90d', label: '90D', days: 90 },
+]
+
+function fmtDate(d) {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
 export default function Dashboard() {
   const { user, roles, hasPermission } = useAuth()
   const { t, formatNumber } = useLanguage()
@@ -275,6 +315,11 @@ export default function Dashboard() {
   const [org, setOrg] = useState({})
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(true)
+  // Optional created_at window (inclusive) that scopes every dashboard stat.
+  const [range, setRange] = useState({ from: '', to: '' })
+  const [preset, setPreset] = useState('all') // '7d' | '30d' | '90d' | 'all' | 'custom'
+  // Which wheel picker is open: 'from' | 'to' | null (iOS-style glass picker).
+  const [picker, setPicker] = useState(null)
 
   const roleKey = ROLE_KEYS[roles[0]] ?? 'university'
   const cfg = ROLE_CONFIG[roleKey]
@@ -282,8 +327,12 @@ export default function Dashboard() {
   const load = useCallback(() => {
     setLoading(true)
     setError(null)
+    const params = new URLSearchParams()
+    if (range.from) params.set('from', range.from)
+    if (range.to) params.set('to', range.to)
+    const qs = params.toString()
     const fetches = [
-      api('/reports/dashboard'),
+      api(`/reports/dashboard${qs ? `?${qs}` : ''}`),
       ...ORG_FETCHES.filter((f) => hasPermission(f.perm)).map((f) =>
         api(f.path)
           .then((res) => [f.key, res.data.total])
@@ -297,9 +346,35 @@ export default function Dashboard() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [hasPermission])
+  }, [hasPermission, range.from, range.to])
 
   useEffect(load, [load])
+
+  function applyPreset(key) {
+    if (key === 'all') {
+      setPreset('all')
+      setRange({ from: '', to: '' })
+      return
+    }
+    const p = PERIOD_PRESETS.find((x) => x.key === key)
+    if (!p) return
+    setPreset(key)
+    setRange({ from: fmtDate(new Date(Date.now() - p.days * 86400000)), to: fmtDate(new Date()) })
+  }
+
+  function toggleCustom() {
+    if (preset === 'custom') {
+      setPreset('all')
+      setRange({ from: '', to: '' })
+    } else {
+      setPreset('custom')
+    }
+  }
+
+  function onCustomChange(field, value) {
+    setRange((r) => ({ ...r, [field]: value }))
+    setPreset('custom')
+  }
 
   const hour = new Date().getHours()
   const greetingKey = hour < 12 ? 'dash.greetingMorning' : hour < 18 ? 'dash.greetingAfternoon' : 'dash.greetingEvening'
@@ -337,6 +412,89 @@ export default function Dashboard() {
           ) : null}
         </p>
       </div>
+
+      {/* Period filter — glassy segmented presets + expandable custom range */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div
+          role="group"
+          aria-label={t('dash.periodLabel')}
+          className="inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-white/40 p-1 shadow-sm backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/40"
+        >
+          <CalendarRange className="ms-2 me-1 h-4 w-4 shrink-0 text-slate-400" />
+          {PERIOD_PRESETS.map((p) => (
+            <button
+              key={p.key}
+              onClick={() => applyPreset(p.key)}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                preset === p.key
+                  ? 'bg-brand-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+          <button
+            onClick={() => applyPreset('all')}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              preset === 'all'
+                ? 'bg-brand-600 text-white shadow-sm'
+                : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
+            }`}
+          >
+            {t('dash.periodAll')}
+          </button>
+          <button
+            onClick={toggleCustom}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              preset === 'custom'
+                ? 'bg-brand-600 text-white shadow-sm'
+                : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
+            }`}
+          >
+            {t('dash.periodCustom')}
+          </button>
+        </div>
+
+        {/* Custom range — glass pill with from/to triggers that open the wheel picker */}
+        {preset === 'custom' && (
+          <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/40 px-3 py-1.5 shadow-sm backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/40">
+            <button
+              onClick={() => setPicker('from')}
+              aria-label={t('dash.periodFrom')}
+              className="rounded-full px-2 py-0.5 text-sm font-medium text-slate-700 outline-none transition hover:bg-white/60 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-neutral-200 dark:hover:bg-neutral-800/60"
+            >
+              {range.from ? range.from.split('-').reverse().join('/') : t('dash.periodFrom')}
+            </button>
+            <span aria-hidden="true" className="text-slate-400">
+              —
+            </span>
+            <button
+              onClick={() => setPicker('to')}
+              aria-label={t('dash.periodTo')}
+              className="rounded-full px-2 py-0.5 text-sm font-medium text-slate-700 outline-none transition hover:bg-white/60 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-neutral-200 dark:hover:bg-neutral-800/60"
+            >
+              {range.to ? range.to.split('-').reverse().join('/') : t('dash.periodTo')}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* iOS-style glass wheel picker for the custom range */}
+      <WheelDatePicker
+        open={picker !== null}
+        value={picker === 'from' ? range.from : range.to}
+        onClose={() => setPicker(null)}
+        onChange={(val) => picker && onCustomChange(picker, val)}
+        labels={{
+          title: t('dash.periodPickerTitle'),
+          day: t('dash.periodPickerDay'),
+          month: t('dash.periodPickerMonth'),
+          year: t('dash.periodPickerYear'),
+          cancel: t('dash.periodPickerCancel'),
+          done: t('dash.periodPickerDone'),
+        }}
+      />
 
       {loading && <SkeletonPage />}
 
