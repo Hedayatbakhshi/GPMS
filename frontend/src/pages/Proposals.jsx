@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FileText, Pencil, Plus, Search, Upload, FileUp } from 'lucide-react'
-import { api, apiUpload } from '../api/client'
+import { api, apiUpload, downloadFile } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -37,6 +37,16 @@ export default function Proposals() {
 
   const canCreate = hasPermission('proposal.create')
   const canUpdate = hasPermission('proposal.update')
+  const canView = hasPermission('proposal.view')
+
+  async function handleDownload(row, type) {
+    try {
+      const ext = type === 'pdf' ? 'pdf' : 'docx'
+      await downloadFile(`/proposals/${row.proposal_id}/download/${type}`, `proposal-v${row.version}.${ext}`)
+    } catch (err) {
+      toast.error(err.message)
+    }
+  }
 
   useEffect(() => {
     api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
@@ -163,10 +173,26 @@ export default function Proposals() {
       render: (row) => (
         <div className="flex flex-wrap gap-1">
           {row.pdf_path && (
-            <span className="badge bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400">PDF</span>
+            <button
+              type="button"
+              onClick={() => handleDownload(row, 'pdf')}
+              disabled={!canView}
+              className="badge cursor-pointer bg-rose-50 text-rose-700 transition hover:bg-rose-100 disabled:cursor-default disabled:opacity-60 dark:bg-rose-950/60 dark:text-rose-400 dark:hover:bg-rose-950/80"
+              title={canView ? t('crud.downloadFile') : undefined}
+            >
+              PDF ↓
+            </button>
           )}
           {row.word_path && (
-            <span className="badge bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400">DOC</span>
+            <button
+              type="button"
+              onClick={() => handleDownload(row, 'word')}
+              disabled={!canView}
+              className="badge cursor-pointer bg-sky-50 text-sky-700 transition hover:bg-sky-100 disabled:cursor-default disabled:opacity-60 dark:bg-sky-950/60 dark:text-sky-400 dark:hover:bg-sky-950/80"
+              title={canView ? t('crud.downloadFile') : undefined}
+            >
+              DOC ↓
+            </button>
           )}
           {!row.pdf_path && !row.word_path && <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>}
         </div>

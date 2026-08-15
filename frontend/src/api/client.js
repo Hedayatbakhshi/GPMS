@@ -56,3 +56,37 @@ export function api(path, opts) {
 export function apiUpload(path, formData) {
   return request(path, { method: 'POST', body: formData, isForm: true })
 }
+
+/**
+ * Authenticated file download — fetch the file with the Bearer token and
+ * trigger a browser download (a plain <a href> can't carry the token).
+ */
+export async function downloadFile(path, fallbackName = 'download') {
+  const token = localStorage.getItem('gpms_token')
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { Accept: 'application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,application/octet-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  })
+
+  if (!res.ok) {
+    let message = `Download failed (${res.status})`
+    try {
+      const payload = await res.json()
+      message = payload?.message || message
+    } catch {
+      /* non-JSON body */
+    }
+    const error = new Error(message)
+    error.status = res.status
+    throw error
+  }
+
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = fallbackName
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}

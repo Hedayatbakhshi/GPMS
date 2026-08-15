@@ -137,6 +137,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('proposals', [ProposalController::class, 'store'])->middleware('permission:proposal.create');
     Route::post('proposals/upload', [ProposalController::class, 'upload'])->middleware('permission:proposal.create');
     Route::get('proposals/{proposal}', [ProposalController::class, 'show'])->middleware('permission:proposal.view');
+    Route::get('proposals/{proposal}/download/{type}', [ProposalController::class, 'download'])->middleware('permission:proposal.view');
     Route::put('proposals/{proposal}', [ProposalController::class, 'update'])->middleware('permission:proposal.update');
     Route::get('progress-reports', [ResearchProgressReportController::class, 'index'])->middleware('permission:progress-report.view');
     Route::post('progress-reports', [ResearchProgressReportController::class, 'store'])->middleware('permission:progress-report.create');
@@ -172,6 +173,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('receiving-documents', [ReceivingDocumentController::class, 'index'])->middleware('permission:receiving-document.view');
     Route::post('receiving-documents', [ReceivingDocumentController::class, 'store'])->middleware('permission:receiving-document.create');
     Route::get('receiving-documents/{receivingDocument}', [ReceivingDocumentController::class, 'show'])->middleware('permission:receiving-document.view');
+    Route::get('receiving-documents/{receivingDocument}/download', [ReceivingDocumentController::class, 'download'])->middleware('permission:receiving-document.view');
     Route::put('receiving-documents/{receivingDocument}', [ReceivingDocumentController::class, 'update'])->middleware('permission:receiving-document.update');
     Route::get('libraries', [LibraryController::class, 'index'])->middleware('permission:library.view');
     Route::post('libraries', [LibraryController::class, 'store'])->middleware('permission:library.create');

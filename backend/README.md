@@ -25,8 +25,8 @@ mysql -u root -p < ../database/seed.sql
 ```bash
 cp .env.example .env     # pre-configured for MySQL + the `gpms` database
 php artisan key:generate
-# .env.example uses DB_PORT=3306 (the MySQL/MariaDB default). If your server
-# listens elsewhere (e.g. 3307), change DB_PORT to match.
+# .env.example ships with DB_PORT=3307 to match the MariaDB started by start.sh.
+# If your server listens elsewhere, change DB_PORT to match.
 php artisan serve        # http://localhost:8000/api
 ```
 
@@ -47,7 +47,9 @@ The API base path is `/api` (e.g. `POST /api/auth/login`).
   `scope:university|faculty|department` enforces hierarchical organizational access (SEC-013..019)
 - Endpoints: see `routes/api.php` (auth, users, roles, permissions, universities, faculties,
   departments, degrees, educational-plans, classes, semesters, subjects, students,
-  supervisor-teachers)
+  supervisor-teachers, proposals, receiving-documents — including authenticated file
+  downloads: `GET /api/proposals/{proposal}/download/{pdf|word}` (FR-117) and
+  `GET /api/receiving-documents/{receivingDocument}/download` (FR-162..168)
 
 ## Tests
 
@@ -65,7 +67,7 @@ the seeded `gpms` database and default users). Shell env vars still override
 DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=gpms DB_USERNAME=root DB_PASSWORD= php artisan test
 ```
 
-Current result: **32 tests / 156 assertions, all passing.**
+Current result: **42 tests / 187 assertions, all passing.**
 
 ## Roadmap status (backend)
 

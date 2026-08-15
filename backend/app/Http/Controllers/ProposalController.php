@@ -141,6 +141,33 @@ class ProposalController extends Controller
     }
 
     /**
+     * GET /proposals/{proposal}/download/{type} — stream the stored proposal
+     * file (FR-117: view/download). `type` is one of `pdf` | `word`; the path
+     * itself always comes from the database, never from user input.
+     */
+    public function download(Request $request, Proposal $proposal, string $type)
+    {
+        if (! $this->proposalInScope($request->user(), $proposal)) {
+            return $this->error('Proposal outside your organizational scope', [], 403);
+        }
+
+        $path = match ($type) {
+            'pdf'  => $proposal->pdf_path,
+            'word' => $proposal->word_path,
+            default => null,
+        };
+
+        if ($path === null || ! Storage::disk('local')->exists($path)) {
+            return $this->error('Proposal file not found', [], 404);
+        }
+
+        $name = 'proposal-v'.$proposal->version.'.'.($type === 'pdf' ? 'pdf' : 'docx');
+        $disposition = $type === 'pdf' ? 'inline' : 'attachment';
+
+        return Storage::disk('local')->response($path, $name, [], $disposition);
+    }
+
+    /**
      * @return array{pdf: string|null, word: string|null}
      */
     private function storeFiles(Request $request): array

@@ -80,9 +80,10 @@ pruned to the latest 14 (configurable via `GPMS_BACKUP_KEEP`):
 Backups live in `database/backup/` (git-ignored).
 
 > **Database note:** the app connects to MariaDB/MySQL using the credentials in
-> `backend/.env` (the project was developed against a MariaDB on port 3307 —
-> change `DB_PORT` to match your server). Backend tests inherit the same DB
-> settings from `.env`, so they work on any port without edits.
+> `backend/.env`. `.env.example` ships with `DB_PORT=3307` to match the MariaDB
+> started by `start.sh`; change `DB_PORT` if your server listens elsewhere.
+> Backend tests inherit the same DB settings from `.env`, so they work on any
+> port without edits.
 
 Sign in with the demo accounts: `superadmin` / `admin123` (Super Admin —
 system-wide, manages universities and assigns University System Admins),
@@ -104,9 +105,12 @@ never see or touch records belonging to another university.
 - **Organization** — universities → faculties → departments
 - **Academic** — degrees, educational plans, classes, semesters, subjects, students,
   student programs, supervisor teachers, academic status tracking
-- **Research workflow** — suggestion forms, committees, proposals, progress reports,
-  verification forms, defense evaluations, participant tables
-- **Documents** — receiving documents, libraries, librarian approvals, thesis checklists
+- **Research workflow** — suggestion forms, committees, versioned proposal
+  submissions (upload + view/download), progress reports, verification forms,
+  defense evaluations, participant tables
+- **Documents** — receiving documents, libraries, librarian approvals, thesis checklists;
+  uploaded proposal and receiving-document files are **viewable and downloadable** via
+  authenticated, org-scoped endpoints (FR-117, FR-162..168)
 - **Reports** — students, graduates, defense, documents + role-scoped dashboard;
   every tab exports to **CSV** (UTF-8 + BOM for Dari/Pashto) or opens a **print/PDF**
   view, and tables sort **server-side** with whitelisted columns (no injection)
@@ -158,14 +162,14 @@ never see or touch records belonging to another university.
 
 ```bash
 cd backend
-php artisan test        # 39 tests / 173 assertions, all passing
+php artisan test        # 42 tests / 187 assertions, all passing
 ```
 
 **Frontend** — Vitest + Testing Library (jsdom):
 
 ```bash
 cd frontend
-npm test                # 13 test files / 61 tests, all passing
+npm test                # 15 test files / 72 tests, all passing
 ```
 
 The frontend suite covers auth flow, theme switching (click, drag, RTL, live
@@ -181,7 +185,7 @@ the activity-log viewer and server-side report sorting.
 | Requirements | ✅ Complete (`docs/03_...SRS.txt`)            |
 | Design       | ✅ Complete (SDD, DB dictionary, API spec)    |
 | Implementation | ✅ Complete (all roadmap phases)            |
-| Testing      | 🔄 In progress — backend 39/39, frontend 58/58 unit tests green; browser QA ongoing |
+| Testing      | 🔄 In progress — backend 42/42, frontend 72/72 unit tests green; browser QA ongoing |
 | Deployment   | 🔄 Dev container setup (`docker compose`) ready; prod deployment not started |
 
 ## Docs

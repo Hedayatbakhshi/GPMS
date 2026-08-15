@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FileUp, Inbox, Pencil, Plus, Search } from 'lucide-react'
-import { api, apiUpload } from '../api/client'
+import { api, apiUpload, downloadFile } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -27,6 +27,16 @@ export default function ReceivingDocuments() {
 
   const canCreate = hasPermission('receiving-document.create')
   const canUpdate = hasPermission('receiving-document.update')
+  const canView = hasPermission('receiving-document.view')
+
+  async function handleDownload(row) {
+    try {
+      const original = String(row.file_path).split('/').pop()
+      await downloadFile(`/receiving-documents/${row.receiving_document_id}/download`, original || `receiving-document-${row.receiving_document_id}`)
+    } catch (err) {
+      toast.error(err.message)
+    }
+  }
 
   useEffect(() => {
     api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
@@ -114,10 +124,16 @@ export default function ReceivingDocuments() {
       header: t('fields.file'),
       render: (row) =>
         row.file_path ? (
-          <span className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
+          <button
+            type="button"
+            onClick={() => handleDownload(row)}
+            disabled={!canView}
+            className="badge cursor-pointer bg-brand-50 text-brand-700 transition hover:bg-brand-100 disabled:cursor-default disabled:opacity-60 dark:bg-brand-950/60 dark:text-brand-300 dark:hover:bg-brand-950/80"
+            title={canView ? t('crud.downloadFile') : undefined}
+          >
             <FileUp className="h-3 w-3" />
-            {String(row.file_path).split('/').pop()}
-          </span>
+            {String(row.file_path).split('/').pop()} ↓
+          </button>
         ) : (
           <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
         ),

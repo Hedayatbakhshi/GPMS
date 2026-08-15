@@ -103,6 +103,27 @@ class ReceivingDocumentController extends Controller
         return $this->success(['id' => $receivingDocument->receiving_document_id], 'Receiving document updated');
     }
 
+    /**
+     * GET /receiving-documents/{receivingDocument}/download — stream the
+     * stored thesis document (FR-162..168: view/download). The path always
+     * comes from the database, never from user input.
+     */
+    public function download(Request $request, ReceivingDocument $receivingDocument)
+    {
+        if (! $this->documentInScope($request->user(), $receivingDocument)) {
+            return $this->error('Receiving document outside your organizational scope', [], 403);
+        }
+
+        if ($receivingDocument->file_path === null || ! Storage::disk('local')->exists($receivingDocument->file_path)) {
+            return $this->error('Receiving document file not found', [], 404);
+        }
+
+        $name = 'receiving-document-'.$receivingDocument->receiving_document_id.'-'.basename((string) $receivingDocument->file_path);
+        $disposition = str_ends_with(strtolower((string) $receivingDocument->file_path), '.pdf') ? 'inline' : 'attachment';
+
+        return Storage::disk('local')->response($receivingDocument->file_path, $name, [], $disposition);
+    }
+
     private function programInScope(User $user, int $studentProgramId): bool
     {
         $program = StudentProgram::find($studentProgramId);
