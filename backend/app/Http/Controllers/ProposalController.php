@@ -22,10 +22,12 @@ class ProposalController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+        $user = $request->user();
 
         $query = Proposal::query()
-            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->whereHas('studentProgram', function ($q) use ($user) {
+                OrgScopeService::scopeStudentProgramQuery($q, $user);
+            })
             ->with(['studentProgram.student']);
 
         if ($request->filled('student_program_id')) {
@@ -188,8 +190,7 @@ class ProposalController extends Controller
     {
         $program = StudentProgram::find($studentProgramId);
 
-        return $program !== null
-            && in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+        return $program !== null && OrgScopeService::canAccessStudentProgram($user, $program);
     }
 
     private function proposalInScope(User $user, Proposal $proposal): bool

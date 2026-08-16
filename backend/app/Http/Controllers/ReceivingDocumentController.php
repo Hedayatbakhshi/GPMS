@@ -22,10 +22,12 @@ class ReceivingDocumentController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+        $user = $request->user();
 
         $query = ReceivingDocument::query()
-            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->whereHas('studentProgram', function ($q) use ($user) {
+                OrgScopeService::scopeStudentProgramQuery($q, $user);
+            })
             ->with(['studentProgram.student', 'teacher', 'approvals']);
 
         if ($request->filled('student_program_id')) {
@@ -128,8 +130,7 @@ class ReceivingDocumentController extends Controller
     {
         $program = StudentProgram::find($studentProgramId);
 
-        return $program !== null
-            && in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+        return $program !== null && OrgScopeService::canAccessStudentProgram($user, $program);
     }
 
     private function documentInScope(User $user, ReceivingDocument $document): bool

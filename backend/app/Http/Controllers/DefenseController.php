@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DefenseEvaluation;
 use App\Models\DefenseEvaluationReferee;
+use App\Models\DefenseReferee;
 use App\Models\EvaluationCriterion;
 use App\Models\StudentProgram;
 use App\Models\User;
@@ -25,10 +26,12 @@ class DefenseController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+        $user = $request->user();
 
         $query = DefenseEvaluation::query()
-            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->whereHas('studentProgram', function ($q) use ($user) {
+                OrgScopeService::scopeStudentProgramQuery($q, $user);
+            })
             ->with(['studentProgram.student', 'location', 'scores.criterion']);
 
         if ($request->filled('status')) {
@@ -158,6 +161,14 @@ class DefenseController extends Controller
             'defense_referee_id' => ['required', 'integer', 'exists:defense_referees,defense_referee_id'],
         ]);
 
+        // FR-161: the referee's verification form must belong to the same
+        // student program as the evaluation (also enforced by a trigger;
+        // checking here returns a clean 422).
+        $referee = DefenseReferee::with('verificationForm')->findOrFail($data['defense_referee_id']);
+        if ($referee->verificationForm?->student_program_id !== $defenseEvaluation->student_program_id) {
+            return $this->error('Referee belongs to a different student program', [], 422);
+        }
+
         try {
             $link = DefenseEvaluationReferee::create([
                 'defense_evaluation_id' => $defenseEvaluation->defense_evaluation_id,
@@ -198,8 +209,7 @@ class DefenseController extends Controller
     {
         $program = StudentProgram::find($studentProgramId);
 
-        return $program !== null
-            && in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+        return $program !== null && OrgScopeService::canAccessStudentProgram($user, $program);
     }
 
     private function evaluationInScope(User $user, DefenseEvaluation $evaluation): bool

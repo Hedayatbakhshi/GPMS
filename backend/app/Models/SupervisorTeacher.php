@@ -14,6 +14,7 @@ class SupervisorTeacher extends Model
 
     protected $fillable = [
         'department_id',
+        'user_id',
         'name',
         'academic_rank',
         'contact_information',
@@ -22,6 +23,12 @@ class SupervisorTeacher extends Model
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class, 'department_id');
+    }
+
+    /** The user account this supervisor record belongs to (SEC-019). */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function studentPrograms(): HasMany

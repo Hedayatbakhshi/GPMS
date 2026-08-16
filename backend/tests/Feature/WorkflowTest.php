@@ -20,6 +20,7 @@ use App\Models\ReceivingDocument;
 use App\Models\ResearchProgressReport;
 use App\Models\StudentProgram;
 use App\Models\SuggestionForm;
+use App\Models\SupervisorTeacher;
 use App\Models\TableOfParticipants;
 use App\Models\ThesisChecklist;
 use App\Models\VerificationForm;
@@ -391,12 +392,19 @@ class WorkflowTest extends BaseTestCase
         ]);
 
         try {
+            // Supervised by a different teacher — not one of teacher01's
+            // assigned programs (SEC-019), regardless of department.
+            $otherSupervisor = SupervisorTeacher::create([
+                'department_id' => 1,
+                'name'          => 'Dr. Not Teacher01 '.now()->timestamp,
+            ]);
+
             $program = StudentProgram::create([
                 'student_id'            => 1,
                 'department_id'         => $department->department_id,
                 'degree_id'             => 1,
                 'educational_plan_id'   => 1,
-                'supervisor_teacher_id' => 1,
+                'supervisor_teacher_id' => $otherSupervisor->supervisor_teacher_id,
             ]);
 
             $teacherToken = $this->login('teacher01', '123456');
@@ -407,12 +415,13 @@ class WorkflowTest extends BaseTestCase
                 'topics'             => [['topic_name' => 'Out of scope topic']],
             ], $adminToken)->assertStatus(201)->json('data.id');
 
-            // teacher01 is scoped to department 1 — the new program lives in
-            // a different department.
+            // teacher01 only accesses assigned programs — this one is not
+            // assigned to their supervisor.
             $this->apiGet('/api/suggestion-forms/'.$form, $teacherToken)->assertStatus(403);
         } finally {
             SuggestionForm::query()->delete();
             $program->delete();
+            $otherSupervisor->delete();
             $department->delete();
         }
     }

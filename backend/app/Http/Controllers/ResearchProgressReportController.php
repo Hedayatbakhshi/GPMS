@@ -21,10 +21,12 @@ class ResearchProgressReportController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+        $user = $request->user();
 
         $query = ResearchProgressReport::query()
-            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->whereHas('studentProgram', function ($q) use ($user) {
+                OrgScopeService::scopeStudentProgramQuery($q, $user);
+            })
             ->with(['studentProgram.student']);
 
         if ($request->filled('student_program_id')) {
@@ -99,8 +101,7 @@ class ResearchProgressReportController extends Controller
     {
         $program = StudentProgram::find($studentProgramId);
 
-        return $program !== null
-            && in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+        return $program !== null && OrgScopeService::canAccessStudentProgram($user, $program);
     }
 
     private function reportInScope(User $user, ResearchProgressReport $report): bool

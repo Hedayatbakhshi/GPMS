@@ -11,6 +11,7 @@ use App\Models\ReceivingDocument;
 use App\Models\Student;
 use App\Models\StudentProgram;
 use App\Models\SuggestionForm;
+use App\Models\SupervisorTeacher;
 use App\Models\User;
 use App\Models\VerificationForm;
 use App\Services\EvaluationService;
@@ -56,11 +57,16 @@ class ReportTest extends BaseTestCase
 
         $this->assertSame(1, (int) $response['total']);
 
-        // A program in a department outside teacher01's scope must be hidden
-        // from teacher01 but visible to the university-scoped admin.
+        // A program not assigned to teacher01's supervisor (SEC-019) must be
+        // hidden from teacher01 but visible to the university-scoped admin.
         $department = Department::create([
             'faculty_id'      => 1,
             'department_name' => 'Report Dept '.now()->timestamp,
+        ]);
+
+        $otherSupervisor = SupervisorTeacher::create([
+            'department_id' => 1,
+            'name'          => 'Dr. Not Teacher01 '.now()->timestamp,
         ]);
 
         $outOfScope = StudentProgram::create([
@@ -68,7 +74,7 @@ class ReportTest extends BaseTestCase
             'department_id'         => $department->department_id,
             'degree_id'             => 1,
             'educational_plan_id'   => 1,
-            'supervisor_teacher_id' => 1,
+            'supervisor_teacher_id' => $otherSupervisor->supervisor_teacher_id,
         ]);
 
         try {
@@ -81,6 +87,7 @@ class ReportTest extends BaseTestCase
             $this->assertContains($outOfScope->student_program_id, $adminIds);
         } finally {
             $outOfScope->delete();
+            $otherSupervisor->delete();
             $department->delete();
         }
     }

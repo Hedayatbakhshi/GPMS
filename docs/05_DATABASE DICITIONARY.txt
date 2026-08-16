@@ -195,9 +195,13 @@ Primary Key:
 SupervisorTeacherID
 Foreign Keys:
 DepartmentID
+UserID (added for SEC-019: links the supervisor record to the user
+account that logs in as the teacher, so access is limited to the
+Student Programs assigned to that supervisor)
 Main Attributes:
 - SupervisorTeacherID
 - DepartmentID
+- UserID
 - Name
 - AcademicRank
 - ContactInformation
@@ -205,6 +209,7 @@ Main Attributes:
 
 Relationships:
 SupervisorTeacher 1 ---- N StudentProgram
+SupervisorTeacher 0..1 ---- 1 User
 =====================================================================
 12. SUGGESTION FORM
 =====================================================================

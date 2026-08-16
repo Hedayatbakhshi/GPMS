@@ -32,7 +32,10 @@ logs to `/tmp/gpms-*.log`):
 ```
 
 It is idempotent — already-running services are left untouched — and prints the
-app URL and demo accounts when done.
+app URL and demo accounts when done. On a fresh machine it also provisions the
+database automatically: if the `gpms` database has no `users` table yet, it
+loads `database/schema.sql` + `database/seed.sql` (which create the demo
+accounts, including `superadmin` / `admin123`).
 
 **One command with Docker** (for teammates — no local PHP/Node/MariaDB needed):
 
@@ -59,7 +62,15 @@ php artisan key:generate
 mysql -u root -p < ../database/schema.sql
 mysql -u root -p gpms < ../database/seed.sql
 php artisan serve             # → http://127.0.0.1:8000
+```
 
+> **Note:** the same seed can be (re)applied with `php artisan db:seed` from
+> `backend/` — the seeder loads `database/seed.sql`, which is idempotent. The
+> Super Admin account is created by this seed (`superadmin` / `admin123`); if a
+> copy of the app doesn't recognize it, the database was never seeded (there are
+> no Laravel migrations — the schema lives in `database/schema.sql`).
+
+```bash
 # Frontend (requires Node 20+)
 cd frontend
 npm install

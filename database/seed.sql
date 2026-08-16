@@ -7,7 +7,7 @@
 --
 -- Default logins:
 --   admin      / admin123  (University Admin — university-scoped)
---   teacher01  / 123456    (Supervisor Teacher — department-scoped)
+--   teacher01  / 123456    (Supervisor Teacher — assigned students only, SEC-019)
 --   superadmin / admin123  (Super Admin — system scope, no university)
 -- =====================================================================
 
@@ -128,7 +128,8 @@ INSERT IGNORE INTO permissions (permission_id, permission_name, description) VAL
   (96, 'report.view',                'View and generate reports'),
   (97, 'dashboard.view',             'View role dashboard'),
   (98, 'university.manage-admin',    'Assign or change the University System Admin of a university (Super Admin only)'),
-  (99, 'system.admin',               'System-level administration scope: access to every university (Super Admin only)');
+  (99, 'system.admin',               'System-level administration scope: access to every university (Super Admin only)'),
+  (100, 'teacher.assigned-only',     'SEC-019 scope: Supervisor Teachers access only their assigned Student Programs');
 
 -- ---------------------------------------------------------------------
 -- ROLE → PERMISSION MAPPING
@@ -145,17 +146,43 @@ WHERE role_id IN (1, 7)
     SELECT permission_id FROM permissions WHERE permission_name IN (
       'university.create','university.delete','university.manage-admin',
       'role.create','role.update','role.delete','role.assign-permission',
-      'permission.view','system.admin'
+      'permission.view','system.admin','teacher.assigned-only'
     )
   );
 
--- University Admin: university-scoped (no system-level permissions)
+-- Organization-structure pages (universities, faculties, departments) belong
+-- to the university-level admins. Only roles 1/6/7 may view universities;
+-- Faculty Admin (2) views faculties/departments, Teaching Administration (4)
+-- views departments, and Supervisor Teachers (5) see no organization pages at
+-- all — they only access assigned students and related records (SEC-019,
+-- SDD §5.1). The DELETEs keep re-running the seed on an existing database safe.
+DELETE FROM role_permission
+WHERE role_id IN (2, 4, 5)
+  AND permission_id IN (
+    SELECT permission_id FROM permissions WHERE permission_name IN ('university.view')
+  );
+
+DELETE FROM role_permission
+WHERE role_id IN (4, 5)
+  AND permission_id IN (
+    SELECT permission_id FROM permissions WHERE permission_name IN ('faculty.view')
+  );
+
+DELETE FROM role_permission
+WHERE role_id = 5
+  AND permission_id IN (
+    SELECT permission_id FROM permissions WHERE permission_name IN ('department.view')
+  );
+
+-- University Admin: university-scoped (no system-level permissions, and never
+-- the SEC-019 teacher scope marker — teacher.assigned-only belongs to the
+-- Supervisor Teacher role alone).
 INSERT IGNORE INTO role_permission (role_id, permission_id)
 SELECT 1, permission_id FROM permissions
 WHERE permission_name NOT IN (
   'university.create','university.delete','university.manage-admin',
   'role.create','role.update','role.delete','role.assign-permission',
-  'permission.view','system.admin'
+  'permission.view','system.admin','teacher.assigned-only'
 );
 
 -- Super Admin: every permission, including system-level ones (system scope)
@@ -168,14 +195,13 @@ SELECT 7, permission_id FROM permissions
 WHERE permission_name NOT IN (
   'university.create','university.delete','university.manage-admin',
   'role.create','role.update','role.delete','role.assign-permission',
-  'permission.view','system.admin'
+  'permission.view','system.admin','teacher.assigned-only'
 );
 
 -- Faculty Admin: faculty-level management (no user/role/permission/university admin)
 INSERT IGNORE INTO role_permission (role_id, permission_id)
 SELECT 2, permission_id FROM permissions
 WHERE permission_name IN (
-  'university.view',
   'faculty.view','faculty.create','faculty.update',
   'department.view','department.create','department.update',
   'degree.view','degree.create','degree.update',
@@ -229,7 +255,7 @@ WHERE permission_name IN (
 INSERT IGNORE INTO role_permission (role_id, permission_id)
 SELECT 4, permission_id FROM permissions
 WHERE permission_name IN (
-  'university.view','faculty.view','department.view',
+  'department.view',
   'educational-plan.view','class.view','semester.view','subject.view',
   'student.view','student.create','student.update',
   'student-program.view','student-program.create','student-program.update',
@@ -248,11 +274,12 @@ WHERE permission_name IN (
   'report.view','dashboard.view'
 );
 
--- Supervisor Teacher: assigned students & supervision workflow
+-- Supervisor Teacher: assigned students & supervision workflow only
+-- (SEC-019: no organization-structure pages, and the teacher.assigned-only
+-- permission switches OrgScopeService into assigned-students scope).
 INSERT IGNORE INTO role_permission (role_id, permission_id)
 SELECT 5, permission_id FROM permissions
 WHERE permission_name IN (
-  'university.view','faculty.view','department.view',
   'student.view',
   'student-program.view',
   'supervisor-teacher.view',
@@ -265,7 +292,8 @@ WHERE permission_name IN (
   'evaluation.view',
   'receiving-document.view',
   'checklist.view',
-  'report.view','dashboard.view'
+  'report.view','dashboard.view',
+  'teacher.assigned-only'
 );
 
 -- ---------------------------------------------------------------------
@@ -315,9 +343,11 @@ INSERT IGNORE INTO user_role (user_id, role_id) VALUES
 
 -- Organizational scope (SEC-015..019): the deepest level assigned governs
 -- access. University Admin holds university-level scope; the Supervisor
--- Teacher is scoped strictly to their department (SEC-019). The Super
--- Admin has no row here on purpose — system scope comes from the role.
--- The DELETE keeps re-runs idempotent (no unique key on this table).
+-- Teacher keeps a department row (used for supervisor-teacher lookups) but
+-- student/program access is limited to their assigned programs via the
+-- teacher.assigned-only permission + the supervisor_teachers.user_id link.
+-- The Super Admin has no row here on purpose — system scope comes from the
+-- permission. The DELETE keeps re-runs idempotent (no unique key on this table).
 DELETE FROM user_organizations;
 INSERT IGNORE INTO user_organizations (user_id, university_id, faculty_id, department_id) VALUES
   (1, 1, NULL, NULL),
@@ -329,8 +359,10 @@ INSERT IGNORE INTO user_organizations (user_id, university_id, faculty_id, depar
 INSERT IGNORE INTO students (student_id, registration_number, name, father_name, last_name, contact_information, email) VALUES
   (1, 'STU-2026-0001', 'Ahmad', 'Mohammad', 'Karimi', '0700 123 456', 'ahmad.karimi@example.com');
 
-INSERT IGNORE INTO supervisor_teachers (supervisor_teacher_id, department_id, name, academic_rank, contact_information) VALUES
-  (1, 1, 'Dr. Mohammad Rahim', 'Assistant Professor', '0700 000 001');
+-- teacher01's user account (user_id 2) is linked to this supervisor record
+-- so SEC-019 can resolve the teacher's assigned Student Programs.
+INSERT IGNORE INTO supervisor_teachers (supervisor_teacher_id, department_id, user_id, name, academic_rank, contact_information) VALUES
+  (1, 1, 2, 'Dr. Mohammad Rahim', 'Assistant Professor', '0700 000 001');
 
 -- ---------------------------------------------------------------------
 -- STUDENT PROGRAM (central entity)

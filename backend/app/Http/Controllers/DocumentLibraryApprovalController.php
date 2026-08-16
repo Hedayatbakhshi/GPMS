@@ -22,10 +22,12 @@ class DocumentLibraryApprovalController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+        $user = $request->user();
 
         $query = DocumentLibraryApproval::query()
-            ->whereHas('receivingDocument.studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->whereHas('receivingDocument.studentProgram', function ($q) use ($user) {
+                OrgScopeService::scopeStudentProgramQuery($q, $user);
+            })
             ->with(['receivingDocument.studentProgram.student', 'library', 'librarian']);
 
         if ($request->filled('status')) {
@@ -109,8 +111,7 @@ class DocumentLibraryApprovalController extends Controller
     {
         $program = $document->studentProgram;
 
-        return $program !== null
-            && in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+        return $program !== null && OrgScopeService::canAccessStudentProgram($user, $program);
     }
 
     private function approvalInScope(User $user, DocumentLibraryApproval $approval): bool

@@ -1,7 +1,0 @@
-Your answers:
-1. Where should the Hijri Shamsi (Jalali) calendar apply?
-↳ Everywhere dates appear
-2. How should the picker choose between Gregorian and Shamsi?
-↳ Auto by language + toggle
-
-also Qamari date conversion 

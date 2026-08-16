@@ -28,11 +28,9 @@ class StudentProgramController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
-
-        $query = StudentProgram::query()
-            ->whereIn('department_id', $allowedDepartments)
-            ->with(['student', 'department', 'degree', 'educationalPlan', 'supervisorTeacher']);
+        $query = StudentProgram::query();
+        OrgScopeService::scopeStudentProgramQuery($query, $request->user());
+        $query->with(['student', 'department', 'degree', 'educationalPlan', 'supervisorTeacher']);
 
         if ($request->filled('academic_status')) {
             $query->where('academic_status', $request->input('academic_status'));
@@ -158,6 +156,6 @@ class StudentProgramController extends Controller
 
     private function inScope(User $user, StudentProgram $program): bool
     {
-        return in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+        return OrgScopeService::canAccessStudentProgram($user, $program);
     }
 }

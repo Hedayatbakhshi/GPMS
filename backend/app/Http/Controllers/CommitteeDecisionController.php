@@ -33,9 +33,9 @@ class CommitteeDecisionController extends Controller
         ]);
 
         $suggestionForm = SuggestionForm::with('studentProgram')->findOrFail($data['suggestion_form_id']);
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+        $user = $request->user();
 
-        if (! in_array($suggestionForm->studentProgram->department_id, $allowedDepartments, true)) {
+        if (! OrgScopeService::canAccessStudentProgram($user, $suggestionForm->studentProgram)) {
             return $this->error('Suggestion form outside your organizational scope', [], 403);
         }
 
@@ -95,7 +95,6 @@ class CommitteeDecisionController extends Controller
     {
         $program = $decision->suggestionForm->studentProgram;
 
-        return $program !== null
-            && in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+        return $program !== null && OrgScopeService::canAccessStudentProgram($user, $program);
     }
 }

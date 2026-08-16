@@ -35,11 +35,9 @@ class ReportController extends Controller
      */
     public function students(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
-
-        $query = StudentProgram::query()
-            ->whereIn('department_id', $allowedDepartments)
-            ->with(['student', 'department.faculty.university', 'degree', 'supervisorTeacher']);
+        $query = StudentProgram::query();
+        OrgScopeService::scopeStudentProgramQuery($query, $request->user());
+        $query->with(['student', 'department.faculty.university', 'degree', 'supervisorTeacher']);
 
         $this->applyProgramFilters($query, $request);
         $this->applySort($query, $request, [
@@ -62,11 +60,9 @@ class ReportController extends Controller
      */
     public function graduates(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
-
-        $query = StudentProgram::query()
-            ->where('academic_status', 'graduated')
-            ->whereIn('department_id', $allowedDepartments)
+        $query = StudentProgram::query();
+        OrgScopeService::scopeStudentProgramQuery($query, $request->user());
+        $query->where('academic_status', 'graduated')
             ->with(['student', 'department.faculty.university', 'degree', 'supervisorTeacher']);
 
         $this->applyProgramFilters($query, $request);
@@ -89,10 +85,12 @@ class ReportController extends Controller
      */
     public function defense(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+        $user = $request->user();
 
         $query = DefenseEvaluation::query()
-            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->whereHas('studentProgram', function ($q) use ($user) {
+                OrgScopeService::scopeStudentProgramQuery($q, $user);
+            })
             ->with(['studentProgram.student', 'studentProgram.department.faculty.university', 'studentProgram.degree', 'location']);
 
         if ($request->filled('status')) {
@@ -131,10 +129,12 @@ class ReportController extends Controller
      */
     public function documents(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+        $user = $request->user();
 
         $query = ReceivingDocument::query()
-            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->whereHas('studentProgram', function ($q) use ($user) {
+                OrgScopeService::scopeStudentProgramQuery($q, $user);
+            })
             ->with(['studentProgram.student', 'studentProgram.department.faculty.university', 'studentProgram.degree', 'teacher', 'approvals']);
 
         if ($request->filled('approval_status')) {
@@ -164,8 +164,9 @@ class ReportController extends Controller
      */
     public function dashboard(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
-        $scope = fn ($q) => $q->whereIn('department_id', $allowedDepartments);
+        $user = $request->user();
+        // SEC-019: Supervisor Teachers count only their assigned programs.
+        $scope = fn ($q) => OrgScopeService::scopeStudentProgramQuery($q, $user);
 
         // Optional created_at window (inclusive full days) so the dashboard
         // can be scoped to a period, e.g. the current semester.
@@ -203,7 +204,9 @@ class ReportController extends Controller
                 'withdrawn'  => (clone $programQuery)->where('academic_status', 'withdrawn')->count(),
             ],
             'supervisors' => [
-                'total' => SupervisorTeacher::whereIn('department_id', $allowedDepartments)->where($dateScope)->count(),
+                'total' => OrgScopeService::isAssignedStudentsOnly($user)
+                    ? (OrgScopeService::supervisorTeacherFor($user) === null ? 0 : 1)
+                    : SupervisorTeacher::whereIn('department_id', OrgScopeService::allowedDepartmentIds($user))->where($dateScope)->count(),
             ],
             'suggestions' => [
                 'total'    => $suggestionQuery->count(),

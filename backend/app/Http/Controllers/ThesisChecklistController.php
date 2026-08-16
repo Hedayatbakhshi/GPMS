@@ -22,10 +22,12 @@ class ThesisChecklistController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+        $user = $request->user();
 
         $query = ThesisChecklist::query()
-            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->whereHas('studentProgram', function ($q) use ($user) {
+                OrgScopeService::scopeStudentProgramQuery($q, $user);
+            })
             ->with(['studentProgram.student', 'answers.question']);
 
         if ($request->filled('status')) {
@@ -166,8 +168,7 @@ class ThesisChecklistController extends Controller
     {
         $program = StudentProgram::find($studentProgramId);
 
-        return $program !== null
-            && in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+        return $program !== null && OrgScopeService::canAccessStudentProgram($user, $program);
     }
 
     private function checklistInScope(User $user, ThesisChecklist $checklist): bool

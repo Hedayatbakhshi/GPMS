@@ -133,6 +133,10 @@ class CommitteeController extends Controller
             return $this->error('Committee has issued decisions and cannot be deleted', [], 409);
         }
 
+        if ($committee->opinions()->exists()) {
+            return $this->error('Committee has recorded opinions and cannot be deleted', [], 409);
+        }
+
         $committee->delete();
 
         ActivityLogger::log($request->user(), 'committee.delete', "committee:{$committee->committee_id}", 'Deleted committee');
@@ -187,7 +191,14 @@ class CommitteeController extends Controller
             return $this->error('Member does not belong to this committee', [], 422);
         }
 
-        $committeeMember->delete();
+        try {
+            $committeeMember->delete();
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($e->getCode() === '23000') {
+                return $this->error('Member has recorded opinions and cannot be removed', [], 409);
+            }
+            throw $e;
+        }
 
         ActivityLogger::log($request->user(), 'committee.member-remove', "committee_member:{$committeeMember->committee_member_id}", 'Removed committee member');
 
@@ -218,7 +229,21 @@ class CommitteeController extends Controller
             'opinion_date'          => ['nullable', 'date'],
         ]);
 
-        $opinion = $committee->opinions()->create($data);
+        // FR-114: only a member of the committee may record an opinion. The
+        // database enforces this too (composite FK to committee_members);
+        // checking here returns a clean 422 instead of a constraint error.
+        if (! $committee->members()->where('supervisor_teacher_id', $data['supervisor_teacher_id'])->exists()) {
+            return $this->error('Supervisor is not a member of this committee', [], 422);
+        }
+
+        try {
+            $opinion = $committee->opinions()->create($data);
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($e->getCode() === '23000' || $e->getCode() === '45000') {
+                return $this->error('Supervisor is not a member of this committee', [], 422);
+            }
+            throw $e;
+        }
 
         ActivityLogger::log($request->user(), 'committee.opinion', "committee_opinion:{$opinion->committee_opinion_id}", 'Recorded committee opinion');
 

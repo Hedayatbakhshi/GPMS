@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Department;
 use App\Models\Faculty;
+use App\Models\StudentProgram;
+use App\Models\SupervisorTeacher;
 use App\Models\University;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -28,6 +30,13 @@ class OrgScopeService
 {
     /** Permission granting system-wide (cross-university) visibility. */
     public const SYSTEM_SCOPE_PERMISSION = 'system.admin';
+
+    /**
+     * Permission marking the SEC-019 scope: a Supervisor Teacher accesses
+     * only their assigned Student Programs (and related records), not the
+     * whole department. Granted only to the Supervisor Teacher role.
+     */
+    public const TEACHER_SCOPE_PERMISSION = 'teacher.assigned-only';
 
     /**
      * True when the user holds the system-level scope (SUPER ADMIN
@@ -137,5 +146,86 @@ class OrgScopeService
             'department' => in_array($id, self::allowedDepartmentIds($user), true),
             default      => false,
         };
+    }
+
+    /**
+     * True when the user holds the SEC-019 teacher scope (assigned students
+     * only). Detected via a permission, mirroring the system scope marker.
+     */
+    public static function isAssignedStudentsOnly(User $user): bool
+    {
+        return $user->hasPermission(self::TEACHER_SCOPE_PERMISSION);
+    }
+
+    /**
+     * The Supervisor Teacher record linked to a user account (via the
+     * supervisor_teachers.user_id column added for SEC-019).
+     */
+    public static function supervisorTeacherFor(User $user): ?SupervisorTeacher
+    {
+        return SupervisorTeacher::query()->where('user_id', $user->user_id)->first();
+    }
+
+    /**
+     * SEC-019: the set of Student Programs assigned to the user's supervisor
+     * record. Returns null when the user is NOT teacher-scoped (their scope
+     * stays department-level), and an empty array when the user is
+     * teacher-scoped but has no linked supervisor record (nothing visible).
+     *
+     * @return int[]|null
+     */
+    public static function allowedStudentProgramIds(User $user): ?array
+    {
+        if (! self::isAssignedStudentsOnly($user)) {
+            return null;
+        }
+
+        $teacher = self::supervisorTeacherFor($user);
+        if ($teacher === null) {
+            return [];
+        }
+
+        return StudentProgram::query()
+            ->where('supervisor_teacher_id', $teacher->supervisor_teacher_id)
+            ->pluck('student_program_id')
+            ->all();
+    }
+
+    /**
+     * Apply the user's scope to a StudentProgram query. Works both on a
+     * StudentProgram model query and inside a whereHas('studentProgram', ...)
+     * subquery:
+     *   - system scope (Super Admin)      → no filter
+     *   - Supervisor Teacher (SEC-019)    → assigned programs only
+     *   - everyone else (SEC-013..018)    → department scope
+     */
+    public static function scopeStudentProgramQuery($query, User $user): void
+    {
+        if (self::hasSystemScope($user)) {
+            return;
+        }
+
+        $programIds = self::allowedStudentProgramIds($user);
+        if ($programIds !== null) {
+            $query->whereIn('student_program_id', $programIds);
+
+            return;
+        }
+
+        $query->whereIn('department_id', self::allowedDepartmentIds($user));
+    }
+
+    public static function canAccessStudentProgram(User $user, StudentProgram $program): bool
+    {
+        if (self::hasSystemScope($user)) {
+            return true;
+        }
+
+        $programIds = self::allowedStudentProgramIds($user);
+        if ($programIds !== null) {
+            return in_array($program->student_program_id, $programIds, true);
+        }
+
+        return in_array($program->department_id, self::allowedDepartmentIds($user), true);
     }
 }

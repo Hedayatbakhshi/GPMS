@@ -327,9 +327,12 @@ CREATE TABLE students (
   COMMENT='FR-086..FR-090 | stored once, reused via StudentID';
 
 -- Supervisor Teachers (FR-100..104 / Dictionary #11)
+-- user_id links the teacher record to a user account so SEC-019 ("assigned
+-- students only") can resolve which supervisor a logged-in teacher is.
 CREATE TABLE supervisor_teachers (
   supervisor_teacher_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   department_id         INT UNSIGNED NOT NULL,
+  user_id               INT UNSIGNED NULL,
   name                  VARCHAR(150) NOT NULL,
   academic_rank         VARCHAR(100) NULL,
   contact_information   VARCHAR(100) NULL,
@@ -338,8 +341,11 @@ CREATE TABLE supervisor_teachers (
   PRIMARY KEY (supervisor_teacher_id),
   KEY idx_supervisors_department (department_id),
   KEY idx_supervisors_name (name),
+  UNIQUE KEY uq_supervisors_user (user_id),
   CONSTRAINT fk_supervisors_department FOREIGN KEY (department_id)
-    REFERENCES departments (department_id) ON DELETE RESTRICT ON UPDATE CASCADE
+    REFERENCES departments (department_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_supervisors_user FOREIGN KEY (user_id)
+    REFERENCES users (user_id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='FR-100..FR-104 | may supervise many student programs';
 
@@ -429,6 +435,7 @@ CREATE TABLE suggested_topics (
   student_verification  TINYINT(1) NOT NULL DEFAULT 0,
   created_at            TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (suggested_topic_id),
+  UNIQUE KEY uq_suggested_topic_form_topic (suggestion_form_id, suggested_topic_id),
   KEY idx_suggested_topic_form (suggestion_form_id),
   CONSTRAINT fk_suggested_topic_form FOREIGN KEY (suggestion_form_id)
     REFERENCES suggestion_forms (suggestion_form_id) ON DELETE CASCADE ON UPDATE CASCADE
@@ -444,6 +451,7 @@ CREATE TABLE suggested_supervisor_teachers (
   created_at              TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (suggested_supervisor_id),
   UNIQUE KEY uq_suggested_supervisor (suggestion_form_id, supervisor_teacher_id),
+  UNIQUE KEY uq_suggested_sup_form_sup (suggestion_form_id, suggested_supervisor_id),
   CONSTRAINT fk_suggested_sup_form FOREIGN KEY (suggestion_form_id)
     REFERENCES suggestion_forms (suggestion_form_id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_suggested_sup_teacher FOREIGN KEY (supervisor_teacher_id)
@@ -498,10 +506,11 @@ CREATE TABLE committee_opinions (
   created_at            TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (committee_opinion_id),
   KEY idx_committee_opinions_committee (committee_id),
-  CONSTRAINT fk_committee_opinions_committee FOREIGN KEY (committee_id)
-    REFERENCES committees (committee_id) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_committee_opinions_teacher FOREIGN KEY (supervisor_teacher_id)
-    REFERENCES supervisor_teachers (supervisor_teacher_id) ON DELETE RESTRICT ON UPDATE CASCADE
+  -- FR-114: an opinion is written by a member of that committee. The composite
+  -- FK ties the author to the committee_members junction, so a supervisor who
+  -- is not on the committee cannot record an opinion.
+  CONSTRAINT fk_committee_opinions_member FOREIGN KEY (committee_id, supervisor_teacher_id)
+    REFERENCES committee_members (committee_id, supervisor_teacher_id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='FR-114 | record committee opinions and recommendations';
 
@@ -523,10 +532,13 @@ CREATE TABLE committee_decisions (
     REFERENCES suggestion_forms (suggestion_form_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_committee_decision_committee FOREIGN KEY (committee_id)
     REFERENCES committees (committee_id) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT fk_committee_decision_topic FOREIGN KEY (approved_topic_id)
-    REFERENCES suggested_topics (suggested_topic_id) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT fk_committee_decision_supervisor FOREIGN KEY (approved_supervisor_id)
-    REFERENCES suggested_supervisor_teachers (suggested_supervisor_id) ON DELETE SET NULL ON UPDATE CASCADE
+  -- FR-115/116: the approved topic and supervisor must belong to the SAME
+  -- suggestion form as the decision (not another form's). Composite FKs make
+  -- that a database invariant; the app also validates it with a clean 422.
+  CONSTRAINT fk_committee_decision_topic FOREIGN KEY (suggestion_form_id, approved_topic_id)
+    REFERENCES suggested_topics (suggestion_form_id, suggested_topic_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_committee_decision_supervisor FOREIGN KEY (suggestion_form_id, approved_supervisor_id)
+    REFERENCES suggested_supervisor_teachers (suggestion_form_id, suggested_supervisor_id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='FR-115..FR-116 | approves one topic + one supervisor (referenced, not duplicated)';
 
@@ -907,6 +919,78 @@ CREATE TABLE activity_logs (
     REFERENCES users (user_id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='SEC-035..SEC-038 | user, action, affected record, timestamp';
+
+-- =====================================================================
+-- AUXILIARY : TRIGGER-ENFORCED INVARIANTS
+-- ---------------------------------------------------------------------
+-- MariaDB rejects CHECK constraints that combine FK columns on
+-- AUTO_INCREMENT tables, so cross-row rules use triggers (same pattern as
+-- the libraries FR-170 triggers above).
+-- =====================================================================
+
+DELIMITER $$
+
+-- SEC-015..019: one scope row must carry EXACTLY ONE organization level.
+-- A row mixing university + department (or two levels) would make the
+-- "deepest level governs" rule ambiguous.
+CREATE TRIGGER trg_user_org_level_bi
+BEFORE INSERT ON user_organizations
+FOR EACH ROW
+BEGIN
+  IF (NEW.university_id IS NOT NULL) + (NEW.faculty_id IS NOT NULL) + (NEW.department_id IS NOT NULL) <> 1 THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'SEC-015: user_organizations row must have exactly one organization level (university, faculty or department)';
+  END IF;
+END$$
+CREATE TRIGGER trg_user_org_level_bu
+BEFORE UPDATE ON user_organizations
+FOR EACH ROW
+BEGIN
+  IF (NEW.university_id IS NOT NULL) + (NEW.faculty_id IS NOT NULL) + (NEW.department_id IS NOT NULL) <> 1 THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'SEC-015: user_organizations row must have exactly one organization level (university, faculty or department)';
+  END IF;
+END$$
+
+-- FR-161: a defense referee attached to an evaluation must belong to the
+-- same student program (their verification form's program = the evaluation's
+-- program). Otherwise evaluations could mix referees from other programs.
+CREATE TRIGGER trg_defense_eval_referee_program_bi
+BEFORE INSERT ON defense_evaluation_referees
+FOR EACH ROW
+BEGIN
+  DECLARE eval_program INT UNSIGNED;
+  DECLARE ref_program INT UNSIGNED;
+  SELECT student_program_id INTO eval_program
+    FROM defense_evaluations WHERE defense_evaluation_id = NEW.defense_evaluation_id;
+  SELECT vf.student_program_id INTO ref_program
+    FROM defense_referees dr
+    JOIN verification_forms vf ON vf.verification_form_id = dr.verification_form_id
+    WHERE dr.defense_referee_id = NEW.defense_referee_id;
+  IF eval_program IS NOT NULL AND ref_program IS NOT NULL AND eval_program <> ref_program THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'FR-161: defense referee must belong to the same student program as the evaluation';
+  END IF;
+END$$
+CREATE TRIGGER trg_defense_eval_referee_program_bu
+BEFORE UPDATE ON defense_evaluation_referees
+FOR EACH ROW
+BEGIN
+  DECLARE eval_program INT UNSIGNED;
+  DECLARE ref_program INT UNSIGNED;
+  SELECT student_program_id INTO eval_program
+    FROM defense_evaluations WHERE defense_evaluation_id = NEW.defense_evaluation_id;
+  SELECT vf.student_program_id INTO ref_program
+    FROM defense_referees dr
+    JOIN verification_forms vf ON vf.verification_form_id = dr.verification_form_id
+    WHERE dr.defense_referee_id = NEW.defense_referee_id;
+  IF eval_program IS NOT NULL AND ref_program IS NOT NULL AND eval_program <> ref_program THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'FR-161: defense referee must belong to the same student program as the evaluation';
+  END IF;
+END$$
+
+DELIMITER ;
 
 -- =====================================================================
 -- END OF SCHEMA — 46 tables

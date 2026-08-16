@@ -21,15 +21,21 @@ class StudentController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($user);
 
         $query = Student::query()
-            // SEC-013/019: enrolled students are shown within the user's allowed
-            // departments; students not yet enrolled in any program are visible
-            // to anyone with student.view (so they can be enrolled later).
-            ->where(function ($q) use ($allowedDepartments) {
-                $q->whereHas('studentPrograms', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
-                    ->orDoesntHave('studentPrograms');
+            // SEC-013/019: enrolled students are shown within the user's scope.
+            // Supervisor Teachers see only the students of their assigned
+            // programs; others see their allowed departments (plus students not
+            // yet enrolled in any program, so they can be enrolled later).
+            ->when(OrgScopeService::isAssignedStudentsOnly($user), function ($q) use ($user) {
+                $teacher = OrgScopeService::supervisorTeacherFor($user);
+                $q->whereHas('studentPrograms', fn ($q) => $q->where('supervisor_teacher_id', $teacher?->supervisor_teacher_id));
+            }, function ($q) use ($user) {
+                $allowedDepartments = OrgScopeService::allowedDepartmentIds($user);
+                $q->where(function ($q) use ($allowedDepartments) {
+                    $q->whereHas('studentPrograms', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+                        ->orDoesntHave('studentPrograms');
+                });
             })
             ->with(['studentPrograms.department', 'studentPrograms.degree']);
 
@@ -133,6 +139,12 @@ class StudentController extends Controller
      */
     private function studentInScope(User $user, Student $student): bool
     {
+        if (OrgScopeService::isAssignedStudentsOnly($user)) {
+            $teacher = OrgScopeService::supervisorTeacherFor($user);
+
+            return $student->studentPrograms()->where('supervisor_teacher_id', $teacher?->supervisor_teacher_id)->exists();
+        }
+
         $departments = $student->studentPrograms->pluck('department_id')->all();
 
         if (empty($departments)) {

@@ -126,12 +126,24 @@ class RbacTest extends BaseTestCase
         $this->withToken($token)->deleteJson('/api/universities/1')->assertStatus(403);
     }
 
-    public function test_teacher_has_own_workflow_permissions(): void
+    /**
+     * SEC-019 + SDD §5.1: a Supervisor Teacher only accesses assigned
+     * students and related records — no organization-structure pages. The
+     * seed no longer grants university/faculty/department.view to role 5.
+     */
+    public function test_teacher_has_no_organization_structure_access(): void
     {
         $token = $this->login('teacher01', '123456');
 
-        $this->withToken($token)->getJson('/api/departments')->assertOk();
-        $this->withToken($token)->getJson('/api/departments/1')->assertOk();
+        $this->withToken($token)->getJson('/api/universities')->assertStatus(403);
+        $this->withToken($token)->getJson('/api/faculties')->assertStatus(403);
+        $this->withToken($token)->getJson('/api/departments')->assertStatus(403);
+
+        // The supervision workflow itself still works (assigned students and
+        // related records).
+        $this->withToken($token)->getJson('/api/student-programs')->assertOk();
+        $this->withToken($token)->getJson('/api/proposals')->assertOk();
+        $this->withToken($token)->getJson('/api/progress-reports')->assertOk();
     }
 
     /**

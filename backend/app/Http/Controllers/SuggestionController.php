@@ -24,10 +24,12 @@ class SuggestionController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $allowedDepartments = OrgScopeService::allowedDepartmentIds($request->user());
+        $user = $request->user();
 
         $query = SuggestionForm::query()
-            ->whereHas('studentProgram', fn ($q) => $q->whereIn('department_id', $allowedDepartments))
+            ->whereHas('studentProgram', function ($q) use ($user) {
+                OrgScopeService::scopeStudentProgramQuery($q, $user);
+            })
             ->with(['studentProgram.student', 'studentProgram.department', 'topics', 'suggestedSupervisors']);
 
         if ($request->filled('status')) {
@@ -107,8 +109,9 @@ class SuggestionController extends Controller
             'supervisors.*.supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
         ]);
 
-        // Replacing topics/supervisors after a decision would silently drop the
-        // committee's approved references (FKs are ON DELETE SET NULL).
+        // Replacing topics/supervisors after a decision would break the
+        // committee's approved references (the composite FKs RESTRICT it) —
+        // return a clean 409 instead of a constraint error.
         $changesProposals = array_key_exists('topics', $data) || array_key_exists('supervisors', $data);
         if ($changesProposals && CommitteeDecision::where('suggestion_form_id', $suggestionForm->suggestion_form_id)->exists()) {
             return $this->error('Topics and supervisors cannot be changed after a committee decision', [], 409);
@@ -178,7 +181,6 @@ class SuggestionController extends Controller
     {
         $program = StudentProgram::find($studentProgramId);
 
-        return $program !== null
-            && in_array($program->department_id, OrgScopeService::allowedDepartmentIds($user), true);
+        return $program !== null && OrgScopeService::canAccessStudentProgram($user, $program);
     }
 }
