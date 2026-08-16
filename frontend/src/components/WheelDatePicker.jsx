@@ -1,5 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, X } from 'lucide-react'
+import { useLanguage } from '../context/LanguageContext'
+import {
+  calendarMonthLength,
+  calendarMonthName,
+  formatCalendarDate,
+  fromCalendarParts,
+  gregorianToIso,
+  parseGregorian,
+  resolveCalendar,
+  toCalendarParts,
+  toLocalDigits,
+} from '../utils/calendars'
 
 const ROW_H = 40
 const VISIBLE = 5
@@ -16,7 +28,7 @@ const pad = (n) => String(n).padStart(2, '0')
  * soft tick. The visible window fades at top/bottom (mask) and the selected
  * row sits in a highlighted band.
  */
-function WheelColumn({ items, index, onChange, ariaLabel }) {
+function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
   const dragRef = useRef(null)
   const [drag, setDrag] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -91,7 +103,7 @@ function WheelColumn({ items, index, onChange, ariaLabel }) {
 
   return (
     <div
-      className="relative w-20 touch-none select-none overflow-hidden outline-none"
+      className={`relative ${width} touch-none select-none overflow-hidden outline-none`}
       style={{ height: ROW_H * VISIBLE, maskImage: 'linear-gradient(to bottom, transparent, black 28%, black 72%, transparent)' }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -118,7 +130,7 @@ function WheelColumn({ items, index, onChange, ariaLabel }) {
       >
         {items.map((item, i) => (
           <li
-            key={item}
+            key={`${ariaLabel}-${i}`}
             id={`${ariaLabel}-${i}`}
             role="option"
             aria-selected={i === index}
@@ -135,22 +147,30 @@ function WheelColumn({ items, index, onChange, ariaLabel }) {
 }
 
 /**
- * iOS-style glass date picker popover. Opens with `open`, shows a frosted
- * panel with Day / Month / Year wheels, and calls `onChange('YYYY-MM-DD')`
- * when the user confirms. `labels` supplies localized strings.
+ * iOS-style glass date picker popover with Gregorian / Solar Hijri (Shamsi)
+ * / Lunar Hijri (Qamari) wheels. It opens with `open`, shows Day / Month /
+ * Year wheels in the active calendar and calls `onChange('YYYY-MM-DD')`
+ * (always Gregorian — the calendar is a display choice) when confirmed.
+ *
+ * The calendar is chosen "auto by language" (en → Gregorian, Dari/Pashto →
+ * Shamsi) with a toggle in the header. The toggle updates the global
+ * preference (via `onCalendarChange`, falling back to the app context), so
+ * the chosen calendar applies everywhere dates are shown.
  */
-export default function WheelDatePicker({ open, value, onClose, onChange, labels = {} }) {
-  const [day, setDay] = useState(1)
-  const [month, setMonth] = useState(1)
-  const [year, setYear] = useState(() => new Date().getFullYear())
+export default function WheelDatePicker({ open, value, onClose, onChange, labels = {}, calendar, onCalendarChange }) {
+  const { t, lang, calendar: ctxCalendar, setCalendar, effectiveCalendar } = useLanguage()
+
+  // Raw preference: an explicit prop wins, otherwise the app-level one.
+  const pref = calendar ?? ctxCalendar
+  const effective = calendar !== undefined ? resolveCalendar(calendar, lang) : effectiveCalendar
+  const changeCalendar = onCalendarChange ?? setCalendar
+
+  const [selected, setSelected] = useState(() => parseGregorian(value) ?? { year: new Date().getFullYear(), month: 1, day: 1 })
 
   // Sync wheels to `value` each time the picker opens.
   useEffect(() => {
     if (!open) return
-    const [y, m, d] = (value || '').split('-').map(Number)
-    setYear(y || new Date().getFullYear())
-    setMonth(m || new Date().getMonth() + 1)
-    setDay(d || 1)
+    setSelected(parseGregorian(value) ?? { year: new Date().getFullYear(), month: 1, day: 1 })
   }, [open, value])
 
   // Escape closes; lock background scroll while open.
@@ -167,16 +187,42 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
     }
   }, [open, onClose])
 
+  const labelsAll = {
+    title: t('dash.periodPickerTitle'),
+    day: t('dash.periodPickerDay'),
+    month: t('dash.periodPickerMonth'),
+    year: t('dash.periodPickerYear'),
+    cancel: t('dash.periodPickerCancel'),
+    done: t('dash.periodPickerDone'),
+    ...labels,
+  }
+
   if (!open) return null
 
-  const now = new Date()
-  const years = Array.from({ length: 13 }, (_, i) => now.getFullYear() - 12 + i)
-  const daysInMonth = new Date(year, month, 0).getDate()
-  const days = Array.from({ length: daysInMonth }, (_, i) => i + 1)
-  const effDay = Math.min(day, daysInMonth)
+  const digits = (n) => toLocalDigits(n, lang)
+  const calParts = toCalendarParts(selected, effective)
+  const monthLength = calendarMonthLength(effective, calParts.year, calParts.month)
+  const effDay = Math.min(calParts.day, monthLength)
+
+  // Year window: 13 years centred on today, in the active calendar. If the
+  // selected date's year falls outside the window (e.g. a very old stored
+  // date), it is appended so the wheel always shows the actual value.
+  const today = new Date()
+  const todayParts = toCalendarParts({ year: today.getFullYear(), month: today.getMonth() + 1, day: today.getDate() }, effective)
+  const years = Array.from({ length: 13 }, (_, i) => todayParts.year - 6 + i)
+  if (!years.includes(calParts.year)) years.push(calParts.year)
+  years.sort((a, b) => a - b)
+  const yearIndex = clamp(years.indexOf(calParts.year), 0, years.length - 1)
+
+  const days = Array.from({ length: monthLength }, (_, i) => digits(i + 1))
+  const months = Array.from({ length: 12 }, (_, i) => calendarMonthName(effective, lang, i + 1))
+
+  const setParts = (nextParts) => {
+    setSelected(fromCalendarParts(nextParts, effective))
+  }
 
   const done = () => {
-    onChange(`${year}-${pad(month)}-${pad(effDay)}`)
+    onChange(gregorianToIso(selected))
     onClose()
   }
 
@@ -188,40 +234,81 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
           <button
             onClick={onClose}
             className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
-            aria-label={labels.cancel ?? 'Cancel'}
+            aria-label={labelsAll.cancel}
           >
             <X className="h-5 w-5" />
           </button>
-          <h3 className="text-sm font-semibold text-slate-800 dark:text-neutral-200">{labels.title ?? 'Pick a date'}</h3>
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-neutral-200">{labelsAll.title}</h3>
           <button
             onClick={done}
             className="rounded-xl p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50"
-            aria-label={labels.done ?? 'Done'}
+            aria-label={labelsAll.done}
           >
             <Check className="h-5 w-5" />
           </button>
         </div>
 
+        {/* Calendar toggle — auto by language, or force Gregorian / Shamsi / Qamari */}
+        <div
+          role="group"
+          aria-label={t('calendar.label')}
+          className="mt-3 flex items-center justify-center gap-0.5 rounded-full border border-slate-200 bg-slate-50 p-0.5 dark:border-neutral-700 dark:bg-neutral-800/60"
+        >
+          {[
+            { key: 'auto', label: t('calendar.auto') },
+            { key: 'gregorian', label: t('calendar.gregorian') },
+            { key: 'shamsi', label: t('calendar.shamsi') },
+            { key: 'qamari', label: t('calendar.qamari') },
+          ].map((c) => (
+            <button
+              key={c.key}
+              type="button"
+              onClick={() => changeCalendar(c.key)}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                pref === c.key
+                  ? 'bg-white text-brand-700 shadow-sm dark:bg-neutral-700 dark:text-brand-300'
+                  : 'text-slate-500 hover:text-slate-700 dark:text-neutral-400 dark:hover:text-neutral-200'
+              }`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+
         {/* Column headers */}
         <div className="mt-3 flex justify-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500">
-          <span className="w-20 text-center">{labels.day ?? 'Day'}</span>
-          <span className="w-20 text-center">{labels.month ?? 'Month'}</span>
-          <span className="w-20 text-center">{labels.year ?? 'Year'}</span>
+          <span className="w-20 text-center">{labelsAll.day}</span>
+          <span className="w-28 text-center">{labelsAll.month}</span>
+          <span className="w-20 text-center">{labelsAll.year}</span>
         </div>
 
         <div className="mt-1 flex items-stretch justify-center gap-1">
-          <WheelColumn items={days} index={effDay - 1} onChange={(i) => setDay(i + 1)} ariaLabel="day" />
           <WheelColumn
-            items={Array.from({ length: 12 }, (_, i) => i + 1)}
-            index={month - 1}
-            onChange={(i) => setMonth(i + 1)}
-            ariaLabel="month"
+            items={days}
+            index={effDay - 1}
+            onChange={(i) => setParts({ ...calParts, day: i + 1 })}
+            ariaLabel="day"
           />
-          <WheelColumn items={years} index={years.indexOf(year)} onChange={(i) => setYear(years[i])} ariaLabel="year" />
+          <WheelColumn
+            items={months}
+            index={calParts.month - 1}
+            onChange={(i) => setParts({ ...calParts, month: i + 1 })}
+            ariaLabel="month"
+            width="w-28"
+          />
+          <WheelColumn
+            items={years.map(digits)}
+            index={yearIndex}
+            onChange={(i) => setParts({ ...calParts, year: years[i] })}
+            ariaLabel="year"
+          />
         </div>
 
         <p className="mt-4 text-center text-lg font-bold tabular-nums text-slate-900 dark:text-white">
-          {pad(effDay)} / {pad(month)} / {year}
+          {formatCalendarDate(gregorianToIso(selected), effective, lang)}
+        </p>
+        <p className="mt-0.5 text-center text-xs text-slate-400 dark:text-neutral-500">
+          {digits(selected.year)}-{pad(selected.month)}-{pad(selected.day)}
         </p>
       </div>
     </div>

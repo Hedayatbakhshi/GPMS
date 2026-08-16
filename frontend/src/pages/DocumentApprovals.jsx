@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 
@@ -309,11 +310,9 @@ export default function DocumentApprovals() {
               </select>
             </Field>
             <Field label={t('fields.approvalDate')}>
-              <input
-                type="date"
-                className="input"
+              <DateField
                 value={form.approval_date}
-                onChange={(e) => setForm((f) => ({ ...f, approval_date: e.target.value }))}
+                onChange={(v) => setForm((f) => ({ ...f, approval_date: v }))}
               />
             </Field>
           </div>

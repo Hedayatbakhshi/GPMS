@@ -117,9 +117,13 @@ class RbacTest extends BaseTestCase
     {
         $token = $this->login('admin', 'admin123');
 
-        // GET maps to university.view (allowed); DELETE maps to
-        // university.delete (allowed for admin on the seeded university).
+        // GET maps to university.view (allowed for the university-scoped admin).
         $this->withToken($token)->getJson('/api/universities/1')->assertOk();
+
+        // DELETE maps to university.delete — a system-level permission
+        // reserved for the Super Admin (SUPER ADMIN REQUIREMENT §4), so the
+        // admin is rejected even on the seeded university.
+        $this->withToken($token)->deleteJson('/api/universities/1')->assertStatus(403);
     }
 
     public function test_teacher_has_own_workflow_permissions(): void
@@ -149,6 +153,231 @@ class RbacTest extends BaseTestCase
                 ->assertJsonPath('success', true);
         } finally {
             Degree::where('degree_id', $degree->degree_id)->delete();
+        }
+    }
+
+    /**
+     * Changing the organizational scope of an administrator (e.g. removing
+     * the university row that ties a University System Admin to their
+     * university) is reserved for the Super Admin — a university-scoped
+     * admin must be rejected even though the target shares their university.
+     */
+    public function test_only_super_admin_can_change_administrator_scope(): void
+    {
+        $adminToken = $this->login('admin', 'admin123');
+        $superToken = $this->login('superadmin', 'admin123');
+
+        $user = \App\Models\User::create([
+            'username'      => 'uni_admin_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+
+        try {
+            $role = \App\Models\Role::where('role_name', 'University System Admin')->first();
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/roles', [
+                'role_id' => $role->role_id,
+            ])->assertOk();
+
+            app('auth')->forgetGuards();
+            $orgId = $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/organizations', [
+                'university_id' => 1,
+            ])->assertCreated()->json('data.id');
+
+            // The university-scoped admin shares university 1 with the target
+            // (canManage passes) but must not be able to un-admin them.
+            app('auth')->forgetGuards();
+            $this->withToken($adminToken)->deleteJson('/api/users/'.$user->user_id.'/organizations/'.$orgId)
+                ->assertStatus(403)
+                ->assertJsonPath('message', 'Only a Super Admin may change the organizational scope of an administrator');
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->deleteJson('/api/users/'.$user->user_id.'/organizations/'.$orgId)
+                ->assertOk();
+        } finally {
+            \App\Models\UserOrganization::where('user_id', $user->user_id)->delete();
+            $user->delete();
+        }
+    }
+
+    /**
+     * Editing an administrator account (deactivation, password reset) is
+     * also reserved for the Super Admin (SUPER ADMIN REQUIREMENT §1).
+     */
+    public function test_only_super_admin_can_update_administrator_account(): void
+    {
+        $adminToken = $this->login('admin', 'admin123');
+        $superToken = $this->login('superadmin', 'admin123');
+
+        $user = \App\Models\User::create([
+            'username'      => 'uni_admin_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+
+        try {
+            $role = \App\Models\Role::where('role_name', 'University System Admin')->first();
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/roles', [
+                'role_id' => $role->role_id,
+            ])->assertOk();
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/organizations', [
+                'university_id' => 1,
+            ])->assertCreated();
+
+            // University Admin shares the university scope, so canManage
+            // passes — the administrator gate must still reject the edit.
+            app('auth')->forgetGuards();
+            $this->withToken($adminToken)->putJson('/api/users/'.$user->user_id, [
+                'status' => 'inactive',
+            ])->assertStatus(403)
+                ->assertJsonPath('message', 'Only a Super Admin may manage administrator accounts');
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->putJson('/api/users/'.$user->user_id, [
+                'status' => 'inactive',
+            ])->assertOk();
+        } finally {
+            \App\Models\UserOrganization::where('user_id', $user->user_id)->delete();
+            $user->delete();
+        }
+    }
+
+    /**
+     * The University Admin (role 1) is an administrator account too: a
+     * university-scoped admin may not edit another University Admin even
+     * when both share the same university (SUPER ADMIN REQUIREMENT §1).
+     */
+    public function test_university_admin_cannot_manage_another_university_admin(): void
+    {
+        $adminToken = $this->login('admin', 'admin123');
+        $superToken = $this->login('superadmin', 'admin123');
+
+        $user = \App\Models\User::create([
+            'username'      => 'uni_admin_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+
+        try {
+            $role = \App\Models\Role::where('role_name', 'University Admin')->first();
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/roles', [
+                'role_id' => $role->role_id,
+            ])->assertOk();
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/organizations', [
+                'university_id' => 1,
+            ])->assertCreated();
+
+            // Both share university 1 (canManage passes), but the target is
+            // an administrator account — only the Super Admin may edit it.
+            app('auth')->forgetGuards();
+            $this->withToken($adminToken)->putJson('/api/users/'.$user->user_id, [
+                'status' => 'inactive',
+            ])->assertStatus(403)
+                ->assertJsonPath('message', 'Only a Super Admin may manage administrator accounts');
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->putJson('/api/users/'.$user->user_id, [
+                'status' => 'inactive',
+            ])->assertOk();
+        } finally {
+            \App\Models\UserOrganization::where('user_id', $user->user_id)->delete();
+            $user->delete();
+        }
+    }
+
+    /**
+     * SUPER ADMIN REQUIREMENT §2: an administrator is tied to one specific
+     * university. A second university scope (or a faculty scope in place of
+     * the university) must be rejected.
+     */
+    public function test_administrator_cannot_be_assigned_a_second_university(): void
+    {
+        $superToken = $this->login('superadmin', 'admin123');
+
+        $second = University::create([
+            'university_name' => 'Second University '.now()->timestamp,
+            'status'          => 'active',
+        ]);
+
+        $user = \App\Models\User::create([
+            'username'      => 'uni_admin_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+
+        try {
+            $role = \App\Models\Role::where('role_name', 'University System Admin')->first();
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/roles', [
+                'role_id' => $role->role_id,
+            ])->assertOk();
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/organizations', [
+                'university_id' => 1,
+            ])->assertCreated();
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/organizations', [
+                'university_id' => $second->university_id,
+            ])->assertStatus(422)
+                ->assertJsonPath('message', 'An administrator can be assigned to only one university');
+
+            // A faculty-level scope may not replace the university scope.
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/organizations', [
+                'faculty_id' => 1,
+            ])->assertStatus(422)
+                ->assertJsonPath('message', 'Administrator accounts must be assigned a university scope');
+        } finally {
+            \App\Models\UserOrganization::where('user_id', $user->user_id)->delete();
+            $user->delete();
+            $second->delete();
+        }
+    }
+
+    /**
+     * System scope comes from the system.admin permission (not the role
+     * name): a university-scoped admin must never see another university.
+     */
+    public function test_university_admin_does_not_see_other_universities(): void
+    {
+        $adminToken = $this->login('admin', 'admin123');
+        $superToken = $this->login('superadmin', 'admin123');
+
+        $second = University::create([
+            'university_name' => 'Other University '.now()->timestamp,
+            'status'          => 'active',
+        ]);
+
+        try {
+            app('auth')->forgetGuards();
+            $superIds = collect($this->withToken($superToken)->getJson('/api/universities')->json('data.data'))
+                ->pluck('university_id')->all();
+            $this->assertContains($second->university_id, $superIds);
+
+            app('auth')->forgetGuards();
+            $adminIds = collect($this->withToken($adminToken)->getJson('/api/universities')->json('data.data'))
+                ->pluck('university_id')->all();
+            $this->assertContains(1, $adminIds);
+            $this->assertNotContains($second->university_id, $adminIds);
+        } finally {
+            $second->delete();
         }
     }
 

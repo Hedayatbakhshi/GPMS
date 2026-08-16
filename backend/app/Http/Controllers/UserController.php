@@ -18,12 +18,14 @@ class UserController extends Controller
     use ApiResponse;
 
     /**
-     * Roles that designate a university's administrator. Assigning or
-     * removing them is reserved for users with system-level authority
-     * (SUPER ADMIN REQUIREMENT §1, §4) — enforced by hasPermission on the
+     * Roles that designate an administrator account (SUPER ADMIN
+     * REQUIREMENT §1, §2): the Super Admin and the university-level admins.
+     * Managing such accounts — editing, deleting, assigning roles or
+     * changing their organizational scope — is reserved for users with
+     * system-level authority, enforced by hasPermission on the
      * `university.manage-admin` permission, which only the Super Admin holds.
      */
-    private const ADMIN_ROLES = ['Super Admin', 'University System Admin'];
+    private const ADMIN_ROLES = ['Super Admin', 'University System Admin', 'University Admin'];
 
     /**
      * GET /api/users — search, filter and paginate users (FR-027..029).
@@ -160,6 +162,13 @@ class UserController extends Controller
         if (! $this->canManage($request->user(), $user)) {
             return $this->outOfScope();
         }
+        // Admin accounts are managed by the Super Admin — except that a user
+        // may always update their own account (self-service password change).
+        if ($this->isAdminUser($user)
+            && $user->user_id !== $request->user()->user_id
+            && ! $this->mayManageAdmins($request->user())) {
+            return $this->error('Only a Super Admin may manage administrator accounts', [], 403);
+        }
 
         $data = $request->validate([
             'username' => ['sometimes', 'string', 'min:3', 'max:100', 'unique:users,username,'.$user->user_id.',user_id'],
@@ -192,6 +201,9 @@ class UserController extends Controller
     {
         if (! $this->canManage($request->user(), $user)) {
             return $this->outOfScope();
+        }
+        if ($this->isAdminUser($user) && ! $this->mayManageAdmins($request->user())) {
+            return $this->error('Only a Super Admin may manage administrator accounts', [], 403);
         }
 
         if ($user->user_id === $request->user()->user_id) {
@@ -281,11 +293,18 @@ class UserController extends Controller
         if (! $this->canManage($request->user(), $user)) {
             return $this->outOfScope();
         }
+        if ($this->isAdminUser($user) && ! $this->mayManageAdmins($request->user())) {
+            return $this->error('Only a Super Admin may change the organizational scope of an administrator', [], 403);
+        }
 
         $data = $this->validateOrganization($request);
 
         if (! $this->orgWithinScope($request->user(), $data)) {
             return $this->outOfScope();
+        }
+
+        if ($error = $this->validateAdminScope($user, $data)) {
+            return $this->error($error, [], 422);
         }
 
         $org = UserOrganization::create(['user_id' => $user->user_id] + $data);
@@ -312,11 +331,18 @@ class UserController extends Controller
         if (! $this->canManage($request->user(), $user)) {
             return $this->outOfScope();
         }
+        if ($this->isAdminUser($user) && ! $this->mayManageAdmins($request->user())) {
+            return $this->error('Only a Super Admin may change the organizational scope of an administrator', [], 403);
+        }
 
         $data = $this->validateOrganization($request);
 
         if (! $this->orgWithinScope($request->user(), $data)) {
             return $this->outOfScope();
+        }
+
+        if ($error = $this->validateAdminScope($user, $data, $userOrganization->user_organization_id)) {
+            return $this->error($error, [], 422);
         }
 
         $userOrganization->update($data);
@@ -341,6 +367,9 @@ class UserController extends Controller
         }
         if (! $this->canManage($request->user(), $user)) {
             return $this->outOfScope();
+        }
+        if ($this->isAdminUser($user) && ! $this->mayManageAdmins($request->user())) {
+            return $this->error('Only a Super Admin may change the organizational scope of an administrator', [], 403);
         }
 
         ActivityLogger::log(
@@ -394,6 +423,48 @@ class UserController extends Controller
         return Role::whereIn('role_name', self::ADMIN_ROLES)
             ->pluck('role_id')
             ->contains($roleId);
+    }
+
+    /**
+     * Whether the target user holds an administrator role (Super Admin,
+     * University System Admin or University Admin). Managing such accounts
+     * — editing, deleting or changing their organizational scope — is
+     * reserved for the Super Admin (SUPER ADMIN REQUIREMENT §1, §2).
+     */
+    private function isAdminUser(User $target): bool
+    {
+        return $target->roles->pluck('role_name')->intersect(self::ADMIN_ROLES)->isNotEmpty();
+    }
+
+    /**
+     * SUPER ADMIN REQUIREMENT §2: an administrator is associated with one
+     * specific university. Enforce that admin accounts hold exactly one
+     * university-level scope row — no second university, and no faculty or
+     * department scope in place of the university. The row being updated
+     * (when provided) is excluded so an admin can be moved between
+     * universities.
+     *
+     * @param  array{university_id?: int, faculty_id?: int, department_id?: int}  $data
+     */
+    private function validateAdminScope(User $target, array $data, ?int $excludeOrgId = null): ?string
+    {
+        if (! $this->isAdminUser($target)) {
+            return null;
+        }
+
+        if (! isset($data['university_id'])) {
+            return 'Administrator accounts must be assigned a university scope';
+        }
+
+        $hasOtherScope = $target->organizations()
+            ->when($excludeOrgId, fn ($q) => $q->where('user_organization_id', '!=', $excludeOrgId))
+            ->exists();
+
+        if ($hasOtherScope) {
+            return 'An administrator can be assigned to only one university';
+        }
+
+        return null;
     }
 
     private function mayManageAdmins(User $actor): bool

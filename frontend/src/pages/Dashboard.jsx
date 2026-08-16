@@ -310,7 +310,7 @@ function fmtDate(d) {
 
 export default function Dashboard() {
   const { user, roles, hasPermission } = useAuth()
-  const { t, formatNumber } = useLanguage()
+  const { t, formatNumber, formatDate } = useLanguage()
   const [data, setData] = useState(null)
   const [org, setOrg] = useState({})
   const [error, setError] = useState(null)
@@ -464,7 +464,7 @@ export default function Dashboard() {
               aria-label={t('dash.periodFrom')}
               className="rounded-full px-2 py-0.5 text-sm font-medium text-slate-700 outline-none transition hover:bg-white/60 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-neutral-200 dark:hover:bg-neutral-800/60"
             >
-              {range.from ? range.from.split('-').reverse().join('/') : t('dash.periodFrom')}
+              {range.from ? formatDate(range.from) : t('dash.periodFrom')}
             </button>
             <span aria-hidden="true" className="text-slate-400">
               —
@@ -474,7 +474,7 @@ export default function Dashboard() {
               aria-label={t('dash.periodTo')}
               className="rounded-full px-2 py-0.5 text-sm font-medium text-slate-700 outline-none transition hover:bg-white/60 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-neutral-200 dark:hover:bg-neutral-800/60"
             >
-              {range.to ? range.to.split('-').reverse().join('/') : t('dash.periodTo')}
+              {range.to ? formatDate(range.to) : t('dash.periodTo')}
             </button>
           </div>
         )}

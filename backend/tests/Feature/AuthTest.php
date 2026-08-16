@@ -28,9 +28,11 @@ class AuthTest extends BaseTestCase
 
         $this->assertContains('University Admin', $response->json('data.roles'));
         $this->assertContains('student.view', $response->json('data.permissions'));
-        // University creation is a system-level permission — reserved for
-        // the Super Admin, never granted to university-scoped admins.
+        // System-level permissions — including the system scope marker — are
+        // reserved for the Super Admin, never granted to university-scoped
+        // admins.
         $this->assertNotContains('university.create', $response->json('data.permissions'));
+        $this->assertNotContains('system.admin', $response->json('data.permissions'));
 
         $super = $this->postJson('/api/auth/login', [
             'username' => 'superadmin',
@@ -40,6 +42,7 @@ class AuthTest extends BaseTestCase
         $this->assertContains('Super Admin', $super->json('data.roles'));
         $this->assertContains('university.create', $super->json('data.permissions'));
         $this->assertContains('university.manage-admin', $super->json('data.permissions'));
+        $this->assertContains('system.admin', $super->json('data.permissions'));
     }
 
     /**

@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 
@@ -255,11 +256,9 @@ export default function ReceivingDocuments() {
               </select>
             </Field>
             <Field label={t('fields.receivedDate')}>
-              <input
-                type="date"
-                className="input"
+              <DateField
                 value={form.received_date}
-                onChange={(e) => setForm((f) => ({ ...f, received_date: e.target.value }))}
+                onChange={(v) => setForm((f) => ({ ...f, received_date: v }))}
               />
             </Field>
             {!editing && (

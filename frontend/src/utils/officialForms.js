@@ -19,7 +19,8 @@ function esc(value) {
     .replace(/'/g, '&#39;')
 }
 
-function formatDate(value) {
+// Fallback raw formatter (used when no calendar-aware formatter is passed).
+function rawDate(value) {
   return value ? String(value).slice(0, 10) : '—'
 }
 
@@ -76,7 +77,7 @@ function shell({ title, subtitle, university, langDir, body, generatedBy, footer
  * eval: the payload from GET /defense-evaluations/{id} (show) — includes
  * studentProgram.student, location, scores.criterion, referees.
  */
-export function buildDefenseFormHtml(evalData, t, langDir) {
+export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
   const sp = evalData?.student_program ?? {}
   const student = sp.student ?? {}
   const uni = sp.department?.faculty?.university?.university_name ?? 'University'
@@ -100,7 +101,7 @@ export function buildDefenseFormHtml(evalData, t, langDir) {
       <tr><td class="k">${esc(t('fields.degree'))}</td><td>${esc(sp.degree?.degree_name ?? '—')}</td>
           <td class="k">${esc(t('fields.department'))}</td><td>${esc(orgLine || '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
-          <td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(formatDate(evalData?.defense_date))}</td></tr>
+          <td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(fmtDate(evalData?.defense_date))}</td></tr>
       <tr><td class="k">${esc(t('fields.location'))}</td><td colspan="3">${esc(evalData?.location?.location_name ?? '—')}</td></tr>
     </table>
 
@@ -149,7 +150,7 @@ export function buildDefenseFormHtml(evalData, t, langDir) {
  * Official Verification form — reproduces the scanned verification sheet.
  * form: the payload from GET /verification-forms/{id} (show).
  */
-export function buildVerificationFormHtml(form, t, langDir) {
+export function buildVerificationFormHtml(form, t, langDir, fmtDate = rawDate) {
   const sp = form?.student_program ?? {}
   const student = sp.student ?? {}
   const uni = sp.department?.faculty?.university?.university_name ?? 'University'
@@ -165,8 +166,8 @@ export function buildVerificationFormHtml(form, t, langDir) {
       <tr><td class="k">${esc(t('fields.degree'))}</td><td>${esc(sp.degree?.degree_name ?? '—')}</td>
           <td class="k">${esc(t('fields.department'))}</td><td>${esc(orgLine || '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
-          <td class="k">${esc(t('fields.verificationDate'))}</td><td>${esc(formatDate(form?.verification_date))}</td></tr>
-      <tr><td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(formatDate(form?.defense_date))}</td>
+          <td class="k">${esc(t('fields.verificationDate'))}</td><td>${esc(fmtDate(form?.verification_date))}</td></tr>
+      <tr><td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(fmtDate(form?.defense_date))}</td>
           <td class="k">${esc(t('fields.status'))}</td><td>${esc(form?.status ?? '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.remarks'))}</td><td colspan="3">${esc(form?.remarks ?? '—')}</td></tr>
     </table>

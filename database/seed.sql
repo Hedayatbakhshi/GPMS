@@ -6,8 +6,9 @@
 -- explicit IDs + INSERT IGNORE where applicable).
 --
 -- Default logins:
---   admin     / admin123   (University Admin)
---   teacher01 / 123456     (Supervisor Teacher)
+--   admin      / admin123  (University Admin — university-scoped)
+--   teacher01  / 123456    (Supervisor Teacher — department-scoped)
+--   superadmin / admin123  (Super Admin — system scope, no university)
 -- =====================================================================
 
 USE gpms;
@@ -126,23 +127,25 @@ INSERT IGNORE INTO permissions (permission_id, permission_name, description) VAL
   (95, 'checklist.update',           'Update thesis checklists'),
   (96, 'report.view',                'View and generate reports'),
   (97, 'dashboard.view',             'View role dashboard'),
-  (98, 'university.manage-admin',    'Assign or change the University System Admin of a university (Super Admin only)');
+  (98, 'university.manage-admin',    'Assign or change the University System Admin of a university (Super Admin only)'),
+  (99, 'system.admin',               'System-level administration scope: access to every university (Super Admin only)');
 
 -- ---------------------------------------------------------------------
 -- ROLE → PERMISSION MAPPING
 -- ---------------------------------------------------------------------
 
 -- System-level permissions are reserved for the Super Admin: university
--- creation/deletion, administrator assignment, and role/permission
--- management. University-scoped admins (roles 1 and 7) never receive them.
--- The DELETE makes re-running the seed on an existing database safe.
+-- creation/deletion, administrator assignment, role/permission management
+-- and the system scope marker. University-scoped admins (roles 1 and 7)
+-- never receive them. The DELETE makes re-running the seed on an existing
+-- database safe.
 DELETE FROM role_permission
 WHERE role_id IN (1, 7)
   AND permission_id IN (
     SELECT permission_id FROM permissions WHERE permission_name IN (
       'university.create','university.delete','university.manage-admin',
       'role.create','role.update','role.delete','role.assign-permission',
-      'permission.view'
+      'permission.view','system.admin'
     )
   );
 
@@ -152,7 +155,7 @@ SELECT 1, permission_id FROM permissions
 WHERE permission_name NOT IN (
   'university.create','university.delete','university.manage-admin',
   'role.create','role.update','role.delete','role.assign-permission',
-  'permission.view'
+  'permission.view','system.admin'
 );
 
 -- Super Admin: every permission, including system-level ones (system scope)
@@ -165,7 +168,7 @@ SELECT 7, permission_id FROM permissions
 WHERE permission_name NOT IN (
   'university.create','university.delete','university.manage-admin',
   'role.create','role.update','role.delete','role.assign-permission',
-  'permission.view'
+  'permission.view','system.admin'
 );
 
 -- Faculty Admin: faculty-level management (no user/role/permission/university admin)

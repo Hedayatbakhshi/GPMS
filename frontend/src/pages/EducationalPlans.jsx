@@ -7,13 +7,14 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 
 const EMPTY = { department_id: '', degree_id: '', plan_name: '', approval_date: '' }
 
 export default function EducationalPlans() {
-  const { t } = useLanguage()
+  const { t, formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -97,7 +98,7 @@ export default function EducationalPlans() {
             <p className="font-semibold text-slate-900 dark:text-white">{row.plan_name}</p>
             {row.approval_date && (
               <p className="text-xs text-slate-400 dark:text-neutral-500">
-                {t('fields.approvalDate')}: {row.approval_date}
+                {t('fields.approvalDate')}: {formatDate(row.approval_date)}
               </p>
             )}
           </div>
@@ -245,11 +246,9 @@ export default function EducationalPlans() {
             </p>
           )}
           <Field label={t('fields.approvalDate')}>
-            <input
-              type="date"
-              className="input"
+            <DateField
               value={form.approval_date}
-              onChange={(e) => setForm((f) => ({ ...f, approval_date: e.target.value }))}
+              onChange={(v) => setForm((f) => ({ ...f, approval_date: v }))}
             />
           </Field>
         </form>

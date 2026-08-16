@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 
@@ -237,11 +238,9 @@ export default function ProgressReports() {
               </select>
             </Field>
             <Field label={t('fields.reportDate')} required>
-              <input
-                type="date"
-                className="input"
+              <DateField
                 value={form.report_date}
-                onChange={(e) => setForm((f) => ({ ...f, report_date: e.target.value }))}
+                onChange={(v) => setForm((f) => ({ ...f, report_date: v }))}
                 required
               />
             </Field>

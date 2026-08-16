@@ -23,11 +23,12 @@ function ActionBadge({ action }) {
 }
 
 function TimeCell({ value }) {
+  const { formatDate } = useLanguage()
   if (!value) return <span className="text-slate-400">—</span>
   const d = new Date(value)
   return (
     <div className="leading-tight">
-      <p className="text-sm text-slate-700 dark:text-neutral-200">{d.toLocaleDateString()}</p>
+      <p className="text-sm text-slate-700 dark:text-neutral-200">{formatDate(d)}</p>
       <p className="text-xs text-slate-400 dark:text-neutral-500">{d.toLocaleTimeString()}</p>
     </div>
   )

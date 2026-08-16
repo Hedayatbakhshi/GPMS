@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBadge } from '../components/ui'
@@ -320,11 +321,9 @@ export default function SuggestionForms() {
             </Field>
           </div>
           <Field label={t('fields.submissionDate')}>
-            <input
-              type="date"
-              className="input"
+            <DateField
               value={form.submission_date}
-              onChange={(e) => setForm((f) => ({ ...f, submission_date: e.target.value }))}
+              onChange={(v) => setForm((f) => ({ ...f, submission_date: v }))}
             />
           </Field>
 

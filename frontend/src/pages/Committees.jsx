@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
@@ -565,12 +566,11 @@ export default function Committees() {
                       </option>
                     ))}
                   </select>
-                  <input
-                    type="date"
-                    className="input py-2 text-sm"
+                  <DateField
+                    className="py-2 text-sm"
                     value={opinionForm.opinion_date}
-                    onChange={(e) => setOpinionForm((f) => ({ ...f, opinion_date: e.target.value }))}
-                    aria-label={t('fields.opinionDate')}
+                    onChange={(v) => setOpinionForm((f) => ({ ...f, opinion_date: v }))}
+                    placeholder={t('fields.opinionDate')}
                   />
                   <input
                     className="input py-2 text-sm sm:col-span-2"

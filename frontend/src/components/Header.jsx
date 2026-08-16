@@ -7,6 +7,7 @@ import { useLanguage } from '../context/LanguageContext'
 import ApprovalBell from './ApprovalBell'
 import LanguageSwitcher from './LanguageSwitcher'
 import ThemeSwitch from './ThemeSwitch'
+import CalendarSwitcher from './CalendarSwitcher'
 
 // Logout is an iPhone-style "slide to power off": drag the knob across the
 // track to sign out; releasing early springs it back (accidental-click
@@ -176,6 +177,9 @@ export default function Header({ onMenuClick, onSearchClick }) {
         }}
         onClose={() => setBellOpen(false)}
       />
+
+      {/* Calendar switcher — Gregorian / Solar Hijri / Lunar Hijri (auto by language) */}
+      <CalendarSwitcher />
 
       {/* Language switcher — sliding pill (login-page look), compact popover on mobile */}
       <LanguageSwitcher />

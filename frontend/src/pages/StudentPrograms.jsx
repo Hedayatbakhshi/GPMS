@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
@@ -397,19 +398,15 @@ export default function StudentPrograms() {
               </select>
             </Field>
             <Field label={t('fields.startDate')}>
-              <input
-                type="date"
-                className="input"
+              <DateField
                 value={form.start_date}
-                onChange={(e) => setField('start_date', e.target.value)}
+                onChange={(v) => setField('start_date', v)}
               />
             </Field>
             <Field label={t('fields.enrollmentDate')}>
-              <input
-                type="date"
-                className="input"
+              <DateField
                 value={form.enrollment_date}
-                onChange={(e) => setField('enrollment_date', e.target.value)}
+                onChange={(v) => setField('enrollment_date', v)}
               />
             </Field>
             <Field label={t('fields.graduationYear')}>

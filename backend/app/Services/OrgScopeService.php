@@ -18,22 +18,24 @@ use Illuminate\Support\Collection;
  *   - university scope  → everything within the university
  * A user may hold multiple scope rows (e.g. across universities).
  *
- * The Super Admin role is a system-level scope (SUPER ADMIN REQUIREMENT): it
- * operates independently of any university, so every organization is
- * considered allowed regardless of user_organizations rows.
+ * System scope is granted by the `system.admin` permission (SUPER ADMIN
+ * REQUIREMENT): the Super Admin operates independently of any university,
+ * so every organization is considered allowed regardless of
+ * user_organizations rows. Detecting it via a permission rather than the
+ * role name keeps the scope intact even if roles are renamed.
  */
 class OrgScopeService
 {
-    /** Role name granting system-wide (cross-university) visibility. */
-    public const SYSTEM_ROLE = 'Super Admin';
+    /** Permission granting system-wide (cross-university) visibility. */
+    public const SYSTEM_SCOPE_PERMISSION = 'system.admin';
 
     /**
-     * True when the user holds the Super Admin role and therefore has
-     * system-level scope (SUPER ADMIN REQUIREMENT §1).
+     * True when the user holds the system-level scope (SUPER ADMIN
+     * REQUIREMENT §1).
      */
     public static function hasSystemScope(User $user): bool
     {
-        return $user->roles->contains(fn ($role) => $role->role_name === self::SYSTEM_ROLE);
+        return $user->hasPermission(self::SYSTEM_SCOPE_PERMISSION);
     }
 
     public static function organizations(User $user): Collection

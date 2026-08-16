@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { buildVerificationFormHtml, openPrintWindow } from '../utils/officialForms'
@@ -115,7 +116,7 @@ export default function VerificationForms() {
   async function printOfficialForm(row) {
     try {
       const res = await api(`/verification-forms/${row.verification_form_id}`)
-      const ok = openPrintWindow(buildVerificationFormHtml(res.data, t, document.documentElement.dir))
+      const ok = openPrintWindow(buildVerificationFormHtml(res.data, t, document.documentElement.dir, formatDate))
       if (!ok) toast.error(t('forms.popupBlocked'))
     } catch (err) {
       toast.error(err.message)
@@ -326,19 +327,15 @@ export default function VerificationForms() {
               </select>
             </Field>
             <Field label={t('fields.verificationDate')}>
-              <input
-                type="date"
-                className="input"
+              <DateField
                 value={form.verification_date}
-                onChange={(e) => setForm((f) => ({ ...f, verification_date: e.target.value }))}
+                onChange={(v) => setForm((f) => ({ ...f, verification_date: v }))}
               />
             </Field>
             <Field label={t('fields.defenseDate')}>
-              <input
-                type="date"
-                className="input"
+              <DateField
                 value={form.defense_date}
-                onChange={(e) => setForm((f) => ({ ...f, defense_date: e.target.value }))}
+                onChange={(v) => setForm((f) => ({ ...f, defense_date: v }))}
               />
             </Field>
             <Field label={t('fields.status')}>

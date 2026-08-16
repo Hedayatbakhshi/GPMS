@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 
@@ -400,11 +401,9 @@ export default function Proposals() {
             </div>
           )}
           <Field label={t('fields.submissionDate')}>
-            <input
-              type="date"
-              className="input"
+            <DateField
               value={form.submission_date}
-              onChange={(e) => setForm((f) => ({ ...f, submission_date: e.target.value }))}
+              onChange={(v) => setForm((f) => ({ ...f, submission_date: v }))}
             />
           </Field>
         </form>

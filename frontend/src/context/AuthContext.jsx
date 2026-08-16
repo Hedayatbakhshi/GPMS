@@ -87,10 +87,7 @@ export function AuthProvider({ children }) {
     }
   }, [token, clearSession])
 
-  const hasPermission = useCallback(
-    (perm) => permissions.includes('*') || permissions.includes(perm),
-    [permissions],
-  )
+  const hasPermission = useCallback((perm) => permissions.includes(perm), [permissions])
 
   const value = useMemo(
     () => ({

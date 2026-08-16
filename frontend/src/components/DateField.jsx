@@ -1,0 +1,60 @@
+import { useState } from 'react'
+import { CalendarDays, X } from 'lucide-react'
+import { useLanguage } from '../context/LanguageContext'
+import WheelDatePicker from './WheelDatePicker'
+
+/**
+ * Date input backed by the calendar-aware wheel picker. The stored value
+ * stays Gregorian 'YYYY-MM-DD'; the control shows the date in the active
+ * calendar (auto by language + toggle). Replaces native type="date" inputs
+ * so the Shamsi/Qamari picker works everywhere dates are entered.
+ *
+ * `required` keeps native semantics: the value can't be cleared (a required
+ * field must keep a date, matching the old required date input). Optional
+ * fields get a small × to clear the date.
+ */
+export default function DateField({ value, onChange, className = '', placeholder, labels, required }) {
+  const { t, formatDate } = useLanguage()
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <div
+        className={`input flex items-center gap-1.5 focus-within:border-brand-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-brand-500/30 ${className}`}
+      >
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg py-0.5 text-start outline-none"
+          aria-haspopup="dialog"
+        >
+          <span className={`truncate ${value ? '' : 'text-slate-400 dark:text-neutral-500'}`}>
+            {value ? formatDate(value) : (placeholder ?? t('dash.periodPickerTitle'))}
+          </span>
+          <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+        </button>
+        {value && !required && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            className="shrink-0 rounded-full p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-rose-500 dark:hover:bg-neutral-700"
+            aria-label={t('crud.clearSelection')}
+            title={t('crud.clearSelection')}
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+      <WheelDatePicker
+        open={open}
+        value={value}
+        onClose={() => setOpen(false)}
+        onChange={(v) => {
+          onChange(v)
+          setOpen(false)
+        }}
+        labels={labels}
+      />
+    </>
+  )
+}

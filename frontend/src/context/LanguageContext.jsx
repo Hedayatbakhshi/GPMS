@@ -1,9 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { LANGUAGES, translations } from '../i18n/translations'
+import { CALENDAR_KEYS, formatCalendarDate, parseGregorian, resolveCalendar } from '../utils/calendars'
 
 const LanguageContext = createContext(null)
 
 const STORAGE_KEY = 'gpms_lang'
+const CALENDAR_STORAGE_KEY = 'gpms_calendar'
+
+// Calendar preference: 'auto' follows the language (en → Gregorian,
+// Dari/Pashto → Solar Hijri); the other values force one calendar for
+// every date shown in the app (tables, pickers, printed forms).
+function detectCalendar() {
+  const saved = localStorage.getItem(CALENDAR_STORAGE_KEY)
+  if (saved === 'auto' || CALENDAR_KEYS.includes(saved)) return saved
+  return 'auto'
+}
 
 function detectInitial() {
   const saved = localStorage.getItem(STORAGE_KEY)
@@ -17,6 +28,7 @@ function detectInitial() {
 
 export function LanguageProvider({ children }) {
   const [lang, setLang] = useState(detectInitial)
+  const [calendar, setCalendar] = useState(detectCalendar)
 
   useEffect(() => {
     const meta = LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0]
@@ -24,6 +36,10 @@ export function LanguageProvider({ children }) {
     document.documentElement.dir = meta.dir // NFR-035: RTL for Dari/Pashto
     localStorage.setItem(STORAGE_KEY, meta.code)
   }, [lang])
+
+  useEffect(() => {
+    localStorage.setItem(CALENDAR_STORAGE_KEY, calendar)
+  }, [calendar])
 
   const t = useCallback(
     (key) => translations[lang]?.[key] ?? translations.en[key] ?? key,
@@ -44,36 +60,36 @@ export function LanguageProvider({ children }) {
     [lang],
   )
 
-  // Locale-aware date formatting: English uses "Aug 12, 2026"; Dari/Pashto
-  // use the Gregorian calendar with Eastern-Arabic numerals (فارسی digits)
-  // and the local month names. Date-only strings ('YYYY-MM-DD') parse as UTC
-  // midnight, which drifts a day in negative-offset timezones — build a
-  // local date from the parts instead.
+  // Locale-aware date formatting in the active calendar. 'auto' follows the
+  // language (en → Gregorian, Dari/Pashto → Solar Hijri); a forced calendar
+  // (via setCalendar) applies everywhere. Date-only strings ('YYYY-MM-DD')
+  // are parsed from their parts so timezones can't shift the day.
+  const effectiveCalendar = resolveCalendar(calendar, lang)
   const formatDate = useCallback(
     (d) => {
       if (!d) return '—'
-      let date
-      if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
-        const [y, m, day] = d.split('-').map(Number)
-        date = new Date(y, m - 1, day)
-      } else {
-        date = d instanceof Date ? d : new Date(d)
-      }
-      if (Number.isNaN(date.getTime())) return String(d)
-      if (lang === 'en') {
-        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-      }
-      const locale = lang === 'ps' ? 'ps-AF-u-ca-gregory-nu-arabext' : 'fa-AF-u-ca-gregory-nu-arabext'
-      return date.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })
+      if (!parseGregorian(d)) return String(d)
+      return formatCalendarDate(d, effectiveCalendar, lang)
     },
-    [lang],
+    [effectiveCalendar, lang],
   )
 
   const dir = LANGUAGES.find((l) => l.code === lang)?.dir ?? 'ltr'
 
   const value = useMemo(
-    () => ({ lang, setLang, t, languages: LANGUAGES, dir, formatNumber, formatDate }),
-    [lang, t, dir, formatNumber, formatDate],
+    () => ({
+      lang,
+      setLang,
+      t,
+      languages: LANGUAGES,
+      dir,
+      formatNumber,
+      formatDate,
+      calendar,
+      setCalendar,
+      effectiveCalendar,
+    }),
+    [lang, t, dir, formatNumber, formatDate, calendar, effectiveCalendar],
   )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>

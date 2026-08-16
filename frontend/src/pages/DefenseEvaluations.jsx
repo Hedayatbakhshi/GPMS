@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { buildDefenseFormHtml, openPrintWindow } from '../utils/officialForms'
@@ -14,7 +15,7 @@ import { buildDefenseFormHtml, openPrintWindow } from '../utils/officialForms'
 const EMPTY = { student_program_id: '', location_id: '', defense_date: '' }
 
 export default function DefenseEvaluations() {
-  const { t } = useLanguage()
+  const { t, formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -155,7 +156,7 @@ export default function DefenseEvaluations() {
   async function printOfficialForm(row) {
     try {
       const res = await api(`/defense-evaluations/${row.defense_evaluation_id}`)
-      const ok = openPrintWindow(buildDefenseFormHtml(res.data, t, document.documentElement.dir))
+      const ok = openPrintWindow(buildDefenseFormHtml(res.data, t, document.documentElement.dir, formatDate))
       if (!ok) toast.error(t('forms.popupBlocked'))
     } catch (err) {
       toast.error(err.message)
@@ -354,11 +355,9 @@ export default function DefenseEvaluations() {
               </select>
             </Field>
             <Field label={t('fields.defenseDate')}>
-              <input
-                type="date"
-                className="input"
+              <DateField
                 value={form.defense_date}
-                onChange={(e) => setForm((f) => ({ ...f, defense_date: e.target.value }))}
+                onChange={(v) => setForm((f) => ({ ...f, defense_date: v }))}
               />
             </Field>
           </div>
