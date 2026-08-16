@@ -37,7 +37,7 @@ database automatically: if the `gpms` database has no `users` table yet, it
 loads `database/schema.sql` + `database/seed.sql` (which create the demo
 accounts, including `superadmin` / `admin123`).
 
-**One command with Docker** (for teammates — no local PHP/Node/MariaDB needed):
+**One command with Docker** (no local PHP/Node/MariaDB needed):
 
 The docker files live inside this repo at `docker/`, so a single clone gets
 both the app and its container setup.
