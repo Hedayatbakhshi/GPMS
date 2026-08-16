@@ -1,0 +1,64 @@
+# ============================================================================
+# GPMS — one-command environment for teammates (no local PHP/Node/MariaDB)
+#   Usage:   docker compose up --build      (first time; afterwards: docker compose up)
+#   App:     http://localhost:5173          (login: admin / admin123)
+#   Stop:    docker compose down            (add -v to also delete the seeded DB volume)
+# Note: this folder lives INSIDE the repo (GPMS/docker) so a single clone
+#       gets everything. Build contexts + seed SQL point up into ../backend,
+#       ../frontend and ../database; the .dockerignore files stay in
+#       GPMS/backend and GPMS/frontend because Docker reads them from the
+#       context root. Run compose from this directory.
+# ============================================================================
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      # root with an empty password — matches backend/.env.example
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: gpms
+      MARIADB_ROOT_HOST: "%"
+    volumes:
+      - db_data:/var/lib/mysql
+      # Auto-seed on first boot (files run in alphabetical order)
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:5173
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: gpms
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    environment:
+      # Vite dev server proxies /api to this target (see frontend/vite.config.js)
+      VITE_API_PROXY: http://backend:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

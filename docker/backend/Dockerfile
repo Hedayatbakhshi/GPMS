@@ -1,0 +1,37 @@
+# GPMS backend — Laravel API (php:8.5-cli, matches the host PHP the composer.lock was resolved with)
+FROM php:8.5-cli
+
+# Extensions Laravel/Composer need
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libzip-dev \
+        unzip \
+        curl \
+    && docker-php-ext-install pdo_mysql zip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Composer binary from the official image
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+# Install PHP dependencies first (keeps this layer cached across rebuilds)
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --prefer-dist --no-interaction --no-scripts
+
+# App code (backend/.dockerignore keeps vendor/, .env etc. out of the context)
+COPY . .
+
+# Create .env from the template and generate the app key.
+# DB_HOST is baked to "db" (the compose service name) and DB_PORT to 3306
+# (the MariaDB container's internal port) because Laravel loads .env with
+# precedence over container env vars and the template defaults to 127.0.0.1:3307,
+# which points nowhere inside the container.
+RUN cp .env.example .env \
+    && sed -i 's|^DB_HOST=.*|DB_HOST=db|' .env \
+    && sed -i 's|^DB_PORT=.*|DB_PORT=3306|' .env \
+    && php artisan key:generate \
+    && composer dump-autoload --optimize --no-interaction
+
+EXPOSE 8000
+
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

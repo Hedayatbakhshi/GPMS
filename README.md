@@ -39,10 +39,11 @@ accounts, including `superadmin` / `admin123`).
 
 **One command with Docker** (for teammates — no local PHP/Node/MariaDB needed):
 
-The docker files live in `../docker/` (next to this repo), not inside GPMS.
+The docker files live inside this repo at `docker/`, so a single clone gets
+both the app and its container setup.
 
 ```bash
-cd ../docker
+cd docker
 docker compose up --build     # first time; afterwards: docker compose up
 ```
 
