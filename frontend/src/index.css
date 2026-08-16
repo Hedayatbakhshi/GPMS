@@ -196,7 +196,7 @@ input:-webkit-autofill:focus {
 ::view-transition-new(root) {
   mix-blend-mode: normal;
   clip-path: var(--vt-disc-start);
-  animation: vt-disc-reveal 2000ms ease-in-out forwards;
+  animation: vt-disc-reveal 2800ms ease-in-out forwards;
   z-index: 10;
 }
 
@@ -209,15 +209,37 @@ input:-webkit-autofill:focus {
 
 .view-transition-reverse::view-transition-old(root) {
   clip-path: var(--vt-disc-start);
-  animation: vt-disc-reveal 2000ms ease-in-out forwards;
+  animation: vt-disc-reveal 2800ms ease-in-out forwards;
   z-index: 10;
 }
 
-/* Freeze element transitions while the view transition captures snapshots */
+/* Freeze element transitions AND animations while the view transition
+   captures snapshots. Transitions alone aren't enough: the orbit rings,
+   card aura, entrance + shimmer animations keep re-rendering every frame
+   and compete with the browser rasterizing the old/new theme snapshots —
+   the main cost of the disc reveal on heavy pages. Freezing them makes the
+   capture much cheaper. The theme knob and sun/moon keep their springs via
+   the higher-specificity overrides below (they animate via transitions, so
+   this rule doesn't touch them). */
 .view-transitioning *,
 .view-transitioning *::before,
 .view-transitioning *::after {
   transition: none !important;
+  animation: none !important;
+}
+
+/* The glass blur is the single priciest thing to rasterize: large blur
+   radii (24–40px) over big frosted surfaces (sidebar, header, footer,
+   cards) force a full blur pass per element for BOTH the old and new
+   snapshots — that's what makes the disc reveal lag on data-heavy pages
+   while the near-empty login page stays instant. During the capture, drop
+   every frosted surface to a cheap 8px blur (backdrop-blur-sm) so the
+   snapshots rasterize fast; the glass re-frosts the moment the transition
+   ends. Covers literal `backdrop-blur-*` utility classes plus `.card`,
+   which gets its blur via @apply. */
+.view-transitioning [class*='backdrop-blur'],
+.view-transitioning .card {
+  backdrop-filter: blur(8px) !important;
 }
 
 /* Except the theme knob: it keeps its spring so a drag-commit still glides

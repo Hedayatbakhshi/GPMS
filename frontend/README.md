@@ -18,7 +18,7 @@ and all management, academic, research, defense, and document pages (29 pages).
 - **Layout** — permission-filtered, resizable sidebar (drag the edge handle to resize
   80–400px, click to collapse to an icon rail, width persisted; FR-044), header with
   user menu, and the required footer (FR-217: © {year} shuTech … All rights reserved).
-- **Dark mode (FR-216)** — disc-reveal view transition (2s), animated sun/moon toggle,
+- **Dark mode (FR-216)** — disc-reveal view transition (2.8s), animated sun/moon toggle,
   twinkling stars; follows the OS preference until a manual choice is saved;
   reduced-motion safe.
 - **i18n (NFR-034..036)** — English, Dari, and Pashto language files; runtime switcher;
