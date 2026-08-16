@@ -62,7 +62,8 @@ const ROLE_CONFIG = {
     ],
     org: ['university', 'faculty', 'department'],
     links: [
-      { to: '/universities', label: 'nav.universities', perm: 'university.view', icon: Building2 },
+      // Universities management is Super Admin only (see components/nav.js).
+      { to: '/universities', label: 'nav.universities', perm: 'system.admin', icon: Building2 },
       { to: '/students', label: 'nav.students', perm: 'student.view', icon: Users },
       { to: '/reports', label: 'nav.reports', perm: 'report.view', icon: FileText },
       { to: '/users', label: 'nav.users', perm: 'user.view', icon: UserCheck },
@@ -134,9 +135,11 @@ const ROLE_CONFIG = {
 }
 
 // Org counts shown in the "Organization" strip. Fetches are permission-gated,
-// so lower roles only see the levels they can actually view.
+// so lower roles only see the levels they can actually view. The university
+// count is a system-level concept — it uses system.admin (Super Admin only),
+// not university.view (which scoped admins hold for dropdown fetches).
 const ORG_FETCHES = [
-  { key: 'university', perm: 'university.view', path: '/universities?per_page=1', icon: Landmark },
+  { key: 'university', perm: 'system.admin', path: '/universities?per_page=1', icon: Landmark },
   { key: 'faculty', perm: 'faculty.view', path: '/faculties?per_page=1', icon: Building2 },
   { key: 'department', perm: 'department.view', path: '/departments?per_page=1', icon: School },
 ]

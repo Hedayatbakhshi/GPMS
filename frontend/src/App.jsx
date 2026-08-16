@@ -49,7 +49,10 @@ export default function App() {
             <Route
               path="/universities"
               element={
-                <PermissionRoute perm="university.view">
+                // Universities management is Super Admin only (system scope);
+                // see components/nav.js — the view permission alone still
+                // serves the scoped list used by dropdown fetches.
+                <PermissionRoute perm="system.admin">
                   <Universities />
                 </PermissionRoute>
               }

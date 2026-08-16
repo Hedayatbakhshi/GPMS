@@ -41,7 +41,9 @@ function linkHrefs() {
 
 describe('Sidebar', () => {
   it('renders only nav items the user has permission to see (FR-044)', async () => {
-    const { container } = renderSidebar(['dashboard.view', 'student.view', 'university.view'])
+    // The Universities page is gated on system.admin (Super Admin only);
+    // university.view alone feeds dropdown fetches and must NOT show the item.
+    const { container } = renderSidebar(['dashboard.view', 'student.view', 'university.view', 'system.admin'])
     expect(container.querySelector('aside')).toBeInTheDocument()
 
     await waitFor(() => {
@@ -64,6 +66,17 @@ describe('Sidebar', () => {
       // Only the dashboard item survives — Organization, Academic,
       // Administration etc. are fully filtered out.
       expect(hrefs).toEqual(['/dashboard'])
+    })
+  })
+
+  it('hides the Universities page from university-scoped admins (Super Admin only)', async () => {
+    // university.view is still granted to University Admin for dropdown
+    // fetches, but the page itself must not appear without system scope.
+    renderSidebar(['dashboard.view', 'university.view'])
+
+    await waitFor(() => {
+      const hrefs = linkHrefs()
+      expect(hrefs).not.toContain('/universities')
     })
   })
 

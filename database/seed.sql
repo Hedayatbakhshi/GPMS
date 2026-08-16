@@ -136,15 +136,21 @@ INSERT IGNORE INTO permissions (permission_id, permission_name, description) VAL
 -- ---------------------------------------------------------------------
 
 -- System-level permissions are reserved for the Super Admin: university
--- creation/deletion, administrator assignment, role/permission management
--- and the system scope marker. University-scoped admins (roles 1 and 7)
--- never receive them. The DELETE makes re-running the seed on an existing
--- database safe.
+-- creation/deletion/update (a university's name/address is system-owned),
+-- administrator assignment, role/permission management and the system
+-- scope marker. University-scoped admins (roles 1 and 7) never receive
+-- them. The DELETE makes re-running the seed on an existing database safe.
+--
+-- NOTE: university.view intentionally stays with roles 1 and 7 — the scoped
+-- list feeds dropdowns (Faculties create/edit, Users org-scope assignment,
+-- Reports/Libraries filters). The Universities management page itself is
+-- gated to system-scope users in the UI (system.admin), so admins never see
+-- it in navigation.
 DELETE FROM role_permission
 WHERE role_id IN (1, 7)
   AND permission_id IN (
     SELECT permission_id FROM permissions WHERE permission_name IN (
-      'university.create','university.delete','university.manage-admin',
+      'university.create','university.update','university.delete','university.manage-admin',
       'role.create','role.update','role.delete','role.assign-permission',
       'permission.view','system.admin','teacher.assigned-only'
     )
@@ -180,7 +186,7 @@ WHERE role_id = 5
 INSERT IGNORE INTO role_permission (role_id, permission_id)
 SELECT 1, permission_id FROM permissions
 WHERE permission_name NOT IN (
-  'university.create','university.delete','university.manage-admin',
+  'university.create','university.update','university.delete','university.manage-admin',
   'role.create','role.update','role.delete','role.assign-permission',
   'permission.view','system.admin','teacher.assigned-only'
 );
@@ -193,7 +199,7 @@ SELECT 6, permission_id FROM permissions;
 INSERT IGNORE INTO role_permission (role_id, permission_id)
 SELECT 7, permission_id FROM permissions
 WHERE permission_name NOT IN (
-  'university.create','university.delete','university.manage-admin',
+  'university.create','university.update','university.delete','university.manage-admin',
   'role.create','role.update','role.delete','role.assign-permission',
   'permission.view','system.admin','teacher.assigned-only'
 );

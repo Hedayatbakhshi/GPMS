@@ -42,7 +42,12 @@ export const NAV_SECTIONS = [
   {
     key: 'nav.sectionOrganization',
     items: [
-      { to: '/universities', label: 'nav.universities', icon: University, perm: 'university.view' },
+      // The Universities management page is system-level (SUPER ADMIN
+      // REQUIREMENT): it only appears for system-scope users. `university.view`
+      // stays in the seed for roles 1/7 because the scoped list feeds
+      // dropdowns (Faculties, Users org-scope, Reports filters) — this entry
+      // gates the page itself on the system scope marker instead.
+      { to: '/universities', label: 'nav.universities', icon: University, perm: 'system.admin' },
       { to: '/faculties', label: 'nav.faculties', icon: Landmark, perm: 'faculty.view' },
       { to: '/departments', label: 'nav.departments', icon: Building2, perm: 'department.view' },
     ],
