@@ -121,48 +121,19 @@ never see or touch records belonging to another university.
 
 ## Features
 
-- **Auth & RBAC** — Sanctum token auth, role/permission management, page-level
-  permission gates, and hierarchical organizational scoping (university → faculty → department);
-  system-level **Super Admin** role plus university-scoped **University System Admin** role
-- **Organization** — universities → faculties → departments
-- **Academic** — degrees, educational plans, classes, semesters, subjects, students,
-  student programs, supervisor teachers, academic status tracking
-- **Research workflow** — suggestion forms, committees, versioned proposal
-  submissions (upload + view/download), progress reports, verification forms,
-  defense evaluations, participant tables
-- **Documents** — receiving documents, libraries, librarian approvals, thesis checklists;
-  uploaded proposal and receiving-document files are **viewable and downloadable** via
-  authenticated, org-scoped endpoints (FR-117, FR-162..168)
-- **Reports** — students, graduates, defense, documents + role-scoped dashboard;
-  every tab exports to **CSV** (UTF-8 + BOM for Dari/Pashto) or opens a **print/PDF**
-  view, and tables sort **server-side** with whitelisted columns (no injection)
-- **Official report forms (FR-218)** — printable A4 forms reproducing the scanned
-  official templates: **Defense Evaluation** and **Verification of Completion**
-  (printer button on each row; populated live from GPMS data, RTL-aware, escape-safe)
-- **Activity logs** — admin audit-trail viewer (`user.view`) with search, action
-  filter, server-side sort and a sticky table; the trail is written automatically
-  by `ActivityLogger` on every create/update/delete (SEC-035..038)
-- **i18n & RTL** — English / Dari / Pashto with automatic RTL layout; a shared
-  sliding language pill (with icon + bold labels) lives on the login page and header
-- **Theme switching** — sliding knob you can click **or drag** (RTL-mirrored, spring
-  settle) with live sun/moon + knob-color preview; disc-reveal view transition that
-  expands from the knob and is watchdog-protected against hangs; `Shift+T` shortcut;
-  follows the OS preference until a manual choice; reduced-motion safe
-- **Ambient UI** — Dynamic-Island style floating glass chrome (sidebar, header,
-  footer with staggered entrances), twinkling stars in dark mode, and an
-  **edge-reactive glow** that blooms along the screen edges as the pointer approaches
-- **Dashboard charts** — dependency-free animated SVG **donut** (program status) and
-  **horizontal bars** (research pipeline)
-- **Skeleton loaders** — shimmer placeholders while data loads (dashboard, tables)
-- **Table upgrades** — sticky headers on long tables, per-column sort (server-side
-  on reports/activity logs, client-side elsewhere), and a persisted column
-  show/hide menu (per table, localStorage)
-- **Global search palette** — press `/` (not reserved by browsers) for the frosted
-  search plate that searches sidebar navigation and records
-- **Approval bell** — pending document approvals & verifications with a 300ms
-  open/close animation and a periodic 30s background refresh
-- **Resizable sidebar** — drag the edge handle to resize (80–400px), click to
-  collapse to an icon rail, width persisted per user; RTL-aware
+A full graduate-program management suite: role-based auth (**Super Admin** +
+university-scoped admins with backend-enforced data isolation), organization
+(university → faculty → department), academic records (students, plans,
+classes, semesters, subjects, teachers), the research workflow (proposals,
+committees, reports, verification forms, defense evaluations), documents &
+libraries with authenticated file download, printable official report forms,
+CSV/print exports, server-side-sorted tables, an activity-log audit trail, and
+an approval bell.
+
+The UI is a polished glass "Dynamic-Island" design: floating frosted chrome, a
+draggable dark/light knob with a disc-reveal transition, English / Dari /
+Pashto with automatic RTL, keyboard shortcuts (`/`, `Shift+T`, `?`, `g
+<letter>`), global search, skeleton loaders, and animated dashboard charts.
 
 ## Keyboard shortcuts
 
