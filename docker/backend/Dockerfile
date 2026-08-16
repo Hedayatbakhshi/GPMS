@@ -34,4 +34,8 @@ RUN cp .env.example .env \
 
 EXPOSE 8000
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# --no-reload is required for PHP_CLI_SERVER_WORKERS (set in .env) to take
+# effect; without it artisan serve falls back to a single thread and parallel
+# API requests queue behind each other (~500ms spikes). The container has no
+# live file-mounts, so there's nothing to hot-reload anyway.
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"]
