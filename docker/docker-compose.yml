@@ -32,7 +32,7 @@ services:
   backend:
     build:
       context: ../backend
-      dockerfile: Dockerfile
+      dockerfile: ../docker/backend/Dockerfile
     environment:
       APP_ENV: local
       APP_DEBUG: "true"
@@ -51,7 +51,7 @@ services:
   frontend:
     build:
       context: ../frontend
-      dockerfile: Dockerfile
+      dockerfile: ../docker/frontend/Dockerfile
     environment:
       # Vite dev server proxies /api to this target (see frontend/vite.config.js)
       VITE_API_PROXY: http://backend:8000
