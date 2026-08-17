@@ -200,6 +200,8 @@ class UserController extends Controller
             'password' => ['sometimes', 'nullable', 'string', 'min:8'],
         ]);
 
+        $originalStatus = $user->status;
+
         $user->fill([
             'username' => $data['username'] ?? $user->username,
             'email'    => array_key_exists('email', $data) ? $data['email'] : $user->email,
@@ -212,6 +214,19 @@ class UserController extends Controller
             // Distinct audit action so password resets are searchable
             // separately from ordinary profile edits (SEC-035..038).
             ActivityLogger::log($request->user(), 'user.change-password', "user:{$user->user_id}", "Changed password for user {$user->username}");
+        }
+
+        // A status flip is a security-relevant event — log it distinctly so
+        // "who disabled/enabled whom" is searchable in the audit trail
+        // (alongside the generic user.update below).
+        if (array_key_exists('status', $data) && $data['status'] !== $originalStatus) {
+            $enabled = $data['status'] === 'active';
+            ActivityLogger::log(
+                $request->user(),
+                $enabled ? 'user.enable' : 'user.disable',
+                "user:{$user->user_id}",
+                ($enabled ? 'Enabled user ' : 'Disabled user ').$user->username
+            );
         }
 
         $user->save();

@@ -206,6 +206,38 @@ class RbacTest extends BaseTestCase
         }
     }
 
+    /**
+     * Disabling a user is a security-relevant event: the audit trail must
+     * record it as a distinct user.disable action (searchable), not just a
+     * generic user.update.
+     */
+    public function test_disabling_user_logs_distinct_audit_action(): void
+    {
+        $target = \App\Models\User::create([
+            'username'      => 'toggletest_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+
+        try {
+            app('auth')->forgetGuards();
+            $token = $this->login('superadmin', 'admin123');
+
+            $this->withToken($token)->putJson('/api/users/'.$target->user_id, [
+                'status' => 'inactive',
+            ])->assertOk();
+
+            $this->assertDatabaseHas('activity_logs', [
+                'user_id'   => \App\Models\User::where('username', 'superadmin')->first()->user_id,
+                'action'    => 'user.disable',
+            ]);
+            $this->assertSame('inactive', $target->fresh()->status);
+        } finally {
+            $target->delete();
+        }
+    }
+
     public function test_permission_codes_are_verb_specific(): void
     {
         $token = $this->login('admin', 'admin123');

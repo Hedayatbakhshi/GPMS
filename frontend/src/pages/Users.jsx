@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Building2, KeyRound, Pencil, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
+import { Building2, KeyRound, Pencil, Plus, Power, Search, Trash2, UserRound, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -17,7 +17,7 @@ const EMPTY = { username: '', email: '', password: '', status: 'active' }
 
 export default function Users() {
   const { t, tRole, formatNumber } = useLanguage()
-  const { hasPermission } = useAuth()
+  const { user: me, hasPermission } = useAuth()
   const toast = useToast()
 
   const crud = useCrud('/users')
@@ -219,6 +219,19 @@ export default function Users() {
     }
   }
 
+  // One-click enable/disable. Only a status flip is sent; the backend logs
+  // it as a distinct user.disable / user.enable audit event. You can't
+  // disable your own account (you'd lock yourself out).
+  async function handleToggleStatus(row) {
+    const next = row.status === 'active' ? 'inactive' : 'active'
+    try {
+      await crud.update(row.user_id, { status: next })
+      toast.success(next === 'inactive' ? t('crud.disabled') : t('crud.enabled'))
+    } catch (err) {
+      toast.error(err.message)
+    }
+  }
+
   async function assignRole(roleId) {
     if (!editing) return
     setAssigning(true)
@@ -324,6 +337,20 @@ export default function Users() {
           {canUpdate && (
             <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
               <Pencil className="h-4 w-4" />
+            </button>
+          )}
+          {canUpdate && row.username !== me?.username && (
+            <button
+              onClick={() => handleToggleStatus(row)}
+              className={`p-2 rounded-xl transition ${
+                row.status === 'active'
+                  ? 'text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                  : 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+              }`}
+              aria-label={row.status === 'active' ? t('crud.disable') : t('crud.enable')}
+              title={row.status === 'active' ? t('crud.disable') : t('crud.enable')}
+            >
+              <Power className="h-4 w-4" />
             </button>
           )}
           {canDelete && (
