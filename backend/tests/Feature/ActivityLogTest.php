@@ -110,6 +110,49 @@ class ActivityLogTest extends BaseTestCase
         ActivityLog::query()->where('action', 'activity-log-test.superadmin-action')->delete();
     }
 
+    /**
+     * A University Admin with NO organizational scope rows sees only their
+     * own trail entries — the org branch must not degrade into "anyone with
+     * an org row", which would leak other universities' entries.
+     */
+    public function test_university_admin_without_scope_sees_only_own_trail(): void
+    {
+        $admin = User::create([
+            'username'      => 'noscope_log_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+        $role = \App\Models\Role::where('role_name', 'University Admin')->first();
+        $admin->roles()->attach($role->role_id);
+        ActivityLog::query()->create([
+            'user_id'     => $admin->user_id,
+            'action'      => 'activity-log-test.noscope-own',
+            'description' => 'No-scope admin own action',
+            'logged_at'   => now(),
+        ]);
+        $teacher = User::where('username', 'teacher01')->first();
+        ActivityLog::query()->create([
+            'user_id'     => $teacher->user_id,
+            'action'      => 'activity-log-test.noscope-other',
+            'description' => 'Other user action',
+            'logged_at'   => now(),
+        ]);
+
+        try {
+            $token = $this->login($admin->username, 'password123');
+            $response = $this->withToken($token)->getJson('/api/activity-logs?per_page=100');
+            $response->assertOk();
+
+            $items = collect($response->json('data.data'))->pluck('action')->all();
+            $this->assertContains('activity-log-test.noscope-own', $items);
+            $this->assertNotContains('activity-log-test.noscope-other', $items);
+        } finally {
+            $admin->delete();
+            ActivityLog::query()->where('action', 'like', 'activity-log-test.noscope-%')->delete();
+        }
+    }
+
     public function test_distinct_actions_endpoint(): void
     {
         $token = $this->login('admin', 'admin123');

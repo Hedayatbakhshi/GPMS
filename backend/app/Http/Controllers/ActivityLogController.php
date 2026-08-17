@@ -49,10 +49,13 @@ class ActivityLogController extends Controller
 
             $query->whereHas('user', function ($q) use ($actor, $universityIds, $facultyIds, $departmentIds) {
                 // Only the caller's own entries, or entries by users sharing
-                // their university/faculty/department.
+                // their university/faculty/department. With no scope rows at
+                // all, skip the org branch — an unconstrained whereHas here
+                // would leak every org-scoped user's entries.
                 $q->where(function ($scope) use ($actor, $universityIds, $facultyIds, $departmentIds) {
-                    $scope->where('users.user_id', $actor->user_id)
-                        ->orWhereHas('organizations', function ($org) use ($universityIds, $facultyIds, $departmentIds) {
+                    $scope->where('users.user_id', $actor->user_id);
+                    if ($universityIds !== [] || $facultyIds !== [] || $departmentIds !== []) {
+                        $scope->orWhereHas('organizations', function ($org) use ($universityIds, $facultyIds, $departmentIds) {
                             $org->where(function ($o) use ($universityIds, $facultyIds, $departmentIds) {
                                 if ($universityIds !== []) {
                                     $o->orWhereIn('university_id', $universityIds);
@@ -65,6 +68,7 @@ class ActivityLogController extends Controller
                                 }
                             });
                         });
+                    }
                 });
 
                 // Hide administrator accounts (Super Admin / University System

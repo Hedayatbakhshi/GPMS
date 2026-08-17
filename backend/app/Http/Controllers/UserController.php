@@ -47,19 +47,26 @@ class UserController extends Controller
             $departmentIds = OrgScopeService::allowedDepartmentIds($actor);
 
             $query->where(function ($q) use ($actor, $universityIds, $facultyIds, $departmentIds) {
-                $q->whereHas('organizations', function ($org) use ($universityIds, $facultyIds, $departmentIds) {
-                    $org->where(function ($o) use ($universityIds, $facultyIds, $departmentIds) {
-                        if ($universityIds !== []) {
-                            $o->orWhereIn('university_id', $universityIds);
-                        }
-                        if ($facultyIds !== []) {
-                            $o->orWhereIn('faculty_id', $facultyIds);
-                        }
-                        if ($departmentIds !== []) {
-                            $o->orWhereIn('department_id', $departmentIds);
-                        }
-                    });
-                })->orWhere('users.user_id', $actor->user_id);
+                // No organizational scope rows at all → see only yourself.
+                // (An unconstrained whereHas here would leak every user that
+                // has any org row, across all universities.)
+                if ($universityIds === [] && $facultyIds === [] && $departmentIds === []) {
+                    $q->where('users.user_id', $actor->user_id);
+                } else {
+                    $q->whereHas('organizations', function ($org) use ($universityIds, $facultyIds, $departmentIds) {
+                        $org->where(function ($o) use ($universityIds, $facultyIds, $departmentIds) {
+                            if ($universityIds !== []) {
+                                $o->orWhereIn('university_id', $universityIds);
+                            }
+                            if ($facultyIds !== []) {
+                                $o->orWhereIn('faculty_id', $facultyIds);
+                            }
+                            if ($departmentIds !== []) {
+                                $o->orWhereIn('department_id', $departmentIds);
+                            }
+                        });
+                    })->orWhere('users.user_id', $actor->user_id);
+                }
             });
 
             // Administrator accounts (Super Admin / University System Admin /

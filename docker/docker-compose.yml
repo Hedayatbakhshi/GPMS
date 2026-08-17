@@ -1,5 +1,4 @@
 # ============================================================================
-# GPMS — one-command environment for teammates (no local PHP/Node/MariaDB)
 #   Usage:   docker compose up --build      (first time; afterwards: docker compose up)
 #   App:     http://localhost:5173          (login: admin / admin123)
 #   Stop:    docker compose down            (add -v to also delete the seeded DB volume)

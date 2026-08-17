@@ -139,6 +139,35 @@ class RbacTest extends BaseTestCase
     }
 
     /**
+     * A University Admin with NO organizational scope rows sees only themself
+     * in the user list. Without scope rows the org filter must not degrade
+     * into "anyone with an org row" — that would leak users from every
+     * university (empty whereHas compiles to an unconstrained EXISTS).
+     */
+    public function test_university_admin_without_scope_sees_only_self(): void
+    {
+        $admin = \App\Models\User::create([
+            'username'      => 'noscope_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+        $role = \App\Models\Role::where('role_name', 'University Admin')->first();
+        $admin->roles()->attach($role->role_id);
+
+        try {
+            app('auth')->forgetGuards();
+            $token = $this->login($admin->username, 'password123');
+            $usernames = collect($this->withToken($token)->getJson('/api/users')->json('data.data'))
+                ->pluck('username')->all();
+
+            $this->assertSame([$admin->username], $usernames);
+        } finally {
+            $admin->delete();
+        }
+    }
+
+    /**
      * A university-scoped admin cannot view another administrator's account
      * details — only the Super Admin (or the account itself) can.
      */
