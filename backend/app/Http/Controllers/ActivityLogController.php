@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Services\OrgScopeService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,14 +19,62 @@ class ActivityLogController extends Controller
     use ApiResponse;
 
     /** Whitelist of sortable columns (prevents injection via orderBy). */
-    private const SORTABLE = ['log_id', 'user_id', 'action', 'affected_record', 'logged_at'];
+    private const SORTABLE = ['log_id', 'user_id', 'action', 'affected_record', 'ip_address', 'logged_at'];
+
+    /**
+     * Roles that designate an administrator account — mirrored from
+     * UserController so the audit trail hides the same accounts the Users
+     * list hides from university-scoped callers (SUPER ADMIN REQUIREMENT §1).
+     */
+    private const ADMIN_ROLES = ['Super Admin', 'University System Admin', 'University Admin'];
 
     /**
      * GET /api/activity-logs — search, filter and paginate the audit trail.
+     *
+     * The trail is scoped like the Users list: a university-scoped admin only
+     * sees entries by users inside their own organization — and never other
+     * administrators' entries (Super Admin / University admins are managed by
+     * the Super Admin alone). The Super Admin (system scope) sees everything.
      */
     public function index(Request $request): JsonResponse
     {
+        $actor = $request->user();
+
         $query = ActivityLog::query()->with('user');
+
+        if (! OrgScopeService::hasSystemScope($actor)) {
+            $universityIds = OrgScopeService::allowedUniversityIds($actor);
+            $facultyIds = OrgScopeService::allowedFacultyIds($actor);
+            $departmentIds = OrgScopeService::allowedDepartmentIds($actor);
+
+            $query->whereHas('user', function ($q) use ($actor, $universityIds, $facultyIds, $departmentIds) {
+                // Only the caller's own entries, or entries by users sharing
+                // their university/faculty/department.
+                $q->where(function ($scope) use ($actor, $universityIds, $facultyIds, $departmentIds) {
+                    $scope->where('users.user_id', $actor->user_id)
+                        ->orWhereHas('organizations', function ($org) use ($universityIds, $facultyIds, $departmentIds) {
+                            $org->where(function ($o) use ($universityIds, $facultyIds, $departmentIds) {
+                                if ($universityIds !== []) {
+                                    $o->orWhereIn('university_id', $universityIds);
+                                }
+                                if ($facultyIds !== []) {
+                                    $o->orWhereIn('faculty_id', $facultyIds);
+                                }
+                                if ($departmentIds !== []) {
+                                    $o->orWhereIn('department_id', $departmentIds);
+                                }
+                            });
+                        });
+                });
+
+                // Hide administrator accounts (Super Admin / University System
+                // Admin / University Admin) — the caller still sees themself.
+                $q->where(function ($admin) use ($actor) {
+                    $admin->where('users.user_id', $actor->user_id)
+                        ->orWhereDoesntHave('roles', fn ($r) => $r->whereIn('role_name', self::ADMIN_ROLES));
+                });
+            });
+        }
 
         if ($request->filled('search')) {
             $term = $request->input('search');

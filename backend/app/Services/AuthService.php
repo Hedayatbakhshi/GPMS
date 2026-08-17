@@ -17,12 +17,20 @@ class AuthService
         $user = User::where('username', $username)->first();
 
         if (! $user || ! Hash::check($password, $user->password_hash)) {
+            // Failed attempts are part of the audit trail (SEC-035..038) so
+            // brute-force / credential-stuffing patterns are visible. The
+            // acting user is unknown here — the username is kept in the
+            // description and the origin IP is captured by ActivityLogger.
+            ActivityLogger::log(null, 'auth.login-failed', null, "Failed login for {$username}");
+
             throw ValidationException::withMessages([
                 'username' => ['The provided credentials are incorrect.'],
             ]);
         }
 
         if ($user->status !== 'active') {
+            ActivityLogger::log($user, 'auth.login-failed', null, "Login denied for {$username}: account inactive");
+
             throw ValidationException::withMessages([
                 'username' => ['This account is inactive. Contact an administrator.'],
             ]);

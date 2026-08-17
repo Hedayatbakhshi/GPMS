@@ -90,6 +90,17 @@ export default function ActivityLogs() {
       sortValue: (row) => row.affected_record ?? '',
     },
     {
+      key: 'ip_address',
+      header: t('fields.ipAddress'),
+      render: (row) => (
+        <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
+          {row.ip_address ?? '—'}
+        </code>
+      ),
+      sortable: true,
+      sortValue: (row) => row.ip_address ?? '',
+    },
+    {
       key: 'description',
       header: t('fields.description'),
       render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.description ?? '—'}</span>,

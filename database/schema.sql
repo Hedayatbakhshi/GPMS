@@ -911,6 +911,7 @@ CREATE TABLE activity_logs (
   action          VARCHAR(150) NOT NULL,
   affected_record VARCHAR(255) NULL,
   description     TEXT NULL,
+  ip_address      VARCHAR(45) NULL COMMENT 'origin IP of the request (45 = IPv6 max)',
   logged_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (log_id),
   KEY idx_activity_logs_user (user_id),

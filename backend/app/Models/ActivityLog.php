@@ -23,6 +23,7 @@ class ActivityLog extends Model
         'action',
         'affected_record',
         'description',
+        'ip_address',
         'logged_at',
     ];
 

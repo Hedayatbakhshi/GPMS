@@ -19,6 +19,7 @@ class ActivityLogger
             'action'          => $action,
             'affected_record' => $affectedRecord,
             'description'     => $description,
+            'ip_address'      => request()->ip(),
             'logged_at'       => now(),
         ]);
     }

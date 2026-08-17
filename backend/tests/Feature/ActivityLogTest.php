@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ActivityLog;
+use App\Models\User;
 use Tests\TestCase as BaseTestCase;
 
 /**
@@ -48,8 +49,10 @@ class ActivityLogTest extends BaseTestCase
     {
         $token = $this->login('admin', 'admin123');
 
-        // Seed a recognizable row so the filter has something to match.
+        // Seed a recognizable row (owned by the acting admin so the scoped
+        // trail includes it) so the filter has something to match.
         ActivityLog::query()->create([
+            'user_id'         => User::where('username', 'admin')->first()->user_id,
             'action'          => 'activity-log-test.search-match',
             'affected_record' => 'user:424242',
             'description'     => 'Unique search marker',
@@ -63,6 +66,48 @@ class ActivityLogTest extends BaseTestCase
         $this->assertContains('activity-log-test.search-match', $items);
 
         ActivityLog::query()->where('affected_record', 'user:424242')->delete();
+    }
+
+    public function test_university_admin_does_not_see_superadmin_trail(): void
+    {
+        $superadmin = User::where('username', 'superadmin')->first();
+        ActivityLog::query()->create([
+            'user_id'     => $superadmin->user_id,
+            'action'      => 'activity-log-test.superadmin-action',
+            'description' => 'Superadmin secret action',
+            'logged_at'   => now(),
+        ]);
+
+        $token = $this->login('admin', 'admin123');
+        $response = $this->withToken($token)
+            ->getJson('/api/activity-logs?search=' . urlencode('Superadmin secret action'));
+        $response->assertOk();
+
+        $items = collect($response->json('data.data'))->pluck('action')->all();
+        $this->assertNotContains('activity-log-test.superadmin-action', $items);
+
+        ActivityLog::query()->where('action', 'activity-log-test.superadmin-action')->delete();
+    }
+
+    public function test_superadmin_sees_their_own_trail(): void
+    {
+        $superadmin = User::where('username', 'superadmin')->first();
+        ActivityLog::query()->create([
+            'user_id'     => $superadmin->user_id,
+            'action'      => 'activity-log-test.superadmin-action',
+            'description' => 'Superadmin secret action',
+            'logged_at'   => now(),
+        ]);
+
+        $token = $this->login('superadmin', 'admin123');
+        $response = $this->withToken($token)
+            ->getJson('/api/activity-logs?search=' . urlencode('Superadmin secret action'));
+        $response->assertOk();
+
+        $items = collect($response->json('data.data'))->pluck('action')->all();
+        $this->assertContains('activity-log-test.superadmin-action', $items);
+
+        ActivityLog::query()->where('action', 'activity-log-test.superadmin-action')->delete();
     }
 
     public function test_distinct_actions_endpoint(): void

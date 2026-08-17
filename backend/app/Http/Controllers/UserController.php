@@ -201,6 +201,10 @@ class UserController extends Controller
 
         if (! empty($data['password'])) {
             $user->password_hash = Hash::make($data['password']);
+
+            // Distinct audit action so password resets are searchable
+            // separately from ordinary profile edits (SEC-035..038).
+            ActivityLogger::log($request->user(), 'user.change-password', "user:{$user->user_id}", "Changed password for user {$user->username}");
         }
 
         $user->save();

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ActivityLog;
 use App\Models\User;
 use Tests\TestCase as BaseTestCase;
 
@@ -84,6 +85,60 @@ class AuthTest extends BaseTestCase
             'password' => 'wrong-password',
         ])->assertStatus(401)
             ->assertJsonPath('success', false);
+    }
+
+    /**
+     * Failed login attempts are part of the audit trail (SEC-035..038) so
+     * brute-force / credential-stuffing patterns are visible. The actor is
+     * unknown (user_id null); the attempted username and origin IP are kept.
+     */
+    public function test_failed_login_is_audited(): void
+    {
+        $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'definitely-wrong',
+        ])->assertStatus(401);
+
+        $entry = ActivityLog::query()
+            ->where('action', 'auth.login-failed')
+            ->orderByDesc('log_id')
+            ->first();
+
+        $this->assertNotNull($entry, 'Failed login must be recorded in the audit trail');
+        $this->assertNull($entry->user_id);
+        $this->assertStringContainsString('admin', $entry->description);
+        $this->assertNotNull($entry->ip_address);
+    }
+
+    /**
+     * Denying an inactive account is also audited, tied to the account.
+     */
+    public function test_inactive_login_denial_is_audited(): void
+    {
+        $user = User::create([
+            'username'      => 'inactive_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'inactive',
+        ]);
+
+        try {
+            $this->postJson('/api/auth/login', [
+                'username' => $user->username,
+                'password' => 'password123',
+            ])->assertStatus(401);
+
+            $entry = ActivityLog::query()
+                ->where('action', 'auth.login-failed')
+                ->where('user_id', $user->user_id)
+                ->orderByDesc('log_id')
+                ->first();
+
+            $this->assertNotNull($entry);
+            $this->assertStringContainsString('inactive', $entry->description);
+        } finally {
+            $user->delete();
+        }
     }
 
     /**
