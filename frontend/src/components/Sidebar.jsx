@@ -255,12 +255,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
           })}
         </nav>
 
-        {/* Footer credit inside the sidebar */}
-        <div className={`border-t border-slate-200 px-5 py-4 dark:border-neutral-800 ${!showLabels ? 'lg:px-0 lg:text-center' : ''}`}>
-          <p className={`text-[11px] text-slate-400 dark:text-neutral-500 ${!showLabels ? 'lg:hidden' : ''}`}>
-            © {new Date().getFullYear()} shuTech · {t('app.short')}
-          </p>
-        </div>
+
         </aside>
 
         {/* Resize / collapse handle (desktop only) — a floating circular
