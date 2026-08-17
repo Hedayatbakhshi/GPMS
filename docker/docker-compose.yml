@@ -48,6 +48,40 @@ services:
       db:
         condition: service_healthy
 
+  # Runs the Laravel scheduler (daily DB backup at 02:30 via app:backup-db,
+  # which wraps scripts/backup.sh). The script is bind-mounted read-only and
+  # dumps into /database/backup (bind-mounted to ../database/backup) so
+  # snapshots survive container removal. mariadb-dump comes from the
+  # mariadb-client package installed in the backend image.
+  scheduler:
+    build:
+      context: ../backend
+      dockerfile: ../docker/backend/Dockerfile
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:5173
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: gpms
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      # backup.sh reads these to reach the DB over the compose network
+      GPMS_DB_HOST: db
+      GPMS_DB_PORT: 3306
+      GPMS_DB_USER: root
+      GPMS_DB_NAME: gpms
+      GPMS_BACKUP_KEEP: "14"
+    volumes:
+      # scripts/backup.sh + restore.sh live outside the backend build context
+      - ../scripts:/scripts:ro
+      # snapshots persist on the host and survive `docker compose down -v`
+      - ../database/backup:/database/backup
+    depends_on:
+      db:
+        condition: service_healthy
+
   frontend:
     build:
       context: ../frontend

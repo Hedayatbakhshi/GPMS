@@ -92,14 +92,27 @@ pruned to the latest 14 (configurable via `GPMS_BACKUP_KEEP`):
 Backups live in `database/backup/` (git-ignored).
 
 **Automated daily backups** — the Laravel scheduler runs the same dump every
-night at 02:30 via `app:backup-db`. Enable it with one cron line (adjust the
-path to your install):
+night at 02:30 via `app:backup-db`.
 
-```bash
-* * * * * cd /path/to/GPMS/backend && php artisan schedule:run >> /dev/null 2>&1
-```
+- **Docker stack:** the `scheduler` service runs `php artisan schedule:work`
+  automatically — no cron needed. It dumps the `db` container into
+  `database/backup/` (bind-mounted, so snapshots survive `docker compose down -v`).
+  Trigger one manually with:
 
-You can also trigger it manually: `cd backend && php artisan app:backup-db`.
+  ```bash
+  cd docker && docker compose exec scheduler php artisan app:backup-db
+  ```
+
+- **Native stack:** enable it with one cron line (adjust the path to your install):
+
+  ```bash
+  * * * * * cd /path/to/GPMS/backend && php artisan schedule:run >> /dev/null 2>&1
+  ```
+
+  Trigger manually with `cd backend && php artisan app:backup-db`.
+
+> **Tip:** keep a copy of `database/backup/` off the machine (another drive or
+> cloud) — a backup stored only on the same disk is not a real backup.
 
 > **Database note:** the app connects to MariaDB/MySQL using the credentials in
 > `backend/.env`. `.env.example` ships with `DB_PORT=3307` to match the MariaDB
