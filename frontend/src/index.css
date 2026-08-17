@@ -575,35 +575,82 @@ html[dir='rtl'] .sidebar-entrance {
   animation-delay: 0ms;
 }
 
+/* Row-grouping rules below use :where() so they all share the same low
+   specificity — the LAST matching breakpoint simply wins, instead of the
+   narrower (sm) rules out-ranking the wider (xl) overrides. */
+
 /* 2 columns (sm) — rows of two */
 @media (min-width: 640px) {
-  .stat-grid > .card-entrance:nth-child(n+3):nth-child(-n+4) {
+  .stat-grid > .card-entrance:where(:nth-child(n+3):nth-child(-n+4)) {
     animation-delay: 140ms;
   }
-  .stat-grid > .card-entrance:nth-child(n+5):nth-child(-n+6) {
+  .stat-grid > .card-entrance:where(:nth-child(n+5):nth-child(-n+6)) {
     animation-delay: 280ms;
   }
-  .stat-grid > .card-entrance:nth-child(n+7):nth-child(-n+8) {
+  .stat-grid > .card-entrance:where(:nth-child(n+7):nth-child(-n+8)) {
     animation-delay: 420ms;
   }
-  .stat-grid > .card-entrance:nth-child(n+9):nth-child(-n+10) {
+  .stat-grid > .card-entrance:where(:nth-child(n+9):nth-child(-n+10)) {
     animation-delay: 560ms;
   }
-  .stat-grid > .card-entrance:nth-child(n+11):nth-child(-n+12) {
+  .stat-grid > .card-entrance:where(:nth-child(n+11):nth-child(-n+12)) {
     animation-delay: 700ms;
   }
 }
 
-/* 4 columns (xl) — rows of four (later rules win over the sm set) */
+/* 4 columns (xl) — rows of four */
 @media (min-width: 1280px) {
-  .stat-grid > .card-entrance:nth-child(-n+4) {
+  .stat-grid > .card-entrance:where(:nth-child(-n+4)) {
     animation-delay: 0ms;
   }
-  .stat-grid > .card-entrance:nth-child(n+5):nth-child(-n+8) {
+  .stat-grid > .card-entrance:where(:nth-child(n+5):nth-child(-n+8)) {
     animation-delay: 140ms;
   }
-  .stat-grid > .card-entrance:nth-child(n+9):nth-child(-n+12) {
+  .stat-grid > .card-entrance:where(:nth-child(n+9):nth-child(-n+12)) {
     animation-delay: 280ms;
+  }
+}
+
+/* ---------- Dashboard org strip + quick links: one row at a time ----------
+   Same idea as the stat cards — a whole row shares one delay. The org
+   counts are a single row (≤3 pills), so they rise as one group; quick
+   links follow their 1/2/3/5-column grid. Both keep a cascade offset so
+   sections still enter after the stat cards (org, then links). */
+.org-strip > .card-entrance {
+  animation-delay: 400ms;
+}
+
+.quicklinks-grid > .card-entrance {
+  animation-delay: 600ms;
+}
+
+/* Quick links — 2 columns (sm): rows of two */
+@media (min-width: 640px) {
+  .quicklinks-grid > .card-entrance:where(:nth-child(n+3):nth-child(-n+4)) {
+    animation-delay: 740ms;
+  }
+  .quicklinks-grid > .card-entrance:where(:nth-child(n+5):nth-child(-n+6)) {
+    animation-delay: 880ms;
+  }
+}
+
+/* Quick links — 3 columns (lg): rows of three */
+@media (min-width: 1024px) {
+  .quicklinks-grid > .card-entrance:where(:nth-child(-n+3)) {
+    animation-delay: 600ms;
+  }
+  .quicklinks-grid > .card-entrance:where(:nth-child(n+4):nth-child(-n+6)) {
+    animation-delay: 740ms;
+  }
+}
+
+/* Quick links — 5 columns (xl): rows of five */
+@media (min-width: 1280px) {
+  .quicklinks-grid > .card-entrance:where(:nth-child(-n+5)) {
+    animation-delay: 600ms;
+  }
+  .quicklinks-grid > .card-entrance:where(:nth-child(n+6):nth-child(-n+10)) {
+    animation-delay: 740ms;
   }
 }
 

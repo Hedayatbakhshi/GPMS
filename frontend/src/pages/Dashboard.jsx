@@ -543,8 +543,10 @@ export default function Dashboard() {
           {cfg.org.filter((k) => org[k] !== undefined).length > 0 && (
             <div className="card p-6">
               <h2 className="text-base font-semibold text-slate-800 dark:text-neutral-100">{t('dash.orgStructure')}</h2>
-              <div className="mt-4 flex flex-wrap gap-4">
-                {cfg.org.map((key, i) => {
+              {/* Org counts rise as one group — a single row of pills (the
+                  stagger is removed; see .org-strip in index.css). */}
+              <div className="org-strip mt-4 flex flex-wrap gap-4">
+                {cfg.org.map((key) => {
                   const f = ORG_FETCHES.find((o) => o.key === key)
                   if (!f || org[key] === undefined) return null
                   const Icon = f.icon
@@ -552,7 +554,6 @@ export default function Dashboard() {
                     <div
                       key={key}
                       className="card-entrance flex min-w-40 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/60"
-                      style={{ animationDelay: `${500 + i * 60}ms` }}
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm dark:bg-neutral-700 dark:text-brand-300">
                         <Icon className="h-4.5 w-4.5" />
@@ -611,13 +612,14 @@ export default function Dashboard() {
           {links.length > 0 && (
             <div>
               <h2 className="text-base font-semibold text-slate-800 dark:text-neutral-100">{t('dash.quickLinks')}</h2>
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-                {links.map((l, i) => (
+              {/* Quick links animate one grid row at a time (see
+                  .quicklinks-grid in index.css). */}
+              <div className="quicklinks-grid mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                {links.map((l) => (
                   <Link
                     key={l.to}
                     to={l.to}
                     className="card-entrance card card-hover group flex items-center gap-3 p-4"
-                    style={{ animationDelay: `${750 + i * 50}ms` }}
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-950/60 dark:text-brand-300">
                       <l.icon className="h-5 w-5" />
