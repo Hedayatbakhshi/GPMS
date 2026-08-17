@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react'
+import { lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -42,7 +42,6 @@ export default function App() {
   return (
     <BrowserRouter>
       <ErrorBoundary>
-        <Suspense fallback={<RouteFallback />}>
         <Routes>
         <Route path="/login" element={<Login />} />
 
@@ -277,16 +276,7 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-        </Suspense>
       </ErrorBoundary>
     </BrowserRouter>
-  )
-}
-
-function RouteFallback() {
-  return (
-    <div className="flex min-h-screen items-center justify-center text-sm text-slate-500 dark:text-slate-400">
-      Loading…
-    </div>
   )
 }

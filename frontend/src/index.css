@@ -794,10 +794,12 @@ header.glass-edge::before,
   );
   /* Tile is exactly 2× the host, so sweeping 0% → 200% covers precisely
      one full tile period — the loop wraps seamlessly (no visible blink).
-     The sweep ALWAYS runs; only opacity is toggled by hover, so leaving
-     fades the aura out smoothly (no position snap). */
+     The sweep only runs WHILE HOVERED (idle elements must not burn CPU on
+     per-frame gradient repaints — the sidebar alone used to run dozens of
+     these). Leaving fades the aura out via opacity; the next hover restarts
+     the sweep from the top of the tile, hidden by the fade-in. */
   background-size: 200% 100%;
-  animation: header-aurora 3.5s linear infinite;
+  animation: none;
   opacity: 0;
   transition: opacity 0.8s ease;
 }
@@ -805,6 +807,7 @@ header.glass-edge::before,
 header.glass-edge:hover::before,
 .aurora-hover:hover::before {
   opacity: 1;
+  animation: header-aurora 3.5s linear infinite;
 }
 
 @keyframes header-aurora {

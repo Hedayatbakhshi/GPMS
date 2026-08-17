@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import Brand from './Brand'
 import Sidebar, { MIN_W, readWidth } from './Sidebar'
 import Header from './Header'
-import Footer from './Footer'
 import CommandPalette from './CommandPalette'
 import ShortcutsCheatSheet from './ShortcutsCheatSheet'
 import { NAV_SECTIONS } from './nav'
@@ -29,6 +28,16 @@ const GO_KEYS = {
 function isEditable(el) {
   const tag = el?.tagName
   return el?.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+}
+
+// Shown only while a lazy route's chunk is loading on first visit. Kept to
+// the page area — the shell stays mounted, so navigation feels instant.
+function PageLoader() {
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center">
+      <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-brand-500 dark:border-neutral-700 dark:border-t-brand-400" />
+    </div>
+  )
 }
 
 export default function Layout() {
@@ -144,11 +153,13 @@ export default function Layout() {
           {/* Keyed by pathname so every sidebar navigation (and reload)
               replays the page entrance animation. */}
           <div key={location.pathname} className="page-entrance mx-auto max-w-7xl">
-            <Outlet />
+            {/* Lazy routes suspend only here — the sidebar/header/footer
+                stay mounted, so navigation never tears down the shell. */}
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
-
-        <Footer />
       </div>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
