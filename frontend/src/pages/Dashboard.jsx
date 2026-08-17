@@ -531,10 +531,11 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Stat cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {cards.map(({ key, ...card }, i) => (
-              <StatCard key={key} {...card} delay={260 + i * 60} />
+          {/* Stat cards — animate one grid row at a time (see .stat-grid
+              in index.css), instead of every card popping individually. */}
+          <div className="stat-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {cards.map(({ key, ...card }) => (
+              <StatCard key={key} {...card} />
             ))}
           </div>
 

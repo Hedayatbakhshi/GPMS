@@ -565,6 +565,48 @@ html[dir='rtl'] .sidebar-entrance {
   }
 }
 
+/* ---------- Dashboard stat cards: one row at a time ----------
+   Every card in a grid row shares a single animation-delay so the whole
+   row rises together, then the next row — instead of each card popping
+   individually. Rows follow the grid columns: 1 (mobile) / 2 (sm) / 4 (xl).
+   `backwards` fill hides the start during the delay, so the row waits in
+   its hidden state and enters as a unit. */
+.stat-grid > .card-entrance {
+  animation-delay: 0ms;
+}
+
+/* 2 columns (sm) — rows of two */
+@media (min-width: 640px) {
+  .stat-grid > .card-entrance:nth-child(n+3):nth-child(-n+4) {
+    animation-delay: 140ms;
+  }
+  .stat-grid > .card-entrance:nth-child(n+5):nth-child(-n+6) {
+    animation-delay: 280ms;
+  }
+  .stat-grid > .card-entrance:nth-child(n+7):nth-child(-n+8) {
+    animation-delay: 420ms;
+  }
+  .stat-grid > .card-entrance:nth-child(n+9):nth-child(-n+10) {
+    animation-delay: 560ms;
+  }
+  .stat-grid > .card-entrance:nth-child(n+11):nth-child(-n+12) {
+    animation-delay: 700ms;
+  }
+}
+
+/* 4 columns (xl) — rows of four (later rules win over the sm set) */
+@media (min-width: 1280px) {
+  .stat-grid > .card-entrance:nth-child(-n+4) {
+    animation-delay: 0ms;
+  }
+  .stat-grid > .card-entrance:nth-child(n+5):nth-child(-n+8) {
+    animation-delay: 140ms;
+  }
+  .stat-grid > .card-entrance:nth-child(n+9):nth-child(-n+12) {
+    animation-delay: 280ms;
+  }
+}
+
 /* ---------- Global search palette entrance ----------
    The backdrop fades in and the glass panel rises + scales in, using the
    same ease-out curve as the floating islands. Entrance-only (the palette

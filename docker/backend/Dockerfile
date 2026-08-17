@@ -7,12 +7,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         unzip \
         curl \
         mariadb-client \
-    && docker-php-ext-install pdo_mysql zip opcache \
+    && docker-php-ext-install pdo_mysql zip \
     && rm -rf /var/lib/apt/lists/*
-
-# opcache for the built-in server workers (code is baked + --no-reload, so
-# validate_timestamps=0 is safe and skips every-request file stat checks).
-RUN printf 'opcache.enable_cli=1\nopcache.memory_consumption=128\nopcache.interned_strings_buffer=16\nopcache.max_accelerated_files=10000\nopcache.validate_timestamps=0\n' > /usr/local/etc/php/conf.d/opcache.ini
 
 # Composer binary from the official image
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

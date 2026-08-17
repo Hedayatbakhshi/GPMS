@@ -110,7 +110,9 @@ export default function StatCard({ icon: Icon, label, value, hint, accent = 'bra
   )
 
   const cls = 'card card-hover group block p-5 card-entrance'
-  const style = { animationDelay: `${delay}ms` }
+  // No inline delay when 0 — an inline value would override the CSS
+  // row-grouping delays (.stat-grid) that make a whole row rise together.
+  const style = delay ? { animationDelay: `${delay}ms` } : undefined
 
   if (to) {
     return (
