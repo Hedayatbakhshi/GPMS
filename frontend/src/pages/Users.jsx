@@ -16,7 +16,7 @@ import { Field, FormError, PageHeader, StatusBadge } from '../components/ui'
 const EMPTY = { username: '', email: '', password: '', status: 'active' }
 
 export default function Users() {
-  const { t, formatNumber } = useLanguage()
+  const { t, tRole, formatNumber } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -91,9 +91,10 @@ export default function Users() {
     setOrgBusy(true)
     setOrgError(null)
     try {
+      const level = ORG_LEVELS.find((l) => l.level === orgLevel)
       await api(`/users/${editing.user_id}/organizations`, {
         method: 'POST',
-        body: { [orgLevel]: Number(orgValue) },
+        body: level ? { [level.idKey]: Number(orgValue) } : {},
       })
       toast.success(t('crud.updated'))
       await refreshOrganizations()
@@ -166,8 +167,13 @@ export default function Users() {
     if (form.password) payload.password = form.password
     // A new user can be created together with their organizational scope
     // (university, faculty or department), so admins can register users
-    // inside their own university in one step.
-    if (!editing && orgValue) payload[orgLevel] = Number(orgValue)
+    // inside their own university in one step. The API expects the level's
+    // id key (university_id / faculty_id / department_id), not the level
+    // slug — otherwise the scope is silently dropped.
+    if (!editing && orgValue) {
+      const level = ORG_LEVELS.find((l) => l.level === orgLevel)
+      if (level) payload[level.idKey] = Number(orgValue)
+    }
     try {
       if (editing) {
         await crud.update(editing.user_id, payload)
@@ -286,12 +292,23 @@ export default function Users() {
                 key={r.role_id}
                 className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300"
               >
-                {r.role_name}
+                {tRole(r.role_name)}
               </span>
             ))
           )}
         </div>
       ),
+    },
+    {
+      key: 'organization',
+      header: t('fields.organization'),
+      render: (row) => {
+        const org = row.organizations?.[0]
+        if (!org) return <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
+        const name =
+          org.university?.university_name ?? org.faculty?.faculty_name ?? org.department?.department_name
+        return <span className="text-sm text-slate-600 dark:text-neutral-300">{name}</span>
+      },
     },
     {
       key: 'status',
@@ -540,7 +557,7 @@ export default function Users() {
                     key={r.role_id}
                     className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pe-1.5 ps-3 text-xs font-medium text-brand-700 dark:bg-brand-950/60 dark:text-brand-300"
                   >
-                    {r.role_name}
+                    {tRole(r.role_name)}
                     <button
                       type="button"
                       onClick={() => removeRole(r.role_id)}
@@ -566,7 +583,7 @@ export default function Users() {
                     <option value="">{t('fields.assignRole')}…</option>
                     {unassignedRoles.map((r) => (
                       <option key={r.role_id} value={r.role_id}>
-                        {r.role_name}
+                        {tRole(r.role_name)}
                       </option>
                     ))}
                   </select>

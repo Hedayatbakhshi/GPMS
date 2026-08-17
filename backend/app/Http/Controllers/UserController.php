@@ -39,7 +39,7 @@ class UserController extends Controller
     {
         $actor = $request->user();
 
-        $query = User::query()->with('roles');
+        $query = User::query()->with('roles', 'organizations.university', 'organizations.faculty', 'organizations.department');
 
         if (! OrgScopeService::hasSystemScope($actor)) {
             $universityIds = OrgScopeService::allowedUniversityIds($actor);

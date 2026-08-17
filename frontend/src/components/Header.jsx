@@ -16,7 +16,7 @@ import CalendarSwitcher from './CalendarSwitcher'
 export default function Header({ onMenuClick, onSearchClick }) {
   const { user, roles, logout } = useAuth()
   const { theme } = useTheme()
-  const { t } = useLanguage()
+  const { t, tRole } = useLanguage()
   const navigate = useNavigate()
   const [userOpen, setUserOpen] = useState(false)
   const [bellOpen, setBellOpen] = useState(false)
@@ -212,7 +212,9 @@ export default function Header({ onMenuClick, onSearchClick }) {
           <div className="hidden text-start md:block">
             <p className="text-sm font-semibold leading-tight text-slate-800 dark:text-neutral-100">{user?.username}</p>
             <p className="truncate text-xs leading-tight text-slate-500 dark:text-neutral-400">
-              {[roles[0] ?? t('common.role'), user?.organization?.name].filter(Boolean).join(' · ')}
+              {[roles[0] ? tRole(roles[0]) : t('common.role'), user?.organization?.name]
+                .filter(Boolean)
+                .join(' · ')}
             </p>
           </div>
           <ChevronDown className="hidden h-4 w-4 text-slate-400 md:block" />
@@ -225,7 +227,7 @@ export default function Header({ onMenuClick, onSearchClick }) {
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {roles.map((role) => (
                   <span key={role} className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
-                    {role}
+                    {tRole(role)}
                   </span>
                 ))}
                 {user?.organization?.name && (

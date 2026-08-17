@@ -313,7 +313,7 @@ function fmtDate(d) {
 
 export default function Dashboard() {
   const { user, roles, hasPermission } = useAuth()
-  const { t, formatNumber, formatDate } = useLanguage()
+  const { t, tRole, formatNumber, formatDate } = useLanguage()
   const [data, setData] = useState(null)
   const [org, setOrg] = useState({})
   const [error, setError] = useState(null)
@@ -410,7 +410,7 @@ export default function Dashboard() {
           {t(greetingKey)}, <span className="font-semibold text-slate-800 dark:text-neutral-100">{user?.username}</span>
           {roles[0] ? (
             <span className="badge ms-2 bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
-              {roles[0]}
+              {tRole(roles[0])}
             </span>
           ) : null}
         </p>

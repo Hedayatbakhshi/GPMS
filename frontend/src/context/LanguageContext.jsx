@@ -46,6 +46,17 @@ export function LanguageProvider({ children }) {
     [lang],
   )
 
+  // Role names arrive from the backend in English (roles.role_name). System
+  // roles get translated via roles.<name> keys; custom roles created by
+  // admins have no key and fall back to their stored name.
+  const tRole = useCallback(
+    (name) => {
+      if (!name) return ''
+      return translations[lang]?.[`roles.${name}`] ?? translations.en[`roles.${name}`] ?? name
+    },
+    [lang],
+  )
+
   // Locale-aware number formatting: Dari/Pashto switch to Eastern-Arabic
   // numerals (۰۱۲۳…), English keeps Western digits + thousands separators.
   const formatNumber = useCallback(
@@ -81,6 +92,7 @@ export function LanguageProvider({ children }) {
       lang,
       setLang,
       t,
+      tRole,
       languages: LANGUAGES,
       dir,
       formatNumber,
@@ -89,7 +101,7 @@ export function LanguageProvider({ children }) {
       setCalendar,
       effectiveCalendar,
     }),
-    [lang, t, dir, formatNumber, formatDate, calendar, effectiveCalendar],
+    [lang, t, tRole, dir, formatNumber, formatDate, calendar, effectiveCalendar],
   )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
