@@ -1,43 +1,48 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import ProtectedRoute from './components/ProtectedRoute'
 import PermissionRoute from './components/PermissionRoute'
 import Layout from './components/Layout'
 import Login from './pages/Login'
-import Dashboard from './pages/Dashboard'
-import ActivityLogs from './pages/ActivityLogs'
-import Universities from './pages/Universities'
-import Faculties from './pages/Faculties'
-import Departments from './pages/Departments'
-import Users from './pages/Users'
-import Roles from './pages/Roles'
-import Permissions from './pages/Permissions'
-import Students from './pages/Students'
-import StudentPrograms from './pages/StudentPrograms'
-import EducationalPlans from './pages/EducationalPlans'
-import SupervisorTeachers from './pages/SupervisorTeachers'
-import SuggestionForms from './pages/SuggestionForms'
-import Proposals from './pages/Proposals'
-import ProgressReports from './pages/ProgressReports'
-import VerificationForms from './pages/VerificationForms'
-import DefenseEvaluations from './pages/DefenseEvaluations'
-import ThesisChecklists from './pages/ThesisChecklists'
-import ReceivingDocuments from './pages/ReceivingDocuments'
-import Participants from './pages/Participants'
-import Libraries from './pages/Libraries'
-import DocumentApprovals from './pages/DocumentApprovals'
-import Reports from './pages/Reports'
-import Degrees from './pages/Degrees'
-import Classes from './pages/Classes'
-import Semesters from './pages/Semesters'
-import Subjects from './pages/Subjects'
-import Committees from './pages/Committees'
-import NotFound from './pages/NotFound'
+
+// Route-level code splitting: each page is fetched on demand so the login
+// screen and shell load fast, keeping the initial bundle under 500 kB.
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const ActivityLogs = lazy(() => import('./pages/ActivityLogs'))
+const Universities = lazy(() => import('./pages/Universities'))
+const Faculties = lazy(() => import('./pages/Faculties'))
+const Departments = lazy(() => import('./pages/Departments'))
+const Users = lazy(() => import('./pages/Users'))
+const Roles = lazy(() => import('./pages/Roles'))
+const Permissions = lazy(() => import('./pages/Permissions'))
+const Students = lazy(() => import('./pages/Students'))
+const StudentPrograms = lazy(() => import('./pages/StudentPrograms'))
+const EducationalPlans = lazy(() => import('./pages/EducationalPlans'))
+const SupervisorTeachers = lazy(() => import('./pages/SupervisorTeachers'))
+const SuggestionForms = lazy(() => import('./pages/SuggestionForms'))
+const Proposals = lazy(() => import('./pages/Proposals'))
+const ProgressReports = lazy(() => import('./pages/ProgressReports'))
+const VerificationForms = lazy(() => import('./pages/VerificationForms'))
+const DefenseEvaluations = lazy(() => import('./pages/DefenseEvaluations'))
+const ThesisChecklists = lazy(() => import('./pages/ThesisChecklists'))
+const ReceivingDocuments = lazy(() => import('./pages/ReceivingDocuments'))
+const Participants = lazy(() => import('./pages/Participants'))
+const Libraries = lazy(() => import('./pages/Libraries'))
+const DocumentApprovals = lazy(() => import('./pages/DocumentApprovals'))
+const Reports = lazy(() => import('./pages/Reports'))
+const Degrees = lazy(() => import('./pages/Degrees'))
+const Classes = lazy(() => import('./pages/Classes'))
+const Semesters = lazy(() => import('./pages/Semesters'))
+const Subjects = lazy(() => import('./pages/Subjects'))
+const Committees = lazy(() => import('./pages/Committees'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 export default function App() {
   return (
     <BrowserRouter>
       <ErrorBoundary>
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
         <Route path="/login" element={<Login />} />
 
@@ -272,7 +277,16 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </ErrorBoundary>
     </BrowserRouter>
+  )
+}
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+      Loading…
+    </div>
   )
 }

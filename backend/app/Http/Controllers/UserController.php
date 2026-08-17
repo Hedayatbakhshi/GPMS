@@ -61,6 +61,15 @@ class UserController extends Controller
                     });
                 })->orWhere('users.user_id', $actor->user_id);
             });
+
+            // Administrator accounts (Super Admin / University System Admin /
+            // University Admin) are managed by the Super Admin alone — hide
+            // them from university-scoped callers, who may still see
+            // themselves (SUPER ADMIN REQUIREMENT §1).
+            $query->where(function ($q) use ($actor) {
+                $q->where('users.user_id', $actor->user_id)
+                    ->orWhereDoesntHave('roles', fn ($r) => $r->whereIn('role_name', self::ADMIN_ROLES));
+            });
         }
 
         if ($request->filled('search')) {
@@ -138,6 +147,13 @@ class UserController extends Controller
     {
         if (! $this->canManage($request->user(), $user)) {
             return $this->outOfScope();
+        }
+        // Admin accounts are only visible to the Super Admin (and to
+        // themselves) — university admins must not inspect other admins.
+        if ($this->isAdminUser($user)
+            && $user->user_id !== $request->user()->user_id
+            && ! $this->mayManageAdmins($request->user())) {
+            return $this->error('Only a Super Admin may view administrator accounts', [], 403);
         }
 
         $user->load('roles', 'organizations.university', 'organizations.faculty', 'organizations.department');

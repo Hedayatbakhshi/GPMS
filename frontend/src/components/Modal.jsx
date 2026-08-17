@@ -3,6 +3,15 @@ import { X } from 'lucide-react'
 
 export default function Modal({ open, onClose, title, children, footer, wide = false }) {
   const panelRef = useRef(null)
+  const onCloseRef = useRef(onClose)
+
+  // Track the latest onClose without re-running the focus effect below —
+  // pages pass inline closures (e.g. () => setModalOpen(false)) that change
+  // identity on every render; depending on onClose directly would re-focus
+  // the panel on each keystroke and steal focus from the field being typed in.
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   useEffect(() => {
     if (!open) return
@@ -10,20 +19,24 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
     // Remember what opened the modal so focus can return on close.
     const previouslyFocused = document.activeElement
 
-    // Move focus into the panel — first focusable control, or the panel
+    // Move focus into the panel — prefer the first real form control (input,
+    // textarea, select, link) over the header close button so typing can
+    // start immediately. Fall back to the first focusable, or the panel
     // itself (tabIndex=-1 makes it focusable without a visible ring).
     const panel = panelRef.current
     const focusables = () =>
       panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+    const formControls = () =>
+      panel.querySelectorAll('input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [href]')
     if (panel) {
-      const first = focusables()[0]
+      const first = formControls()[0] || focusables()[0]
       if (first) first.focus()
       else panel.focus()
     }
 
     function onKey(e) {
       if (e.key === 'Escape') {
-        onClose()
+        onCloseRef.current()
         return
       }
       if (e.key === 'Tab') {
@@ -56,7 +69,7 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
       document.body.style.overflow = ''
       previouslyFocused?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 

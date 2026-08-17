@@ -113,6 +113,70 @@ class RbacTest extends BaseTestCase
         $this->withToken($token)->getJson('/api/users')->assertOk();
     }
 
+    /**
+     * Administrator accounts (Super Admin / University System Admin /
+     * University Admin) are managed by the Super Admin alone: a university-
+     * scoped admin's user list must not expose other admins — they may
+     * still see themselves and regular users. The Super Admin sees everyone.
+     */
+    public function test_university_admin_does_not_see_other_admins_in_user_list(): void
+    {
+        $token = $this->login('admin', 'admin123');
+
+        $usernames = collect($this->withToken($token)->getJson('/api/users')->json('data.data'))
+            ->pluck('username')->all();
+
+        $this->assertContains('admin', $usernames);         // themself
+        $this->assertContains('teacher01', $usernames);     // regular user in scope
+        $this->assertNotContains('superadmin', $usernames); // other admin hidden
+
+        app('auth')->forgetGuards();
+        $superToken = $this->login('superadmin', 'admin123');
+        $superUsernames = collect($this->withToken($superToken)->getJson('/api/users')->json('data.data'))
+            ->pluck('username')->all();
+        $this->assertContains('admin', $superUsernames);
+        $this->assertContains('superadmin', $superUsernames);
+    }
+
+    /**
+     * A university-scoped admin cannot view another administrator's account
+     * details — only the Super Admin (or the account itself) can.
+     */
+    public function test_university_admin_cannot_view_other_admin_account(): void
+    {
+        $second = \App\Models\User::create([
+            'username'      => 'admin2_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+        $role = \App\Models\Role::where('role_name', 'University Admin')->first();
+
+        try {
+            \App\Models\UserOrganization::create([
+                'user_id'       => $second->user_id,
+                'university_id' => 1,
+            ]);
+
+            app('auth')->forgetGuards();
+            $superToken = $this->login('superadmin', 'admin123');
+            $this->withToken($superToken)->postJson('/api/users/'.$second->user_id.'/roles', [
+                'role_id' => $role->role_id,
+            ])->assertOk();
+
+            app('auth')->forgetGuards();
+            $adminToken = $this->login('admin', 'admin123');
+            $this->withToken($adminToken)->getJson('/api/users/'.$second->user_id)
+                ->assertStatus(403);
+
+            app('auth')->forgetGuards();
+            $this->withToken($superToken)->getJson('/api/users/'.$second->user_id)
+                ->assertOk();
+        } finally {
+            $second->delete();
+        }
+    }
+
     public function test_permission_codes_are_verb_specific(): void
     {
         $token = $this->login('admin', 'admin123');

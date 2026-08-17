@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\AuthService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -33,14 +34,15 @@ class AuthController extends Controller
         }
 
         return $this->success([
-            'token'       => $token,
-            'user'        => [
+            'token'        => $token,
+            'user'         => [
                 'id'       => $user->user_id,
                 'username' => $user->username,
                 'status'   => $user->status,
             ],
-            'roles'       => $user->roles->pluck('role_name'),
-            'permissions' => $user->permissionCodes(),
+            'organization' => $this->organizationInfo($user),
+            'roles'        => $user->roles->pluck('role_name'),
+            'permissions'  => $user->permissionCodes(),
         ], 'Login successful');
     }
 
@@ -62,14 +64,37 @@ class AuthController extends Controller
         $user = $request->user();
 
         return $this->success([
-            'user'        => [
+            'user'         => [
                 'id'       => $user->user_id,
                 'username' => $user->username,
                 'email'    => $user->email,
                 'status'   => $user->status,
             ],
-            'roles'       => $user->roles->pluck('role_name'),
-            'permissions' => $user->permissionCodes(),
+            'organization' => $this->organizationInfo($user),
+            'roles'        => $user->roles->pluck('role_name'),
+            'permissions'  => $user->permissionCodes(),
         ], 'Authenticated user retrieved');
+    }
+
+    /**
+     * The caller's organizational scope as {level, id, name}, or null for
+     * system-scope users (Super Admin). Administrators carry a university-
+     * level scope, so this lets the UI show "which university am I in".
+     */
+    private function organizationInfo(User $user): ?array
+    {
+        $org = $user->organizations()->with('university', 'faculty', 'department')->first();
+
+        if ($org?->university) {
+            return ['level' => 'university', 'id' => $org->university_id, 'name' => $org->university->university_name];
+        }
+        if ($org?->faculty) {
+            return ['level' => 'faculty', 'id' => $org->faculty_id, 'name' => $org->faculty->faculty_name];
+        }
+        if ($org?->department) {
+            return ['level' => 'department', 'id' => $org->department_id, 'name' => $org->department->department_name];
+        }
+
+        return null;
     }
 }

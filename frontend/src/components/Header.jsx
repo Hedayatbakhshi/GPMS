@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronDown, ChevronRight, LogOut, Menu, Search, UserRound } from 'lucide-react'
+import { Building2, ChevronDown, ChevronRight, LogOut, Menu, Search, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -211,7 +211,9 @@ export default function Header({ onMenuClick, onSearchClick }) {
           </span>
           <div className="hidden text-start md:block">
             <p className="text-sm font-semibold leading-tight text-slate-800 dark:text-neutral-100">{user?.username}</p>
-            <p className="text-xs leading-tight text-slate-500 dark:text-neutral-400">{roles[0] ?? t('common.role')}</p>
+            <p className="truncate text-xs leading-tight text-slate-500 dark:text-neutral-400">
+              {[roles[0] ?? t('common.role'), user?.organization?.name].filter(Boolean).join(' · ')}
+            </p>
           </div>
           <ChevronDown className="hidden h-4 w-4 text-slate-400 md:block" />
         </button>
@@ -226,6 +228,12 @@ export default function Header({ onMenuClick, onSearchClick }) {
                     {role}
                   </span>
                 ))}
+                {user?.organization?.name && (
+                  <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
+                    <Building2 className="h-3 w-3" aria-hidden="true" />
+                    {user.organization.name}
+                  </span>
+                )}
               </div>
             </div>
             {/* Swipe-to-sign-out track — iPhone slide-to-power-off style */}

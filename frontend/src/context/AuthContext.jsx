@@ -49,7 +49,9 @@ export function AuthProvider({ children }) {
     api('/auth/me')
       .then((res) => {
         const d = res.data
-        setUser(d.user)
+        const u = { ...(d.user ?? {}), organization: d.organization ?? null }
+        localStorage.setItem(USER_KEY, JSON.stringify(u))
+        setUser(u)
         setRoles(d.roles ?? [])
         setPermissions(d.permissions ?? [])
       })
@@ -68,10 +70,13 @@ export function AuthProvider({ children }) {
     const d = res.data
 
     localStorage.setItem(TOKEN_KEY, d.token)
-    localStorage.setItem(USER_KEY, JSON.stringify(d.user))
+    // organization arrives as a top-level field of the login payload; fold it
+    // into the user so components can read user.organization.name.
+    const u = { ...(d.user ?? {}), organization: d.organization ?? null }
+    localStorage.setItem(USER_KEY, JSON.stringify(u))
     skipRestore.current = true
     setToken(d.token)
-    setUser(d.user)
+    setUser(u)
     setRoles(d.roles ?? [])
     setPermissions(d.permissions ?? [])
     return d

@@ -36,6 +36,7 @@ The API base path is `/api` (e.g. `POST /api/auth/login`).
 
 | Username  | Password  | Role                | Scope |
 |-----------|-----------|---------------------|-------|
+| `superadmin` | `admin123` | Super Admin       | system-wide |
 | `admin`   | `admin123`| University Admin    | university 1 |
 | `teacher01` | `123456` | Supervisor Teacher | department 1 |
 
@@ -67,7 +68,7 @@ the seeded `gpms` database and default users). Shell env vars still override
 DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=gpms DB_USERNAME=root DB_PASSWORD= php artisan test
 ```
 
-Current result: **42 tests / 187 assertions, all passing.**
+Current result: **56 tests / 263 assertions, all passing.**
 
 ## Roadmap status (backend)
 

@@ -16,8 +16,8 @@ model that supports multiple universities, faculties, and departments.
 ## Repository layout
 
 ```
-backend/    Laravel API (REST, 123 routes, RBAC + org scoping, 42 models)
-frontend/   React SPA (Vite dev server proxies /api → Laravel :8000, 29 pages)
+backend/    Laravel API (REST, 165 routes, RBAC + org scoping, 43 models)
+frontend/   React SPA (Vite dev server proxies /api → Laravel :8000, 30 pages)
 database/   schema.sql + seed.sql (46 tables, demo data)
 docs/       SRS, SDD, API spec, roadmap, testing strategy
 ```
@@ -155,14 +155,14 @@ Pashto with automatic RTL, keyboard shortcuts (`/`, `Shift+T`, `?`, `g
 
 ```bash
 cd backend
-php artisan test        # 42 tests / 187 assertions, all passing
+php artisan test        # 56 tests / 263 assertions, all passing
 ```
 
 **Frontend** — Vitest + Testing Library (jsdom):
 
 ```bash
 cd frontend
-npm test                # 15 test files / 72 tests, all passing
+npm test                # 17 test files / 112 tests, all passing
 ```
 
 The frontend suite covers auth flow, theme switching (click, drag, RTL, live
@@ -178,7 +178,7 @@ the activity-log viewer and server-side report sorting.
 | Requirements | ✅ Complete (`docs/03_...SRS.txt`)            |
 | Design       | ✅ Complete (SDD, DB dictionary, API spec)    |
 | Implementation | ✅ Complete (all roadmap phases)            |
-| Testing      | 🔄 In progress — backend 42/42, frontend 72/72 unit tests green; browser QA ongoing |
+| Testing      | 🔄 In progress — backend 56/56, frontend 112/112 unit tests green; browser QA ongoing |
 | Deployment   | 🔄 Dev container setup (`docker compose`) ready; prod deployment not started |
 
 ## Docs

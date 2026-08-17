@@ -46,6 +46,35 @@ class AuthTest extends BaseTestCase
     }
 
     /**
+     * The login payload carries the caller's organizational scope so the UI
+     * can show an administrator which university they belong to. The Super
+     * Admin has system scope and therefore no organization row.
+     */
+    public function test_login_returns_organization_scope(): void
+    {
+        $admin = $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk();
+
+        $this->assertSame('university', $admin->json('data.organization.level'));
+        $this->assertSame(1, $admin->json('data.organization.id'));
+        $this->assertSame('Kabul University', $admin->json('data.organization.name'));
+
+        // /auth/me carries the same scope so a restored session still shows it.
+        $this->withToken($admin->json('data.token'))->getJson('/api/auth/me')
+            ->assertOk()
+            ->assertJsonPath('data.organization.name', 'Kabul University');
+
+        $super = $this->postJson('/api/auth/login', [
+            'username' => 'superadmin',
+            'password' => 'admin123',
+        ])->assertOk();
+
+        $this->assertNull($super->json('data.organization'));
+    }
+
+    /**
      * TC-AUTH-002: invalid password is rejected.
      */
     public function test_invalid_password_is_rejected(): void
