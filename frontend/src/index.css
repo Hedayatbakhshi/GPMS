@@ -680,10 +680,11 @@ html[dir='rtl'] .sidebar-entrance {
   inherits: false;
 }
 
-/* Shared ring: the islands (span + sidebar pseudo) AND every .card. The
-   islands keep it always visible; cards override opacity below so their
-   ring only shows on hover. `content` is required for the pseudo elements
-   (harmless on the real spans). */
+/* Shared ring: the islands (span + sidebar pseudo) AND every .card.
+   Idle rings sit as a faint static line — the spin animation only runs
+   while the host is hovered, so idle islands and cards don't burn CPU on
+   per-frame conic-gradient recomputes. `content` is required for the
+   pseudo elements (harmless on the real spans). */
 .orbit-ring,
 .sidebar-orbit::before,
 .card::before {
@@ -703,8 +704,9 @@ html[dir='rtl'] .sidebar-entrance {
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  animation: sidebar-orbit-spin 6s linear infinite;
-  opacity: 0.65;
+  animation: none;
+  opacity: 0.25;
+  transition: opacity 0.4s ease;
   pointer-events: none;
   z-index: -1;
 }
@@ -726,16 +728,26 @@ html[dir='rtl'] .sidebar-entrance {
 
 /* ---------- Cards: island ring on hover ----------
    Every .card gets the same orbiting ring as the glass islands — hidden by
-   default, fading in while the pointer hovers it. Unlike the always-on
-   island rings, the spin animation only runs while hovered, so idle cards
-   don't burn CPU on per-frame conic-gradient recomputes. */
+   default, fading in while the pointer hovers it. The spin animation only
+   runs while hovered, so idle cards don't burn CPU on per-frame
+   conic-gradient recomputes. */
 .card::before {
   opacity: 0;
-  animation: none;
   transition: opacity 0.45s ease;
 }
 
 .card:hover::before {
+  opacity: 0.65;
+  animation: sidebar-orbit-spin 6s linear infinite;
+}
+
+/* ---------- Islands: ring animates only while hovered ----------
+   The glass islands keep a faint static ring when idle (so the design
+   still reads), but the orbit only spins under the pointer — the sidebar
+   ring is the ::before of the hovered aside; the brand/header/pages use a
+   real span, picked up via :has() on its direct parent. */
+:has(> .orbit-ring):hover > .orbit-ring,
+.sidebar-orbit:hover::before {
   opacity: 0.65;
   animation: sidebar-orbit-spin 6s linear infinite;
 }
@@ -757,7 +769,9 @@ html[dir='rtl'] .sidebar-entrance {
 
 @media (prefers-reduced-motion: reduce) {
   .orbit-ring,
-  .sidebar-orbit::before {
+  .sidebar-orbit::before,
+  :has(> .orbit-ring):hover > .orbit-ring,
+  .sidebar-orbit:hover::before {
     animation: none;
     opacity: 0.3; /* faint static ring for users who prefer less motion */
   }

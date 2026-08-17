@@ -14,10 +14,12 @@ use App\Models\StudentProgram;
 use App\Models\SuggestionForm;
 use App\Models\SupervisorTeacher;
 use App\Models\ThesisChecklist;
+use App\Models\User;
 use App\Services\OrgScopeService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Reports and dashboard (FR-210..215, API spec §15). Every report is scoped
@@ -165,13 +167,34 @@ class ReportController extends Controller
     public function dashboard(Request $request): JsonResponse
     {
         $user = $request->user();
-        // SEC-019: Supervisor Teachers count only their assigned programs.
+
+        // The dashboard runs ~18 COUNT queries; cache the result per user and
+        // period for 30s so every page load / pill switch doesn't re-run the
+        // whole batch. Stale by at most 30 seconds — fine for stats.
+        $from = $request->input('from');
+        $to = $request->input('to');
+        $stats = Cache::remember(
+            'dashboard:'.$user->user_id.':'.($from ?? 'all').':'.($to ?? 'all'),
+            30,
+            fn () => $this->computeDashboardStats($user, $from, $to)
+        );
+
+        return $this->success($stats, 'Dashboard statistics retrieved');
+    }
+
+    /**
+     * The COUNT batch behind the dashboard, scoped to the user's organization
+     * (FR-212). SEC-019: Supervisor Teachers count only their assigned
+     * programs.
+     *
+     * @return array<string, mixed>
+     */
+    private function computeDashboardStats(User $user, ?string $from, ?string $to): array
+    {
         $scope = fn ($q) => OrgScopeService::scopeStudentProgramQuery($q, $user);
 
         // Optional created_at window (inclusive full days) so the dashboard
         // can be scoped to a period, e.g. the current semester.
-        $from = $request->input('from');
-        $to = $request->input('to');
         $dateScope = function ($q) use ($from, $to) {
             if ($from) {
                 $q->whereDate('created_at', '>=', $from);
@@ -192,7 +215,7 @@ class ReportController extends Controller
 
         $averageScore = (clone $evaluationQuery)->avg('total_score');
 
-        return $this->success([
+        return [
             'students' => [
                 'total' => Student::whereHas('studentPrograms', $scope)->where($dateScope)->count(),
             ],
@@ -234,7 +257,7 @@ class ReportController extends Controller
                 'total'     => $checklistQuery->count(),
                 'completed' => (clone $checklistQuery)->where('status', 'completed')->count(),
             ],
-        ], 'Dashboard statistics retrieved');
+        ];
     }
 
     /**

@@ -915,6 +915,7 @@ CREATE TABLE activity_logs (
   logged_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (log_id),
   KEY idx_activity_logs_user (user_id),
+  KEY idx_activity_logs_action (action),
   KEY idx_activity_logs_logged_at (logged_at),
   CONSTRAINT fk_activity_logs_user FOREIGN KEY (user_id)
     REFERENCES users (user_id) ON DELETE SET NULL ON UPDATE CASCADE

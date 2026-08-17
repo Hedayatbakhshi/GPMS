@@ -13,6 +13,9 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
   const [error, setError] = useState(null)
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
+  // Debounced copy of the search term — the list only refetches after the
+  // user pauses typing (300ms), so every keystroke doesn't fire a request.
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [filters, setFilters] = useState({})
   const [sortBy, setSortBy] = useState(null)
   const [sortDir, setSortDir] = useState('asc')
@@ -27,7 +30,7 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
       const params = new URLSearchParams()
       params.set('per_page', String(opts.perPage ?? perPage))
       params.set('page', String(opts.page ?? page))
-      if (searchable && (opts.search ?? search)) params.set('search', opts.search ?? search)
+      if (searchable && (opts.search ?? debouncedSearch)) params.set('search', opts.search ?? debouncedSearch)
       Object.entries(opts.filters ?? filters).forEach(([key, value]) => {
         if (value !== '' && value !== null && value !== undefined) params.set(key, String(value))
       })
@@ -53,8 +56,14 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
         if (requestId.current === id) setLoading(false)
       }
     },
-    [basePath, searchable, perPage, page, search, filters],
+    [basePath, searchable, perPage, page, debouncedSearch, filters],
   )
+
+  // Keep the debounced term in sync with what the user types.
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search), 300)
+    return () => clearTimeout(t)
+  }, [search])
 
   useEffect(() => {
     load()
