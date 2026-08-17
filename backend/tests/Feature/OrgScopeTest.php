@@ -214,6 +214,27 @@ class OrgScopeTest extends BaseTestCase
     }
 
     /**
+     * Regression: the Super Admin holds EVERY permission, including
+     * teacher.assigned-only — the students list must NOT treat them as an
+     * assigned-students-only teacher (that hid every student from them).
+     */
+    public function test_superadmin_students_list_is_not_teacher_scoped(): void
+    {
+        $token = $this->login('superadmin', 'admin123');
+        $other = $this->createOtherTeachersProgram();
+
+        try {
+            $ids = collect($this->withToken($token)->getJson('/api/students')->json('data.data'))
+                ->pluck('student_id')->all();
+
+            $this->assertContains(1, $ids);
+            $this->assertContains($other->student_id, $ids);
+        } finally {
+            $this->cleanupOtherTeachersProgram($other);
+        }
+    }
+
+    /**
      * Create a student + program in the same department (1) supervised by a
      * different supervisor teacher than the one linked to teacher01.
      */

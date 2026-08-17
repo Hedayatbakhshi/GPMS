@@ -151,10 +151,15 @@ class OrgScopeService
     /**
      * True when the user holds the SEC-019 teacher scope (assigned students
      * only). Detected via a permission, mirroring the system scope marker.
+     *
+     * System-scope users (Super Admin) hold EVERY permission — including
+     * teacher.assigned-only — so they must be excluded here, otherwise the
+     * Super Admin would be treated as an assigned-students-only teacher
+     * (and see almost no students).
      */
     public static function isAssignedStudentsOnly(User $user): bool
     {
-        return $user->hasPermission(self::TEACHER_SCOPE_PERMISSION);
+        return ! self::hasSystemScope($user) && $user->hasPermission(self::TEACHER_SCOPE_PERMISSION);
     }
 
     /**
