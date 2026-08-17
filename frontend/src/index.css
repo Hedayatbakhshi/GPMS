@@ -35,6 +35,10 @@ html[lang='ps'] body {
 
 html {
   font-family: var(--font-sans);
+  /* Global scale: 17px root (default 16) grows every rem-based text size
+   * ~6% — sidebar links 14→15px, card numbers 24→25.5px — while keeping
+   * proportions and layout intact. Lower to 16.5 for a subtler bump. */
+  font-size: 17px;
   scroll-behavior: smooth;
 }
 

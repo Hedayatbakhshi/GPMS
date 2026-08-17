@@ -20,8 +20,6 @@ function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n))
 }
 
-const pad = (n) => String(n).padStart(2, '0')
-
 /**
  * One scrolling wheel column (iOS-style). Drag, mouse-wheel, or arrow keys;
  * on release it snaps to the nearest row with a springy transition and a
@@ -307,8 +305,10 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
         <p className="mt-4 text-center text-lg font-bold tabular-nums text-slate-900 dark:text-white">
           {formatCalendarDate(gregorianToIso(selected), effective, lang)}
         </p>
-        <p className="mt-0.5 text-center text-xs text-slate-400 dark:text-neutral-500">
-          {digits(selected.year)}-{pad(selected.month)}-{pad(selected.day)}
+        <p className="mt-1 text-center text-sm text-slate-400 dark:text-neutral-500">
+          {/* Gregorian ISO reference — all digits converted so the line never
+              mixes Latin and Eastern-Arabic numerals (e.g. ۲۰۲۶-01-01). */}
+          {digits(gregorianToIso(selected))}
         </p>
       </div>
     </div>
