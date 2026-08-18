@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'scope'      => \App\Http\Middleware\CheckOrganizationScope::class,
         ]);
 
+        // Localize API responses from the caller's Accept-Language header.
+        $middleware->append(\App\Http\Middleware\SetLocale::class);
+
         // API requests expecting JSON still get a 401 JSON response; plain
         // browser requests are redirected to the frontend login page.
         $middleware->redirectGuestsTo('/login');

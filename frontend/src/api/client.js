@@ -11,7 +11,10 @@ export const UNAUTHORIZED_EVENT = 'gpms:unauthorized'
 
 async function request(path, { method = 'GET', body, headers = {}, isForm = false } = {}) {
   const token = localStorage.getItem('gpms_token')
-  const opts = { method, headers: { Accept: 'application/json', ...headers } }
+  // Tell the backend which language to answer in (en / fa / ps) so error
+  // messages come back translated — matches the active UI language.
+  const lang = localStorage.getItem('gpms_lang') || 'en'
+  const opts = { method, headers: { Accept: 'application/json', 'Accept-Language': lang, ...headers } }
 
   if (token) {
     opts.headers.Authorization = `Bearer ${token}`

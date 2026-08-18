@@ -24,7 +24,7 @@ class CheckPermission
         if (! $user) {
             return response()->json([
                 'success' => false,
-                'message' => 'Unauthenticated',
+                'message' => __('Unauthenticated'),
                 'errors'  => [],
             ], 401);
         }
@@ -36,7 +36,7 @@ class CheckPermission
         if (! $user->hasPermission($permission)) {
             return response()->json([
                 'success' => false,
-                'message' => "Missing permission: {$permission}",
+                'message' => __('Missing permission: :permission', ['permission' => $permission]),
                 'errors'  => [],
             ], 403);
         }

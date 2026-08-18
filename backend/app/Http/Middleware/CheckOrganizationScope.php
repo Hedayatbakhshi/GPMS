@@ -25,7 +25,7 @@ class CheckOrganizationScope
         if (! $user) {
             return response()->json([
                 'success' => false,
-                'message' => 'Unauthenticated',
+                'message' => __('Unauthenticated'),
                 'errors'  => [],
             ], 401);
         }
@@ -39,7 +39,7 @@ class CheckOrganizationScope
         if ($id <= 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invalid resource identifier',
+                'message' => __('Invalid resource identifier'),
                 'errors'  => [],
             ], 422);
         }
@@ -47,7 +47,7 @@ class CheckOrganizationScope
         if (! OrgScopeService::canAccess($user, $level, $id)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Access outside your organizational scope',
+                'message' => __('Access outside your organizational scope'),
                 'errors'  => [],
             ], 403);
         }
