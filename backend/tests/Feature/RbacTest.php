@@ -87,6 +87,56 @@ class RbacTest extends BaseTestCase
     }
 
     /**
+     * A user can be created together with its roles via role_ids — the
+     * creator no longer has to remember to assign roles afterwards.
+     */
+    public function test_create_user_with_role_ids_assigns_roles(): void
+    {
+        $token = $this->login('superadmin', 'admin123');
+        $username = 'create_with_roles_'.now()->timestamp;
+        $role = \App\Models\Role::where('role_name', 'Supervisor Teacher')->first();
+
+        try {
+            $response = $this->withToken($token)->postJson('/api/users', [
+                'username' => $username,
+                'password' => 'password123',
+                'email'    => null,
+                'role_ids' => [$role->role_id],
+            ]);
+
+            $response->assertStatus(201);
+            $id = $response->json('data.id');
+
+            $this->withToken($token)->getJson('/api/users/'.$id)
+                ->assertOk()
+                ->assertJsonPath('data.roles', [$role->role_name]);
+        } finally {
+            \App\Models\User::where('username', $username)->delete();
+        }
+    }
+
+    /**
+     * Administrator roles cannot be smuggled in through role_ids at creation
+     * time — only a Super Admin may grant them (SUPER ADMIN REQUIREMENT §1).
+     */
+    public function test_non_super_admin_cannot_create_user_with_admin_role(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $username = 'forbidden_admin_create_'.now()->timestamp;
+        $role = \App\Models\Role::where('role_name', 'University System Admin')->first();
+
+        try {
+            $this->withToken($token)->postJson('/api/users', [
+                'username' => $username,
+                'password' => 'password123',
+                'role_ids' => [$role->role_id],
+            ])->assertStatus(403);
+        } finally {
+            \App\Models\User::where('username', $username)->delete();
+        }
+    }
+
+    /**
      * The Super Admin has system scope: universities outside any
      * user_organizations row are visible.
      */

@@ -13,7 +13,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader, StatusBadge } from '../components/ui'
 
-const EMPTY = { username: '', email: '', password: '', status: 'active' }
+const EMPTY = { username: '', email: '', password: '', status: 'active', role_ids: [] }
 
 export default function Users() {
   const { t, tRole, formatNumber } = useLanguage()
@@ -177,6 +177,8 @@ export default function Users() {
       const level = ORG_LEVELS.find((l) => l.level === orgLevel)
       if (level) payload[level.idKey] = Number(orgValue)
     }
+    // Assign roles at creation time so the creator can't forget them.
+    if (!editing && (form.role_ids ?? []).length > 0) payload.role_ids = form.role_ids
     try {
       if (editing) {
         await crud.update(editing.user_id, payload)
@@ -195,7 +197,7 @@ export default function Users() {
           username: form.username,
           email: form.email || '',
           status: form.status,
-          roles: [],
+          roles: allRoles.filter((r) => (form.role_ids ?? []).includes(r.role_id)),
         })
         setForm((f) => ({ ...f, password: '' }))
         setOrgValue('')
@@ -356,7 +358,7 @@ export default function Users() {
               <Power className="h-4 w-4" />
             </button>
           )}
-          {canDelete && (
+          {canDelete && row.username !== me?.username && (
             <button
               onClick={() => setDeleting(row)}
               className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
@@ -518,6 +520,47 @@ export default function Users() {
                   ))}
                 </select>
               </div>
+            </div>
+          )}
+
+          {!editing && (
+            <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+              <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                <KeyRound className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+                {t('fields.roles')}
+              </div>
+              <p className="mb-3 text-xs text-slate-400 dark:text-neutral-500">{t('pages.users.rolesHint')}</p>
+              {(allRoles ?? []).length === 0 ? (
+                <span className="text-xs text-slate-400 dark:text-neutral-500">{t('fields.noRoles')}</span>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {allRoles.map((r) => {
+                    const checked = (form.role_ids ?? []).includes(r.role_id)
+                    return (
+                      <button
+                        key={r.role_id}
+                        type="button"
+                        aria-pressed={checked}
+                        onClick={() =>
+                          setForm((f) => ({
+                            ...f,
+                            role_ids: checked
+                              ? f.role_ids.filter((id) => id !== r.role_id)
+                              : [...f.role_ids, r.role_id],
+                          }))
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                          checked
+                            ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
+                            : 'border-slate-200 bg-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-600 dark:hover:text-neutral-200'
+                        }`}
+                      >
+                        {tRole(r.role_name)}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           )}
 

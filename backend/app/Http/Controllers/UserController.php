@@ -112,7 +112,19 @@ class UserController extends Controller
             'university_id' => ['nullable', 'integer', 'exists:universities,university_id'],
             'faculty_id'    => ['nullable', 'integer', 'exists:faculties,faculty_id'],
             'department_id' => ['nullable', 'integer', 'exists:departments,department_id'],
+            'role_ids'      => ['nullable', 'array'],
+            'role_ids.*'    => ['integer', 'exists:roles,role_id'],
         ]);
+
+        $roleIds = array_values(array_unique($data['role_ids'] ?? []));
+
+        // Roles can be assigned at creation time, but administrator roles
+        // (Super Admin / University System Admin / University Admin) remain
+        // reserved for the Super Admin — enforced the same way as
+        // assignRole (SUPER ADMIN REQUIREMENT §1, §2).
+        if ($roleIds !== [] && ! $this->mayAssignRoles($request->user(), $roleIds)) {
+            return $this->error('Only a Super Admin may assign or change university administrators', [], 403);
+        }
 
         $org = array_filter([
             'university_id' => $data['university_id'] ?? null,
@@ -127,7 +139,7 @@ class UserController extends Controller
             return $this->outOfScope();
         }
 
-        $user = DB::transaction(function () use ($data, $org) {
+        $user = DB::transaction(function () use ($data, $org, $roleIds) {
             $user = User::create([
                 'username'      => $data['username'],
                 'password_hash' => Hash::make($data['password']),
@@ -137,6 +149,10 @@ class UserController extends Controller
 
             if ($org !== []) {
                 UserOrganization::create(['user_id' => $user->user_id] + $org);
+            }
+
+            if ($roleIds !== []) {
+                $user->roles()->sync($roleIds);
             }
 
             return $user;
@@ -465,6 +481,24 @@ class UserController extends Controller
         return Role::whereIn('role_name', self::ADMIN_ROLES)
             ->pluck('role_id')
             ->contains($roleId);
+    }
+
+    /**
+     * Whether the actor may assign the given roles. Anyone may assign
+     * non-administrator roles; administrator roles require the
+     * university.manage-admin permission (Super Admin only).
+     *
+     * @param  int[]  $roleIds
+     */
+    private function mayAssignRoles(User $actor, array $roleIds): bool
+    {
+        if ($this->mayManageAdmins($actor)) {
+            return true;
+        }
+
+        $adminRoleIds = Role::whereIn('role_name', self::ADMIN_ROLES)->pluck('role_id')->all();
+
+        return array_intersect($roleIds, $adminRoleIds) === [];
     }
 
     /**
