@@ -13,7 +13,14 @@ import {
   toLocalDigits,
 } from '../utils/calendars'
 
-const ROW_H = 40
+// h-10 = 2.5rem. The root font-size is scaled globally (currently 17px), so
+// the row height must be computed from it — a hardcoded 40px drifts from the
+// real rem-based row height and the numbers misalign with the center band.
+const rootFontPx =
+  typeof document !== 'undefined'
+    ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    : 16
+const ROW_H = 2.5 * rootFontPx
 const VISIBLE = 5
 
 function clamp(n, min, max) {
