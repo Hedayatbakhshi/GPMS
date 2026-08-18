@@ -200,7 +200,7 @@ input:-webkit-autofill:focus {
 ::view-transition-new(root) {
   mix-blend-mode: normal;
   clip-path: var(--vt-disc-start);
-  animation: vt-disc-reveal 2800ms ease-in-out forwards;
+  animation: vt-disc-reveal 1500ms ease-in-out forwards;
   z-index: 10;
 }
 
@@ -213,7 +213,7 @@ input:-webkit-autofill:focus {
 
 .view-transition-reverse::view-transition-old(root) {
   clip-path: var(--vt-disc-start);
-  animation: vt-disc-reveal 2800ms ease-in-out forwards;
+  animation: vt-disc-reveal 1500ms ease-in-out forwards;
   z-index: 10;
 }
 

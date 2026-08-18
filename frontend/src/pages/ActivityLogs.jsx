@@ -39,6 +39,10 @@ export default function ActivityLogs() {
   const crud = useCrud('/activity-logs', { searchable: true, perPage: 20 })
   const [actions, setActions] = useState([])
 
+  // True when the search box or the action filter is active — the empty
+  // state then offers a one-click "clear filters" reset.
+  const hasActiveFilters = crud.search !== '' || (crud.filters.action ?? '') !== ''
+
   // Distinct action codes for the filter dropdown.
   useEffect(() => {
     api('/activity-logs/actions')
@@ -149,6 +153,17 @@ export default function ActivityLogs() {
         onPage={crud.goToPage}
         onSort={crud.setSort}
         emptyHint={t('activity.emptyHint')}
+        emptyAction={
+          hasActiveFilters
+            ? {
+                label: t('crud.clearFilters'),
+                onClick: () => {
+                  crud.setSearch('')
+                  crud.setFilter('action', '')
+                },
+              }
+            : undefined
+        }
       />
 
       <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-400 dark:text-neutral-500">

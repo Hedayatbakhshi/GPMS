@@ -1,11 +1,13 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import Brand from './Brand'
 import Sidebar, { MIN_W, readWidth } from './Sidebar'
 import Header from './Header'
 import CommandPalette from './CommandPalette'
 import ShortcutsCheatSheet from './ShortcutsCheatSheet'
+import { RouteSkeleton } from './Skeleton'
 import { NAV_SECTIONS } from './nav'
 
 // Route → translation key for the browser-tab title (reuses the sidebar nav
@@ -33,11 +35,7 @@ function isEditable(el) {
 // Shown only while a lazy route's chunk is loading on first visit. Kept to
 // the page area — the shell stays mounted, so navigation feels instant.
 function PageLoader() {
-  return (
-    <div className="flex min-h-[50vh] items-center justify-center">
-      <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-brand-500 dark:border-neutral-700 dark:border-t-brand-400" />
-    </div>
-  )
+  return <RouteSkeleton className="min-h-[50vh]" />
 }
 
 export default function Layout() {
@@ -49,6 +47,23 @@ export default function Layout() {
   const location = useLocation()
   const navigate = useNavigate()
   const { t } = useLanguage()
+
+  // Breadcrumb trail derived from the current route: Dashboard / section /
+  // page. Reuses the sidebar nav labels, so it's localized automatically.
+  const crumbs = useMemo(() => {
+    if (location.pathname === '/dashboard') return [{ label: 'nav.dashboard', to: '/dashboard' }]
+    for (const section of NAV_SECTIONS) {
+      const item = section.items.find((i) => i.to === location.pathname)
+      if (item) {
+        return [
+          { label: 'nav.dashboard', to: '/dashboard' },
+          { label: section.key },
+          { label: item.label },
+        ]
+      }
+    }
+    return []
+  }, [location.pathname])
 
   // Keep the browser tab title in sync with the current route (localized).
   useEffect(() => {
@@ -153,6 +168,28 @@ export default function Layout() {
           {/* Keyed by pathname so every sidebar navigation (and reload)
               replays the page entrance animation. */}
           <div key={location.pathname} className="page-entrance mx-auto max-w-7xl">
+            {crumbs.length > 0 && (
+              <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-slate-400 dark:text-neutral-500">
+                {crumbs.map((crumb, i) => {
+                  const isLast = i === crumbs.length - 1
+                  const isLink = !isLast && Boolean(crumb.to)
+                  return (
+                    <Fragment key={crumb.label}>
+                      {i > 0 && <ChevronRight className="h-3 w-3 text-slate-300 rtl:rotate-180 dark:text-neutral-600" />}
+                      {isLink ? (
+                        <Link to={crumb.to} className="transition hover:text-brand-600 dark:hover:text-brand-300">
+                          {t(crumb.label)}
+                        </Link>
+                      ) : (
+                        <span className={isLast ? 'font-semibold text-slate-600 dark:text-neutral-300' : ''}>
+                          {t(crumb.label)}
+                        </span>
+                      )}
+                    </Fragment>
+                  )
+                })}
+              </nav>
+            )}
             {/* Lazy routes suspend only here — the sidebar/header/footer
                 stay mounted, so navigation never tears down the shell. */}
             <Suspense fallback={<PageLoader />}>

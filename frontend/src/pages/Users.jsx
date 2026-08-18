@@ -31,6 +31,7 @@ export default function Users() {
   const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  const [passwordError, setPasswordError] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [assigning, setAssigning] = useState(false)
@@ -131,6 +132,7 @@ export default function Users() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setPasswordError(null)
     setOrgError(null)
     setOrgValue('')
     setOrgOptions([])
@@ -142,6 +144,7 @@ export default function Users() {
     setEditing(row)
     setForm({ username: row.username, email: row.email ?? '', password: '', status: row.status })
     setFormError(null)
+    setPasswordError(null)
     setOrgError(null)
     setModalOpen(true)
     // Fetch full details so the organizational scope section can render the
@@ -181,7 +184,7 @@ export default function Users() {
         setModalOpen(false)
       } else {
         if (!form.password) {
-          setFormError(t('pages.users.passwordRequired'))
+          setPasswordError(t('pages.users.passwordRequired'))
           return
         }
         const created = await crud.create(payload)
@@ -402,6 +405,14 @@ export default function Users() {
         loading={crud.loading}
         error={crud.error}
         onRetry={crud.reload}
+        emptyAction={
+          crud.search !== ''
+            ? {
+                label: t('crud.clearSearch'),
+                onClick: () => crud.setSearch(''),
+              }
+            : undefined
+        }
         {...bulkDelete(crud, t, toast, 'user_id', canDelete, formatNumber)}
       />
 
@@ -442,12 +453,20 @@ export default function Users() {
               />
             </Field>
           </div>
-          <Field label={t('fields.password')} required={!editing} hint={editing ? t('fields.passwordHint') : undefined}>
+          <Field
+            label={t('fields.password')}
+            required={!editing}
+            hint={editing ? t('fields.passwordHint') : undefined}
+            error={passwordError}
+          >
             <input
               type="password"
               className="input"
               value={form.password}
-              onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+              onChange={(e) => {
+                setPasswordError(null)
+                setForm((f) => ({ ...f, password: e.target.value }))
+              }}
               minLength={8}
               required={!editing}
               autoComplete="new-password"

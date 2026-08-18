@@ -22,7 +22,8 @@ import SkeletonRows from './SkeletonRows'
  *   - `sortValue(row)` overrides the value used for sorting (defaults to the
  *     rendered text or row[key]).
  * meta: pagination metadata from the backend envelope.
- * sticky: keeps the header visible while scrolling a tall table.
+ * sticky: keeps the header visible while scrolling a tall table (on by
+ *   default; print always resets it so tables aren't clipped).
  * tableId: enables the column-visibility menu and persists choices to
  *   localStorage under `gpms:table-cols:<tableId>`.
  * selectable: shows a checkbox column for bulk actions.
@@ -40,7 +41,8 @@ export default function DataTable({
   onRetry,
   onPage,
   emptyHint,
-  sticky = false,
+  emptyAction,
+  sticky = true,
   tableId,
   onSort,
   selectable = false,
@@ -273,7 +275,9 @@ export default function DataTable({
         </div>
       )}
 
-      <div className={`overflow-x-auto ${sticky ? 'max-h-[70vh] overflow-y-auto' : ''}`}>
+      <div
+        className={`overflow-x-auto ${sticky ? 'max-h-[70vh] overflow-y-auto print:max-h-none print:overflow-visible' : ''}`}
+      >
         <table className="w-full min-w-[560px] text-start text-sm">
           <thead
             className={
@@ -338,6 +342,11 @@ export default function DataTable({
                   <Inbox className="mx-auto mb-3 h-10 w-10 text-slate-300 dark:text-neutral-700" />
                   <p className="text-sm font-medium text-slate-500 dark:text-neutral-400">{t('crud.noResults')}</p>
                   <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{emptyHint ?? t('crud.noResultsHint')}</p>
+                  {emptyAction && (
+                    <button onClick={emptyAction.onClick} className="btn-ghost mt-4">
+                      {emptyAction.label}
+                    </button>
+                  )}
                 </td>
               </tr>
             ) : (

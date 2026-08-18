@@ -44,6 +44,42 @@ export function SkeletonStatGrid({ count = 4, className = '' }) {
   )
 }
 
+/** Generic route-level loader: page title, then a card with table-ish rows
+    and a pagination bar — matches the look of a typical CRUD list page. */
+export function RouteSkeleton({ className = '' }) {
+  return (
+    <div className={`space-y-6 ${className}`}>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Skeleton className="h-7 w-48" />
+          <Skeleton className="mt-2 h-4 w-64 max-w-full" />
+        </div>
+        <Skeleton className="h-10 w-40 rounded-xl" />
+      </div>
+      <div className="card overflow-hidden">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2 dark:border-neutral-800">
+          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-8 w-28 rounded-xl" />
+        </div>
+        <div className="divide-y divide-slate-100 dark:divide-neutral-800">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-4 px-4 py-3.5">
+              <Skeleton className="h-4 w-40" />
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="ms-auto h-4 w-16" />
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 dark:border-neutral-800">
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="h-8 w-40 rounded-xl" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /** Full-page skeleton: title, a wide card, then a stat grid. */
 export function SkeletonPage({ className = '' }) {
   return (

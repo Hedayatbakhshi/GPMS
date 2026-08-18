@@ -103,8 +103,27 @@ describe('DataTable', () => {
     expect(container.querySelector('thead').className).toContain('sticky')
   })
 
+  it('has a sticky header by default so every list page scrolls safely', () => {
+    const { container } = renderTable()
+    expect(container.querySelector('thead').className).toContain('sticky')
+    // The max-height scroll container must reset in print so tables aren't clipped.
+    expect(container.querySelector('table').parentElement.className).toContain('print:max-h-none')
+  })
+
   it('shows the empty state when there are no rows', () => {
     renderTable({ rows: [] })
     expect(screen.getByText(/no records found/i)).toBeInTheDocument()
+  })
+
+  it('renders and fires the empty-state action when provided', () => {
+    const onClick = vi.fn()
+    renderTable({ rows: [], emptyAction: { label: 'Clear filters', onClick } })
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not render the empty-state action when not provided', () => {
+    renderTable({ rows: [] })
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   })
 })

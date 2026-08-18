@@ -1,3 +1,4 @@
+import { AlertCircle } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 
 export function PageHeader({ title, subtitle, actions }) {
@@ -28,7 +29,7 @@ export function StatusBadge({ status }) {
   )
 }
 
-export function Field({ label, children, hint, required }) {
+export function Field({ label, children, hint, required, error }) {
   return (
     <div>
       <label className="label">
@@ -36,7 +37,14 @@ export function Field({ label, children, hint, required }) {
         {required && <span className="ms-0.5 text-rose-500">*</span>}
       </label>
       {children}
-      {hint && <p className="mt-1.5 text-xs text-slate-400 dark:text-neutral-500">{hint}</p>}
+      {error ? (
+        <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+          {error}
+        </p>
+      ) : (
+        hint && <p className="mt-1.5 text-xs text-slate-400 dark:text-neutral-500">{hint}</p>
+      )}
     </div>
   )
 }
