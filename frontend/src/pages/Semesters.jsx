@@ -1,64 +1,71 @@
-import { useEffect, useState } from 'react'
-import { Plus, Users } from 'lucide-react'
-import { api } from '../api/client'
-import { useCrud } from '../hooks/useCrud'
-import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
-import { useAuth } from '../context/AuthContext'
-import { useLanguage } from '../context/LanguageContext'
-import { useToast } from '../context/ToastContext'
-import DataTable from '../components/DataTable'
-import Modal from '../components/Modal'
-import { Field, FormError, PageHeader } from '../components/ui'
+import { useEffect, useState } from "react";
+import { Plus, Users } from "lucide-react";
+import { api } from "../api/client";
+import { useCrud } from "../hooks/useCrud";
+import useUnsavedChangesGuard, {
+  useDirtyModalForm,
+} from "../hooks/useUnsavedChangesGuard";
+import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
+import { useToast } from "../context/ToastContext";
+import DataTable from "../components/DataTable";
+import Modal from "../components/Modal";
+import { Field, FormError, PageHeader } from "../components/ui";
 
-const EMPTY = { class_id: '', semester_number: '' }
+const EMPTY = { class_id: "", semester_number: "" };
 
 export default function Semesters() {
-  const { t } = useLanguage()
-  const { hasPermission } = useAuth()
-  const toast = useToast()
+  const { t } = useLanguage();
+  const { hasPermission } = useAuth();
+  const toast = useToast();
 
-  const crud = useCrud('/semesters')
-  const [classes, setClasses] = useState([])
-  const [form, setForm] = useState(EMPTY)
-  const [modalOpen, setModalOpen] = useState(false)
+  const crud = useCrud("/semesters");
+  const [classes, setClasses] = useState([]);
+  const [form, setForm] = useState(EMPTY);
+  const [modalOpen, setModalOpen] = useState(false);
 
   // Guard against leaving the page with unsaved edits in the modal.
-  const dirty = useDirtyModalForm(form, modalOpen)
-  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
-  const [saving, setSaving] = useState(false)
-  const [formError, setFormError] = useState(null)
+  const dirty = useDirtyModalForm(form, modalOpen);
+  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState(null);
 
-  const canCreate = hasPermission('semester.create')
+  const canCreate = hasPermission("semester.create");
 
   useEffect(() => {
-    api('/classes?per_page=500').then((res) => setClasses(res.data.data ?? [])).catch(() => {})
-  }, [])
+    api("/classes?per_page=500")
+      .then((res) => setClasses(res.data.data ?? []))
+      .catch(() => {});
+  }, []);
 
   function openCreate() {
-    setForm(EMPTY)
-    setFormError(null)
-    setModalOpen(true)
+    setForm(EMPTY);
+    setFormError(null);
+    setModalOpen(true);
   }
 
   async function handleSave(e) {
-    e.preventDefault()
-    setSaving(true)
-    setFormError(null)
+    e.preventDefault();
+    setSaving(true);
+    setFormError(null);
     try {
-      await crud.create({ class_id: Number(form.class_id), semester_number: Number(form.semester_number) })
-      toast.success(t('crud.created'))
-      setModalOpen(false)
+      await crud.create({
+        class_id: Number(form.class_id),
+        semester_number: Number(form.semester_number),
+      });
+      toast.success(t("crud.created"));
+      setModalOpen(false);
     } catch (err) {
-      setFormError(err.message)
+      setFormError(err.message);
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   const columns = [
     {
-      key: 'number',
-      header: t('fields.semesterNumber'),
+      key: "number",
+      header: t("fields.semesterNumber"),
       render: (row) => (
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-sm font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
           {row.semester_number}
@@ -66,36 +73,40 @@ export default function Semesters() {
       ),
     },
     {
-      key: 'class',
-      header: t('fields.class'),
+      key: "class",
+      header: t("fields.class"),
       render: (row) => (
         <span className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-neutral-300">
           <Users className="h-3.5 w-3.5 text-slate-400" />
-          {row.class?.class_name ?? '—'}
+          {row.class?.class_name ?? "—"}
         </span>
       ),
     },
     {
-      key: 'plan',
-      header: t('fields.educationalPlan'),
-      render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.class?.educational_plan?.plan_name ?? '—'}</span>,
+      key: "plan",
+      header: t("fields.educationalPlan"),
+      render: (row) => (
+        <span className="text-sm text-slate-500 dark:text-neutral-400">
+          {row.class?.educational_plan?.plan_name ?? "—"}
+        </span>
+      ),
     },
-  ]
+  ];
 
   return (
     <div>
       <PageHeader
-        title={t('pages.semesters.title')}
-        subtitle={t('pages.semesters.subtitle')}
+        title={t("pages.semesters.title")}
+        subtitle={t("pages.semesters.subtitle")}
         actions={
           <>
             <select
               className="input w-auto py-2 text-sm"
-              value={crud.filters.class_id ?? ''}
-              onChange={(e) => crud.setFilter('class_id', e.target.value)}
-              aria-label={t('fields.class')}
+              value={crud.filters.class_id ?? ""}
+              onChange={(e) => crud.setFilter("class_id", e.target.value)}
+              aria-label={t("fields.class")}
             >
-              <option value="">{t('fields.class')}</option>
+              <option value="">{t("fields.class")}</option>
               {classes.map((c) => (
                 <option key={c.class_id} value={c.class_id}>
                   {c.class_name}
@@ -105,7 +116,7 @@ export default function Semesters() {
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
-                {t('pages.semesters.add')}
+                {t("pages.semesters.add")}
               </button>
             )}
           </>
@@ -125,43 +136,55 @@ export default function Semesters() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={t('pages.semesters.add')}
+        title={t("pages.semesters.add")}
         footer={
           <>
-            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
-              {t('crud.cancel')}
+            <button
+              onClick={() => setModalOpen(false)}
+              disabled={saving}
+              className="btn-ghost"
+            >
+              {t("crud.cancel")}
             </button>
-            <button onClick={handleSave} disabled={saving} className="btn-primary">
-              {saving ? t('crud.saving') : t('crud.save')}
+            <button
+              onClick={handleSave}
+              disabled={saving}
+              className="btn-primary"
+            >
+              {saving ? t("crud.saving") : t("crud.save")}
             </button>
           </>
         }
       >
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
-          <Field label={t('fields.class')} required>
+          <Field label={t("fields.class")} required>
             <select
               className="input"
               value={form.class_id}
-              onChange={(e) => setForm((f) => ({ ...f, class_id: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, class_id: e.target.value }))
+              }
               required
             >
-              <option value="">{t('fields.selectClass')}</option>
+              <option value="">{t("fields.selectClass")}</option>
               {classes.map((c) => (
                 <option key={c.class_id} value={c.class_id}>
-                  {c.class_name} — {c.educational_plan?.plan_name ?? ''}
+                  {c.class_name} — {c.educational_plan?.plan_name ?? ""}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label={t('fields.semesterNumber')} required>
+          <Field label={t("fields.semesterNumber")} required>
             <input
               type="number"
               min={1}
-              max={20}
+              max={2}
               className="input"
               value={form.semester_number}
-              onChange={(e) => setForm((f) => ({ ...f, semester_number: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, semester_number: e.target.value }))
+              }
               required
             />
           </Field>
@@ -171,5 +194,5 @@ export default function Semesters() {
       {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
       {unsavedDialog}
     </div>
-  )
+  );
 }
