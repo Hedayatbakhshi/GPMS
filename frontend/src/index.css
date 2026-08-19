@@ -955,53 +955,45 @@ header.glass-edge:hover::before,
    gradient, sweep direction and fade timings apply, no separate rules.
    Purely decorative. */
 
-/* ---------- About page cards: always-on orbiting rings ----------
-   The About page's cards (intro hero + team members) trace a slow light
-   ring around their rounded borders permanently — no hover required. The
-   ring reuses the app-wide conic-gradient orbit (see .orbit-ring above)
-   but spins continuously and uses a wide comet tail so the light never
-   fully leaves the ring (no visible "stop" on the far side of a card).
-   The host carries `relative z-0` so the negative-z pseudo stays behind
-   the card content. Disabled for reduced motion. */
+/* ---------- About page cards: static top/bottom accent lines ----------
+   The About page's cards (intro hero + team members) have subtle
+   gradient accent lines at the top and bottom edges — a decorative
+   highlight that frames the card without animation. The host carries
+   `relative z-0` so the negative-z pseudo stays behind the card content. */
 .about-card::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 2px; /* ring thickness */
-  background-image: conic-gradient(
-    from var(--orbit-angle),
-    transparent 0deg,
-    rgb(139 92 246 / 0.3) 55deg,
-    rgb(139 92 246 / 0.65) 130deg,
-    rgb(139 92 246 / 0.3) 205deg,
-    transparent 260deg
+  background: linear-gradient(
+    180deg,
+    rgb(139 92 246 / 0.4) 0%,
+    rgb(139 92 246 / 0.15) 4%,
+    transparent 12%,
+    transparent 88%,
+    rgb(139 92 246 / 0.15) 96%,
+    rgb(139 92 246 / 0.4) 100%
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  animation: sidebar-orbit-spin 12s linear infinite;
-  opacity: 0.55;
+  padding: 2px;
+  opacity: 0.7;
   pointer-events: none;
   z-index: -1;
 }
 
 .dark .about-card::before {
-  background-image: conic-gradient(
-    from var(--orbit-angle),
-    transparent 0deg,
-    rgb(255 255 255 / 0.25) 55deg,
-    rgb(255 255 255 / 0.6) 130deg,
-    rgb(255 255 255 / 0.25) 205deg,
-    transparent 260deg
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.3) 0%,
+    rgb(255 255 255 / 0.1) 4%,
+    transparent 12%,
+    transparent 88%,
+    rgb(255 255 255 / 0.1) 96%,
+    rgb(255 255 255 / 0.3) 100%
   );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .about-card::before {
-    animation: none;
-  }
 }
 
 /* ---------- Sliding active-language indicator (login page) ----------
