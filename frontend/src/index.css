@@ -1301,7 +1301,12 @@ body::after {
 
 
 
-/* ---------- Shining glass cards ----------*/\n/* Subtle pulsing shine effect on glass cards. Uses brand purple gradient for the accent. Disabled for reduced motion. */\n.glass-edge.shining {\n  animation: card-shine 4s ease-in-out infinite;\n}\n@keyframes card-shine {\n  0
+/* ---------- Shining glass cards ----------*/
+/* Subtle pulsing shine effect on glass cards. Uses brand purple gradient for the accent. Disabled for reduced motion. */
+.glass-edge.shining {
+  animation: card-shine 4s ease-in-out infinite;
+}
+
 @keyframes card-shine {
   0%,
   100% {
@@ -1311,9 +1316,6 @@ body::after {
     box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.2), 0 25px 80px -12px rgba(139, 92, 246, 0.3);
   }
 }
-
-.glass-edge.shining {
-  animation: card-shine 4s ease-in-out infinite;
 
 @media (prefers-reduced-motion: reduce) {
   .glass-edge.shining {
