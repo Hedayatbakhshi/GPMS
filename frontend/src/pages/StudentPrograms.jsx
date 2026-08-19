@@ -8,6 +8,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
+import YearField from '../components/YearField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
@@ -410,13 +411,9 @@ export default function StudentPrograms() {
               />
             </Field>
             <Field label={t('fields.graduationYear')}>
-              <input
-                type="number"
-                min={1990}
-                max={2100}
-                className="input"
+              <YearField
                 value={form.graduation_year}
-                onChange={(e) => setField('graduation_year', e.target.value)}
+                onChange={(v) => setField('graduation_year', v)}
               />
             </Field>
             <Field label={t('fields.section')}>

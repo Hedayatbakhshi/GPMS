@@ -67,8 +67,9 @@ export function apiUpload(path, formData) {
  */
 export async function fetchFile(path) {
   const token = localStorage.getItem('gpms_token')
+  const lang = localStorage.getItem('gpms_lang') || 'en'
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { Accept: 'application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,application/octet-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { Accept: 'application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,application/octet-stream', 'Accept-Language': lang, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   })
 
   if (!res.ok) {

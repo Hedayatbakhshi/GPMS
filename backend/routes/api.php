@@ -49,6 +49,10 @@ Route::post('/auth/login', [AuthController::class, 'login'])->middleware('thrott
 Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum')->name('auth.logout');
 Route::get('/auth/me', [AuthController::class, 'me'])->middleware('auth:sanctum')->name('auth.me');
 
+// Public, signature-gated file download used by WhatsApp/native share links.
+// The HMAC signature + expiry in the URL authorize access without a login.
+Route::get('/share/proposals/{proposal}/{type}', [ProposalController::class, 'sharedDownload']);
+
 Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // ---- 5. USER MANAGEMENT API ----
@@ -140,6 +144,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('proposals/upload', [ProposalController::class, 'upload'])->middleware('permission:proposal.create');
     Route::get('proposals/{proposal}', [ProposalController::class, 'show'])->middleware('permission:proposal.view');
     Route::get('proposals/{proposal}/download/{type}', [ProposalController::class, 'download'])->middleware('permission:proposal.view');
+    Route::get('proposals/{proposal}/share/{type}', [ProposalController::class, 'share'])->middleware('permission:proposal.view');
     Route::put('proposals/{proposal}', [ProposalController::class, 'update'])->middleware('permission:proposal.update');
     Route::get('progress-reports', [ResearchProgressReportController::class, 'index'])->middleware('permission:progress-report.view');
     Route::post('progress-reports', [ResearchProgressReportController::class, 'store'])->middleware('permission:progress-report.create');

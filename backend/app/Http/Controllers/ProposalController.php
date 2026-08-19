@@ -10,6 +10,8 @@ use App\Services\OrgScopeService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -60,7 +62,7 @@ class ProposalController extends Controller
             return $this->error('Student program outside your organizational scope', [], 403);
         }
 
-        $files = $this->storeFiles($request);
+        $files = $this->storeFiles($request, 1);
 
         $proposal = Proposal::create([
             'student_program_id' => $data['student_program_id'],
@@ -99,7 +101,7 @@ class ProposalController extends Controller
             ->where('version', $latest)
             ->first();
 
-        $files = $this->storeFiles($request);
+        $files = $this->storeFiles($request, $nextVersion);
 
         $proposal = Proposal::create([
             'student_program_id' => $data['student_program_id'],
@@ -163,27 +165,127 @@ class ProposalController extends Controller
             return $this->error('Proposal file not found', [], 404);
         }
 
-        $name = 'proposal-v'.$proposal->version.'.'.($type === 'pdf' ? 'pdf' : 'docx');
+        // Keep the uploaded, human-readable filename (e.g. Ahmad_STU-2026-0001_v1_proposal.pdf)
+        // instead of a generic `proposal-v1.pdf`.
+        $name = basename($path);
         $disposition = $type === 'pdf' ? 'inline' : 'attachment';
 
         return Storage::disk('local')->response($path, $name, [], $disposition);
     }
 
     /**
+     * GET /proposals/{proposal}/share/{type} — generate a signed, expiring
+     * URL that anyone with the link can open to view/download the file
+     * (no auth required). Used by the WhatsApp/native share buttons so the
+     * recipient isn't blocked by the login wall. The link is signed with the
+     * app key and expires after `PROPOSAL_SHARE_TTL_MINUTES` (default 60).
+     */
+    public function share(Request $request, Proposal $proposal, string $type)
+    {
+        if (! $this->proposalInScope($request->user(), $proposal)) {
+            return $this->error('Proposal outside your organizational scope', [], 403);
+        }
+
+        $path = match ($type) {
+            'pdf'  => $proposal->pdf_path,
+            'word' => $proposal->word_path,
+            default => null,
+        };
+
+        if ($path === null || ! Storage::disk('local')->exists($path)) {
+            return $this->error('Proposal file not found', [], 404);
+        }
+
+        $ttl = max(1, (int) env('PROPOSAL_SHARE_TTL_MINUTES', 60));
+
+        return $this->success([
+            'url'  => url('/api/share/proposals/'.$proposal->proposal_id.'/'.$type.'?'.Arr::query([
+                'expires' => now()->addMinutes($ttl)->getTimestamp(),
+                'signature' => hash_hmac('sha256', implode('|', [
+                    $proposal->proposal_id,
+                    $type,
+                    now()->addMinutes($ttl)->getTimestamp(),
+                ]), (string) config('app.key')),
+            ])),
+            'name' => basename($path),
+            'expires_at' => now()->addMinutes($ttl)->toIso8601String(),
+        ], 'Share link generated');
+    }
+
+    /**
+     * GET /share/proposals/{proposal}/{type} — public, signature-gated
+     * download. No auth middleware; access is authorized by the HMAC
+     * signature + expiry timestamp baked into the URL.
+     */
+    public function sharedDownload(Request $request, Proposal $proposal, string $type)
+    {
+        $expires = (int) $request->query('expires', 0);
+        $signature = (string) $request->query('signature', '');
+
+        if ($expires < time()) {
+            return $this->error('Share link has expired', [], 410);
+        }
+
+        $expected = hash_hmac('sha256', implode('|', [$proposal->proposal_id, $type, $expires]), (string) config('app.key'));
+        if (! hash_equals($expected, $signature)) {
+            return $this->error('Invalid share link', [], 403);
+        }
+
+        $path = match ($type) {
+            'pdf'  => $proposal->pdf_path,
+            'word' => $proposal->word_path,
+            default => null,
+        };
+
+        if ($path === null || ! Storage::disk('local')->exists($path)) {
+            return $this->error('Proposal file not found', [], 404);
+        }
+
+        $name = basename($path);
+        $disposition = $type === 'pdf' ? 'inline' : 'attachment';
+
+        return Storage::disk('local')->response($path, $name, [], $disposition);
+    }
+
+    /**
+     * Store uploaded files with a human-readable name instead of Laravel's
+     * random hash: `{StudentName}_{RegistrationNumber}_v{version}_{original}`.
+     * This is what the UI shows (edit modal / previews), so the filename
+     * stays meaningful. Storage disk is `local`, outside the public root.
+     *
      * @return array{pdf: string|null, word: string|null}
      */
-    private function storeFiles(Request $request): array
+    private function storeFiles(Request $request, int $version): array
     {
         $paths = ['pdf' => null, 'word' => null];
 
+        $student = StudentProgram::with('student')->find($request->integer('student_program_id'))?->student;
+        $prefix = $student
+            ? $this->sanitizeFileName($student->name).'_'.($student->registration_number ?? 'NOCODE').'_v'.$version
+            : 'proposal_v'.$version;
+
         if ($request->hasFile('pdf')) {
-            $paths['pdf'] = Storage::disk('local')->putFile('uploads/proposals', $request->file('pdf'));
+            $paths['pdf'] = $this->storeNamed('uploads/proposals', $request->file('pdf'), $prefix);
         }
         if ($request->hasFile('word')) {
-            $paths['word'] = Storage::disk('local')->putFile('uploads/proposals', $request->file('word'));
+            $paths['word'] = $this->storeNamed('uploads/proposals', $request->file('word'), $prefix);
         }
 
         return $paths;
+    }
+
+    private function storeNamed(string $dir, UploadedFile $file, string $prefix): string
+    {
+        $extension = $file->getClientOriginalExtension() ?: $file->guessExtension();
+        $baseName = $this->sanitizeFileName(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'file';
+
+        return Storage::disk('local')->putFileAs($dir, $file, $prefix.'_'.$baseName.'.'.$extension);
+    }
+
+    /** Replace unsafe filename characters so the stored name stays filesystem-safe. */
+    private function sanitizeFileName(string $value): string
+    {
+        return trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '_', $value), '_') ?: 'file';
     }
 
     private function programInScope(User $user, int $studentProgramId): bool

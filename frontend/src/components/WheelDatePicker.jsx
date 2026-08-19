@@ -178,11 +178,12 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
     setSelected(parseGregorian(value) ?? { year: new Date().getFullYear(), month: 1, day: 1 })
   }, [open, value])
 
-  // Escape closes; lock background scroll while open.
+  // Escape closes, Enter confirms; lock background scroll while open.
   useEffect(() => {
     if (!open) return
     const onKey = (e) => {
       if (e.key === 'Escape') onClose()
+      if (e.key === 'Enter') done()
     }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -316,6 +317,9 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
           {/* Gregorian ISO reference — all digits converted so the line never
               mixes Latin and Eastern-Arabic numerals (e.g. ۲۰۲۶-01-01). */}
           {digits(gregorianToIso(selected))}
+        </p>
+        <p className="mt-2 text-center text-xs text-slate-400 dark:text-neutral-500">
+          {t('shortcuts.close')}: Esc · {t('auth.login.submit')}: Enter
         </p>
       </div>
     </div>

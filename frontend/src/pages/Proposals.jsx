@@ -51,12 +51,15 @@ export default function Proposals() {
 
   async function handleDownload(row, type) {
     try {
-      const ext = type === 'pdf' ? 'pdf' : 'docx'
-      await downloadFile(`/proposals/${row.proposal_id}/download/${type}`, `proposal-v${row.version}.${ext}`)
+      const stored = type === 'pdf' ? row.pdf_path : row.word_path
+      const name = fileLabel(stored) || (type === 'pdf' ? 'proposal.pdf' : 'proposal.docx')
+      await downloadFile(`/proposals/${row.proposal_id}/download/${type}`, name)
     } catch (err) {
       toast.error(err.message)
     }
   }
+
+
 
   function closePreview() {
     if (preview?.url) URL.revokeObjectURL(preview.url)
@@ -67,8 +70,8 @@ export default function Proposals() {
   // PDFs preview inline via an auth'd blob URL; Word docs can't render in a
   // browser, so the modal offers the download instead.
   async function openPreview(row, type) {
-    const ext = type === 'pdf' ? 'pdf' : 'docx'
-    const name = `proposal-v${row.version}.${ext}`
+    const stored = type === 'pdf' ? row.pdf_path : row.word_path
+    const name = fileLabel(stored) || (type === 'pdf' ? 'proposal.pdf' : 'proposal.docx')
     if (type !== 'pdf') {
       setPreview({ url: null, name, type, row })
       return
@@ -230,6 +233,7 @@ export default function Proposals() {
               >
                 PDF ↓
               </button>
+
             </span>
           )}
           {row.word_path && (
@@ -253,6 +257,7 @@ export default function Proposals() {
               >
                 DOC ↓
               </button>
+
             </span>
           )}
           {!row.pdf_path && !row.word_path && <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>}
