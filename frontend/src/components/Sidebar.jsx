@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { GraduationCap, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
+import { GraduationCap, Info, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { NAV_SECTIONS } from './nav'
@@ -255,6 +255,27 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
           })}
         </nav>
 
+        {/* Footer — About Us is app-level info (no permission), so it is
+            pinned below the scrollable nav and always visible. */}
+        <div className="shrink-0 border-t border-slate-200 p-2.5 dark:border-neutral-800">
+          <NavLink
+            to="/about"
+            onClick={onClose}
+            title={t('nav.about')}
+            className={({ isActive }) =>
+              `flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                !showLabels ? 'lg:justify-center lg:px-0' : ''
+              } ${
+                isActive
+                  ? 'text-brand-700 dark:text-brand-300'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
+              }`
+            }
+          >
+            <Info className="h-4 w-4 shrink-0" />
+            <span className={`truncate ${!showLabels ? 'lg:hidden' : ''}`}>{t('nav.about')}</span>
+          </NavLink>
+        </div>
 
         </aside>
 

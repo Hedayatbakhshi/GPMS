@@ -10,7 +10,7 @@ import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 
-const EMPTY = { class_id: '', semester_number: '' }
+const EMPTY = { class_id: '', semester_number: '1' }
 
 export default function Semesters() {
   const { t } = useLanguage()
@@ -155,15 +155,29 @@ export default function Semesters() {
             </select>
           </Field>
           <Field label={t('fields.semesterNumber')} required>
-            <input
-              type="number"
-              min={1}
-              max={20}
-              className="input"
-              value={form.semester_number}
-              onChange={(e) => setForm((f) => ({ ...f, semester_number: e.target.value }))}
-              required
-            />
+            <div className="flex gap-1.5">
+              {[
+                { value: '1', label: t('fields.firstSemester') },
+                { value: '2', label: t('fields.secondSemester') },
+              ].map((opt) => {
+                const active = form.semester_number === opt.value
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, semester_number: opt.value }))}
+                    aria-pressed={active}
+                    className={`flex-1 cursor-pointer rounded-xl border px-3 py-2 text-sm font-medium transition ${
+                      active
+                        ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
+                        : 'border-slate-200 bg-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-600 dark:hover:text-neutral-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
           </Field>
         </form>
       </Modal>

@@ -12,9 +12,13 @@ import { NAV_SECTIONS } from './nav'
 
 // Route → translation key for the browser-tab title (reuses the sidebar nav
 // labels, so titles are localized in all three languages automatically).
-const ROUTE_TITLES = Object.fromEntries(
-  NAV_SECTIONS.flatMap((s) => s.items.map((i) => [i.to, i.label])),
-)
+// /about lives in the sidebar footer, not NAV_SECTIONS, so it is added here.
+const ROUTE_TITLES = {
+  '/about': 'nav.about',
+  ...Object.fromEntries(
+    NAV_SECTIONS.flatMap((s) => s.items.map((i) => [i.to, i.label])),
+  ),
+}
 
 // g-prefix navigation map: press `g` then a letter (e.g. g d → dashboard).
 // Browsers don't reserve these, so they can never conflict.
@@ -52,6 +56,12 @@ export default function Layout() {
   // page. Reuses the sidebar nav labels, so it's localized automatically.
   const crumbs = useMemo(() => {
     if (location.pathname === '/dashboard') return [{ label: 'nav.dashboard', to: '/dashboard' }]
+    if (location.pathname === '/about') {
+      return [
+        { label: 'nav.dashboard', to: '/dashboard' },
+        { label: 'nav.about' },
+      ]
+    }
     for (const section of NAV_SECTIONS) {
       const item = section.items.find((i) => i.to === location.pathname)
       if (item) {

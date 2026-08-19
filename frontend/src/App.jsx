@@ -36,6 +36,7 @@ const Classes = lazy(() => import('./pages/Classes'))
 const Semesters = lazy(() => import('./pages/Semesters'))
 const Subjects = lazy(() => import('./pages/Subjects'))
 const Committees = lazy(() => import('./pages/Committees'))
+const About = lazy(() => import('./pages/About'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 export default function App() {
@@ -269,6 +270,10 @@ export default function App() {
                 </PermissionRoute>
               }
             />
+
+            {/* About Us is app-level info — visible to every signed-in user,
+                so it intentionally has no PermissionRoute gate. */}
+            <Route path="/about" element={<About />} />
 
             <Route path="*" element={<NotFound />} />
           </Route>

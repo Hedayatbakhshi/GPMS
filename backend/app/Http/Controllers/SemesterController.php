@@ -42,7 +42,7 @@ class SemesterController extends Controller
     {
         $data = $request->validate([
             'class_id'        => ['required', 'integer', 'exists:classes,class_id'],
-            'semester_number' => ['required', 'integer', 'min:1', 'max:20'],
+            'semester_number' => ['required', 'integer', 'min:1', 'max:2'],
         ]);
 
         $class = AcademicClass::find($data['class_id']);

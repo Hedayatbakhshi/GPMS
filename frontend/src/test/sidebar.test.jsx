@@ -64,8 +64,9 @@ describe('Sidebar', () => {
     await waitFor(() => {
       const hrefs = linkHrefs()
       // Only the dashboard item survives — Organization, Academic,
-      // Administration etc. are fully filtered out.
-      expect(hrefs).toEqual(['/dashboard'])
+      // Administration etc. are fully filtered out. The footer About link
+      // is app-level info (not permission-gated), so it always remains.
+      expect(hrefs).toEqual(['/dashboard', '/about'])
     })
   })
 
@@ -82,7 +83,7 @@ describe('Sidebar', () => {
 
   it('clicking the resize handle collapses to the icon rail and expands back', async () => {
     const { container } = renderSidebar(['dashboard.view'])
-    await waitFor(() => expect(linkHrefs()).toEqual(['/dashboard']))
+    await waitFor(() => expect(linkHrefs()).toEqual(['/dashboard', '/about']))
 
     // The collapse button lives outside the <aside> (it pokes past the
     // sidebar's edge), so target it by its accessible name.
