@@ -186,15 +186,11 @@ export default function Header({ onMenuClick, onSearchClick }) {
 
       {/* Theme switch (FR-216) — sliding pill: click or drag the knob
           between Light and Dark. The disc-reveal view transition still
-          expands from the switch; the kbd chip makes the Shift+T shortcut
-          discoverable. */}
+          expands from the switch. */}
       <div className="flex items-center gap-1.5">
         <ThemeSwitch
           title={theme === 'dark' ? 'Switch to light mode (Shift+T)' : 'Switch to dark mode (Shift+T)'}
         />
-        <kbd className="hidden rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-400 lg:inline">
-          ⇧T
-        </kbd>
       </div>
 
       {/* User menu */}
