@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Pencil, Plus, Search, Trash2, UserRound } from 'lucide-react'
 import { useCrud } from '../hooks/useCrud'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -23,6 +23,15 @@ export default function Students() {
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
+  const nameInputRef = useRef(null)
+
+  // Focus the Name field when the modal opens so the user can start typing
+  // immediately (the registration number is auto-generated, not typed).
+  useEffect(() => {
+    if (modalOpen) {
+      nameInputRef.current?.focus()
+    }
+  }, [modalOpen])
 
   // Guard against leaving the page with unsaved edits in the modal.
   const dirty = useDirtyModalForm(form, modalOpen)
@@ -61,7 +70,7 @@ export default function Students() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
-    const payload = { ...form, father_name: form.father_name || null, last_name: form.last_name || null, contact_information: form.contact_information || null, email: form.email || null }
+    const payload = { name: form.name, father_name: form.father_name || null, last_name: form.last_name || null, contact_information: form.contact_information || null, email: form.email || null }
     try {
       if (editing) {
         await crud.update(editing.student_id, payload)
@@ -217,16 +226,17 @@ Students
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.registrationNumber')} required>
-              <input
-                className="input"
-                value={form.registration_number}
-                onChange={(e) => setForm((f) => ({ ...f, registration_number: e.target.value }))}
-                required
-              />
+            <Field label={t('fields.registrationNumber')}>
+              <div
+                className="flex h-10 items-center rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+                aria-label={t('fields.registrationNumber')}
+              >
+                {editing ? form.registration_number : t('pages.students.autoNumberPlaceholder')}
+              </div>
             </Field>
             <Field label={t('fields.name')} required>
               <input
+                ref={nameInputRef}
                 className="input"
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
