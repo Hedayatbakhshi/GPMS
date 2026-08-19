@@ -23,16 +23,25 @@ RUN composer install --no-dev --prefer-dist --no-interaction --no-scripts
 COPY . .
 
 # Create .env from the template and generate the app key.
-# DB_HOST is baked to "db" (the compose service name) and DB_PORT to 3306
-# (the MariaDB container's internal port) because Laravel loads .env with
-# precedence over container env vars and the template defaults to 127.0.0.1:3307,
-# which points nowhere inside the container.
+# DB_HOST is baked to "db" (the compose service name), DB_PORT to 3306
+# (the MariaDB container's internal port) and the DB credentials to the
+# least-privilege `gpms_app` user because Laravel loads .env with
+# precedence over container env vars and the template defaults point
+# nowhere inside the container.
 RUN cp .env.example .env \
     && sed -i 's|^DB_HOST=.*|DB_HOST=db|' .env \
     && sed -i 's|^DB_PORT=.*|DB_PORT=3306|' .env \
+    && sed -i 's|^DB_USERNAME=.*|DB_USERNAME=gpms_app|' .env \
+    && sed -i 's|^DB_PASSWORD=.*|DB_PASSWORD=change_me_app_pw|' .env \
     && php artisan key:generate \
     && php artisan config:cache \
     && composer dump-autoload --optimize --no-interaction
+
+# Non-root runtime user (least privilege). The scheduler service keeps
+# running as root (compose `user: root`) so it can write backup snapshots
+# to the bind-mounted host directory.
+RUN useradd --create-home --uid 1000 --shell /usr/sbin/nologin appuser \
+    && chown -R appuser:appuser /app
 
 EXPOSE 8000
 
@@ -40,4 +49,5 @@ EXPOSE 8000
 # effect; without it artisan serve falls back to a single thread and parallel
 # API requests queue behind each other (~500ms spikes). The container has no
 # live file-mounts, so there's nothing to hot-reload anyway.
+USER appuser
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"]

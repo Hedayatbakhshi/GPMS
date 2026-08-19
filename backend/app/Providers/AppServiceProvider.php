@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,32 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Brute-force protection (SEC): the login limiter is keyed by both
+        // username and origin IP so credential stuffing from a single IP is
+        // throttled without locking out every user behind a shared NAT. The
+        // default is 5 attempts/minute/IP — tune via env if needed.
+        RateLimiter::for('login', function (Request $request) {
+            $key = ($request->input('username') ?: 'guest').'|'.$request->ip();
+
+            return Limit::perMinute((int) env('LOGIN_THROTTLE_PER_MINUTE', 5))
+                ->by($key)
+                ->response(function () {
+                    return response()->json([
+                        'success' => false,
+                        'message' => __('Too many login attempts. Please try again later.'),
+                        'errors'  => [],
+                    ], 429);
+                });
+        });
+
+        // General API limiter applied to all authenticated endpoints. Higher
+        // ceiling than login but still guards against runaway / abusive
+        // clients. Default 120 requests/minute per user or IP.
+        RateLimiter::for('api', function (Request $request) {
+            $key = $request->user()?->user_id ?? $request->ip();
+
+            return Limit::perMinute((int) env('API_THROTTLE_PER_MINUTE', 120))
+                ->by((string) $key);
+        });
     }
 }

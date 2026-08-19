@@ -22,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Localize API responses from the caller's Accept-Language header.
         $middleware->append(\App\Http\Middleware\SetLocale::class);
 
+        // Browser security headers on every response (SEC).
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
         // API requests expecting JSON still get a 401 JSON response; plain
         // browser requests are redirected to the frontend login page.
         $middleware->redirectGuestsTo('/login');

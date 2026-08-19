@@ -12,10 +12,13 @@ services:
   db:
     image: mariadb:11.4
     environment:
-      # root with an empty password — matches backend/.env.example
-      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+      # Root is given a password and locked to the container's socket only.
+      # The application connects as the least-privilege `gpms_app` user,
+      # which MariaDB restricts to the gpms database.
+      MARIADB_ROOT_PASSWORD: change_me_root_pw
       MARIADB_DATABASE: gpms
-      MARIADB_ROOT_HOST: "%"
+      MARIADB_USER: gpms_app
+      MARIADB_PASSWORD: change_me_app_pw
     volumes:
       - db_data:/var/lib/mysql
       # Auto-seed on first boot (files run in alphabetical order)
@@ -39,8 +42,8 @@ services:
       DB_HOST: db
       DB_PORT: 3306
       DB_DATABASE: gpms
-      DB_USERNAME: root
-      DB_PASSWORD: ""
+      DB_USERNAME: gpms_app
+      DB_PASSWORD: change_me_app_pw
     ports:
       - "8000:8000"
     depends_on:
@@ -57,6 +60,10 @@ services:
       context: ../backend
       dockerfile: ../docker/backend/Dockerfile
     command: ["php", "artisan", "schedule:work"]
+    # The backup script writes to the bind-mounted ../database/backup host
+    # directory, so it must keep the container's root privilege even though
+    # the image now runs as appuser by default.
+    user: root
     environment:
       APP_ENV: local
       APP_DEBUG: "true"
@@ -64,12 +71,13 @@ services:
       DB_HOST: db
       DB_PORT: 3306
       DB_DATABASE: gpms
-      DB_USERNAME: root
-      DB_PASSWORD: ""
+      DB_USERNAME: gpms_app
+      DB_PASSWORD: change_me_app_pw
       # backup.sh reads these to reach the DB over the compose network
       GPMS_DB_HOST: db
       GPMS_DB_PORT: 3306
-      GPMS_DB_USER: root
+      GPMS_DB_USER: gpms_app
+      GPMS_DB_PASS: change_me_app_pw
       GPMS_DB_NAME: gpms
       GPMS_BACKUP_KEEP: "14"
     volumes:

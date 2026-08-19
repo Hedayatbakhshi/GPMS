@@ -43,11 +43,13 @@ use Illuminate\Support\Facades\Route;
 */
 
 // ---- 4. AUTHENTICATION API ----
-Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login');
+// Login is rate-limited per username+IP (5/min default) to blunt brute-force
+// and credential-stuffing attacks (SEC-029..034).
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('auth.login');
 Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum')->name('auth.logout');
 Route::get('/auth/me', [AuthController::class, 'me'])->middleware('auth:sanctum')->name('auth.me');
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // ---- 5. USER MANAGEMENT API ----
     Route::get('users', [UserController::class, 'index'])->middleware('permission:user.view');
