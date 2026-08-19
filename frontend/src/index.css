@@ -1113,36 +1113,6 @@ body::after {
                     radial-gradient(circle at 100% 80%, rgba(167, 139, 250, 0.02), transparent 50%);
 }
 
-/* ---------- Login page ambient blobs ----------
-   Soft brand-tinted glows that pulse softly from the center behind the login page.
-   Emphasised in light mode, toned down in dark mode. Purely decorative.
-   The pulse animation runs continuously; reduced motion disables it. */
-.login-blob {
-  will-change: transform, opacity;
-  animation: login-blob-pulse 4s ease-in-out infinite;
-}
-.login-blob-1 { animation-duration: 4s; animation-timing-function: ease-in-out; }
-.login-blob-2 { animation-duration: 4s; animation-timing-function: ease-in-out; delay: 1s; }
-.login-blob-3 { animation-duration: 4s; animation-timing-function: ease-in-out; delay: 2s; }
-
-@keyframes login-blob-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-  50% {
-    transform: scale(1.15);
-    opacity: 0.3;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .login-blob {
-    animation: none;
-  }
-}
-
 /* ---------- Skeleton loaders ----------
    Shimmer: a soft gradient tile glides across the base fill. The base
    color is transparent so the fill comes from the element's own class. */

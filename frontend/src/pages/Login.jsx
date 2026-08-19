@@ -63,9 +63,6 @@ export default function Login() {
       {/* Decorative backdrop — soft brand-tinted blobs and a faint dot grid
           give the frosted card something to blur in light mode. */}
 <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="login-blob login-blob-1 absolute -left-28 -top-28 h-[26rem] w-[26rem] rounded-full bg-brand-300/60 blur-3xl dark:bg-brand-800/30" />
-          <div className="login-blob login-blob-2 absolute -bottom-32 -right-20 h-[24rem] w-[24rem] rounded-full bg-violet-300/50 blur-3xl dark:bg-violet-900/25" />
-          <div className="login-blob login-blob-3 absolute left-1/2 top-1/4 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-200/60 blur-3xl dark:bg-sky-900/20" />
         <div
           className="absolute inset-0 opacity-40 dark:opacity-15"
           style={{
@@ -171,7 +168,7 @@ export default function Login() {
 
         {/* Demo accounts */}
         <div
-          className="glass-edge card-entrance relative mt-6 rounded-3xl border border-slate-200 bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5 shining"
+          className="glass-edge card-entrance relative mt-6 rounded-3xl border border-slate-200 bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5"
           style={{ animationDelay: '120ms' }}
         >
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
