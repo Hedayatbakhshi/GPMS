@@ -43,7 +43,7 @@ html {
 }
 
 body {
-  @apply bg-slate-100 text-slate-800 antialiased dark:bg-black dark:text-neutral-200;
+  @apply bg-slate-100 text-slate-800 antialiased dark:bg-[#121212] dark:text-neutral-200;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
 }
 
@@ -884,7 +884,9 @@ html[dir='rtl'] .sidebar-entrance {
    `relative z-0`) so the negative-z overlay stays contained. Purely
    decorative. */
 header.glass-edge::before,
-.aurora-hover::before {
+.aurora-hover::before,
+.about-hover::before,
+.about-contact::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -905,16 +907,27 @@ header.glass-edge::before,
      per-frame gradient repaints — the sidebar alone used to run dozens of
      these). Leaving fades the aura out via opacity; the next hover restarts
      the sweep from the top of the tile, hidden by the fade-in. */
-  background-size: 200% 100%;
+   background-size: 200% 100%;
   animation: none;
   opacity: 0;
-  transition: opacity 0.8s ease;
+  /* Slow fade-OUT when the pointer leaves (release); the hover rule below
+     keeps the fade-IN quick so the sweep snaps in responsively. */
+  transition: opacity 1.2s ease;
 }
 
 header.glass-edge:hover::before,
-.aurora-hover:hover::before {
+.aurora-hover:hover::before,
+.about-hover:hover::before,
+.about-contact:hover::before {
   opacity: 1;
   animation: header-aurora 3.5s linear infinite;
+  transition: opacity 0.4s ease;
+}
+
+/* The About rows inherit the header sweep but run it REVERSED. */
+.about-hover:hover::before,
+.about-contact:hover::before {
+  animation-direction: reverse;
 }
 
 @keyframes header-aurora {
@@ -928,12 +941,68 @@ header.glass-edge:hover::before,
 
 @media (prefers-reduced-motion: reduce) {
   header.glass-edge::before,
-  .aurora-hover::before {
+  .aurora-hover::before,
+  .about-hover::before,
+  .about-contact::before {
     animation: none;
   }
 }
 
+/* ---------- About Us link + contact rows: header aurora on hover ----------
+   The sidebar footer's About link and the About page's contact rows
+   (LinkedIn/GitHub/Email/Phone) INHERIT the header's brand-tinted aurora
+   sweep by joining the header selector group above — the exact same
+   gradient, sweep direction and fade timings apply, no separate rules.
+   Purely decorative. */
 
+/* ---------- About page cards: always-on orbiting rings ----------
+   The About page's cards (intro hero + team members) trace a slow light
+   ring around their rounded borders permanently — no hover required. The
+   ring reuses the app-wide conic-gradient orbit (see .orbit-ring above)
+   but spins continuously and uses a wide comet tail so the light never
+   fully leaves the ring (no visible "stop" on the far side of a card).
+   The host carries `relative z-0` so the negative-z pseudo stays behind
+   the card content. Disabled for reduced motion. */
+.about-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px; /* ring thickness */
+  background-image: conic-gradient(
+    from var(--orbit-angle),
+    transparent 0deg,
+    rgb(139 92 246 / 0.3) 55deg,
+    rgb(139 92 246 / 0.65) 130deg,
+    rgb(139 92 246 / 0.3) 205deg,
+    transparent 260deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: sidebar-orbit-spin 12s linear infinite;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.dark .about-card::before {
+  background-image: conic-gradient(
+    from var(--orbit-angle),
+    transparent 0deg,
+    rgb(255 255 255 / 0.25) 55deg,
+    rgb(255 255 255 / 0.6) 130deg,
+    rgb(255 255 255 / 0.25) 205deg,
+    transparent 260deg
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-card::before {
+    animation: none;
+  }
+}
 
 /* ---------- Sliding active-language indicator (login page) ----------
    A thumb that glides between the language buttons when the active
@@ -1021,6 +1090,55 @@ header.glass-edge:hover::before,
   .lang-popover,
   .notification-panel,
   .notification-panel-out {
+    animation: none;
+  }
+}
+
+/* ---------- Subtle light source accent ----------
+   Very faint radial gradient at center that simulates a soft light source,
+   helping the glassmorphism cards appear three-dimensional against the dark
+   background. Disabled for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  body::after {
+    background: none;
+  }
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(circle at 50% 20%, rgba(139, 92, 246, 0.03) 0%, transparent 50%),
+                    radial-gradient(circle at 100% 80%, rgba(167, 139, 250, 0.02), transparent 50%);
+}
+
+/* ---------- Login page ambient blobs ----------
+   Soft brand-tinted glows that pulse softly from the center behind the login page.
+   Emphasised in light mode, toned down in dark mode. Purely decorative.
+   The pulse animation runs continuously; reduced motion disables it. */
+.login-blob {
+  will-change: transform, opacity;
+  animation: login-blob-pulse 4s ease-in-out infinite;
+}
+.login-blob-1 { animation-duration: 4s; animation-timing-function: ease-in-out; }
+.login-blob-2 { animation-duration: 4s; animation-timing-function: ease-in-out; delay: 1s; }
+.login-blob-3 { animation-duration: 4s; animation-timing-function: ease-in-out; delay: 2s; }
+
+@keyframes login-blob-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-blob {
     animation: none;
   }
 }
@@ -1181,3 +1299,25 @@ header.glass-edge:hover::before,
   }
 }
 
+
+
+/* ---------- Shining glass cards ----------*/\n/* Subtle pulsing shine effect on glass cards. Uses brand purple gradient for the accent. Disabled for reduced motion. */\n.glass-edge.shining {\n  animation: card-shine 4s ease-in-out infinite;\n}\n@keyframes card-shine {\n  0
+@keyframes card-shine {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.1), 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.2), 0 25px 80px -12px rgba(139, 92, 246, 0.3);
+  }
+}
+
+.glass-edge.shining {
+  animation: card-shine 4s ease-in-out infinite;
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-edge.shining {
+    animation: none;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  }
+}

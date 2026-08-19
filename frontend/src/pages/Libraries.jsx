@@ -315,7 +315,7 @@ export default function Libraries() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-neutral-800">
               {filtered.map((row) => (
-                <tr key={row.library_id} className="bg-white transition hover:bg-slate-50 dark:bg-black dark:hover:bg-neutral-900">
+                <tr key={row.library_id} className="bg-white transition hover:bg-slate-50 dark:bg-[#121212] dark:hover:bg-neutral-900">
                   {columns.map((c) => (
                     <td key={c.key} className={`px-4 py-3 align-middle ${c.className ?? ''}`}>
                       {c.render(row)}

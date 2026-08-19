@@ -62,10 +62,10 @@ export default function Login() {
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-100 via-slate-50 to-slate-100 px-4 py-10 dark:from-brand-950 dark:via-black dark:to-black">
       {/* Decorative backdrop — soft brand-tinted blobs and a faint dot grid
           give the frosted card something to blur in light mode. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-28 -top-28 h-[26rem] w-[26rem] rounded-full bg-brand-300/60 blur-3xl dark:bg-brand-800/30" />
-        <div className="absolute -bottom-32 -right-20 h-[24rem] w-[24rem] rounded-full bg-violet-300/50 blur-3xl dark:bg-violet-900/25" />
-        <div className="absolute left-1/2 top-1/4 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-200/60 blur-3xl dark:bg-sky-900/20" />
+<div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="login-blob login-blob-1 absolute -left-28 -top-28 h-[26rem] w-[26rem] rounded-full bg-brand-300/60 blur-3xl dark:bg-brand-800/30" />
+          <div className="login-blob login-blob-2 absolute -bottom-32 -right-20 h-[24rem] w-[24rem] rounded-full bg-violet-300/50 blur-3xl dark:bg-violet-900/25" />
+          <div className="login-blob login-blob-3 absolute left-1/2 top-1/4 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-200/60 blur-3xl dark:bg-sky-900/20" />
         <div
           className="absolute inset-0 opacity-40 dark:opacity-15"
           style={{
@@ -87,7 +87,7 @@ export default function Login() {
       <div className="relative w-full max-w-md">
         {/* Brand */}
         <div className="mb-8 flex flex-col items-center text-center">
-          <span className="relative z-0 mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40">
+          <span className="relative z-0 mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40 shining">
             {/* Animated light ring — same orbit-ring as the glass islands */}
             <span className="orbit-ring" aria-hidden="true" />
             <GraduationCap className="h-7 w-7" />
@@ -171,7 +171,7 @@ export default function Login() {
 
         {/* Demo accounts */}
         <div
-          className="glass-edge card-entrance relative mt-6 rounded-3xl border border-slate-200 bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5"
+          className="glass-edge card-entrance relative mt-6 rounded-3xl border border-slate-200 bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5 shining"
           style={{ animationDelay: '120ms' }}
         >
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">

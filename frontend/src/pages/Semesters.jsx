@@ -60,8 +60,12 @@ export default function Semesters() {
       key: 'number',
       header: t('fields.semesterNumber'),
       render: (row) => (
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-sm font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
-          {row.semester_number}
+        <span className="inline-flex h-9 items-center justify-center rounded-xl bg-brand-50 px-2.5 text-sm font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
+          {row.semester_number === 1
+            ? t('fields.firstSemester')
+            : row.semester_number === 2
+              ? t('fields.secondSemester')
+              : row.semester_number}
         </span>
       ),
     },

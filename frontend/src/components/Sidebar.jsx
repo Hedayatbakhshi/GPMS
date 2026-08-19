@@ -46,7 +46,6 @@ function NavList({ items, showLabels, onClose, t }) {
           <NavLink
             to={to}
             onClick={onClose}
-            title={t(label)}
             className={({ isActive }) =>
               `group relative z-0 flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                 !showLabels ? 'lg:justify-center lg:px-0' : ''
@@ -261,14 +260,13 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
           <NavLink
             to="/about"
             onClick={onClose}
-            title={t('nav.about')}
             className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors ${
+              `about-hover relative z-0 flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors ${
                 !showLabels ? 'lg:justify-center lg:px-0' : ''
               } ${
                 isActive
                   ? 'text-brand-700 dark:text-brand-300'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-neutral-100'
               }`
             }
           >

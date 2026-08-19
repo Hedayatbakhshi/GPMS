@@ -35,11 +35,11 @@ export default function About() {
   const { t } = useLanguage()
 
   return (
-    <div>
+    <div className="relative">
       <PageHeader title={t('pages.about.title')} subtitle={t('pages.about.subtitle')} />
 
       {/* Intro / hero card */}
-      <div className="mb-6 rounded-3xl border border-slate-200 bg-white/70 p-6 shadow-sm dark:border-neutral-700 dark:bg-neutral-900/40 sm:p-8">
+      <div className="glass-edge about-card relative z-0 mb-6 rounded-3xl border border-slate-200 bg-white/30 p-6 shadow-md shadow-slate-900/5 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/30 sm:p-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30">
             <GraduationCap className="h-7 w-7" />
@@ -62,7 +62,7 @@ export default function About() {
         {TEAM.map((member) => (
           <div
             key={member.name}
-            className="rounded-3xl border border-slate-200 bg-white/70 p-6 shadow-sm dark:border-neutral-700 dark:bg-neutral-900/40"
+            className="glass-edge about-card relative z-0 rounded-3xl border border-slate-200 bg-white/30 p-6 shadow-md shadow-slate-900/5 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/30"
           >
             <div className="flex items-center gap-4">
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-lg font-bold text-white shadow-md shadow-brand-600/30">
@@ -88,7 +88,7 @@ export default function About() {
                     href={href}
                     target={row.external ? '_blank' : undefined}
                     rel={row.external ? 'noopener noreferrer' : undefined}
-                    className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-1.5 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
+                    className="group about-contact relative z-0 -mx-2 flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">
                       <Icon className="h-4 w-4" />
