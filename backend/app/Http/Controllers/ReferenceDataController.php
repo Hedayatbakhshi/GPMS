@@ -27,6 +27,11 @@ class ReferenceDataController extends Controller
      * POST /evaluation-criteria — create a reusable criterion. Scores are on
      * a fixed 1-5 scale, so the stored maximum is always 5.
      */
+/**
+     * POST /evaluation-criteria — create a reusable criterion. Scores are on
+     * a fixed 1-5 scale (per the design spec), so the stored maximum is
+     * always 5 — the frontend never changes it.
+     */
     public function storeCriterion(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -67,6 +72,11 @@ class ReferenceDataController extends Controller
     /**
      * DELETE /evaluation-criteria/{evaluationCriterion} — blocked once scores
      * have been recorded against it (audit preservation).
+     */
+/**
+     * DELETE /evaluation-criteria/{evaluationCriterion} — blocked once scores
+     * have been recorded against it (audit preservation: deleting a criterion
+     * that has been used would orphan score rows and break report totals).
      */
     public function destroyCriterion(Request $request, EvaluationCriterion $evaluationCriterion): JsonResponse
     {

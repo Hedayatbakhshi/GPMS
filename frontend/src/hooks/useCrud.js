@@ -15,10 +15,14 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
   const [search, setSearch] = useState('')
   // Debounced copy of the search term — the list only refetches after the
   // user pauses typing (300ms), so every keystroke doesn't fire a request.
+  // Debounced copy of the search term — the list only refetches after the
+  // user pauses typing (300ms), so every keystroke doesn't fire a request.
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [filters, setFilters] = useState({})
   const [sortBy, setSortBy] = useState(null)
   const [sortDir, setSortDir] = useState('asc')
+  // Monotonically increasing id — when a newer request fires, the older
+  // response is silently dropped so the UI never renders stale data.
   const requestId = useRef(0)
 
   const load = useCallback(
@@ -53,6 +57,8 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
       } catch (err) {
         setError(err.message)
       } finally {
+        // Only clear loading if this is still the latest request — prevents
+        // a slow earlier request from hiding the loading spinner of a newer one.
         if (requestId.current === id) setLoading(false)
       }
     },
@@ -121,6 +127,7 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
 
   // Bulk delete — deletes each id via the existing endpoint (best-effort:
   // failures are counted, not thrown), then refreshes the list.
+  // Promise.allSettled ensures one failing delete doesn't abort the rest.
   const removeMany = useCallback(
     async (ids) => {
       const results = await Promise.allSettled(ids.map((id) => api(`${basePath}/${id}`, { method: 'DELETE' })))

@@ -47,10 +47,13 @@ function YearColumn({ items, index, onChange, ariaLabel }) {
     setDrag(clamp(d.drag, -items.length * ROW_H, items.length * ROW_H))
   }
 
+  // End of touch/mouse drag: compute momentum-based "glide" offset from
+  // the last tracked velocity, then snap to the nearest year row.
   const endDrag = () => {
     const d = dragRef.current
     dragRef.current = null
     if (!d?.active) return
+    // velocity * 140 converts px/ms to a px offset over ~140ms of glide
     const glide = clamp(d.velocity * 140, -3 * ROW_H, 3 * ROW_H)
     const target = d.startIndex - Math.round((d.drag + glide) / ROW_H)
     setDrag(0)
@@ -128,7 +131,11 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
   // Year window in the active calendar, derived from the Gregorian bounds.
   // If the stored value falls outside, it is appended so the wheel always
   // shows the actual value (same as the date picker).
+  // Build the year list in the active calendar. The stored value is always
+  // Gregorian; we convert to the display calendar for the wheel.
   let years = Array.from({ length: max - min + 1 }, (_, i) => gregorianYearToCalendar(min + i, effective))
+  // If the stored value falls outside the min/max range in this calendar,
+  // append it so the wheel always shows the actual value (never empty).
   if (calValue && !years.includes(calValue)) {
     years = [...years, calValue].sort((a, b) => a - b)
   }
@@ -163,6 +170,8 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
 
   const digits = (n) => toLocalDigits(n, lang)
 
+  // On confirm: convert the selected calendar year back to Gregorian
+  // before storing — the backend always expects 'YYYY' in Gregorian.
   const done = () => {
     onChange(String(calendarYearToGregorian(years[idx], effective)))
     setOpen(false)

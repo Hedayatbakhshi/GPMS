@@ -107,6 +107,10 @@ class StudentProgramController extends Controller
             return $this->error('Student program outside your organizational scope', [], 403);
         }
 
+        // BR-011: a student program can't be deleted while any workflow
+        // document references it. We check every workflow table individually
+        // (rather than relying on FK RESTRICT) so the error message can
+        // explain *why* the delete is blocked.
         $linked = SuggestionForm::where('student_program_id', $studentProgram->student_program_id)->exists()
             || Proposal::where('student_program_id', $studentProgram->student_program_id)->exists()
             || ResearchProgressReport::where('student_program_id', $studentProgram->student_program_id)->exists()
@@ -143,6 +147,9 @@ class StudentProgramController extends Controller
             'section'               => ['nullable', 'string', 'max:50'],
         ];
 
+        // On update (partial=true), prefix every rule with 'sometimes' so
+        // Laravel only validates fields that are actually present in the
+        // request — missing fields leave the existing values untouched.
         if ($partial) {
             foreach ($rules as $key => $_) {
                 if (! in_array('sometimes', $rules[$key], true)) {

@@ -10,6 +10,8 @@
  * the user can "Save as PDF" from the browser dialog (RTL-aware).
  */
 
+// HTML-escape for safe injection into template literals.
+// All dynamic values in the form builders pass through this.
 function esc(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -39,7 +41,15 @@ function localizedStatus(value, t) {
   return t(STATUS_KEYS[value] ?? value)
 }
 
-/** Shared official-document shell (A4, official letterhead, print CSS). */
+/**
+ * Shared official-document shell — returns a complete HTML page for a
+ * standalone print window. Includes:
+ *  - A4 page sizing (210×297mm) with 16mm margins
+ *  - University letterhead with GPMS seal
+ *  - Print CSS that removes shadows/margins on actual print
+ *  - RTL support via the `dir` attribute (Dari/Pashto)
+ *  - Footer with generator name and timestamp
+ */
 function shell({ title, subtitle, university, langDir, body, generatedBy, footerNote, letterheadSub }) {
   const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
@@ -212,6 +222,12 @@ export function buildVerificationFormHtml(form, t, langDir, fmtDate = rawDate) {
 }
 
 /** Open a print window with the given HTML and trigger the print dialog. */
+/**
+ * Open a print window with the given HTML and trigger the print dialog.
+ * The 400ms delay lets the browser finish rendering the iframe before
+ * the print dialog opens (otherwise it may print a blank page on slow
+ * machines or large documents).
+ */
 export function openPrintWindow(html) {
   const w = window.open('', '_blank', 'width=920,height=780')
   if (!w) return false

@@ -13,6 +13,7 @@ async function request(path, { method = 'GET', body, headers = {}, isForm = fals
   const token = localStorage.getItem('gpms_token')
   // Tell the backend which language to answer in (en / fa / ps) so error
   // messages come back translated — matches the active UI language.
+  // The backend's lang middleware reads this header and sets the locale.
   const lang = localStorage.getItem('gpms_lang') || 'en'
   const opts = { method, headers: { Accept: 'application/json', 'Accept-Language': lang, ...headers } }
 
@@ -38,6 +39,8 @@ async function request(path, { method = 'GET', body, headers = {}, isForm = fals
   }
 
   if (!res.ok) {
+    // Fire a DOM event so AuthContext can clear the session without
+    // importing this module (avoids circular dependency).
     if (res.status === 401) {
       window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT))
     }

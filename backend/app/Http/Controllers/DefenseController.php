@@ -48,6 +48,18 @@ class DefenseController extends Controller
         );
     }
 
+    /**
+     * POST /defense-evaluations — create a new defense evaluation.
+     * 
+     * Two guards before creation:
+     *  1. Org scope: the student program must be accessible to this user.
+     *  2. FR-135 prerequisite: the student program must already have a
+     *     verification form with status 'verified'.
+     * 
+     * The unique constraint on student_program_id means a program can only
+     * have one defense evaluation. The QueryException catch converts the
+     * raw SQLSTATE 23000 (integrity constraint violation) into a clean 409.
+     */
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -118,6 +130,15 @@ class DefenseController extends Controller
      * (FR-151..155). Each criterion is scored on a 1-5 scale; total + grade
      * recomputed (total only — there is no letter grade).
      */
+    /**
+     * POST /defense-evaluations/{id}/scores — submit one score per criterion
+     * (FR-151..155). Each criterion is scored on a 1-5 scale; total + grade
+     * recomputed (total only — there is no letter grade).
+     * 
+     * updateOrCreate is used so that re-submitting a score for the same
+     * criterion simply overwrites the previous value rather than failing
+     * or creating a duplicate row.
+     */
     public function storeScore(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
     {
         if (! $this->evaluationInScope($request->user(), $defenseEvaluation)) {
@@ -135,6 +156,8 @@ class DefenseController extends Controller
             ['score' => $data['score']]
         );
 
+        // Recompute the total score immediately so the UI can show the
+        // updated total without a separate fetch.
         EvaluationService::recompute($defenseEvaluation);
 
         ActivityLogger::log($request->user(), 'defense-evaluation.score', "evaluation_score:{$score->evaluation_score_id}", "Scored criterion #{$data['criterion_id']}");

@@ -74,6 +74,9 @@ class SuggestionController extends Controller
             throw $e;
         }
 
+        // Replace child records in a single transaction — delete-then-recreate
+        // keeps the implementation simple; the UNIQUE constraint on the parent
+        // prevents duplicate forms (caught above as a 409).
         $this->replaceTopics($form, $data['topics'] ?? []);
         $this->replaceSupervisors($form, $data['supervisors'] ?? []);
 
@@ -110,8 +113,9 @@ class SuggestionController extends Controller
         ]);
 
         // Replacing topics/supervisors after a decision would break the
-        // committee's approved references (the composite FKs RESTRICT it) —
-        // return a clean 409 instead of a constraint error.
+        // committee's approved references (the composite FKs RESTRICT it).
+        // Return a clean 409 instead of letting a database constraint error
+        // bubble up — gives the frontend a translatable message.
         $changesProposals = array_key_exists('topics', $data) || array_key_exists('supervisors', $data);
         if ($changesProposals && CommitteeDecision::where('suggestion_form_id', $suggestionForm->suggestion_form_id)->exists()) {
             return $this->error('Topics and supervisors cannot be changed after a committee decision', [], 409);
@@ -154,7 +158,12 @@ class SuggestionController extends Controller
         return $this->success([], 'Suggestion form deleted');
     }
 
-    /** @param array<int, array{topic_name: string}> $topics */
+    /**
+     * Delete-and-recreate pattern for child records. Called on both create
+     * and update so the frontend can send the full list each time.
+     *
+     * @param array<int, array{topic_name: string}> $topics
+     */
     private function replaceTopics(SuggestionForm $form, array $topics): void
     {
         $form->topics()->delete();
@@ -163,7 +172,11 @@ class SuggestionController extends Controller
         }
     }
 
-    /** @param array<int, array{supervisor_teacher_id: int}> $supervisors */
+    /**
+     * Same pattern for suggested supervisors.
+     *
+     * @param array<int, array{supervisor_teacher_id: int}> $supervisors
+     */
     private function replaceSupervisors(SuggestionForm $form, array $supervisors): void
     {
         $form->suggestedSupervisors()->delete();

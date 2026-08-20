@@ -51,8 +51,21 @@ Route::get('/auth/me', [AuthController::class, 'me'])->middleware('auth:sanctum'
 
 // Public, signature-gated file download used by WhatsApp/native share links.
 // The HMAC signature + expiry in the URL authorize access without a login.
+// This route sits OUTSIDE the auth middleware group — access is purely
+// signature-gated (see ProposalController::sharedDownload).
 Route::get('/share/proposals/{proposal}/{type}', [ProposalController::class, 'sharedDownload']);
 
+/*
+ * Authenticated group: every route below requires:
+ *  1. auth:sanctum — valid Sanctum token (user must be logged in)
+ *  2. throttle:api — per-IP rate limit (config/api.php → RateLimiter)
+ *  3. permission:* — per-route permission check (maps HTTP verb to CRUD permission)
+ *  4. scope:* — optional organizational scope check (University/Faculty/Department)
+ * 
+ * The permission middleware auto-maps verbs: GET→view, POST→create,
+ * PUT/PATCH→update, DELETE→delete. Exact permission strings are also
+ * accepted for fine-grained control.
+ */
 Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // ---- 5. USER MANAGEMENT API ----

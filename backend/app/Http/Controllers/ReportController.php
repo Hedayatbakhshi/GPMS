@@ -168,9 +168,10 @@ class ReportController extends Controller
     {
         $user = $request->user();
 
-        // The dashboard runs ~18 COUNT queries; cache the result per user and
-        // period for 30s so every page load / pill switch doesn't re-run the
-        // whole batch. Stale by at most 30 seconds — fine for stats.
+        // The dashboard runs ~18 COUNT queries against the database; cache
+        // the result per user + date range for 30s so every page load / pill
+        // switch doesn't re-execute the whole batch. Staleness of ≤30s is
+        // acceptable for aggregate statistics.
         $from = $request->input('from');
         $to = $request->input('to');
         $stats = Cache::remember(
@@ -191,6 +192,8 @@ class ReportController extends Controller
      */
     private function computeDashboardStats(User $user, ?string $from, ?string $to): array
     {
+        // Reusable scope closure — applies the user's organizational access
+        // (department / teacher-assigned / system-wide) to any StudentProgram query.
         $scope = fn ($q) => OrgScopeService::scopeStudentProgramQuery($q, $user);
 
         // Optional created_at window (inclusive full days) so the dashboard
@@ -268,6 +271,14 @@ class ReportController extends Controller
      *
      * @param  \Illuminate\Database\Eloquent\Builder  $query
      */
+    /**
+     * Whitelisted server-side sorting (used by the report tables). Maps the
+     * frontend column keys to either a plain column name or a closure that
+     * returns a correlated subquery Builder (Laravel wraps Builder values in
+     * an ORDER BY (SELECT ...) — no joins needed, nothing injectable).
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     */
     private function applySort($query, Request $request, array $columns): void
     {
         $key = $request->input('sort_by');
@@ -275,10 +286,13 @@ class ReportController extends Controller
             return;
         }
 
+        // Only allow 'asc' or 'desc' — anything else defaults to asc.
         $dir = strtolower((string) $request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
         $target = $columns[$key];
 
         if (is_callable($target)) {
+            // Closure returns a correlated subquery — Laravel wraps it in
+            // ORDER BY (SELECT ...) automatically, no JOIN required.
             $query->orderBy($target($query->getModel()), $dir);
         } else {
             $query->orderBy($target, $dir);

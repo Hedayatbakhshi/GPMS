@@ -21,6 +21,7 @@ function detectInitial() {
   if (saved && LANGUAGES.some((l) => l.code === saved)) return saved
   // Native Dari/Pashto browsers keep their language; everyone else gets Dari
   // — the institution's primary language — rather than English.
+  // navigator.language returns e.g. 'fa-AF' or 'ps' or 'en-US'.
   const locale = (navigator.language || 'fa').slice(0, 2).toLowerCase()
   if (locale === 'fa' || locale === 'ps') return locale
   return 'fa'
@@ -47,8 +48,9 @@ export function LanguageProvider({ children }) {
   )
 
   // Role names arrive from the backend in English (roles.role_name). System
-  // roles get translated via roles.<name> keys; custom roles created by
-  // admins have no key and fall back to their stored name.
+  // roles get translated via roles.<name> keys in translations.js; custom
+  // roles created by admins have no translation key and fall back to their
+  // stored English name — so they always display something meaningful.
   const tRole = useCallback(
     (name) => {
       if (!name) return ''
@@ -58,7 +60,8 @@ export function LanguageProvider({ children }) {
   )
 
   // Locale-aware number formatting: Dari/Pashto switch to Eastern-Arabic
-  // numerals (۰۱۲۳…), English keeps Western digits + thousands separators.
+  // numerals (۰۱۲۳…) via the -u-nu-arabext Unicode extension; English keeps
+  // Western digits with thousands separators. Maximum 2 decimal places.
   const formatNumber = useCallback(
     (n) => {
       if (n === null || n === undefined || n === '') return n
@@ -74,7 +77,8 @@ export function LanguageProvider({ children }) {
   // Locale-aware date formatting in the active calendar. 'auto' follows the
   // language (en → Gregorian, Dari/Pashto → Solar Hijri); a forced calendar
   // (via setCalendar) applies everywhere. Date-only strings ('YYYY-MM-DD')
-  // are parsed from their parts so timezones can't shift the day.
+  // are parsed from their parts (not via `new Date()`) so timezones can't
+  // shift the day by one.
   const effectiveCalendar = resolveCalendar(calendar, lang)
   const formatDate = useCallback(
     (d) => {

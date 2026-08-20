@@ -99,6 +99,11 @@ function FilterSelect({ label, value, onChange, options, allLabel }) {
  * A report table: paginated list + optional search + filter controls.
  * filterDefs: [{ key, label, type: 'select'|'year', options: [[value,label],...] }]
  */
+/**
+ * A report table: paginated list + optional search + filter controls +
+ * CSV / PDF export. Each tab on the Reports page renders its own
+ * ReportTable with a different `basePath` and column configuration.
+ */
 function ReportTable({ basePath, searchable = true, perPage = 20, columns, filterDefs = [], titleKey }) {
   const { t } = useLanguage()
   const crud = useCrud(basePath, { searchable, perPage })
@@ -123,6 +128,8 @@ function ReportTable({ basePath, searchable = true, perPage = 20, columns, filte
     try {
       const all = await fetchAllRows()
       if (all.length === 0) return
+      // RFC 4180 CSV escaping: wrap in double-quotes if the value contains
+      // a comma, newline, or existing double-quote (doubled to escape).
       const escape = (v) => {
         const s = v === null || v === undefined ? '' : String(v)
         return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
@@ -132,6 +139,9 @@ function ReportTable({ basePath, searchable = true, perPage = 20, columns, filte
       for (const row of all) {
         lines.push(columns.map((c) => escape(c.exportValue ? c.exportValue(row) : '')).join(','))
       }
+      // BOM (\uFEFF) prefix ensures Excel opens the file as UTF-8, so
+      // Dari/Pashto characters render correctly instead of showing garbled text.
+      // Without the BOM, Excel defaults to the system locale encoding.
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -284,9 +294,11 @@ export default function Reports() {
     )
   }, [])
 
-  // Order matters: students/graduates support all of these; defense/documents
-  // use only department/degree/supervisor (slice(2)) since their endpoints
-  // have no university/faculty filters.
+  // Order matters: students/graduates support all filters (university,
+  // faculty, department, degree, supervisor). Defense/documents use only
+  // department/degree/supervisor (slice(2)) because their backend endpoints
+  // scope through the studentProgram relationship, not directly on the
+  // workflow table, so university/faculty filters aren't applicable.
   const orgFilterDefs = [
     { key: 'university_id', label: t('fields.university'), type: 'select', options: ref.universities.map((u) => [String(u.university_id), u.university_name]) },
     { key: 'faculty_id', label: t('fields.faculty'), type: 'select', options: ref.faculties.map((f) => [String(f.faculty_id), f.faculty_name]) },

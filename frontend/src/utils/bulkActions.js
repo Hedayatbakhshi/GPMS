@@ -20,6 +20,9 @@ export function bulkDelete(crud, t, toast, rowKey, canDelete = true, formatNumbe
         label: t('crud.deleteSelected'),
         icon: Trash2,
         variant: 'danger',
+        // Best-effort delete: removeMany sends one DELETE per row;
+        // if some fail (e.g. linked records), it reports partial success
+        // instead of rolling back the whole batch.
         onClick: async (keys) => {
           const { removed, failed } = await crud.removeMany(keys)
           if (removed > 0) toast.success(t('crud.deletedMany').replace('{count}', formatNumber(removed)))

@@ -21,7 +21,9 @@ export function AuthProvider({ children }) {
   const [permissions, setPermissions] = useState([])
   const [initializing, setInitializing] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
   // Set right after login() so the restore effect skips the redundant
-  // /auth/me call (the login response already carries user/roles/permissions).
+  // /auth/me call — the login response already carries user/roles/permissions.
+  // Without this flag, the restore effect would fire on the token state
+  // change and make an unnecessary round-trip.
   const skipRestore = useRef(false)
 
   const clearSession = useCallback(() => {
@@ -33,7 +35,8 @@ export function AuthProvider({ children }) {
     setPermissions([])
   }, [])
 
-  // Restore the session on reload via /auth/me (FR-008).
+  // Restore the session on page reload via /auth/me (FR-008).
+  // Runs once on mount when a token exists in localStorage.
   useEffect(() => {
     if (!token) {
       setInitializing(false)
@@ -60,6 +63,8 @@ export function AuthProvider({ children }) {
   }, [token, clearSession])
 
   // Any 401 from the API clears the session (SEC-044).
+  // The client.js fires a custom DOM event so this context can react
+  // without importing the API module (avoids circular dependency).
   useEffect(() => {
     window.addEventListener(UNAUTHORIZED_EVENT, clearSession)
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, clearSession)
@@ -71,7 +76,8 @@ export function AuthProvider({ children }) {
 
     localStorage.setItem(TOKEN_KEY, d.token)
     // organization arrives as a top-level field of the login payload; fold it
-    // into the user so components can read user.organization.name.
+    // into the user object so components can read user.organization.name
+    // without a separate context or extra fetch.
     const u = { ...(d.user ?? {}), organization: d.organization ?? null }
     localStorage.setItem(USER_KEY, JSON.stringify(u))
     skipRestore.current = true
@@ -86,8 +92,8 @@ export function AuthProvider({ children }) {
     try {
       if (token) await api('/auth/logout', { method: 'POST' })
     } catch {
-      // Session may already be invalid — clear locally regardless.
-    } finally {
+      // Session may already be invalid (expired token) — clear locally
+      // regardless so the user isn't stuck on the login page.
       clearSession()
     }
   }, [token, clearSession])

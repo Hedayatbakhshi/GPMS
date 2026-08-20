@@ -77,7 +77,9 @@ export default function StudentPrograms() {
     api('/degrees?per_page=500').then((res) => setDegrees(res.data.data ?? [])).catch(() => {})
   }, [])
 
-  // Plans and teachers are filtered by the selected department (they belong to one).
+  // Plans and teachers are department-scoped: both live under a single
+  // department, so when the user changes the department dropdown, we fetch
+  // the filtered lists in parallel and reset the dependent dropdowns.
   const departmentId = form.department_id
   useEffect(() => {
     if (!departmentId) {
@@ -85,6 +87,8 @@ export default function StudentPrograms() {
       setTeachers([])
       return
     }
+    // Fire both requests in parallel — no need to await since each list
+    // is independent; a failure on one doesn't block the other.
     api(`/educational-plans?per_page=500&department_id=${departmentId}`)
       .then((res) => setPlans(res.data.data ?? []))
       .catch(() => {})
@@ -94,6 +98,8 @@ export default function StudentPrograms() {
   }, [departmentId])
 
   // Keep dependent fields in sync when the department changes on edit.
+  // Plans and supervisors are scoped to a department, so switching the
+  // department must clear both dependent dropdowns to avoid stale refs.
   function setField(key, value) {
     setForm((f) => {
       const next = { ...f, [key]: value }

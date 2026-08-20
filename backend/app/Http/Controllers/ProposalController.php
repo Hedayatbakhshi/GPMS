@@ -94,9 +94,13 @@ class ProposalController extends Controller
             return $this->error('Student program outside your organizational scope', [], 403);
         }
 
+        // FR-121: re-submitting creates the next version. We find the
+        // highest existing version for this student program and increment.
         $latest = Proposal::where('student_program_id', $data['student_program_id'])->max('version') ?? 0;
         $nextVersion = $latest + 1;
 
+        // Pull the previous version's title as default if the caller doesn't
+        // provide a new one — keeps the title consistent across revisions.
         $previous = Proposal::where('student_program_id', $data['student_program_id'])
             ->where('version', $latest)
             ->first();
@@ -196,8 +200,13 @@ class ProposalController extends Controller
             return $this->error('Proposal file not found', [], 404);
         }
 
+        // TTL controls how long the share link stays valid (default 60 min).
         $ttl = max(1, (int) env('PROPOSAL_SHARE_TTL_MINUTES', 60));
 
+        // HMAC signature ties the link to a specific proposal + type + expiry.
+        // The app key is the signing secret; tampering with any parameter
+        // invalidates the signature. No auth middleware is needed on the
+        // sharedDownload endpoint — access is purely signature-gated.
         return $this->success([
             'url'  => url('/api/share/proposals/'.$proposal->proposal_id.'/'.$type.'?'.Arr::query([
                 'expires' => now()->addMinutes($ttl)->getTimestamp(),
@@ -222,6 +231,8 @@ class ProposalController extends Controller
         $expires = (int) $request->query('expires', 0);
         $signature = (string) $request->query('signature', '');
 
+        // Reject expired links first (fast check), then verify the HMAC.
+        // hash_equals prevents timing attacks on the signature comparison.
         if ($expires < time()) {
             return $this->error('Share link has expired', [], 410);
         }

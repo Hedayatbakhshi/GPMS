@@ -81,6 +81,15 @@ class AuthController extends Controller
      * system-scope users (Super Admin). Administrators carry a university-
      * level scope, so this lets the UI show "which university am I in".
      */
+/**
+     * The caller's organizational scope as {level, id, name}, or null for
+     * system-scope users (Super Admin). Administrators carry a university-
+     * level scope, so this lets the UI show "which university am I in".
+     * 
+     * The hierarchy is university > faculty > department. A user belongs to
+     * exactly one level; this method walks up the chain to find the first
+     * populated FK and returns it as the UI-visible scope.
+     */
     private function organizationInfo(User $user): ?array
     {
         $org = $user->organizations()->with('university', 'faculty', 'department')->first();

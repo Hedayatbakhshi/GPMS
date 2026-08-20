@@ -52,6 +52,8 @@ export default function DataTable({
   const { t, formatNumber } = useLanguage()
   const [sortKey, setSortKey] = useState(null)
   const [sortDir, setSortDir] = useState('asc')
+  // Hidden columns are persisted to localStorage so the user's layout choice
+  // survives page refreshes. Keyed by `tableId` to keep tables independent.
   const [hiddenCols, setHiddenCols] = useState(() => readHidden(tableId))
   const [colsOpen, setColsOpen] = useState(false)
   const colsRef = useRef(null)
@@ -77,7 +79,8 @@ export default function DataTable({
     }
   }, [colsOpen])
 
-  // Selection is per loaded page — drop stale keys whenever the data changes.
+  // Selection is per loaded page — drop stale keys whenever the data changes
+  // so the user doesn't accidentally act on rows that are no longer visible.
   useEffect(() => {
     setSelected(new Set())
   }, [rows])
@@ -87,6 +90,8 @@ export default function DataTable({
     [columns, hiddenCols],
   )
 
+  // Client-side sort on the current page only — server-side sorting (via
+  // onSort) bypasses this entirely since the backend returns pre-sorted data.
   const sortedRows = useMemo(() => {
     if (onSort || !sortKey) return rows
     const col = columns.find((c) => c.key === sortKey)
@@ -100,10 +105,12 @@ export default function DataTable({
   }, [rows, sortKey, sortDir, columns, onSort])
 
   const getKey = (row) => String(row[rowKey] ?? '')
+  // Tri-state checkbox: all selected, some selected (indeterminate), or none.
   const allSelected = sortedRows.length > 0 && sortedRows.every((row) => selected.has(getKey(row)))
   const someSelected = selected.size > 0 && !allSelected
 
   // Reflect the tri-state (all / some / none) on the select-all checkbox.
+  // Uses the native `indeterminate` property which can't be set via JSX.
   useEffect(() => {
     if (selectAllRef.current) {
       selectAllRef.current.indeterminate = someSelected

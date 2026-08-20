@@ -24,6 +24,9 @@ export default function Proposals() {
   const { hasPermission } = useAuth()
   const toast = useToast()
 
+  // useCrud manages pagination, search, and CRUD operations for the
+  // proposals list. No custom filter object is needed since proposals
+  // only support text search (no dropdown filters).
   const crud = useCrud('/proposals')
   const [programs, setPrograms] = useState([])
   const [form, setForm] = useState(EMPTY)
@@ -45,7 +48,9 @@ export default function Proposals() {
   const canUpdate = hasPermission('proposal.update')
   const canView = hasPermission('proposal.view')
 
-  // Guard against leaving the page with unsaved edits in the create/edit modal.
+  // useDirtyModalForm snapshots the form the instant the modal opens;
+  // any subsequent field change makes it dirty. useUnsavedChangesGuard
+  // then blocks browser close/refresh and in-app navigation while dirty.
   const dirty = useDirtyModalForm(form, modalOpen)
   const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
 
@@ -112,6 +117,8 @@ export default function Proposals() {
     setFormError(null)
     try {
       if (editing) {
+        // Editing only changes metadata (title, date) — files are not
+        // editable; use the version upload flow instead.
         await crud.update(editing.proposal_id, {
           title: form.title,
           submission_date: form.submission_date || null,
@@ -119,6 +126,7 @@ export default function Proposals() {
         toast.success(t('crud.updated'))
         setModalOpen(false)
       } else {
+        // First submission: at least one file (PDF or Word) is required.
         const fd = new FormData()
         fd.append('student_program_id', String(form.student_program_id))
         fd.append('title', form.title)
@@ -148,6 +156,9 @@ export default function Proposals() {
     setVersionError(null)
   }
 
+  // Version upload uses POST /proposals/upload (not PUT), which auto-
+  // increments the version number server-side (FR-121). The title carries
+  // over from the previous version if not provided.
   async function handleVersionUpload(e) {
     e.preventDefault()
     if (!versioning) return

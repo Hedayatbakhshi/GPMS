@@ -16,12 +16,17 @@ export function useDirtyModalForm(form, open) {
 
   useEffect(() => {
     // Snapshot only on the open transition (false → true), not on edits.
+    // Without this guard, every keystroke would update the snapshot and
+    // the form would never appear dirty.
     if (open && !prevOpenRef.current) {
       snapshotRef.current = form
     }
     prevOpenRef.current = open
   }, [open, form])
 
+  // Compare every key in the current form against the snapshot taken when
+  // the modal opened. Using Object.keys (not JSON.stringify) is safe here
+  // because the form is a flat object of primitives / nulls.
   return open && Object.keys(form).some((k) => form[k] !== snapshotRef.current[k])
 }
 
@@ -65,6 +70,7 @@ export default function useUnsavedChangesGuard(dirty) {
       if (a.target === '_blank' || a.hasAttribute('download')) return
       const href = a.getAttribute('href')
       if (!href || !href.startsWith('/')) return
+      // Don't intercept clicks on the current page (same-path links).
       if (href === window.location.pathname + window.location.search) return
       e.preventDefault()
       setPending(href)
@@ -78,6 +84,10 @@ export default function useUnsavedChangesGuard(dirty) {
     }
   }, [dirty])
 
+  // confirmLeave: the user chose to discard. We capture `pending` at call
+  // time (not in the dependency array) so the callback doesn't recreate
+  // every time `pending` changes — the navigate happens once with the
+  // correct href.
   const confirmLeave = useCallback(() => {
     const href = pending
     setPending(null)

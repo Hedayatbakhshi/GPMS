@@ -33,6 +33,8 @@ export default function DateField({ value, onChange, className = '', placeholder
           </span>
           <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
         </button>
+        {/* Optional fields get a × button to clear the date; required
+            fields can't be cleared since they must always have a value. */}
         {value && !required && (
           <button
             type="button"
@@ -45,6 +47,10 @@ export default function DateField({ value, onChange, className = '', placeholder
           </button>
         )}
       </div>
+      {/* The wheel picker auto-detects the calendar from the active
+          language context (Shamsi for Dari/Pashto, Gregorian for English).
+          The stored value stays Gregorian; the picker shows it in the
+          user's calendar and converts back on selection. */}
       <WheelDatePicker
         open={open}
         value={value}

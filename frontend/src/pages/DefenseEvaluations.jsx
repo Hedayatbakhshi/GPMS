@@ -36,7 +36,9 @@ export default function DefenseEvaluations() {
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
   const [scoreBusy, setScoreBusy] = useState(false)
-  // Guards the async detail fetch so a slower response can't clobber a newer modal.
+  // Guards the async detail fetch so a slower response can't clobber a newer
+  // modal. Each time a modal opens, the counter increments; if the fetch
+  // resolves after another modal opened, its result is silently discarded.
   const detailReqRef = useRef(0)
 
   const canCreate = hasPermission('evaluation.create')
@@ -342,13 +344,15 @@ export default function DefenseEvaluations() {
     },
   ]
 
-  // Compute live total from local score selections so the display updates
+  // Compute live total from local score selections so the UI updates
   // instantly when the user changes a criterion score, rather than waiting
-  // for the server round-trip.
+  // for the server round-trip (which only happens on 'Save scores').
   const liveTotal = Object.values(scores).reduce((sum, v) => {
     const n = Number(v)
     return sum + (Number.isFinite(n) ? n : 0)
   }, 0)
+  // If the user has touched any score input, show the local calculation;
+  // otherwise fall back to the server-computed total from the detail payload.
   const hasAnyScore = Object.values(scores).some((v) => v !== '' && v != null)
   const totalFromDetail = hasAnyScore
     ? liveTotal
