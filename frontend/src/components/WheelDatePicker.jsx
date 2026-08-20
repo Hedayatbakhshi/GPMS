@@ -179,11 +179,18 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
   }, [open, value])
 
   // Escape closes, Enter confirms; lock background scroll while open.
+  // The document listener is attached once while open, so it must read the
+  // latest `done` (fresh `selected`) via a ref instead of a captured closure.
+  const onKeyRef = useRef(() => {})
+  onKeyRef.current = () => {
+    onChange(gregorianToIso(selected))
+    onClose()
+  }
   useEffect(() => {
     if (!open) return
     const onKey = (e) => {
       if (e.key === 'Escape') onClose()
-      if (e.key === 'Enter') done()
+      if (e.key === 'Enter') onKeyRef.current()
     }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -235,7 +242,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-black/25 backdrop-blur-[2px] dark:bg-black/30" onClick={onClose} aria-hidden="true" />
-      <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900/50">
+      <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white/70 p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900/85">
         <div className="flex items-center justify-between">
           <button
             onClick={onClose}
@@ -319,7 +326,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
           {digits(gregorianToIso(selected))}
         </p>
         <p className="mt-2 text-center text-xs text-slate-400 dark:text-neutral-500">
-          {t('shortcuts.close')}: Esc · {t('auth.login.submit')}: Enter
+          {t('shortcuts.close')}: Esc · {t('dash.periodPickerDone')}: Enter
         </p>
       </div>
     </div>

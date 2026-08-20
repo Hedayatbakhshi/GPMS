@@ -159,15 +159,6 @@ export default function Layout() {
     // isolate anchors the -z-10 edge glow behind ALL content even if an
     // ancestor ever gains its own stacking context (transform/filter/opacity).
     <div className="isolate flex min-h-screen lg:gap-4 lg:p-4 print:gap-0 print:p-0">
-      {/* Dotted texture covering the whole viewport — light mode only. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 opacity-60 dark:hidden"
-        style={{
-          backgroundImage: 'radial-gradient(circle, rgb(79 70 229 / 0.35) 1px, transparent 1px)',
-          backgroundSize: '22px 22px',
-        }}
-      />
       {/* Desktop left column: brand island above the sidebar with a gap so
           the two read as separate cards. Both collapse together to the rail. */}
       <div className="hidden shrink-0 flex-col gap-4 lg:flex print:hidden">

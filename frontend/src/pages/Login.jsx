@@ -60,17 +60,8 @@ export default function Login() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-100 via-slate-50 to-slate-100 px-4 py-10 dark:from-brand-950 dark:via-black dark:to-black">
-      {/* Decorative backdrop — soft brand-tinted blobs and a faint dot grid
-          give the frosted card something to blur in light mode. */}
-<div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div
-          className="absolute inset-0 opacity-40 dark:opacity-15"
-          style={{
-            backgroundImage: 'radial-gradient(circle, rgb(79 70 229 / 0.16) 1px, transparent 1px)',
-            backgroundSize: '22px 22px',
-          }}
-        />
-      </div>
+      {/* Decorative backdrop — soft brand-tinted blobs give the frosted card
+          something to blur in light mode. */}
 
       {/* Language & theme controls — pinned to the physical top-right corner so
           they never move when switching between LTR (English) and RTL (Dari/Pashto).
