@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ChecklistCategory;
 use App\Models\ChecklistQuestion;
 use App\Models\StudentProgram;
 use App\Models\ThesisChecklist;
@@ -157,11 +158,60 @@ class ThesisChecklistController extends Controller
     {
         $questions = ChecklistQuestion::query()
             ->with('category')
-            ->orderBy('category_id')
             ->orderBy('question_id')
             ->get();
 
         return $this->success($questions, 'Checklist questions retrieved');
+    }
+
+    public function storeQuestion(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'category_id'   => ['sometimes', 'integer', 'exists:checklist_categories,category_id'],
+            'question_text' => ['required', 'string', 'min:2', 'max:2000'],
+        ]);
+
+        if (! isset($data['category_id'])) {
+            $default = ChecklistCategory::query()->orderBy('category_id')->first();
+            $data['category_id'] = $default?->category_id;
+
+            if ($data['category_id'] === null) {
+                return $this->error('No checklist category exists to assign this question to', [], 409);
+            }
+        }
+
+        $question = ChecklistQuestion::create($data);
+
+        ActivityLogger::log($request->user(), 'checklist.question.create', "checklist_question:{$question->question_id}", 'Created checklist question');
+
+        return $this->success(['id' => $question->question_id], 'Checklist question created', 201);
+    }
+
+    public function updateQuestion(Request $request, ChecklistQuestion $checklistQuestion): JsonResponse
+    {
+        $data = $request->validate([
+            'category_id'   => ['sometimes', 'integer', 'exists:checklist_categories,category_id'],
+            'question_text' => ['sometimes', 'required', 'string', 'min:2', 'max:2000'],
+        ]);
+
+        $checklistQuestion->update($data);
+
+        ActivityLogger::log($request->user(), 'checklist.question.update', "checklist_question:{$checklistQuestion->question_id}", 'Updated checklist question');
+
+        return $this->success(['id' => $checklistQuestion->question_id], 'Checklist question updated');
+    }
+
+    public function destroyQuestion(Request $request, ChecklistQuestion $checklistQuestion): JsonResponse
+    {
+        if ($checklistQuestion->answers()->exists()) {
+            return $this->error('Question has recorded answers and cannot be deleted', [], 409);
+        }
+
+        $checklistQuestion->delete();
+
+        ActivityLogger::log($request->user(), 'checklist.question.delete', "checklist_question:{$checklistQuestion->question_id}", 'Deleted checklist question');
+
+        return $this->success([], 'Checklist question deleted');
     }
 
     private function programInScope(User $user, int $studentProgramId): bool

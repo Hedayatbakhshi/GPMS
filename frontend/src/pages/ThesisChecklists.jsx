@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, ListChecks, Pencil, Plus, Search, Trash2, XCircle } from 'lucide-react'
+import { Check, CheckCircle2, ListChecks, Pencil, Plus, RotateCcw, Search, Trash2, XCircle } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -35,6 +35,15 @@ export default function ThesisChecklists() {
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [answerBusy, setAnswerBusy] = useState(false)
+
+  // Manage questions
+  const [manageOpen, setManageOpen] = useState(false)
+  const [questionDraft, setQuestionDraft] = useState('')
+  const [editingQuestion, setEditingQuestion] = useState(null)
+  const [removingQuestion, setRemovingQuestion] = useState(null)
+  const [manageError, setManageError] = useState(null)
+  const [questionBusy, setQuestionBusy] = useState(false)
+  const [removeBusy, setRemoveBusy] = useState(false)
 
   const canCreate = hasPermission('checklist.create')
   const canUpdate = hasPermission('checklist.update')
@@ -135,7 +144,92 @@ export default function ThesisChecklists() {
     }
   }
 
+  async function setChecklistStatus(status) {
+    if (!editing) return
+    setSaving(true)
+    try {
+      await crud.update(editing.checklist_id, { status })
+      toast.success(t('crud.updated'))
+      await crud.reload()
+      setEditing((prev) => (prev ? { ...prev, status } : prev))
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const answeredCount = Object.keys(answers).length
+
+  // ---- manage questions ----
+
+  async function loadManageData() {
+    const qRes = await api('/checklist/questions')
+    setQuestions(qRes.data ?? [])
+  }
+
+  function openManage() {
+    setQuestionDraft('')
+    setEditingQuestion(null)
+    setRemovingQuestion(null)
+    setManageError(null)
+    setManageOpen(true)
+    loadManageData().catch((err) => setManageError(err.message))
+  }
+
+  async function addQuestion() {
+    const text = questionDraft.trim()
+    if (!text) return
+    setQuestionBusy(true)
+    try {
+      await api('/checklist/questions', { method: 'POST', body: { question_text: text } })
+      toast.success(t('crud.created'))
+      setQuestionDraft('')
+      await loadManageData()
+      await crud.reload()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setQuestionBusy(false)
+    }
+  }
+
+  async function saveQuestion(e) {
+    e.preventDefault()
+    if (!editingQuestion?.question_text.trim()) return
+    setQuestionBusy(true)
+    try {
+      await api(`/checklist/questions/${editingQuestion.question_id}`, {
+        method: 'PUT',
+        body: { question_text: editingQuestion.question_text },
+      })
+      toast.success(t('crud.updated'))
+      setEditingQuestion(null)
+      await loadManageData()
+      await crud.reload()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setQuestionBusy(false)
+    }
+  }
+
+  async function handleRemoveQuestion() {
+    if (!removingQuestion) return
+    setRemoveBusy(true)
+    try {
+      await api(`/checklist/questions/${removingQuestion.question_id}`, { method: 'DELETE' })
+      toast.success(t('crud.deleted'))
+      setRemovingQuestion(null)
+      await loadManageData()
+      await crud.reload()
+    } catch (err) {
+      toast.error(err.message)
+      setRemovingQuestion(null)
+    } finally {
+      setRemoveBusy(false)
+    }
+  }
 
   const columns = [
     {
@@ -213,13 +307,6 @@ export default function ThesisChecklists() {
     },
   ]
 
-  // Group questions by category for the answer form
-  const grouped = questions.reduce((acc, q) => {
-    const key = q.category?.category_name ?? '—'
-    ;(acc[key] ??= []).push(q)
-    return acc
-  }, {})
-
   return (
     <div>
       <PageHeader
@@ -247,6 +334,12 @@ export default function ThesisChecklists() {
               <option value="draft">{t('fields.statusDraft')}</option>
               <option value="completed">{t('fields.statusApproved')}</option>
             </select>
+            {canUpdate && (
+              <button onClick={openManage} className="btn-ghost">
+                <ListChecks className="h-4 w-4" />
+                {t('pages.checklists.manageQuestions')}
+              </button>
+            )}
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -332,71 +425,60 @@ export default function ThesisChecklists() {
                     {answeredCount}/{questions.length}
                   </span>
                 </div>
-                <div className="max-h-72 space-y-4 overflow-y-auto pe-1">
-                  {Object.entries(grouped).map(([category, qs]) => (
-                    <div key={category}>
-                      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-neutral-500">
-                        {category}
-                      </p>
-                      <div className="space-y-1.5">
-                        {qs.map((q) => (
-                          <div
-                            key={q.question_id}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-neutral-700"
-                          >
-                            <p className="text-sm text-slate-700 dark:text-neutral-200">{q.question_text}</p>
-                            <div className="flex shrink-0 items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() => setAnswer(q.question_id, 'yes')}
-                                disabled={answerBusy}
-                                className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition ${
-                                  answers[q.question_id] === 'yes'
-                                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-                                    : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-neutral-800'
-                                }`}
-                              >
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                {t('fields.yes')}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setAnswer(q.question_id, 'no')}
-                                disabled={answerBusy}
-                                className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition ${
-                                  answers[q.question_id] === 'no'
-                                    ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400'
-                                    : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-neutral-800'
-                                }`}
-                              >
-                                <XCircle className="h-3.5 w-3.5" />
-                                {t('fields.no')}
-                              </button>
-                            </div>
-                          </div>
-                        ))}
+                <div className="max-h-72 space-y-1.5 overflow-y-auto pe-1">
+                  {questions.map((q) => (
+                    <div
+                      key={q.question_id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-neutral-700"
+                    >
+                      <p className="text-sm text-slate-700 dark:text-neutral-200">{q.question_text}</p>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setAnswer(q.question_id, 'yes')}
+                          disabled={answerBusy}
+                          className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition ${
+                            answers[q.question_id] === 'yes'
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                              : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-neutral-800'
+                          }`}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {t('fields.yes')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAnswer(q.question_id, 'no')}
+                          disabled={answerBusy}
+                          className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition ${
+                            answers[q.question_id] === 'no'
+                              ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400'
+                              : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-neutral-800'
+                          }`}
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          {t('fields.no')}
+                        </button>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {editing.status !== 'completed' && (
+              {editing.status === 'completed' ? (
                 <button
                   type="button"
-                  onClick={async () => {
-                    setSaving(true)
-                    try {
-                      await crud.update(editing.checklist_id, { status: 'completed' })
-                      toast.success(t('crud.updated'))
-                      await crud.reload()
-                      setEditing((prev) => (prev ? { ...prev, status: 'completed' } : prev))
-                    } catch (err) {
-                      toast.error(err.message)
-                    } finally {
-                      setSaving(false)
-                    }
-                  }}
+                  onClick={() => setChecklistStatus('draft')}
+                  disabled={saving}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  {saving ? t('crud.saving') : t('pages.checklists.markAsDraft')}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setChecklistStatus('completed')}
                   disabled={saving}
                   className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950/80"
                 >
@@ -409,12 +491,113 @@ export default function ThesisChecklists() {
         </form>
       </Modal>
 
+      {/* Manage questions */}
+      <Modal
+        open={manageOpen}
+        onClose={() => setManageOpen(false)}
+        title={t('pages.checklists.manageQuestions')}
+        wide
+      >
+        <div className="space-y-5">
+          <FormError message={manageError} />
+
+          <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
+              <ListChecks className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+              {t('fields.question')}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                addQuestion()
+              }}
+              className="mb-3 flex items-center gap-2"
+            >
+              <input
+                className="input flex-1 py-2 text-sm"
+                placeholder={t('pages.checklists.addQuestion')}
+                value={questionDraft}
+                onChange={(e) => setQuestionDraft(e.target.value)}
+                aria-label={t('pages.checklists.addQuestion')}
+              />
+              <button type="submit" disabled={questionBusy || !questionDraft.trim()} className="btn-primary py-2 text-sm">
+                <Plus className="h-4 w-4" />
+                {t('pages.checklists.addQuestion')}
+              </button>
+            </form>
+
+            {questions.length === 0 ? (
+              <p className="text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
+            ) : (
+              <ul className="max-h-80 space-y-1.5 overflow-y-auto pe-1">
+                {questions.map((q) => {
+                  const isEditing = editingQuestion?.question_id === q.question_id
+                  return (
+                    <li key={q.question_id} className="rounded-xl border border-slate-200 px-3 py-2 dark:border-neutral-700">
+                      {isEditing ? (
+                        <form onSubmit={saveQuestion} className="flex items-center gap-2">
+                          <input
+                            className="input flex-1 py-1.5 text-sm"
+                            value={editingQuestion.question_text}
+                            onChange={(e) => setEditingQuestion((v) => ({ ...v, question_text: e.target.value }))}
+                            autoFocus
+                            aria-label={t('pages.checklists.questionText')}
+                          />
+                          <button type="submit" disabled={questionBusy} className="btn-primary py-1.5 text-sm">
+                            <Check className="h-4 w-4" />
+                            {t('crud.save')}
+                          </button>
+                          <button type="button" onClick={() => setEditingQuestion(null)} className="btn-ghost py-1.5 text-sm">
+                            {t('crud.cancel')}
+                          </button>
+                        </form>
+                      ) : (
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="min-w-0 flex-1 text-sm text-slate-700 dark:text-neutral-200">{q.question_text}</p>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              onClick={() => setEditingQuestion({ ...q })}
+                              className="btn-ghost p-1.5"
+                              aria-label={t('crud.edit')}
+                              title={t('crud.edit')}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              onClick={() => setRemovingQuestion(q)}
+                              className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
+                              aria-label={t('crud.delete')}
+                              title={t('crud.delete')}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+      </Modal>
+
       <ConfirmDialog
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
         busy={deleteBusy}
         hint={t('pages.checklists.deleteHint')}
+      />
+
+      <ConfirmDialog
+        open={Boolean(removingQuestion)}
+        onClose={() => setRemovingQuestion(null)}
+        onConfirm={handleRemoveQuestion}
+        busy={removeBusy}
+        hint={t('pages.checklists.questionHasAnswers')}
       />
 
       {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
