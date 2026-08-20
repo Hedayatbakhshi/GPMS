@@ -3,6 +3,7 @@ import { translations } from '../i18n/translations'
 import { buildDefenseFormHtml, buildVerificationFormHtml } from '../utils/officialForms'
 
 const t = (key) => translations.en[key] ?? key
+const dariT = (key) => translations.fa[key] ?? key
 
 const SAMPLE_PROGRAM = {
   student_program_id: 1,
@@ -64,6 +65,17 @@ describe('officialForms (FR-218)', () => {
     expect(html).toContain('Dr. Noori')
     expect(html).toContain('dir="rtl"')
     expect(html).toContain('2026-05-01')
+  })
+
+  it('localizes workflow status in a Dari verification form', () => {
+    const html = buildVerificationFormHtml(
+      { student_program: SAMPLE_PROGRAM, status: 'verified' },
+      dariT,
+      'rtl',
+    )
+
+    expect(html).toContain('تأیید شده')
+    expect(html).not.toContain('Verified')
   })
 
   it('escapes HTML in dynamic fields', () => {

@@ -24,6 +24,21 @@ function rawDate(value) {
   return value ? String(value).slice(0, 10) : '—'
 }
 
+const STATUS_KEYS = {
+  draft: 'fields.statusDraft',
+  submitted: 'fields.statusSubmitted',
+  under_review: 'fields.statusUnderReview',
+  pending: 'fields.statusPending',
+  approved: 'fields.statusApproved',
+  verified: 'fields.statusVerified',
+  rejected: 'fields.statusRejected',
+  completed: 'fields.statusCompleted',
+}
+
+function localizedStatus(value, t) {
+  return t(STATUS_KEYS[value] ?? value)
+}
+
 /** Shared official-document shell (A4, official letterhead, print CSS). */
 function shell({ title, subtitle, university, langDir, body, generatedBy, footerNote, letterheadSub }) {
   const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
@@ -118,7 +133,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     </table>      <div class="totalbar">
       <div class="box"><div class="lbl">${esc(t('fields.totalScore'))}</div><div class="val">${scores.length ? scoreSum : (evalData?.total_score ?? '—')}${maxSum ? ` / ${maxSum}` : ''}</div></div>
       <div class="box"><div class="lbl">${esc(t('fields.finalGrade'))}</div><div class="val">${esc(evalData?.final_grade ?? '—')}</div></div>
-      <div class="box"><div class="lbl">${esc(t('fields.status'))}</div><div class="val">${esc(evalData?.status ?? '—')}</div></div>
+       <div class="box"><div class="lbl">${esc(t('fields.status'))}</div><div class="val">${esc(localizedStatus(evalData?.status ?? '—', t))}</div></div>
     </div>
 
     ${referees.length ? `
@@ -167,8 +182,8 @@ export function buildVerificationFormHtml(form, t, langDir, fmtDate = rawDate) {
           <td class="k">${esc(t('fields.department'))}</td><td>${esc(orgLine || '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
           <td class="k">${esc(t('fields.verificationDate'))}</td><td>${esc(fmtDate(form?.verification_date))}</td></tr>
-      <tr><td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(fmtDate(form?.defense_date))}</td>
-          <td class="k">${esc(t('fields.status'))}</td><td>${esc(form?.status ?? '—')}</td></tr>
+       <tr><td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(fmtDate(form?.defense_date))}</td>
+           <td class="k">${esc(t('fields.status'))}</td><td>${esc(localizedStatus(form?.status ?? '—', t))}</td></tr>
       <tr><td class="k">${esc(t('fields.remarks'))}</td><td colspan="3">${esc(form?.remarks ?? '—')}</td></tr>
     </table>
 

@@ -3,11 +3,15 @@
 namespace Tests\Feature;
 
 use App\Models\Department;
+use App\Models\EducationalPlan;
+use App\Models\Faculty;
+use App\Models\Library;
 use App\Models\Proposal;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\StudentProgram;
 use App\Models\SupervisorTeacher;
+use App\Models\University;
 use App\Models\User;
 use App\Models\UserOrganization;
 use Tests\TestCase as BaseTestCase;
@@ -34,7 +38,7 @@ class OrgScopeTest extends BaseTestCase
             $this->withToken($token)->getJson('/api/departments/1')->assertOk();
 
             $department = Department::create([
-                'faculty_id'      => 1,
+                'faculty_id' => 1,
                 'department_name' => 'Out of Scope '.now()->timestamp,
             ]);
 
@@ -91,13 +95,13 @@ class OrgScopeTest extends BaseTestCase
         $token = $this->login('teacher01', '123456');
 
         $department = Department::create([
-            'faculty_id'      => 1,
+            'faculty_id' => 1,
             'department_name' => 'Other Dept '.now()->timestamp,
         ]);
 
         $teacher = SupervisorTeacher::create([
             'department_id' => $department->department_id,
-            'name'          => 'Dr. Out Of Scope',
+            'name' => 'Dr. Out Of Scope',
         ]);
 
         try {
@@ -170,11 +174,11 @@ class OrgScopeTest extends BaseTestCase
 
         $ownProposal = Proposal::create([
             'student_program_id' => 1,
-            'title'              => 'Assigned Proposal '.now()->timestamp,
+            'title' => 'Assigned Proposal '.now()->timestamp,
         ]);
         $otherProposal = Proposal::create([
             'student_program_id' => $other->student_program_id,
-            'title'              => 'Other Proposal '.now()->timestamp,
+            'title' => 'Other Proposal '.now()->timestamp,
         ]);
 
         try {
@@ -235,6 +239,102 @@ class OrgScopeTest extends BaseTestCase
     }
 
     /**
+     * Tenant-boundary matrix: a University Admin may neither discover nor
+     * mutate records owned by another university, even when they know IDs.
+     */
+    public function test_university_admin_cannot_access_another_university(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $tenant = $this->createOtherUniversityData();
+
+        try {
+            $paginatedIndexes = [
+                '/api/universities' => ['university_id', $tenant['university']->university_id],
+                '/api/faculties' => ['faculty_id', $tenant['faculty']->faculty_id],
+                '/api/departments' => ['department_id', $tenant['department']->department_id],
+                '/api/students' => ['student_id', $tenant['student']->student_id],
+                '/api/student-programs' => ['student_program_id', $tenant['program']->student_program_id],
+                '/api/proposals' => ['proposal_id', $tenant['proposal']->proposal_id],
+            ];
+
+            foreach ($paginatedIndexes as $url => [$key, $foreignId]) {
+                $ids = collect($this->withToken($token)->getJson($url)->assertOk()->json('data.data'))
+                    ->pluck($key)
+                    ->all();
+                $this->assertNotContains($foreignId, $ids, "{$url} leaked a cross-university record");
+            }
+
+            $libraryIds = collect($this->withToken($token)->getJson('/api/libraries')->assertOk()->json('data'))
+                ->pluck('library_id')
+                ->all();
+            $this->assertNotContains($tenant['library']->library_id, $libraryIds);
+
+            $blockedRequests = [
+                ['getJson', '/api/universities/'.$tenant['university']->university_id, []],
+                ['getJson', '/api/faculties/'.$tenant['faculty']->faculty_id, []],
+                ['putJson', '/api/faculties/'.$tenant['faculty']->faculty_id, ['faculty_name' => 'Forbidden rename']],
+                ['getJson', '/api/departments/'.$tenant['department']->department_id, []],
+                ['putJson', '/api/departments/'.$tenant['department']->department_id, ['department_name' => 'Forbidden rename']],
+                ['getJson', '/api/students/'.$tenant['student']->student_id, []],
+                ['putJson', '/api/students/'.$tenant['student']->student_id, ['name' => 'Forbidden rename']],
+                ['getJson', '/api/student-programs/'.$tenant['program']->student_program_id, []],
+                ['putJson', '/api/student-programs/'.$tenant['program']->student_program_id, ['academic_status' => 'suspended']],
+                ['getJson', '/api/proposals/'.$tenant['proposal']->proposal_id, []],
+                ['putJson', '/api/proposals/'.$tenant['proposal']->proposal_id, ['title' => 'Forbidden rename']],
+                ['getJson', '/api/libraries/'.$tenant['library']->library_id, []],
+                ['putJson', '/api/libraries/'.$tenant['library']->library_id, ['library_name' => 'Forbidden rename']],
+            ];
+
+            foreach ($blockedRequests as [$method, $url, $payload]) {
+                $this->withToken($token)->{$method}($url, $payload)->assertForbidden();
+            }
+
+            $this->withToken($token)->postJson('/api/faculties', [
+                'university_id' => $tenant['university']->university_id,
+                'faculty_name' => 'Forbidden faculty',
+            ])->assertForbidden();
+            $this->withToken($token)->postJson('/api/departments', [
+                'faculty_id' => $tenant['faculty']->faculty_id,
+                'department_name' => 'Forbidden department',
+            ])->assertForbidden();
+            $this->withToken($token)->postJson('/api/student-programs', [
+                'student_id' => $tenant['student']->student_id,
+                'department_id' => $tenant['department']->department_id,
+                'degree_id' => 1,
+                'educational_plan_id' => $tenant['plan']->educational_plan_id,
+                'supervisor_teacher_id' => $tenant['teacher']->supervisor_teacher_id,
+            ])->assertForbidden();
+            $this->withToken($token)->postJson('/api/proposals', [
+                'student_program_id' => $tenant['program']->student_program_id,
+                'title' => 'Forbidden proposal',
+            ])->assertForbidden();
+            $this->withToken($token)->postJson('/api/libraries', [
+                'library_name' => 'Forbidden library',
+                'library_type' => 'university',
+                'university_id' => $tenant['university']->university_id,
+            ])->assertForbidden();
+
+            $ownLibrary = Library::create([
+                'library_name' => 'Scope move test '.uniqid(),
+                'library_type' => 'faculty',
+                'faculty_id' => 1,
+            ]);
+            try {
+                $this->withToken($token)->putJson('/api/libraries/'.$ownLibrary->library_id, [
+                    'library_type' => 'university',
+                    'faculty_id' => null,
+                    'university_id' => $tenant['university']->university_id,
+                ])->assertForbidden();
+                $this->assertSame(1, $ownLibrary->fresh()->faculty_id);
+            } finally {
+                $ownLibrary->delete();
+            }
+        } finally {
+            $this->cleanupOtherUniversityData($tenant);
+        }
+    }
+
+    /**
      * Create a student + program in the same department (1) supervised by a
      * different supervisor teacher than the one linked to teacher01.
      */
@@ -242,22 +342,22 @@ class OrgScopeTest extends BaseTestCase
     {
         $otherTeacher = SupervisorTeacher::create([
             'department_id' => 1,
-            'name'          => 'Dr. Other Supervisor '.now()->timestamp,
+            'name' => 'Dr. Other Supervisor '.now()->timestamp,
         ]);
 
         $student = Student::create([
             'registration_number' => 'STU-OTHER-'.now()->timestamp,
-            'name'                => 'Other Student',
+            'name' => 'Other Student',
         ]);
 
         return StudentProgram::create([
-            'student_id'           => $student->student_id,
-            'department_id'        => 1,
-            'degree_id'            => 1,
-            'educational_plan_id'  => 1,
+            'student_id' => $student->student_id,
+            'department_id' => 1,
+            'degree_id' => 1,
+            'educational_plan_id' => 1,
             'supervisor_teacher_id' => $otherTeacher->supervisor_teacher_id,
-            'academic_status'      => 'active',
-            'graduation_year'      => 2028,
+            'academic_status' => 'active',
+            'graduation_year' => 2028,
         ]);
     }
 
@@ -270,6 +370,66 @@ class OrgScopeTest extends BaseTestCase
         $teacher?->delete();
     }
 
+    /** @return array<string, object> */
+    private function createOtherUniversityData(): array
+    {
+        $suffix = uniqid();
+        $university = University::create(['university_name' => "Other University {$suffix}"]);
+        $faculty = Faculty::create([
+            'university_id' => $university->university_id,
+            'faculty_name' => "Other Faculty {$suffix}",
+        ]);
+        $department = Department::create([
+            'faculty_id' => $faculty->faculty_id,
+            'department_name' => "Other Department {$suffix}",
+        ]);
+        $plan = EducationalPlan::create([
+            'department_id' => $department->department_id,
+            'degree_id' => 1,
+            'plan_name' => "Other Plan {$suffix}",
+        ]);
+        $teacher = SupervisorTeacher::create([
+            'department_id' => $department->department_id,
+            'name' => "Other Teacher {$suffix}",
+        ]);
+        $student = Student::create([
+            'registration_number' => "OTHER-{$suffix}",
+            'name' => "Other Student {$suffix}",
+        ]);
+        $program = StudentProgram::create([
+            'student_id' => $student->student_id,
+            'department_id' => $department->department_id,
+            'degree_id' => 1,
+            'educational_plan_id' => $plan->educational_plan_id,
+            'supervisor_teacher_id' => $teacher->supervisor_teacher_id,
+        ]);
+        $proposal = Proposal::create([
+            'student_program_id' => $program->student_program_id,
+            'title' => "Other Proposal {$suffix}",
+        ]);
+        $library = Library::create([
+            'library_name' => "Other Library {$suffix}",
+            'library_type' => 'university',
+            'university_id' => $university->university_id,
+        ]);
+
+        return compact('university', 'faculty', 'department', 'plan', 'teacher', 'student', 'program', 'proposal', 'library');
+    }
+
+    /** @param array<string, object> $tenant */
+    private function cleanupOtherUniversityData(array $tenant): void
+    {
+        $tenant['proposal']->delete();
+        $tenant['program']->delete();
+        $tenant['student']->delete();
+        $tenant['teacher']->delete();
+        $tenant['plan']->delete();
+        $tenant['library']->delete();
+        $tenant['department']->delete();
+        $tenant['faculty']->delete();
+        $tenant['university']->delete();
+    }
+
     /**
      * Create a Department Admin user scoped to department 1 (department.view
      * is granted to roles 3/4, so scope filtering can be exercised through
@@ -278,16 +438,16 @@ class OrgScopeTest extends BaseTestCase
     private function createDepartmentScopedUser(): User
     {
         $user = User::create([
-            'username'      => 'dept_admin_'.now()->timestamp,
+            'username' => 'dept_admin_'.now()->timestamp,
             'password_hash' => bcrypt('password123'),
-            'email'         => null,
-            'status'        => 'active',
+            'email' => null,
+            'status' => 'active',
         ]);
 
         $role = Role::where('role_name', 'Department Admin')->first();
         $user->roles()->attach($role->role_id);
         UserOrganization::create([
-            'user_id'       => $user->user_id,
+            'user_id' => $user->user_id,
             'department_id' => 1,
         ]);
 

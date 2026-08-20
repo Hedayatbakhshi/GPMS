@@ -53,6 +53,10 @@ class LibraryController extends Controller
             return $this->error($error, [], 422);
         }
 
+        if (! $this->organizationInScope($request->user(), $data)) {
+            return $this->error('Library organization outside your organizational scope', [], 403);
+        }
+
         $library = Library::create($data);
 
         ActivityLogger::log($request->user(), 'library.create', "library:{$library->library_id}", "Created library {$library->library_name}");
@@ -78,13 +82,17 @@ class LibraryController extends Controller
         $data = $this->validated($request, true);
 
         $merged = array_merge([
-            'faculty_id'    => $library->faculty_id,
+            'faculty_id' => $library->faculty_id,
             'university_id' => $library->university_id,
         ], $data);
 
         $error = $this->orgLevelError($merged);
         if ($error !== null) {
             return $this->error($error, [], 422);
+        }
+
+        if (! $this->organizationInScope($request->user(), $merged)) {
+            return $this->error('Library organization outside your organizational scope', [], 403);
         }
 
         $library->update($data);
@@ -131,8 +139,8 @@ class LibraryController extends Controller
 
         $data = $request->validate([
             'librarian_name' => ['required', 'string', 'min:2', 'max:150'],
-            'phone'          => ['nullable', 'string', 'max:50'],
-            'signature'      => ['nullable', 'string', 'max:500'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'signature' => ['nullable', 'string', 'max:500'],
         ]);
 
         $librarian = $library->librarians()->create($data);
@@ -171,7 +179,7 @@ class LibraryController extends Controller
         $rules = [
             'library_name' => ['required', 'string', 'min:2', 'max:255'],
             'library_type' => ['required', 'in:faculty,university'],
-            'faculty_id'   => ['nullable', 'integer', 'exists:faculties,faculty_id'],
+            'faculty_id' => ['nullable', 'integer', 'exists:faculties,faculty_id'],
             'university_id' => ['nullable', 'integer', 'exists:universities,university_id'],
         ];
 
@@ -187,7 +195,7 @@ class LibraryController extends Controller
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     private function orgLevelError(array $data): ?string
     {
@@ -212,11 +220,20 @@ class LibraryController extends Controller
 
     private function libraryInScope(User $user, Library $library): bool
     {
-        if ($library->university_id !== null) {
-            return in_array($library->university_id, OrgScopeService::allowedUniversityIds($user), true);
+        return $this->organizationInScope($user, [
+            'university_id' => $library->university_id,
+            'faculty_id' => $library->faculty_id,
+        ]);
+    }
+
+    /** @param array<string, mixed> $organization */
+    private function organizationInScope(User $user, array $organization): bool
+    {
+        if (! empty($organization['university_id'])) {
+            return in_array((int) $organization['university_id'], OrgScopeService::allowedUniversityIds($user), true);
         }
-        if ($library->faculty_id !== null) {
-            return in_array($library->faculty_id, OrgScopeService::allowedFacultyIds($user), true);
+        if (! empty($organization['faculty_id'])) {
+            return in_array((int) $organization['faculty_id'], OrgScopeService::allowedFacultyIds($user), true);
         }
 
         return false;

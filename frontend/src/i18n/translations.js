@@ -973,7 +973,7 @@ export const translations = {
     'pages.about.title': 'درباره ما',
     'pages.about.subtitle': 'افرادی که پشت GPMS هستند',
     'pages.about.intro': 'GPMS یک سیستم مدیریت برنامه‌های تحصیلات تکمیلی است که کل چرخه تحقیق را دیجیتالی می‌کند — از برنامه‌های محصلان و پروپوزال‌ها تا دفاع‌ها و ارزیابی‌ها.',
-    'pages.about.team': 'تیم توسعه',
+    'pages.about.team': 'توسعه دهنده گان',
     'pages.about.roleFrontend': 'توسعه‌دهنده فرانت‌اند',
     'pages.about.roleBackend': 'توسعه‌دهنده بک‌اند',
     'pages.users.scopeHint': 'اختصاص کاربر به پوهنتون، پوهنځی یا دیپارتمنت (اختیاری)',
