@@ -174,6 +174,9 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::put('participant-tables/{tableOfParticipants}/participants/{participant}', [TableOfParticipantsController::class, 'updateParticipant'])->middleware('permission:defense.update');
     Route::delete('participant-tables/{tableOfParticipants}/participants/{participant}', [TableOfParticipantsController::class, 'destroyParticipant'])->middleware('permission:defense.update');
     Route::get('evaluation-criteria', [ReferenceDataController::class, 'criteria'])->middleware('permission:evaluation.view');
+    Route::post('evaluation-criteria', [ReferenceDataController::class, 'storeCriterion'])->middleware('permission:criterion.update');
+    Route::put('evaluation-criteria/{evaluationCriterion}', [ReferenceDataController::class, 'updateCriterion'])->middleware('permission:criterion.update');
+    Route::delete('evaluation-criteria/{evaluationCriterion}', [ReferenceDataController::class, 'destroyCriterion'])->middleware('permission:criterion.update');
     Route::get('locations-of-presentation', [ReferenceDataController::class, 'locations'])->middleware('permission:defense.view');
 
     // ---- 13. DOCUMENT MANAGEMENT API (FR-162..186) ----

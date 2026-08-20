@@ -6,10 +6,9 @@ use App\Models\DefenseEvaluation;
 
 /**
  * Defense evaluation calculation (FR-145..147): the total score is computed
- * automatically from the evaluation scores and the final grade is derived
- * from the total — never entered manually.
- *
- * Grading policy: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, F < 60.
+ * automatically from the evaluation scores. Each criterion is scored on a
+ * 1-5 scale, so the total is simply the sum of the scores and there is no
+ * letter grade — the numeric total out of 5 × criterion count is the result.
  */
 class EvaluationService
 {
@@ -17,17 +16,9 @@ class EvaluationService
     {
         $total = (float) $evaluation->scores()->sum('score');
 
-        $grade = match (true) {
-            $total >= 90 => 'A',
-            $total >= 80 => 'B',
-            $total >= 70 => 'C',
-            $total >= 60 => 'D',
-            default      => 'F',
-        };
-
         $evaluation->forceFill([
             'total_score' => $total,
-            'final_grade' => $grade,
+            'final_grade' => null,
         ])->save();
     }
 }

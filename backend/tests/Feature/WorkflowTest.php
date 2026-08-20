@@ -168,27 +168,27 @@ class WorkflowTest extends BaseTestCase
 
         $score1 = $this->apiPost("/api/defense-evaluations/{$evaluation}/scores", [
             'criterion_id' => 1,
-            'score'        => 30,
+            'score'        => 4,
         ], $token)->assertOk()->json('data');
 
-        $this->assertSame(30.0, (float) $score1['total_score']);
-        $this->assertSame('F', $score1['final_grade']);
+        $this->assertSame(4.0, (float) $score1['total_score']);
+        $this->assertNull($score1['final_grade']);
 
         $score2 = $this->apiPost("/api/defense-evaluations/{$evaluation}/scores", [
             'criterion_id' => 2,
-            'score'        => 20,
+            'score'        => 3,
         ], $token)->assertOk()->json('data');
 
-        $this->assertSame(50.0, (float) $score2['total_score']);
-        $this->assertSame('F', $score2['final_grade']);
+        $this->assertSame(7.0, (float) $score2['total_score']);
+        $this->assertNull($score2['final_grade']);
 
         $score3 = $this->apiPost("/api/defense-evaluations/{$evaluation}/scores", [
             'criterion_id' => 3,
-            'score'        => 20,
+            'score'        => 5,
         ], $token)->assertOk()->json('data');
 
-        $this->assertSame(70.0, (float) $score3['total_score']);
-        $this->assertSame('C', $score3['final_grade']);
+        $this->assertSame(12.0, (float) $score3['total_score']);
+        $this->assertNull($score3['final_grade']);
 
         $this->apiPost("/api/defense-evaluations/{$evaluation}/complete", [], $token)->assertOk();
 
@@ -352,9 +352,9 @@ class WorkflowTest extends BaseTestCase
     }
 
     /**
-     * FR-155: scores are capped at the criterion maximum.
+     * FR-155: scores are validated on the 1-5 scale (no capping — 5 is the max).
      */
-    public function test_score_is_capped_at_criterion_maximum(): void
+    public function test_score_is_validated_on_one_to_five_scale(): void
     {
         $token = $this->login('admin', 'admin123');
 
@@ -371,13 +371,19 @@ class WorkflowTest extends BaseTestCase
             'student_program_id' => 1,
         ], $token)->assertStatus(201)->json('data.id');
 
-        // Criterion 1 has maximum 30.
+        // Scores are on a 1-5 scale — 5 is the maximum for any criterion.
         $response = $this->apiPost("/api/defense-evaluations/{$evaluation}/scores", [
             'criterion_id' => 1,
-            'score'        => 99,
+            'score'        => 5,
         ], $token)->assertOk()->json('data');
 
-        $this->assertSame(30.0, (float) $response['total_score']);
+        $this->assertSame(5.0, (float) $response['total_score']);
+
+        // Out-of-range scores are rejected outright.
+        $this->apiPost("/api/defense-evaluations/{$evaluation}/scores", [
+            'criterion_id' => 1,
+            'score'        => 9,
+        ], $token)->assertStatus(422);
     }
 
     /**

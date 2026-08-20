@@ -278,7 +278,7 @@ export default function DataTable({
       <div
         className={`overflow-x-auto ${sticky ? 'max-h-[70vh] overflow-y-auto print:max-h-none print:overflow-visible' : ''}`}
       >
-        <table className="w-full min-w-[560px] text-start text-sm">
+        <table className="w-full min-w-[560px] text-center text-sm">
           <thead
             className={
               sticky
@@ -286,7 +286,7 @@ export default function DataTable({
                 : ''
             }
           >
-            <tr className="border-b border-slate-200 bg-slate-50 text-start dark:border-neutral-800 dark:bg-neutral-800/50">
+            <tr className="border-b border-slate-200 bg-slate-50 text-center dark:border-neutral-800 dark:bg-neutral-800/50">
               {selectable && (
                 <th className={`${thClass} w-10`}>
                   <input

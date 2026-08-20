@@ -8,6 +8,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
+import YearField from '../components/YearField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
@@ -396,13 +397,9 @@ export default function ThesisChecklists() {
               </select>
             </Field>
             <Field label={t('fields.graduationYear')}>
-              <input
-                type="number"
-                min={1990}
-                max={2100}
-                className="input"
+              <YearField
                 value={form.graduation_year}
-                onChange={(e) => setForm((f) => ({ ...f, graduation_year: e.target.value }))}
+                onChange={(v) => setForm((f) => ({ ...f, graduation_year: v }))}
               />
             </Field>
             <Field label={t('fields.createDate')}>

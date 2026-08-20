@@ -132,7 +132,6 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
       </tbody>
     </table>      <div class="totalbar">
       <div class="box"><div class="lbl">${esc(t('fields.totalScore'))}</div><div class="val">${scores.length ? scoreSum : (evalData?.total_score ?? '—')}${maxSum ? ` / ${maxSum}` : ''}</div></div>
-      <div class="box"><div class="lbl">${esc(t('fields.finalGrade'))}</div><div class="val">${esc(evalData?.final_grade ?? '—')}</div></div>
        <div class="box"><div class="lbl">${esc(t('fields.status'))}</div><div class="val">${esc(localizedStatus(evalData?.status ?? '—', t))}</div></div>
     </div>
 

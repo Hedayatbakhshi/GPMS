@@ -17,8 +17,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Defense evaluations (FR-141..161): the total score and final grade are
- * computed automatically (FR-145..147) whenever a referee submits scores.
+ * Defense evaluations (FR-141..161): the total score is computed
+ * automatically (FR-145..147) whenever a referee submits scores, on a
+ * fixed 1-5 scale per criterion (no letter grade).
  */
 class DefenseController extends Controller
 {
@@ -114,7 +115,8 @@ class DefenseController extends Controller
 
     /**
      * POST /defense-evaluations/{id}/scores — submit one score per criterion
-     * (FR-151..155). Capped at the criterion maximum; total + grade recomputed.
+     * (FR-151..155). Each criterion is scored on a 1-5 scale; total + grade
+     * recomputed (total only — there is no letter grade).
      */
     public function storeScore(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
     {
@@ -124,11 +126,8 @@ class DefenseController extends Controller
 
         $data = $request->validate([
             'criterion_id' => ['required', 'integer', 'exists:evaluation_criteria,criterion_id'],
-            'score'        => ['required', 'numeric', 'min:0'],
+            'score'        => ['required', 'integer', 'min:1', 'max:5'],
         ]);
-
-        $criterion = EvaluationCriterion::findOrFail($data['criterion_id']);
-        $data['score'] = min((float) $data['score'], (float) $criterion->maximum_score);
 
         // updateOrCreate upserts on the (evaluation, criterion) unique key.
         $score = $defenseEvaluation->scores()->updateOrCreate(

@@ -21,7 +21,6 @@ const APPROVAL_STATUSES = [
   ['approved', 'fields.statusApproved'],
   ['rejected', 'fields.statusRejected'],
 ]
-const GRADES = ['A', 'B', 'C', 'D', 'F']
 
 const ACADEMIC_META = {
   active: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
@@ -43,17 +42,6 @@ function AcademicStatusBadge({ status }) {
       {t(ACADEMIC_KEY[status] ?? status)}
     </span>
   )
-}
-
-const GRADE_META = {
-  A: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
-  B: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300',
-  C: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400',
-  D: 'bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300',
-}
-
-function GradeBadge({ grade }) {
-  return <span className={`badge ${GRADE_META[grade] ?? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400'}`}>{grade}</span>
 }
 
 /** Student identity cell — rows come from either program-based or workflow tables. */
@@ -330,7 +318,6 @@ export default function Reports() {
     { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row)}</span>, exportValue: degreeName },
     { key: 'location', header: t('fields.location'), render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.location?.location_name ?? '—'}</span>, sortable: true, sortValue: (row) => row.location?.location_name ?? '', exportValue: (row) => row.location?.location_name ?? '' },
     { key: 'total', header: t('fields.totalScore'), render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">{row.total_score ?? '—'}</span>, sortable: true, sortValue: (row) => row.total_score ?? '', exportValue: (row) => row.total_score ?? '' },
-    { key: 'grade', header: t('fields.finalGrade'), render: (row) => (row.final_grade ? <GradeBadge grade={row.final_grade} /> : '—'), sortable: true, sortValue: (row) => row.final_grade ?? '', exportValue: (row) => row.final_grade ?? '' },
     { key: 'status', header: t('fields.status'), render: (row) => <WorkflowStatusBadge status={row.status} />, sortable: true, sortValue: (row) => row.status ?? '', exportValue: (row) => row.status ?? '' },
     { key: 'date', header: t('fields.defenseDate'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.defense_date)}</span>, sortable: true, sortValue: (row) => row.defense_date ?? '', exportValue: (row) => shortDate(row.defense_date) },
   ]
@@ -405,7 +392,6 @@ export default function Reports() {
           titleKey="pages.reports.tabDefense"
           filterDefs={[
             { key: 'status', label: t('fields.status'), type: 'select', options: DEFENSE_STATUSES.map(([v, l]) => [v, t(l)]) },
-            { key: 'final_grade', label: t('fields.finalGrade'), type: 'select', options: GRADES.map((g) => [g, g]) },
             { key: 'academic_year', label: t('fields.academicYear'), type: 'year' },
             ...orgFilterDefs.slice(2),
           ]}

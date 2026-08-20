@@ -15,6 +15,8 @@ import {
   fromCalendarParts,
   resolveCalendar,
   calendarMonthLength,
+  gregorianYearToCalendar,
+  calendarYearToGregorian,
 } from '../utils/calendars'
 
 describe('gregorian <-> julian day', () => {
@@ -139,6 +141,29 @@ describe('calendar parts helpers', () => {
     expect(calendarMonthLength('gregorian', 2024, 2)).toBe(29)
     expect(calendarMonthLength('shamsi', 1403, 12)).toBe(30)
     expect(calendarMonthLength('qamari', 1445, 12)).toBe(30)
+  })
+})
+
+describe('year conversion (year-only picker)', () => {
+  it('converts Gregorian years into each calendar', () => {
+    expect(gregorianYearToCalendar(2026, 'gregorian')).toBe(2026)
+    expect(gregorianYearToCalendar(2026, 'shamsi')).toBe(1405)
+    expect(gregorianYearToCalendar(2026, 'qamari')).toBe(1448)
+    expect(gregorianYearToCalendar(2000, 'shamsi')).toBe(1379)
+  })
+
+  it('round-trips every year in the supported range', () => {
+    for (let gy = 1990; gy <= 2100; gy += 1) {
+      for (const cal of ['gregorian', 'shamsi', 'qamari']) {
+        expect(calendarYearToGregorian(gregorianYearToCalendar(gy, cal), cal)).toBe(gy)
+      }
+    }
+  })
+
+  it('maps known calendar years back to Gregorian', () => {
+    expect(calendarYearToGregorian(1405, 'shamsi')).toBe(2026)
+    expect(calendarYearToGregorian(1448, 'qamari')).toBe(2026)
+    expect(calendarYearToGregorian(2026, 'gregorian')).toBe(2026)
   })
 })
 

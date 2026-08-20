@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
+import { calendarYearToGregorian, gregorianYearToCalendar, resolveCalendar, toLocalDigits } from '../utils/calendars'
 
 const rootFontPx =
   typeof document !== 'undefined'
@@ -107,32 +108,47 @@ function YearColumn({ items, index, onChange, ariaLabel }) {
 }
 
 /**
- * Year-only scroll picker. No calendar conversion — graduation year is
- * always a plain year number. Supports localized digits (Eastern-Arabic
- * for Dari/Pashto).
+ * Year-only scroll picker with calendar conversion, mirroring the date
+ * picker. The stored value stays a plain Gregorian year; the control shows
+ * and lets the user pick the year in the active calendar (auto by language
+ * + toggle), converting on confirm. No month or day — just the year.
  */
-export default function YearField({ value, onChange, min = 1990, max = 2100, placeholder, required }) {
-  const { t, lang } = useLanguage()
+export default function YearField({ value, onChange, min = 1990, max = 2100, placeholder, required, calendar }) {
+  const { t, lang, calendar: ctxCalendar, setCalendar, effectiveCalendar } = useLanguage()
+
+  // Raw preference: an explicit prop wins, otherwise the app-level one.
+  const pref = calendar ?? ctxCalendar
+  const effective = calendar !== undefined ? resolveCalendar(calendar, lang) : effectiveCalendar
+
   const [open, setOpen] = useState(false)
-  const years = Array.from({ length: max - min + 1 }, (_, i) => min + i)
-  const [idx, setIdx] = useState(() => {
-    const v = Number(value)
-    return v ? clamp(v - min, 0, years.length - 1) : Math.floor(years.length / 2)
-  })
+
+  const storedNum = Number(value)
+  const calValue = storedNum ? gregorianYearToCalendar(storedNum, effective) : null
+
+  // Year window in the active calendar, derived from the Gregorian bounds.
+  // If the stored value falls outside, it is appended so the wheel always
+  // shows the actual value (same as the date picker).
+  let years = Array.from({ length: max - min + 1 }, (_, i) => gregorianYearToCalendar(min + i, effective))
+  if (calValue && !years.includes(calValue)) {
+    years = [...years, calValue].sort((a, b) => a - b)
+  }
+  const defaultIdx = Math.floor(years.length / 2)
+
+  const [idx, setIdx] = useState(defaultIdx)
 
   useEffect(() => {
     if (open) {
-      const v = Number(value)
-      setIdx(v ? clamp(v - min, 0, years.length - 1) : Math.floor(years.length / 2))
+      setIdx(calValue ? clamp(years.indexOf(calValue), 0, years.length - 1) : defaultIdx)
     }
-  }, [open, value])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, value, effective, calValue])
 
   useEffect(() => {
     if (!open) return
     const onKey = (e) => {
       if (e.key === 'Escape') setOpen(false)
       if (e.key === 'Enter') {
-        onChange(String(years[idx]))
+        onChange(String(calendarYearToGregorian(years[idx], effective)))
         setOpen(false)
       }
     }
@@ -142,21 +158,17 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [open, idx])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, idx, effective])
 
-  const digits = (n) => {
-    if (lang === 'fa' || lang === 'ps') {
-      return String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
-    }
-    return String(n)
-  }
+  const digits = (n) => toLocalDigits(n, lang)
 
   const done = () => {
-    onChange(String(years[idx]))
+    onChange(String(calendarYearToGregorian(years[idx], effective)))
     setOpen(false)
   }
 
-  const display = value ? digits(value) : (placeholder ?? t('fields.graduationYear'))
+  const display = calValue ? digits(calValue) : (placeholder ?? t('fields.graduationYear'))
 
   if (!open) {
     return (
@@ -194,15 +206,42 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
 
       <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6">
         <div className="absolute inset-0 bg-black/25 backdrop-blur-[2px] dark:bg-black/30" onClick={() => setOpen(false)} aria-hidden="true" />
-        <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900/50">
+        <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white/70 p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900/85">
           <div className="flex items-center justify-between">
-            <button onClick={() => setOpen(false)} className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800">
+            <button onClick={() => setOpen(false)} aria-label={t('dash.periodPickerCancel')} className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800">
               <X className="h-5 w-5" />
             </button>
             <h3 className="text-sm font-semibold text-slate-800 dark:text-neutral-200">{t('fields.graduationYear')}</h3>
-            <button onClick={done} className="rounded-xl p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50">
+            <button onClick={done} aria-label={t('dash.periodPickerDone')} className="rounded-xl p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50">
               <Check className="h-5 w-5" />
             </button>
+          </div>
+
+          {/* Calendar toggle — auto by language, or force Gregorian / Shamsi / Qamari */}
+          <div
+            role="group"
+            aria-label={t('calendar.label')}
+            className="mt-3 flex items-center justify-center gap-0.5 rounded-full border border-slate-200 bg-slate-50 p-0.5 dark:border-neutral-700 dark:bg-neutral-800/60"
+          >
+            {[
+              { key: 'auto', label: t('calendar.auto') },
+              { key: 'gregorian', label: t('calendar.gregorian') },
+              { key: 'shamsi', label: t('calendar.shamsi') },
+              { key: 'qamari', label: t('calendar.qamari') },
+            ].map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                onClick={() => setCalendar(c.key)}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                  pref === c.key
+                    ? 'bg-white text-brand-700 shadow-sm dark:bg-neutral-700 dark:text-brand-300'
+                    : 'text-slate-500 hover:text-slate-700 dark:text-neutral-400 dark:hover:text-neutral-200'
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
           </div>
 
           <div className="mt-3 flex justify-center text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500">
@@ -214,13 +253,18 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
               items={years.map(digits)}
               index={idx}
               onChange={setIdx}
-              ariaLabel="year"
+              ariaLabel={t('dash.periodPickerYear')}
             />
           </div>
 
           <p className="mt-4 text-center text-lg font-bold tabular-nums text-slate-900 dark:text-white">
             {digits(years[idx])}
           </p>
+          {calValue && (
+            <p className="mt-1 text-center text-sm text-slate-400 dark:text-neutral-500">
+              {digits(storedNum)}
+            </p>
+          )}
           <p className="mt-2 text-center text-xs text-slate-400 dark:text-neutral-500">
             {t('shortcuts.close')}: Esc · {t('auth.login.submit')}: Enter
           </p>

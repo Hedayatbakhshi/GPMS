@@ -17,18 +17,18 @@ const SAMPLE_PROGRAM = {
 }
 
 describe('officialForms (FR-218)', () => {
-  it('builds a defense evaluation form with student, scores, total and grade', () => {
+  it('builds a defense evaluation form with student, scores and total (1-5 scale)', () => {
     const html = buildDefenseFormHtml(
       {
         student_program: SAMPLE_PROGRAM,
         location: { location_name: 'Hall A' },
         defense_date: '2026-06-15',
-        total_score: 88.5,
-        final_grade: 'A',
+        total_score: 9,
+        final_grade: null,
         status: 'completed',
         scores: [
-          { score: 20, criterion: { criterion_name: 'Presentation', maximum_score: 20 } },
-          { score: 18, criterion: { criterion_name: 'Content', maximum_score: 20 } },
+          { score: 5, criterion: { criterion_name: 'Presentation', maximum_score: 5 } },
+          { score: 4, criterion: { criterion_name: 'Content', maximum_score: 5 } },
         ],
         referees: [{ referee: { supervisor_teacher: { name: 'Dr. Noori' } } }],
       },
@@ -40,8 +40,8 @@ describe('officialForms (FR-218)', () => {
     expect(html).toContain('Ahmad Wardak')
     expect(html).toContain('STU-2020-001')
     expect(html).toContain('Presentation')
-    expect(html).toContain('38 / 40')
-    expect(html).toContain('<div class="val">A</div>')
+    expect(html).toContain('9 / 10')
+    expect(html).not.toContain('finalGrade')
     expect(html).toContain('Dr. Noori')
     // RTL forms carry the dir attribute.
     expect(html).toContain('dir="ltr"')

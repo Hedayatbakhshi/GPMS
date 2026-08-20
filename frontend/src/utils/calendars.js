@@ -248,6 +248,37 @@ export function calendarMonthLength(calendar, year, month) {
   return new Date(year, month, 0).getDate()
 }
 
+/**
+ * Convert a Gregorian year to the year in `calendar`. Uses a fixed
+ * reference date (1 July of the Gregorian year — safely inside the calendar
+ * year it maps to), so the mapping is deterministic and strictly increasing.
+ * Used by the year-only picker (graduation year).
+ */
+export function gregorianYearToCalendar(year, calendar) {
+  if (calendar === 'shamsi') return jdToJalaali(gregorianToJd(year, 7, 1)).jy
+  if (calendar === 'qamari') return jdToIslamic(gregorianToJd(year, 7, 1)).iy
+  return year
+}
+
+/**
+ * Convert a year of `calendar` back to the Gregorian year stored by the
+ * app — the exact inverse of gregorianYearToCalendar. Shamsi/Qamari years
+ * start mid-Gregorian-year, so the matching Gregorian year is the one whose
+ * 1 July reference falls inside the calendar year (found by a bounded
+ * correction, since the conversion is monotonic and bijective over the
+ * supported range).
+ */
+export function calendarYearToGregorian(year, calendar) {
+  if (calendar === 'shamsi') return jdToGregorian(jalaaliToJd(year, 1, 1)).year
+  if (calendar === 'qamari') {
+    let gy = jdToGregorian(Math.floor(islamicToJd(year, 1, 1) + 180)).year
+    while (gregorianYearToCalendar(gy, calendar) < year) gy += 1
+    while (gregorianYearToCalendar(gy, calendar) > year) gy -= 1
+    return gy
+  }
+  return year
+}
+
 /** Localized month name (short form, used in the picker wheel). */
 export function calendarMonthName(calendar, lang, month) {
   const list = MONTHS[calendar]?.[lang] ?? MONTHS[calendar]?.en ?? []

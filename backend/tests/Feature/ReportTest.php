@@ -145,20 +145,20 @@ class ReportTest extends BaseTestCase
         EvaluationScore::create([
             'defense_evaluation_id' => $evaluation->defense_evaluation_id,
             'criterion_id'          => 1,
-            'score'                 => 25,
+            'score'                 => 4,
         ]);
         EvaluationService::recompute($evaluation);
 
         // FR-213: department/degree/supervisor filters must route through the
         // studentProgram relation (the evaluation table has no such columns).
-        $response = $this->apiGet('/api/reports/defense?final_grade=F&department_id=1&degree_id=1&supervisor_teacher_id=1', $token)
+        $response = $this->apiGet('/api/reports/defense?department_id=1&degree_id=1&supervisor_teacher_id=1', $token)
             ->assertOk()
             ->json('data');
 
         $matches = collect($response['data'])->firstWhere('student_program_id', $program->student_program_id);
         $this->assertNotNull($matches);
-        $this->assertSame(25.0, (float) $matches['total_score']);
-        $this->assertSame('F', $matches['final_grade']);
+        $this->assertSame(4.0, (float) $matches['total_score']);
+        $this->assertNull($matches['final_grade']);
 
         // Program + workflow docs cleaned up by tearDown.
     }
