@@ -47,7 +47,7 @@ function NavList({ items, showLabels, onClose, t }) {
             to={to}
             onClick={onClose}
             className={({ isActive }) =>
-              `group relative z-0 flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+              `group relative z-0 flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors ${
                 !showLabels ? 'lg:justify-center lg:px-0' : ''
               } ${
                 isActive
@@ -261,7 +261,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
             to="/about"
             onClick={onClose}
             className={({ isActive }) =>
-              `about-hover relative z-0 flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors ${
+              `about-hover relative z-0 flex items-center gap-2.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors ${
                 !showLabels ? 'lg:justify-center lg:px-0' : ''
               } ${
                 isActive

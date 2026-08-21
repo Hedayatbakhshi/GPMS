@@ -12,6 +12,17 @@ function actionParts(action) {
   return { module: module || '—', op: op || '' }
 }
 
+/** Translate an action code's module and operation parts. */
+function translateAction(action, t) {
+  if (!action) return '—'
+  const [module, op] = action.split('.')
+  const modKey = `activity.mod.${module}`
+  const opKey = `activity.op.${op}`
+  const modLabel = t(modKey) !== modKey ? t(modKey) : module
+  const opLabel = t(opKey) !== opKey ? t(opKey) : op
+  return { module: modLabel, op: opLabel }
+}
+
 /**
  * Map an action code + raw English description to a translated description.
  * The backend stores English strings; this helper extracts the entity name
@@ -51,9 +62,22 @@ function translateDescription(action, description, t) {
   const statusMatch = description.match(STATUS_RE)
   if (statusMatch) {
     const entityKey = `activity.entity.${module.replace(/-/g, '_')}`
+    const STATUS_KEYS = {
+      draft: 'fields.statusDraft',
+      submitted: 'fields.statusSubmitted',
+      under_review: 'fields.statusUnderReview',
+      approved: 'fields.statusApproved',
+      rejected: 'fields.statusRejected',
+      pending: 'fields.statusPending',
+      verified: 'fields.statusVerified',
+      completed: 'fields.statusCompleted',
+      confirmed: 'fields.statusConfirmed',
+      not_confirmed: 'fields.statusNotConfirmed',
+    }
+    const statusKey = STATUS_KEYS[statusMatch[2]]
     return t('activity.desc.status')
       .replace('{entity}', t(entityKey))
-      .replace('{status}', statusMatch[2])
+      .replace('{status}', statusKey ? t(statusKey) : statusMatch[2])
   }
 
   // Operation → translation key mapping
@@ -94,7 +118,8 @@ function translateDescription(action, description, t) {
 }
 
 function ActionBadge({ action }) {
-  const { module, op } = actionParts(action)
+  const { t } = useLanguage()
+  const { module, op } = translateAction(action, t)
   return (
     <span className="inline-flex items-center gap-1.5">
       <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{module}</span>
