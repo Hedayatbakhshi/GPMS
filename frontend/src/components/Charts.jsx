@@ -94,6 +94,69 @@ export function DonutChart({ segments = [], size = 180, thickness = 22, center, 
 }
 
 /**
+ * VerticalBarChart — vertical animated bars with percentages.
+ * items: [{ label, value, color }]
+ * total: optional total for percentage calculation (defaults to sum of values).
+ * showPercent: show percentage labels above bars (default true).
+ */
+export function VerticalBarChart({ items = [], total, showPercent = true, className = '' }) {
+  const { formatNumber } = useLanguage()
+  const [ready, setReady] = useState(false)
+  const timer = useRef(null)
+
+  useEffect(() => {
+    timer.current = setTimeout(() => setReady(true), 80)
+    return () => clearTimeout(timer.current)
+  }, [])
+
+  const sum = total ?? items.reduce((s, i) => s + (i.value ?? 0), 0)
+  const peak = Math.max(1, ...items.map((i) => i.value ?? 0))
+
+  return (
+    <div className={`flex flex-col ${className}`}>
+      {/* Bars area */}
+      <div className="flex flex-1 items-end justify-center gap-4" style={{ height: 180 }}>
+        {items.map((item, i) => {
+          const val = item.value ?? 0
+          const pct = peak > 0 ? (val / peak) * 100 : 0
+          const pctOfTotal = sum > 0 ? Math.round((val / sum) * 100) : 0
+          return (
+            <div key={item.label} className="flex flex-1 flex-col items-center justify-end" style={{ maxWidth: 80 }}>
+              {/* Percentage + value */}
+              {showPercent && val > 0 && (
+                <div className="mb-1 flex flex-col items-center">
+                  <span className="text-xs font-bold tabular-nums text-slate-900 dark:text-white">{pctOfTotal}%</span>
+                  <span className="text-[10px] tabular-nums text-slate-400 dark:text-neutral-500">{formatNumber(val)}</span>
+                </div>
+              )}
+              {/* Bar */}
+              <div
+                className="w-full rounded-t-lg transition-[height] duration-700 ease-out"
+                style={{
+                  height: ready ? `${pct}%` : '0%',
+                  backgroundColor: item.color,
+                  transitionDelay: `${i * 100}ms`,
+                  minHeight: val > 0 ? 4 : 0,
+                }}
+              />
+            </div>
+          )
+        })}
+      </div>
+      {/* Labels */}
+      <div className="mt-2 flex justify-center gap-4 border-t border-slate-200 pt-2 dark:border-neutral-700">
+        {items.map((item) => (
+          <div key={item.label} className="flex flex-1 items-center justify-center gap-1.5" style={{ maxWidth: 80 }}>
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
+            <span className="truncate text-xs text-slate-600 dark:text-neutral-300">{item.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
  * BarChart — horizontal animated bars.
  * items: [{ label, value, color, icon?, hint? }]
  * max:   optional override for the 100% scale (defaults to max value).

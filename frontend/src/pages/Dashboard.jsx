@@ -23,7 +23,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import StatCard from '../components/StatCard'
 import WheelDatePicker from '../components/WheelDatePicker'
-import { BarChart, DonutChart } from '../components/Charts'
+import { BarChart, DonutChart, VerticalBarChart } from '../components/Charts'
 import { SkeletonPage } from '../components/Skeleton'
 
 // Role-specific dashboards (roadmap Phase 3): the primary role selects the
@@ -512,25 +512,6 @@ export default function Dashboard() {
 
       {!loading && !error && data && (
         <>
-          {/* Role context */}
-          <div
-            className="card-entrance relative overflow-hidden rounded-3xl border border-brand-100 bg-gradient-to-r from-brand-50 via-white to-white p-6 dark:border-brand-900 dark:from-brand-950/40 dark:via-slate-900 dark:to-slate-900"
-            style={{ animationDelay: '200ms' }}
-          >
-            <div className="flex flex-wrap items-center gap-5">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/25">
-                <cfg.icon className="h-7 w-7" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t(cfg.titleKey)}</h2>
-                <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{t(cfg.descKey)}</p>
-              </div>
-              <span className="rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-medium text-brand-700 dark:border-brand-800 dark:bg-brand-950/60 dark:text-brand-300">
-                {t(cfg.scopeKey)}
-              </span>
-            </div>
-          </div>
-
           {/* Stat cards — animate one grid row at a time (see .stat-grid
               in index.css), instead of every card popping individually. */}
           <div className="stat-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -589,18 +570,21 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Program status distribution — donut */}
+          {/* Program status distribution — bar chart */}
           <div className="card p-6">
             <h2 className="text-base font-semibold text-slate-800 dark:text-neutral-100">{t('dash.programStatus')}</h2>
             {totalPrograms > 0 ? (
-              <div className="mt-6">
-                <DonutChart
-                  segments={programStatus.map((s) => ({
+              <div className="mt-4">
+                <p className="mb-3 text-sm text-slate-500 dark:text-neutral-400">
+                  {t('dash.programs')}: <span className="font-bold text-slate-900 dark:text-white">{formatNumber(totalPrograms)}</span>
+                </p>
+                <VerticalBarChart
+                  items={programStatus.map((s) => ({
                     label: s.label,
                     value: s.value,
                     color: STATUS_COLORS[s.key] ?? '#6366f1',
                   }))}
-                  center={{ value: totalPrograms, label: t('dash.programs') }}
+                  total={totalPrograms}
                 />
               </div>
             ) : (

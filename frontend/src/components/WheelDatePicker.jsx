@@ -217,12 +217,13 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
   const monthLength = calendarMonthLength(effective, calParts.year, calParts.month)
   const effDay = Math.min(calParts.day, monthLength)
 
-  // Year window: 13 years centred on today, in the active calendar. If the
-  // selected date's year falls outside the window (e.g. a very old stored
-  // date), it is appended so the wheel always shows the actual value.
+  // Year window: 61 years centred on today (30 years back/forward), in the
+  // active calendar. If the selected date's year falls outside the window
+  // (e.g. a very old stored date), it is appended so the wheel always shows
+  // the actual value.
   const today = new Date()
   const todayParts = toCalendarParts({ year: today.getFullYear(), month: today.getMonth() + 1, day: today.getDate() }, effective)
-  const years = Array.from({ length: 13 }, (_, i) => todayParts.year - 6 + i)
+  const years = Array.from({ length: 61 }, (_, i) => todayParts.year - 30 + i)
   if (!years.includes(calParts.year)) years.push(calParts.year)
   years.sort((a, b) => a - b)
   const yearIndex = clamp(years.indexOf(calParts.year), 0, years.length - 1)

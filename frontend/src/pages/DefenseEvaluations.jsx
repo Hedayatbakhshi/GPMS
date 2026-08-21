@@ -16,7 +16,7 @@ import { buildDefenseFormHtml, openPrintWindow } from '../utils/officialForms'
 const EMPTY = { student_program_id: '', location_id: '', defense_date: '' }
 
 export default function DefenseEvaluations() {
-  const { t, formatDate } = useLanguage()
+  const { t, lang, formatDate, formatNumber } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -310,8 +310,10 @@ export default function DefenseEvaluations() {
       header: t('fields.totalScore'),
       render: (row) => (
         <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">
-          {row.total_score ?? '—'}
-          {criteria.length > 0 && row.total_score != null ? ` / ${criteria.length * 5}` : ''}
+          {lang !== 'en' && criteria.length > 0 && row.total_score != null
+            ? `${formatNumber(criteria.length * 5)} / ${formatNumber(row.total_score)}`
+            : row.total_score != null ? formatNumber(row.total_score) : '—'}
+          {lang === 'en' && criteria.length > 0 && row.total_score != null ? ` / ${formatNumber(criteria.length * 5)}` : ''}
         </span>
       ),
     },
@@ -490,8 +492,10 @@ export default function DefenseEvaluations() {
                   <span className="text-xs text-slate-400 dark:text-neutral-500">
                     {t('fields.totalScore')}:{' '}
                     <b className="tabular-nums text-slate-700 dark:text-neutral-200">
-                      {totalFromDetail ?? '—'}
-                      {criteria.length > 0 && totalFromDetail != null ? ` / ${maxTotal}` : ''}
+                      {lang !== 'en' && criteria.length > 0 && totalFromDetail != null
+                        ? `${formatNumber(maxTotal)} / ${formatNumber(totalFromDetail)}`
+                        : totalFromDetail != null ? formatNumber(totalFromDetail) : '—'}
+                      {lang === 'en' && criteria.length > 0 && totalFromDetail != null ? ` / ${formatNumber(maxTotal)}` : ''}
                     </b>
                   </span>
                 </div>

@@ -141,7 +141,7 @@ export default function Header({ onMenuClick, onSearchClick }) {
       <span className="orbit-ring" aria-hidden="true" />
       <button
         onClick={onMenuClick}
-        className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-neutral-800 lg:hidden"
+        className="rounded-full p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-neutral-800 lg:hidden"
         aria-label="Open menu"
       >
         <Menu className="h-5 w-5" />
@@ -157,7 +157,7 @@ export default function Header({ onMenuClick, onSearchClick }) {
           setUserOpen(false)
           onSearchClick()
         }}
-        className="flex h-9 items-center gap-1.5 rounded-xl bg-slate-100 px-2.5 text-slate-500 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
+        className="flex h-9 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 text-slate-500 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
         aria-label={t('header.search')}
         title={`${t('header.search')} (/ )`}
       >
@@ -199,7 +199,7 @@ export default function Header({ onMenuClick, onSearchClick }) {
           onClick={() => {
             setUserOpen((o) => !o)
           }}
-          className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
+          className="flex items-center gap-2 rounded-full p-1.5 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
           aria-label="Account menu"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm shadow-brand-600/30">

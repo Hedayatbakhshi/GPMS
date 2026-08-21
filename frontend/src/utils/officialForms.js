@@ -141,7 +141,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
           .join('') || `<tr><td colspan="4" style="text-align:center;color:#94a3b8">—</td></tr>`}
       </tbody>
     </table>      <div class="totalbar">
-      <div class="box"><div class="lbl">${esc(t('fields.totalScore'))}</div><div class="val">${scores.length ? scoreSum : (evalData?.total_score ?? '—')}${maxSum ? ` / ${maxSum}` : ''}</div></div>
+      <div class="box"><div class="lbl">${esc(t('fields.totalScore'))}</div><div class="val">${langDir === 'rtl' ? (maxSum ? `${maxSum} / ` : '') + (scores.length ? scoreSum : (evalData?.total_score ?? '—')) : (scores.length ? scoreSum : (evalData?.total_score ?? '—'))}${langDir !== 'rtl' && maxSum ? ` / ${maxSum}` : ''}</div></div>
        <div class="box"><div class="lbl">${esc(t('fields.status'))}</div><div class="val">${esc(localizedStatus(evalData?.status ?? '—', t))}</div></div>
     </div>
 
