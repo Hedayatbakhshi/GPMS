@@ -1,6 +1,7 @@
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import Brand from './Brand'
 import Sidebar, { MIN_W, readWidth } from './Sidebar'
@@ -51,6 +52,8 @@ export default function Layout() {
   const location = useLocation()
   const navigate = useNavigate()
   const { t } = useLanguage()
+  const { justLoggedIn } = useAuth()
+  const shellEntrance = justLoggedIn
 
   // Breadcrumb trail derived from the current route: Dashboard / section /
   // page. Reuses the sidebar nav labels, so it's localized automatically.
@@ -162,17 +165,18 @@ export default function Layout() {
       {/* Desktop left column: brand island above the sidebar with a gap so
           the two read as separate cards. Both collapse together to the rail. */}
       <div className="hidden shrink-0 flex-col gap-4 lg:flex print:hidden">
-        <Brand collapsed={sidebarWidth <= MIN_W + 1} />
+        <Brand collapsed={sidebarWidth <= MIN_W + 1} entrance={shellEntrance} />
         <Sidebar
           open={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
           width={sidebarWidth}
           onWidthChange={setSidebarWidth}
+          entrance={shellEntrance}
         />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header onMenuClick={() => setSidebarOpen((o) => !o)} onSearchClick={() => setPaletteOpen(true)} />
+        <Header onMenuClick={() => setSidebarOpen((o) => !o)} onSearchClick={() => setPaletteOpen(true)} entrance={shellEntrance} />
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
           {/* Keyed by pathname so every sidebar navigation (and reload)

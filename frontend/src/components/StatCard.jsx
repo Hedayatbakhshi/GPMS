@@ -73,7 +73,7 @@ function useCountUp(target, { duration = 900, delay = 0 } = {}) {
 
 // When `to` is given the card becomes a link (dashboard click-through): the
 // whole card navigates to the matching list page and shows a chevron on hover.
-export default function StatCard({ icon: Icon, label, value, hint, accent = 'brand', delay = 0, to }) {
+export default function StatCard({ icon: Icon, label, value, hint, accent = 'brand', delay = 0, to, entrance = false }) {
   const { formatNumber } = useLanguage()
   const display = useCountUp(value, { delay })
 
@@ -109,7 +109,7 @@ export default function StatCard({ icon: Icon, label, value, hint, accent = 'bra
     </>
   )
 
-  const cls = 'card card-hover group block p-5 card-entrance'
+  const cls = `card card-hover group block p-5 ${entrance ? 'dashboard-card-entrance' : 'card-entrance'}`
   // No inline delay when 0 — an inline value would override the CSS
   // row-grouping delays (.stat-grid) that make a whole row rise together.
   const style = delay ? { animationDelay: `${delay}ms` } : undefined

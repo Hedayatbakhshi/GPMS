@@ -75,18 +75,19 @@ export default function Login() {
       <div className="relative w-full max-w-md">
         {/* Brand */}
         <div className="mb-8 flex flex-col items-center text-center">
-          <span className="relative z-0 mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40 shining">
+          <span className="login-logo-enter relative z-0 mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40 shining">
             {/* Animated light ring — same orbit-ring as the glass islands */}
             <span className="orbit-ring" aria-hidden="true" />
             <GraduationCap className="h-7 w-7" />
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('app.name')}</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{t('app.tagline')}</p>
+          <h1 className="shell-element-enter text-2xl font-bold tracking-tight text-slate-900 dark:text-white" style={{ animationDelay: '0.8s' }}>{t('app.name')}</h1>
+          <p className="shell-element-enter mt-1 text-sm text-slate-500 dark:text-neutral-400" style={{ animationDelay: '1s' }}>{t('app.tagline')}</p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="glass-edge card-entrance relative rounded-3xl border border-slate-300/70 bg-white/40 p-7 shadow-2xl shadow-brand-900/10 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/50"
+          className="sidebar-row-enter glass-edge relative rounded-3xl border border-slate-300/70 bg-white/40 p-7 shadow-2xl shadow-brand-900/10 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/50"
+          style={{ animationDelay: '1.2s' }}
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
           <p className="mt-0.5 mb-6 text-sm text-slate-500 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
@@ -159,7 +160,7 @@ export default function Login() {
 
         {/* Demo accounts */}
         <div
-          className="glass-edge card-entrance relative mt-6 rounded-3xl border border-slate-200 bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5"
+          className="sidebar-row-enter glass-edge relative mt-6 rounded-3xl border border-slate-200 bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5"
           style={{ animationDelay: '120ms' }}
         >
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">

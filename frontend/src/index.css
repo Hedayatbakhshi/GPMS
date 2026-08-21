@@ -427,8 +427,7 @@ input:-webkit-autofill:focus {
   box-shadow: inset 0 0 0 1px rgb(99 102 241 / 0.16);
   transition:
     top 0.35s cubic-bezier(0.34, 1.2, 0.64, 1),
-    height 0.35s cubic-bezier(0.34, 1.2, 0.64, 1),
-    opacity 0.3s ease;
+    height 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
   opacity: 0;
   pointer-events: none;
   z-index: 0;
@@ -436,6 +435,18 @@ input:-webkit-autofill:focus {
 
 .nav-thumb-visible {
   opacity: 1;
+  animation: nav-thumb-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.3s both;
+}
+
+@keyframes nav-thumb-in {
+  0% {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
 }
 
 .dark .nav-thumb {
@@ -449,39 +460,109 @@ input:-webkit-autofill:focus {
   }
 }
 
+/* ---------- Brand entrance animation (desktop only) ----------
+   The brand island grows from the logo outward using clip-path,
+   starting first so the sidebar can extend from it. */
+@media (min-width: 1024px) {
+  .brand-entrance {
+    animation: brand-grow 3s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  }
+}
+
+@keyframes brand-grow {
+  0% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(1.5);
+  }
+  30% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    clip-path: inset(0 0 0% 0);
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-entrance,
+  .sidebar-entrance,
+  .header-entrance {
+    animation: none;
+  }
+}
+
+/* ---------- Header entrance animation (desktop only) ----------
+   The header grows from left to right using clip-path, like it extends
+   from the Brand logo outward. */
+@media (min-width: 1024px) {
+  .header-entrance {
+    animation: header-grow 5s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+  }
+}
+
+@keyframes header-grow {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0% 0 0);
+    opacity: 1;
+  }
+}
+
+html[dir='rtl'] .header-entrance {
+  animation-name: header-grow-rtl;
+}
+
+@keyframes header-grow-rtl {
+  0% {
+    clip-path: inset(0 0 0 100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0 0 0%);
+    opacity: 1;
+  }
+}
+
 /* ---------- Sidebar entrance animation (desktop only) ----------
-   The floating island fades + slides in once when the page loads.
-   Scoped to lg+ so it never fights the mobile drawer's off-canvas
-   translate classes; mirrored for RTL; disabled for reduced motion. */
+   The sidebar grows vertically from top to bottom using clip-path,
+   like it extends from the first nav row down to the About Us row. */
 @media (min-width: 1024px) {
   .sidebar-entrance {
-    animation: sidebar-in 2.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: sidebar-grow 5s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
   }
 }
 
-@keyframes sidebar-in {
-  from {
+@keyframes sidebar-grow {
+  0% {
+    clip-path: inset(0 0 100% 0);
     opacity: 0;
-    transform: translateX(-14px);
   }
-  to {
+  30% {
     opacity: 1;
-    transform: translateX(0);
+  }
+  100% {
+    clip-path: inset(0 0 0% 0);
+    opacity: 1;
   }
 }
 
-html[dir='rtl'] .sidebar-entrance {
-  animation-name: sidebar-in-rtl;
-}
-
-@keyframes sidebar-in-rtl {
-  from {
-    opacity: 0;
-    transform: translateX(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-entrance {
+    animation: none;
   }
 }
 
@@ -569,94 +650,72 @@ html[dir='rtl'] .sidebar-entrance {
   }
 }
 
-/* ---------- Dashboard stat cards: one row at a time ----------
-   Every card in a grid row shares a single animation-delay so the whole
-   row rises together, then the next row — instead of each card popping
-   individually. Rows follow the grid columns: 1 (mobile) / 2 (sm) / 4 (xl).
-   `backwards` fill hides the start during the delay, so the row waits in
-   its hidden state and enters as a unit. */
-.stat-grid > .card-entrance {
-  animation-delay: 0ms;
+/* Dashboard-only cards: scale + blur + glow entrance */
+.dashboard-card-entrance {
+  animation: dashboard-card-in 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Row-grouping rules below use :where() so they all share the same low
-   specificity — the LAST matching breakpoint simply wins, instead of the
-   narrower (sm) rules out-ranking the wider (xl) overrides. */
-
-/* 2 columns (sm) — rows of two */
-@media (min-width: 640px) {
-  .stat-grid > .card-entrance:where(:nth-child(n+3):nth-child(-n+4)) {
-    animation-delay: 140ms;
+@keyframes dashboard-card-in {
+  0% {
+    transform: scale(1.5);
+    opacity: 0;
+    filter: blur(6px);
+    box-shadow: 0 0 30px 10px rgba(99, 102, 241, 0.3);
   }
-  .stat-grid > .card-entrance:where(:nth-child(n+5):nth-child(-n+6)) {
-    animation-delay: 280ms;
+  40% {
+    opacity: 1;
+    filter: blur(0);
   }
-  .stat-grid > .card-entrance:where(:nth-child(n+7):nth-child(-n+8)) {
-    animation-delay: 420ms;
-  }
-  .stat-grid > .card-entrance:where(:nth-child(n+9):nth-child(-n+10)) {
-    animation-delay: 560ms;
-  }
-  .stat-grid > .card-entrance:where(:nth-child(n+11):nth-child(-n+12)) {
-    animation-delay: 700ms;
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0);
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
   }
 }
 
-/* 4 columns (xl) — rows of four */
-@media (min-width: 1280px) {
-  .stat-grid > .card-entrance:where(:nth-child(-n+4)) {
-    animation-delay: 0ms;
-  }
-  .stat-grid > .card-entrance:where(:nth-child(n+5):nth-child(-n+8)) {
-    animation-delay: 140ms;
-  }
-  .stat-grid > .card-entrance:where(:nth-child(n+9):nth-child(-n+12)) {
-    animation-delay: 280ms;
-  }
+/* ---------- Dashboard cards: one by one cascade ----------
+   Each card animates individually with a staggered delay, cascading
+   through all stat cards, org strip, and quick links. */
+.stat-grid > .dashboard-card-entrance {
+  animation-delay: calc(var(--card-idx, 0) * 200ms);
 }
 
-/* ---------- Dashboard org strip + quick links: one row at a time ----------
-   Same idea as the stat cards — a whole row shares one delay. The org
-   counts are a single row (≤3 pills), so they rise as one group; quick
-   links follow their 1/2/3/5-column grid. Both keep a cascade offset so
-   sections still enter after the stat cards (org, then links). */
-.org-strip > .card-entrance {
-  animation-delay: 400ms;
+.stat-grid > .dashboard-card-entrance:nth-child(1) { --card-idx: 0; }
+.stat-grid > .dashboard-card-entrance:nth-child(2) { --card-idx: 1; }
+.stat-grid > .dashboard-card-entrance:nth-child(3) { --card-idx: 2; }
+.stat-grid > .dashboard-card-entrance:nth-child(4) { --card-idx: 3; }
+.stat-grid > .dashboard-card-entrance:nth-child(5) { --card-idx: 4; }
+.stat-grid > .dashboard-card-entrance:nth-child(6) { --card-idx: 5; }
+.stat-grid > .dashboard-card-entrance:nth-child(7) { --card-idx: 6; }
+.stat-grid > .dashboard-card-entrance:nth-child(8) { --card-idx: 7; }
+.stat-grid > .dashboard-card-entrance:nth-child(9) { --card-idx: 8; }
+.stat-grid > .dashboard-card-entrance:nth-child(10) { --card-idx: 9; }
+.stat-grid > .dashboard-card-entrance:nth-child(11) { --card-idx: 10; }
+.stat-grid > .dashboard-card-entrance:nth-child(12) { --card-idx: 11; }
+
+.org-strip > .dashboard-card-entrance {
+  animation-delay: calc((12 + var(--card-idx, 0)) * 200ms);
 }
 
-.quicklinks-grid > .card-entrance {
-  animation-delay: 600ms;
+.org-strip > .dashboard-card-entrance:nth-child(1) { --card-idx: 0; }
+.org-strip > .dashboard-card-entrance:nth-child(2) { --card-idx: 1; }
+.org-strip > .dashboard-card-entrance:nth-child(3) { --card-idx: 2; }
+
+.quicklinks-grid > .dashboard-card-entrance {
+  animation-delay: calc((15 + var(--card-idx, 0)) * 200ms);
 }
 
-/* Quick links — 2 columns (sm): rows of two */
-@media (min-width: 640px) {
-  .quicklinks-grid > .card-entrance:where(:nth-child(n+3):nth-child(-n+4)) {
-    animation-delay: 740ms;
-  }
-  .quicklinks-grid > .card-entrance:where(:nth-child(n+5):nth-child(-n+6)) {
-    animation-delay: 880ms;
-  }
-}
-
-/* Quick links — 3 columns (lg): rows of three */
-@media (min-width: 1024px) {
-  .quicklinks-grid > .card-entrance:where(:nth-child(-n+3)) {
-    animation-delay: 600ms;
-  }
-  .quicklinks-grid > .card-entrance:where(:nth-child(n+4):nth-child(-n+6)) {
-    animation-delay: 740ms;
-  }
-}
-
-/* Quick links — 5 columns (xl): rows of five */
-@media (min-width: 1280px) {
-  .quicklinks-grid > .card-entrance:where(:nth-child(-n+5)) {
-    animation-delay: 600ms;
-  }
-  .quicklinks-grid > .card-entrance:where(:nth-child(n+6):nth-child(-n+10)) {
-    animation-delay: 740ms;
-  }
-}
+.quicklinks-grid > .dashboard-card-entrance:nth-child(1) { --card-idx: 0; }
+.quicklinks-grid > .dashboard-card-entrance:nth-child(2) { --card-idx: 1; }
+.quicklinks-grid > .dashboard-card-entrance:nth-child(3) { --card-idx: 2; }
+.quicklinks-grid > .dashboard-card-entrance:nth-child(4) { --card-idx: 3; }
+.quicklinks-grid > .dashboard-card-entrance:nth-child(5) { --card-idx: 4; }
+.quicklinks-grid > .dashboard-card-entrance:nth-child(6) { --card-idx: 5; }
+.quicklinks-grid > .dashboard-card-entrance:nth-child(7) { --card-idx: 6; }
+.quicklinks-grid > .dashboard-card-entrance:nth-child(8) { --card-idx: 7; }
+.quicklinks-grid > .dashboard-card-entrance:nth-child(9) { --card-idx: 8; }
+.quicklinks-grid > .dashboard-card-entrance:nth-child(10) { --card-idx: 9; }
 
 /* ---------- Global search palette entrance ----------
    The backdrop fades in and the glass panel rises + scales in, using the
@@ -1016,6 +1075,12 @@ header.glass-edge:hover::before,
   z-index: -1;
 }
 
+/* Hide language indicator while the header clip-path entrance plays */
+.header-entrance .switcher-indicator {
+  opacity: 0 !important;
+  transition: none;
+}
+
 .dark .switcher-indicator {
   background: rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
@@ -1283,5 +1348,231 @@ body::after {
   .glass-edge.shining {
     animation: none;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* ---------- Login logo entrance ---------- */
+/* The logo starts large with a strong glow, then shrinks to its normal
+   size with a bouncy settle. The form and demo cards fade in after. */
+.login-logo-enter {
+  animation: logo-land 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes logo-land {
+  0% {
+    transform: scale(5);
+    opacity: 0;
+    filter: blur(12px);
+    box-shadow: 0 0 80px 30px rgba(99, 102, 241, 0.5);
+  }
+  40% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0);
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+  }
+}
+
+.login-form-enter {
+  animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.7s both;
+}
+
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-demo-enter {
+  animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-logo-enter,
+  .login-form-enter,
+  .login-demo-enter,
+  .shell-entrance {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ---------- Shell entrance (post-login) ---------- */
+/* Brand, Sidebar, and Header scale + blur in with staggered delays. */
+.shell-entrance {
+  animation: shell-in 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.shell-entrance-delay-1 {
+  animation-delay: 0.15s;
+}
+.shell-entrance-delay-2 {
+  animation-delay: 1.3s;
+}
+
+/* ---------- Header: center-out Dynamic Island expand ----------
+   The header bar grows outward from the center to both sides using
+   clip-path. A standalone avatar pill (in Layout.jsx) appears first
+   and fades as the bar reveals. */
+.header-center-extend {
+  position: relative;
+  clip-path: inset(0 50% 0 50%);
+  animation: header-bar-expand 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1.3s both;
+}
+
+@keyframes header-bar-expand {
+  0% {
+    clip-path: inset(0 50% 0 50%);
+  }
+  100% {
+    clip-path: inset(0 0% 0 0%);
+  }
+}
+
+/* Standalone centered avatar pill — appears first, then fades */
+.header-center-overlay {
+  pointer-events: none;
+  z-index: 30;
+  animation: center-pill-fade 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1.3s both;
+}
+
+.header-center-overlay .header-center-pill {
+  animation: element-in 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes center-pill-fade {
+  0% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-center-extend,
+  .header-center-overlay {
+    animation: none;
+    clip-path: none;
+    opacity: 1;
+  }
+}
+
+@keyframes shell-in {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(1.5);
+  }
+  50% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+
+/* Individual element scale entrance — for icons / visual elements inside
+   containers where scaling the whole container would displace positioned
+   children (sidebar nav-thumb, header popovers, etc.). */
+.shell-element-enter {
+  animation: element-in 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.shell-element-enter-delay-1 {
+  animation-delay: 0.2s;
+}
+.shell-element-enter-delay-2 {
+  animation-delay: 0.35s;
+}
+
+@keyframes element-in {
+  0% {
+    transform: scale(1.5);
+    opacity: 0;
+    filter: blur(6px);
+    box-shadow: 0 0 30px 10px rgba(99, 102, 241, 0.3);
+  }
+  40% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0);
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+  }
+}
+
+/* ---------- Sidebar nav domino entrance ----------
+   Each nav row slides in from the side + fades, staggered by its index
+   so the list cascades like falling dominoes. Only runs on first mount;
+   respects reduced-motion. */
+.nav-domino {
+  animation: nav-domino-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nav-domino-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+html[dir='rtl'] .nav-domino {
+  animation-name: nav-domino-in-rtl;
+}
+
+@keyframes nav-domino-in-rtl {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Sidebar row entrance — blur + glow without scale (so nav-thumb stays in place) */
+.sidebar-row-enter {
+  animation: sidebar-row-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sidebar-row-in {
+  0% {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  50% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-domino,
+  .sidebar-row-enter {
+    animation: none;
   }
 }

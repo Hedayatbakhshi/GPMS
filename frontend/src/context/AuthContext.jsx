@@ -20,6 +20,7 @@ export function AuthProvider({ children }) {
   const [roles, setRoles] = useState([])
   const [permissions, setPermissions] = useState([])
   const [initializing, setInitializing] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
+  const [justLoggedIn, setJustLoggedIn] = useState(false)
   // Set right after login() so the restore effect skips the redundant
   // /auth/me call — the login response already carries user/roles/permissions.
   // Without this flag, the restore effect would fire on the token state
@@ -85,6 +86,8 @@ export function AuthProvider({ children }) {
     setUser(u)
     setRoles(d.roles ?? [])
     setPermissions(d.permissions ?? [])
+    setJustLoggedIn(true)
+    setTimeout(() => setJustLoggedIn(false), 7000)
     return d
   }, [])
 
@@ -107,13 +110,14 @@ export function AuthProvider({ children }) {
       roles,
       permissions,
       initializing,
+      justLoggedIn,
       login,
       logout,
       clearSession,
       hasPermission,
       isAuthenticated: Boolean(token && user),
     }),
-    [token, user, roles, permissions, initializing, login, logout, clearSession, hasPermission],
+    [token, user, roles, permissions, initializing, justLoggedIn, login, logout, clearSession, hasPermission],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

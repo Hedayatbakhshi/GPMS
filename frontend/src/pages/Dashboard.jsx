@@ -375,7 +375,7 @@ function fmtDate(d) {
 }
 
 export default function Dashboard() {
-    const {user, roles, hasPermission} = useAuth()
+    const {user, roles, hasPermission, justLoggedIn} = useAuth()
     const {t, tRole, formatNumber, formatDate} = useLanguage()
     const [data, setData] = useState(null)
     const [org, setOrg] = useState({})
@@ -597,7 +597,7 @@ export default function Dashboard() {
               in index.css), instead of every card popping individually. */}
                     <div className="stat-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         {cards.map(({key, ...card}) => (
-                            <StatCard key={key} {...card} />
+                            <StatCard key={key} {...card} entrance={justLoggedIn} />
                         ))}
                     </div>
 
@@ -615,7 +615,7 @@ export default function Dashboard() {
                                     return (
                                         <div
                                             key={key}
-                                            className="card-entrance flex min-w-40 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/60"
+                                            className="dashboard-card-entrance flex min-w-40 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/60"
                                         >
                       <span
                           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm dark:bg-neutral-700 dark:text-brand-300">
@@ -687,7 +687,7 @@ export default function Dashboard() {
                                     <Link
                                         key={l.to}
                                         to={l.to}
-                                        className="card-entrance card card-hover group flex items-center gap-3 p-4"
+                                        className="dashboard-card-entrance card card-hover group flex items-center gap-3 p-4"
                                     >
                     <span
                         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-950/60 dark:text-brand-300">

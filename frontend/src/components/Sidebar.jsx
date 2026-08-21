@@ -16,7 +16,7 @@ const LABEL_W = 160 // below this the text labels are hidden
 // row when the route changes. Measured against the <ul> so each section
 // keeps its own indicator; hidden when the section has no active link.
 // (Uses aria-current="page", which react-router's NavLink sets for us.)
-function NavList({ items, showLabels, onClose, t }) {
+function NavList({ items, showLabels, onClose, t, dir, startIdx = 0, entrance = false }) {
   const ulRef = useRef(null)
   const location = useLocation()
   const [thumb, setThumb] = useState({ top: 0, height: 0, visible: false })
@@ -41,7 +41,9 @@ function NavList({ items, showLabels, onClose, t }) {
         className={`nav-thumb ${thumb.visible ? 'nav-thumb-visible' : ''}`}
         style={{ top: thumb.top, height: thumb.height }}
       />
-      {items.map(({ to, label, icon: Icon }) => (
+      {items.map(({ to, label, icon: Icon }, idx) => {
+        const delay = `${0.5 + (startIdx + idx) * 0.15}s`
+        return (
         <li key={to}>
           <NavLink
             to={to}
@@ -56,11 +58,12 @@ function NavList({ items, showLabels, onClose, t }) {
               }`
             }
           >
-            <Icon className="h-4.5 w-4.5 shrink-0" />
-            <span className={`truncate ${!showLabels ? 'lg:hidden' : ''}`}>{t(label)}</span>
+            <Icon className={`${entrance ? 'shell-element-enter' : ''} h-4.5 w-4.5 shrink-0`} style={entrance ? { animationDelay: delay } : undefined} />
+            <span className={`${entrance ? 'shell-element-enter' : ''} truncate ${!showLabels ? 'lg:hidden' : ''}`} style={entrance ? { animationDelay: delay } : undefined}>{t(label)}</span>
           </NavLink>
         </li>
-      ))}
+        )
+      })}
     </ul>
   )
 }
@@ -80,7 +83,7 @@ export function readWidth() {
   return DEFAULT_W
 }
 
-export default function Sidebar({ open, onClose, width, onWidthChange }) {
+export default function Sidebar({ open, onClose, width, onWidthChange, entrance = false }) {
   const { permissions } = useAuth()
   const { t, dir } = useLanguage()
   const [dragging, setDragging] = useState(false)
@@ -207,7 +210,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
         style={{ '--sidebar-w': `${width}px` }}
       >
         <aside
-          className={`sidebar-entrance glass-edge sidebar-orbit fixed inset-y-0 start-0 z-40 flex w-72 flex-col overflow-hidden bg-white/40 shadow-xl backdrop-blur-xl dark:bg-neutral-900/40 lg:static lg:h-full lg:w-full lg:rounded-3xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-neutral-800 ${
+          className={`${entrance ? 'sidebar-entrance' : ''} glass-edge sidebar-orbit fixed inset-y-0 start-0 z-40 flex w-72 flex-col overflow-hidden bg-white/40 shadow-xl backdrop-blur-xl dark:bg-neutral-900/40 lg:static lg:h-full lg:w-full lg:rounded-3xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-neutral-800 ${
             open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
           }`}
         >
@@ -215,12 +218,12 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
         {/* Brand — mobile drawer only; on desktop the standalone brand
             island sits above this sidebar in the layout column. */}
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5 dark:border-neutral-800 lg:hidden">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/30">
+          <span className="shell-element-enter flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/30">
             <GraduationCap className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{t('app.short')}</p>
-            <p className="truncate text-[11px] text-slate-500 dark:text-neutral-400">{t('app.tagline')}</p>
+            <p className="shell-element-enter truncate text-sm font-bold text-slate-900 dark:text-white">{t('app.short')}</p>
+            <p className="shell-element-enter shell-element-enter-delay-1 truncate text-[11px] text-slate-500 dark:text-neutral-400">{t('app.tagline')}</p>
           </div>
           <button
             onClick={onClose}
@@ -235,23 +238,31 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
             (the sidebar is viewport-height); stable gutter keeps the thin
             scrollbar from shifting content when it appears. */}
         <nav className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable]">
-          {NAV_SECTIONS.map((section) => {
-            const items = section.items.filter((item) => permissions.includes(item.perm))
-            if (items.length === 0) return null
+          {(() => {
+            let globalIdx = 0
+            return NAV_SECTIONS.map((section) => {
+              const items = section.items.filter((item) => permissions.includes(item.perm))
+              if (items.length === 0) return null
 
-            return (
-              <div key={section.key}>
-                <p
-                  className={`px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500 ${
-                    !showLabels ? 'lg:hidden' : ''
-                  }`}
-                >
-                  {t(section.key)}
-                </p>
-                <NavList items={items} showLabels={showLabels} onClose={onClose} t={t} />
-              </div>
-            )
-          })}
+              const titleDelay = `${0.5 + globalIdx * 0.15}s`
+              const startIdx = globalIdx + 1
+              globalIdx += 1 + items.length
+
+              return (
+                <div key={section.key}>
+                  <p
+                    className={`${entrance ? 'shell-element-enter' : ''} px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500 ${
+                      !showLabels ? 'lg:hidden' : ''
+                    }`}
+                    style={entrance ? { animationDelay: titleDelay } : undefined}
+                  >
+                    {t(section.key)}
+                  </p>
+                  <NavList items={items} showLabels={showLabels} onClose={onClose} t={t} dir={dir} startIdx={startIdx} entrance={entrance} />
+                </div>
+              )
+            })
+          })()}
         </nav>
 
         {/* Footer — About Us is app-level info (no permission), so it is
@@ -270,8 +281,8 @@ export default function Sidebar({ open, onClose, width, onWidthChange }) {
               }`
             }
           >
-            <Info className="h-4 w-4 shrink-0" />
-            <span className={`truncate ${!showLabels ? 'lg:hidden' : ''}`}>{t('nav.about')}</span>
+            <Info className={`${entrance ? 'shell-element-enter' : ''} h-4 w-4 shrink-0`} style={entrance ? { animationDelay: '3.8s' } : undefined} />
+            <span className={`${entrance ? 'shell-element-enter' : ''} truncate ${!showLabels ? 'lg:hidden' : ''}`} style={entrance ? { animationDelay: '3.8s' } : undefined}>{t('nav.about')}</span>
           </NavLink>
         </div>
 
