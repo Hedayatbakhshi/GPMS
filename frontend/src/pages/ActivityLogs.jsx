@@ -12,6 +12,87 @@ function actionParts(action) {
   return { module: module || '—', op: op || '' }
 }
 
+/**
+ * Map an action code + raw English description to a translated description.
+ * The backend stores English strings; this helper extracts the entity name
+ * from the description and wraps it in the correct translation key.
+ */
+function translateDescription(action, description, t) {
+  if (!action || !description) return description ?? '—'
+  const [module, op] = action.split('.')
+
+  // Special cases — actions whose description doesn't follow the "verb entity" pattern
+  const SPECIAL = {
+    'auth.login': (d) => {
+      const m = d.match(/User (.+) logged in/)
+      return t('activity.desc.logged_in').replace('{entity}', m ? m[1] : d)
+    },
+    'auth.logout': (d) => {
+      const m = d.match(/User (.+) logged out/)
+      return t('activity.desc.logged_out').replace('{entity}', m ? m[1] : d)
+    },
+    'auth.login-failed': (d) => {
+      if (d.includes('account inactive')) {
+        const m = d.match(/Login denied for (.+):/)
+        return t('activity.desc.login_denied').replace('{entity}', m ? m[1] : d)
+      }
+      const m = d.match(/Failed login for (.+)/)
+      return t('activity.desc.failed_login').replace('{entity}', m ? m[1] : d)
+    },
+    'user.change-password': (d) => {
+      const m = d.match(/Changed password for user (.+)/)
+      return t('activity.desc.changed').replace('{entity}', t('activity.entity.user_password')) + (m ? `: ${m[1]}` : '')
+    },
+  }
+  if (SPECIAL[action]) return SPECIAL[action](description)
+
+  // Status-style descriptions: "Defense status: completed", "Checklist status: pending", etc.
+  const STATUS_RE = /^(.+) status: (.+)$/i
+  const statusMatch = description.match(STATUS_RE)
+  if (statusMatch) {
+    const entityKey = `activity.entity.${module.replace(/-/g, '_')}`
+    return t('activity.desc.status')
+      .replace('{entity}', t(entityKey))
+      .replace('{status}', statusMatch[2])
+  }
+
+  // Operation → translation key mapping
+  const OP_MAP = {
+    'create': 'activity.desc.created',
+    'update': 'activity.desc.updated',
+    'delete': 'activity.desc.deleted',
+    'upload': 'activity.desc.uploaded',
+    'score': 'activity.desc.scored',
+    'complete': 'activity.desc.completed',
+    'decision': 'activity.desc.recorded',
+    'opinion': 'activity.desc.recorded',
+    'answer': 'activity.desc.answered',
+    'assign-role': 'activity.desc.assigned',
+    'remove-role': 'activity.desc.removed',
+    'assign-permission': 'activity.desc.assigned',
+    'remove-permission': 'activity.desc.removed',
+    'member-add': 'activity.desc.added',
+    'member-remove': 'activity.desc.removed',
+    'referee-add': 'activity.desc.added',
+    'referee-remove': 'activity.desc.removed',
+    'referee': 'activity.desc.attached',
+    'librarian-add': 'activity.desc.added',
+    'librarian-remove': 'activity.desc.removed',
+    'table-create': 'activity.desc.created',
+  }
+
+  const descKey = OP_MAP[op]
+  if (descKey) {
+    const entityKey = `activity.entity.${module.replace(/-/g, '_')}`
+    // Use the entity key if it exists, otherwise extract from the description
+    const entityName = t(entityKey) !== entityKey ? t(entityKey) : description.replace(/^(Created|Updated|Deleted|Submitted|Uploaded|Received|Changed|Assigned|Removed|Added|Recorded|Answered|Completed|Scored|Attached|Enrolled|Registered)\s+/, '').trim()
+    return t(descKey).replace('{entity}', entityName)
+  }
+
+  // Fallback — return original English description
+  return description
+}
+
 function ActionBadge({ action }) {
   const { module, op } = actionParts(action)
   return (
@@ -107,7 +188,7 @@ export default function ActivityLogs() {
     {
       key: 'description',
       header: t('fields.description'),
-      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.description ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{translateDescription(row.action, row.description, t)}</span>,
     },
   ]
 

@@ -153,6 +153,7 @@ export default function Roles() {
     {
       key: 'role',
       header: t('fields.roleName'),
+      className: 'text-start',
       render: (row) => (
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
