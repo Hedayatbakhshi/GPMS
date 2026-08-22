@@ -851,9 +851,21 @@ html[dir='rtl'] .header-entrance {
 .glass-edge {
   background: linear-gradient(135deg, var(--glass-1), var(--glass-2));
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  box-shadow:
+    0 24px 60px rgba(40, 50, 75, 0.12),
+    0 8px 22px rgba(40, 50, 75, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(80, 90, 120, 0.04);
   backdrop-filter: blur(35px) saturate(175%);
   -webkit-backdrop-filter: blur(35px) saturate(175%);
+}
+
+.dark .glass-edge {
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.32),
+    0 8px 24px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.025);
 }
 
 /* ---------- Orbiting light border on the glass islands ----------
@@ -929,16 +941,25 @@ html[dir='rtl'] .header-entrance {
 
 .card:hover::before {
   opacity: 0.65;
-  animation: sidebar-orbit-spin 8s linear infinite;
+  animation: orbit-burst 1200ms ease-out 1;
 }
 
-/* ---------- Islands: ring spins on hover ----------
-   Chrome keeps its faint resting ring, but the orbit starts only when the
-   header, brand, or sidebar is hovered. */
-:has(> .orbit-ring):hover > .orbit-ring,
-.sidebar-orbit:hover::before {
+/* Keyboard focus gets the same one-shot response as pointer hover. */
+.card:focus-visible::before,
+.card:has(:focus-visible)::before {
   opacity: 0.65;
-  animation: sidebar-orbit-spin 8s linear infinite;
+  animation: orbit-burst 1200ms ease-out 1;
+}
+
+/* ---------- Islands: ring bursts on hover/focus ----------
+   Chrome keeps its faint resting ring, but the orbit starts only when the
+   header, brand, or sidebar is hovered or contains a focused control. */
+:has(> .orbit-ring):hover > .orbit-ring,
+.sidebar-orbit:hover::before,
+:has(> .orbit-ring):has(:focus-visible) > .orbit-ring,
+.sidebar-orbit:has(:focus-visible)::before {
+  opacity: 0.65;
+  animation: orbit-burst 1200ms ease-out 1;
 }
 
 /* The sidebar's ring is a pseudo-element — it needs `content`, and it only
@@ -956,12 +977,25 @@ html[dir='rtl'] .header-entrance {
   }
 }
 
+@keyframes orbit-burst {
+  from {
+    --orbit-angle: 0deg;
+  }
+  to {
+    --orbit-angle: 360deg;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .orbit-ring,
   .sidebar-orbit::before,
   .card::before,
   :has(> .orbit-ring):hover > .orbit-ring,
-  .sidebar-orbit:hover::before {
+  .sidebar-orbit:hover::before,
+  :has(> .orbit-ring):has(:focus-visible) > .orbit-ring,
+  .sidebar-orbit:has(:focus-visible)::before,
+  .card:focus-visible::before,
+  .card:has(:focus-visible)::before {
     animation: none;
     opacity: 0.3; /* faint static ring for users who prefer less motion */
   }
