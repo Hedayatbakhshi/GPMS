@@ -15,7 +15,7 @@ export default function Brand({ collapsed = false, entrance = false }) {
   // brand's 64px + gap sitting above it).
   return (
     <div
-      className={`${entrance ? 'brand-entrance' : ''} glass-edge aurora-hover relative z-0 flex h-16 w-full shrink-0 items-center gap-3 rounded-3xl border border-slate-200 bg-white/30 px-5 shadow-md shadow-slate-900/5 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/30 lg:sticky lg:top-4 print:hidden ${
+      className={`${entrance ? 'brand-entrance' : ''} glass-edge glass-edge-glow aurora-hover relative z-0 flex h-16 w-full shrink-0 items-center gap-3 rounded-3xl border border-slate-200 bg-white/40 px-5 shadow-md shadow-slate-900/5 backdrop-blur-xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-white/10 lg:sticky lg:top-4 print:hidden ${
         collapsed ? 'justify-center px-0' : ''
       }`}
     >

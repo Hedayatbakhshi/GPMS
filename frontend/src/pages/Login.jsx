@@ -21,7 +21,7 @@ export default function Login() {
   if (initializing) {
     // Session is being restored — avoid flashing the form to logged-in users.
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-100 via-slate-50 to-slate-100 dark:from-brand-950 dark:via-black dark:to-black">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-100 via-slate-50 to-surface dark:from-brand-950 dark:via-black dark:to-black">
         <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
       </div>
     )
@@ -59,9 +59,13 @@ export default function Login() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-100 via-slate-50 to-slate-100 px-4 py-10 dark:from-brand-950 dark:via-black dark:to-black">
-      {/* Decorative backdrop — soft brand-tinted blobs give the frosted card
-          something to blur in light mode. */}
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-100 via-slate-50 to-surface px-4 py-10 dark:from-brand-950 dark:via-black dark:to-black">
+      {/* Floating gradient blobs — soft, slow-drifting orbs that give the
+          background a living, breathing feel. pointer-events:none so they
+          never intercept clicks. */}
+      <div className="login-blob login-blob-1" aria-hidden="true" />
+      <div className="login-blob login-blob-2" aria-hidden="true" />
+      <div className="login-blob login-blob-3" aria-hidden="true" />
 
       {/* Language & theme controls — pinned to the physical top-right corner so
           they never move when switching between LTR (English) and RTL (Dari/Pashto).
@@ -75,19 +79,18 @@ export default function Login() {
       <div className="relative w-full max-w-md">
         {/* Brand */}
         <div className="mb-8 flex flex-col items-center text-center">
-          <span className="login-logo-enter relative z-0 mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40 shining">
+          <span className="login-logo-enter relative z-0 mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40">
             {/* Animated light ring — same orbit-ring as the glass islands */}
             <span className="orbit-ring" aria-hidden="true" />
             <GraduationCap className="h-7 w-7" />
           </span>
-          <h1 className="shell-element-enter text-2xl font-bold tracking-tight text-slate-900 dark:text-white" style={{ animationDelay: '0.8s' }}>{t('app.name')}</h1>
-          <p className="shell-element-enter mt-1 text-sm text-slate-500 dark:text-neutral-400" style={{ animationDelay: '1s' }}>{t('app.tagline')}</p>
+          <h1 className="login-title-enter text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('app.name')}</h1>
+          <p className="login-subtitle-enter mt-1 text-sm text-slate-500 dark:text-neutral-400">{t('app.tagline')}</p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="sidebar-row-enter glass-edge relative rounded-3xl border border-slate-300/70 bg-white/40 p-7 shadow-2xl shadow-brand-900/10 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/50"
-          style={{ animationDelay: '1.2s' }}
+          className="login-form-enter glass-edge relative rounded-3xl border border-slate-300/70 bg-white/40 p-7 shadow-2xl shadow-brand-900/10 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/50"
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
           <p className="mt-0.5 mb-6 text-sm text-slate-500 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
@@ -160,8 +163,7 @@ export default function Login() {
 
         {/* Demo accounts */}
         <div
-          className="sidebar-row-enter glass-edge relative mt-6 rounded-3xl border border-slate-200 bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5"
-          style={{ animationDelay: '120ms' }}
+          className="login-demo-enter glass-edge relative mt-6 rounded-3xl border border-slate-200 bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5"
         >
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
             <Languages className="h-3.5 w-3.5" />

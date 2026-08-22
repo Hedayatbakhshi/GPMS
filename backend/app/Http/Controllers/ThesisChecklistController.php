@@ -214,6 +214,44 @@ class ThesisChecklistController extends Controller
         return $this->success([], 'Checklist question deleted');
     }
 
+    public function categories(): JsonResponse
+    {
+        return $this->success(ChecklistCategory::orderBy('category_name')->get(), 'Checklist categories retrieved');
+    }
+
+    public function storeCategory(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'category_name' => ['required', 'string', 'min:2', 'max:255'],
+        ]);
+
+        $category = ChecklistCategory::create($data);
+
+        return $this->success(['id' => $category->category_id], 'Category created', 201);
+    }
+
+    public function updateCategory(Request $request, ChecklistCategory $checklistCategory): JsonResponse
+    {
+        $data = $request->validate([
+            'category_name' => ['sometimes', 'required', 'string', 'min:2', 'max:255'],
+        ]);
+
+        $checklistCategory->update($data);
+
+        return $this->success(['id' => $checklistCategory->category_id], 'Category updated');
+    }
+
+    public function destroyCategory(Request $request, ChecklistCategory $checklistCategory): JsonResponse
+    {
+        if ($checklistCategory->questions()->exists()) {
+            return $this->error('Category has questions and cannot be deleted', [], 409);
+        }
+
+        $checklistCategory->delete();
+
+        return $this->success([], 'Category deleted');
+    }
+
     private function programInScope(User $user, int $studentProgramId): bool
     {
         $program = StudentProgram::find($studentProgramId);

@@ -49,6 +49,7 @@ export default function DefenseEvaluations() {
   // Manage criteria (reusable evaluation questions, scored 1-5)
   const [manageOpen, setManageOpen] = useState(false)
   const [criterionDraft, setCriterionDraft] = useState('')
+  const [criterionCategory, setCriterionCategory] = useState('')
   const [editingCriterion, setEditingCriterion] = useState(null)
   const [removingCriterion, setRemovingCriterion] = useState(null)
   const [manageError, setManageError] = useState(null)
@@ -224,6 +225,7 @@ export default function DefenseEvaluations() {
 
   function openManage() {
     setCriterionDraft('')
+    setCriterionCategory('')
     setEditingCriterion(null)
     setRemovingCriterion(null)
     setManageError(null)
@@ -235,9 +237,10 @@ export default function DefenseEvaluations() {
     if (!name) return
     setCriterionBusy(true)
     try {
-      await api('/evaluation-criteria', { method: 'POST', body: { criterion_name: name } })
+      await api('/evaluation-criteria', { method: 'POST', body: { criterion_name: name, category: criterionCategory.trim() || null } })
       toast.success(t('crud.created'))
       setCriterionDraft('')
+      setCriterionCategory('')
       await loadCriteria()
     } catch (err) {
       toast.error(err.message)
@@ -253,7 +256,7 @@ export default function DefenseEvaluations() {
     try {
       await api(`/evaluation-criteria/${editingCriterion.criterion_id}`, {
         method: 'PUT',
-        body: { criterion_name: editingCriterion.criterion_name },
+        body: { criterion_name: editingCriterion.criterion_name, category: editingCriterion.category },
       })
       toast.success(t('crud.updated'))
       setEditingCriterion(null)
@@ -504,6 +507,7 @@ export default function DefenseEvaluations() {
                   {criteria.map((c) => (
                     <div key={c.criterion_id} className="flex items-center gap-3">
                       <div className="min-w-0 flex-1">
+                        {c.category && <p className="text-xs text-slate-400 dark:text-neutral-500">{c.category}</p>}
                         <p className="truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{c.criterion_name}</p>
                         <p className="text-xs text-slate-400 dark:text-neutral-500">
                           {t('fields.maximumScore')}: 5
@@ -598,7 +602,7 @@ export default function DefenseEvaluations() {
           <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
               <ListChecks className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-              {t('fields.criterion')}
+              {t('pages.defenseEvaluations.manageCriteria')}
             </div>
 
             <form
@@ -606,14 +610,21 @@ export default function DefenseEvaluations() {
                 e.preventDefault()
                 addCriterion()
               }}
-              className="mb-3 flex items-center gap-2"
+              className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3"
             >
               <input
-                className="input flex-1 py-2 text-sm"
+                className="input py-2 text-sm"
                 placeholder={t('pages.defenseEvaluations.addCriterion')}
                 value={criterionDraft}
                 onChange={(e) => setCriterionDraft(e.target.value)}
                 aria-label={t('pages.defenseEvaluations.addCriterion')}
+              />
+              <input
+                className="input py-2 text-sm"
+                placeholder={t('fields.category')}
+                value={criterionCategory}
+                onChange={(e) => setCriterionCategory(e.target.value)}
+                aria-label={t('fields.category')}
               />
               <button type="submit" disabled={criterionBusy || !criterionDraft.trim()} className="btn-primary py-2 text-sm">
                 <Plus className="h-4 w-4" />
@@ -624,32 +635,48 @@ export default function DefenseEvaluations() {
             {criteria.length === 0 ? (
               <p className="text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
             ) : (
+              <>
+              <div className="mb-1.5 grid grid-cols-12 gap-2 px-3 text-xs font-semibold text-slate-500 dark:text-neutral-400 rtl:grid-flow-dense">
+                <div className="col-span-4 rtl:text-end">{t('fields.category')}</div>
+                <div className="col-span-6"></div>
+                <div className="col-span-2 text-end rtl:text-start">{t('crud.actions')}</div>
+              </div>
               <ul className="max-h-80 space-y-1.5 overflow-y-auto pe-1">
                 {criteria.map((c) => {
                   const isEditing = editingCriterion?.criterion_id === c.criterion_id
                   return (
                     <li key={c.criterion_id} className="rounded-xl border border-slate-200 px-3 py-2 dark:border-neutral-700">
                       {isEditing ? (
-                        <form onSubmit={saveCriterion} className="flex items-center gap-2">
+                        <form onSubmit={saveCriterion} className="grid grid-cols-12 items-center gap-2 rtl:grid-flow-dense">
                           <input
-                            className="input flex-1 py-1.5 text-sm"
+                            className="input col-span-4 py-1.5 text-sm rtl:text-end"
+                            value={editingCriterion.category ?? ''}
+                            onChange={(e) => setEditingCriterion((v) => ({ ...v, category: e.target.value }))}
+                            placeholder={t('fields.category')}
+                            aria-label={t('fields.category')}
+                          />
+                          <input
+                            className="input col-span-4 py-1.5 text-sm"
                             value={editingCriterion.criterion_name}
                             onChange={(e) => setEditingCriterion((v) => ({ ...v, criterion_name: e.target.value }))}
                             autoFocus
                             aria-label={t('pages.defenseEvaluations.criterionText')}
                           />
-                          <button type="submit" disabled={criterionBusy} className="btn-primary py-1.5 text-sm">
-                            <Check className="h-4 w-4" />
-                            {t('crud.save')}
-                          </button>
-                          <button type="button" onClick={() => setEditingCriterion(null)} className="btn-ghost py-1.5 text-sm">
-                            {t('crud.cancel')}
-                          </button>
+                          <div className="col-span-4 flex items-center justify-end gap-1 rtl:justify-start">
+                            <button type="submit" disabled={criterionBusy} className="btn-primary py-1.5 text-sm">
+                              <Check className="h-4 w-4" />
+                              {t('crud.save')}
+                            </button>
+                            <button type="button" onClick={() => setEditingCriterion(null)} className="btn-ghost py-1.5 text-sm">
+                              {t('crud.cancel')}
+                            </button>
+                          </div>
                         </form>
                       ) : (
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="min-w-0 flex-1 text-sm text-slate-700 dark:text-neutral-200">{c.criterion_name}</p>
-                          <div className="flex shrink-0 items-center gap-1">
+                        <div className="grid grid-cols-12 items-center gap-2 rtl:grid-flow-dense">
+                          <p className="col-span-4 truncate text-sm text-slate-500 dark:text-neutral-400 rtl:text-end">{c.category || '—'}</p>
+                          <p className="col-span-6 truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{c.criterion_name}</p>
+                          <div className="col-span-2 flex shrink-0 items-center justify-end gap-1 rtl:justify-start">
                             <button
                               onClick={() => setEditingCriterion({ ...c })}
                               className="btn-ghost p-1.5"
@@ -673,6 +700,7 @@ export default function DefenseEvaluations() {
                   )
                 })}
               </ul>
+              </>
             )}
           </div>
         </div>

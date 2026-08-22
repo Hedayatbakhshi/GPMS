@@ -212,6 +212,10 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::put('document-approvals/{documentLibraryApproval}', [DocumentLibraryApprovalController::class, 'update'])->middleware('permission:document.approve');
 
     // ---- 14. THESIS CHECKLIST API (FR-187..202) ----
+    Route::get('checklist/categories', [ThesisChecklistController::class, 'categories'])->middleware('permission:checklist.view');
+    Route::post('checklist/categories', [ThesisChecklistController::class, 'storeCategory'])->middleware('permission:checklist.update');
+    Route::put('checklist/categories/{checklistCategory}', [ThesisChecklistController::class, 'updateCategory'])->middleware('permission:checklist.update');
+    Route::delete('checklist/categories/{checklistCategory}', [ThesisChecklistController::class, 'destroyCategory'])->middleware('permission:checklist.update');
     Route::get('checklist/questions', [ThesisChecklistController::class, 'questions'])->middleware('permission:checklist.view');
     Route::post('checklist/questions', [ThesisChecklistController::class, 'storeQuestion'])->middleware('permission:checklist.update');
     Route::put('checklist/questions/{checklistQuestion}', [ThesisChecklistController::class, 'updateQuestion'])->middleware('permission:checklist.update');

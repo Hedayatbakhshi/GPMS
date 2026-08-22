@@ -13,6 +13,7 @@ class EvaluationCriterion extends Model
 
     protected $fillable = [
         'criterion_name',
+        'category',
         'maximum_score',
         'description',
     ];

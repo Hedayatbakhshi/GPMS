@@ -80,14 +80,14 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
       aria-modal="true"
       aria-label={title}
     >
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div className="gpms-modal-backdrop absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
 
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl outline-none sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900 ${
+        className={`gpms-modal-panel relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl outline-none sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900 ${
           wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'
-        } animate-[gpms-modal-in_.2s_ease-out]`}
+        }`}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-neutral-700">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>

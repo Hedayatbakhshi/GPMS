@@ -111,6 +111,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     .join(' — ')
 
   const scores = (evalData?.scores ?? []).map((s) => ({
+    category: s.criterion?.category ?? '—',
     name: s.criterion?.criterion_name ?? '—',
     max: s.criterion?.maximum_score ?? '—',
     score: s.score ?? '—',
@@ -131,14 +132,14 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     </table>
 
     <table class="data">
-      <thead><tr><th style="width:6%">#</th><th>${esc(t('fields.criterion'))}</th>
-        <th style="width:18%">${esc(t('fields.maximumScore'))}</th><th style="width:18%">${esc(t('fields.score'))}</th></tr></thead>
+      <thead><tr><th style="width:5%">#</th><th>${esc(t('fields.category'))}</th><th></th>
+        <th style="width:14%">${esc(t('fields.maximumScore'))}</th><th style="width:14%">${esc(t('fields.score'))}</th></tr></thead>
       <tbody>
         ${scores
           .map(
-            (s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${s.max}</td><td>${s.score}</td></tr>`,
+            (s, i) => `<tr><td>${i + 1}</td><td>${esc(s.category)}</td><td>${esc(s.name)}</td><td>${s.max}</td><td>${s.score}</td></tr>`,
           )
-          .join('') || `<tr><td colspan="4" style="text-align:center;color:#94a3b8">—</td></tr>`}
+          .join('') || `<tr><td colspan="5" style="text-align:center;color:#94a3b8">—</td></tr>`}
       </tbody>
     </table>      <div class="totalbar">
       <div class="box"><div class="lbl">${esc(t('fields.totalScore'))}</div><div class="val">${langDir === 'rtl' ? (maxSum ? `${maxSum} / ` : '') + (scores.length ? scoreSum : (evalData?.total_score ?? '—')) : (scores.length ? scoreSum : (evalData?.total_score ?? '—'))}${langDir !== 'rtl' && maxSum ? ` / ${maxSum}` : ''}</div></div>

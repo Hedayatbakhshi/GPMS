@@ -5,7 +5,7 @@ import { PageHeader } from '../components/ui'
 // Placeholder contact details — replace with the real links/numbers when ready.
 const TEAM = [
   {
-    name: 'Hedayatullah Bakhshi',
+    nameKey: 'pages.about.nameBakhshi',
     roleKey: 'pages.about.roleFrontend',
     initials: 'HB',
     linkedin: 'https://www.linkedin.com/in/hedayatullah-bakhshi',
@@ -14,7 +14,7 @@ const TEAM = [
     phone: '+93 7X XXX XXXX',
   },
   {
-    name: 'Muhammad Shuaib Hemat',
+    nameKey: 'pages.about.nameHemat',
     roleKey: 'pages.about.roleBackend',
     initials: 'MH',
     linkedin: 'https://www.linkedin.com/in/muhammad-shuaib-hemat',
@@ -61,7 +61,7 @@ export default function About() {
       <div className="grid gap-4 md:grid-cols-2">
         {TEAM.map((member) => (
           <div
-            key={member.name}
+            key={member.nameKey}
             className="glass-edge about-card relative z-0 rounded-3xl border border-slate-200 bg-white/30 p-6 shadow-md shadow-slate-900/5 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/30"
           >
             <div className="flex items-center gap-4">
@@ -69,7 +69,7 @@ export default function About() {
                 {member.initials}
               </span>
               <div className="min-w-0">
-                <p className="text-base font-bold text-slate-900 dark:text-white">{member.name}</p>
+                <p className="text-base font-bold text-slate-900 dark:text-white">{t(member.nameKey)}</p>
                 <span className="badge mt-1 bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
                   {t(member.roleKey)}
                 </span>

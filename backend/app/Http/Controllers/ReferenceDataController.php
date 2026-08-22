@@ -36,11 +36,13 @@ class ReferenceDataController extends Controller
     {
         $data = $request->validate([
             'criterion_name' => ['required', 'string', 'min:2', 'max:255'],
+            'category'       => ['nullable', 'string', 'max:255'],
             'description'    => ['nullable', 'string', 'max:2000'],
         ]);
 
         $criterion = EvaluationCriterion::create([
             'criterion_name' => $data['criterion_name'],
+            'category'       => $data['category'] ?? null,
             'description'    => $data['description'] ?? null,
             'maximum_score'  => 5,
         ]);
@@ -55,11 +57,13 @@ class ReferenceDataController extends Controller
     {
         $data = $request->validate([
             'criterion_name' => ['sometimes', 'required', 'string', 'min:2', 'max:255'],
+            'category'       => ['sometimes', 'nullable', 'string', 'max:255'],
             'description'    => ['nullable', 'string', 'max:2000'],
         ]);
 
         $evaluationCriterion->update([
             'criterion_name' => $data['criterion_name'] ?? $evaluationCriterion->criterion_name,
+            'category'       => array_key_exists('category', $data) ? $data['category'] : $evaluationCriterion->category,
             'description'    => array_key_exists('description', $data) ? $data['description'] : $evaluationCriterion->description,
             'maximum_score'  => 5,
         ]);

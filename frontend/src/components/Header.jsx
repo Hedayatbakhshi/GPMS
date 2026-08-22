@@ -120,7 +120,7 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
   }, [])
 
   return (
-    <header ref={rootRef} className={`${entrance ? 'header-entrance' : ''} glass-edge sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-3xl border border-slate-200 bg-white/30 px-4 shadow-md shadow-slate-900/5 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/30 lg:top-4 lg:mx-0 print:hidden`}>
+    <header ref={rootRef} className={`${entrance ? 'header-entrance' : ''} glass-edge glass-edge-glow sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-3xl border border-slate-200 bg-white/40 px-4 shadow-md shadow-slate-900/5 backdrop-blur-xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-white/10 lg:top-4 lg:mx-0 print:hidden`}>
       {/* Orbiting light ring around the island */}
       <span className="orbit-ring" aria-hidden="true" />
 
@@ -137,13 +137,13 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
           {dir === 'rtl'
             ? t('app.name').split(/(\s+)/).map((part, i) =>
                 part.match(/^\s+$/) ? part : (
-                  <span key={i} className="nav-domino inline-block" style={{ animationDelay: `${1.3 + i * 120}ms` }}>
+                  <span key={i} className="nav-domino inline-block" style={{ animationDelay: `${0.5 + i * 80}ms` }}>
                     {part}
                   </span>
                 )
               )
             : t('app.name').split('').map((char, i) => (
-                <span key={i} className="nav-domino inline-block" style={{ animationDelay: `${1.3 + i * 30}ms` }}>
+                <span key={i} className="nav-domino inline-block" style={{ animationDelay: `${0.5 + i * 20}ms` }}>
                   {char === ' ' ? '\u00A0' : char}
                 </span>
               ))
@@ -158,7 +158,7 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
           onSearchClick()
         }}
         className="sidebar-row-enter flex h-9 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 text-slate-500 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
-        style={{ animationDelay: '1.8s' }}
+        style={{ animationDelay: '0.9s' }}
         aria-label={t('header.search')}
         title={`${t('header.search')} (/ )`}
       >
@@ -170,7 +170,7 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
       </button>
 
       {/* Approval bell */}
-      <div className="sidebar-row-enter" style={{ animationDelay: '2.0s' }}>
+      <div className="sidebar-row-enter" style={{ animationDelay: '0.98s' }}>
         <ApprovalBell
           open={bellOpen}
           onToggle={() => {
@@ -182,24 +182,24 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
       </div>
 
       {/* Calendar switcher */}
-      <div className="sidebar-row-enter" style={{ animationDelay: '2.2s' }}>
+      <div className="sidebar-row-enter" style={{ animationDelay: '1.06s' }}>
         <CalendarSwitcher />
       </div>
 
       {/* Language switcher */}
-      <div className="sidebar-row-enter" style={{ animationDelay: '2.4s' }}>
+      <div className="sidebar-row-enter" style={{ animationDelay: '1.14s' }}>
         <LanguageSwitcher />
       </div>
 
       {/* Theme switch */}
-      <div className="sidebar-row-enter flex items-center gap-1.5" style={{ animationDelay: '2.6s' }}>
+      <div className="sidebar-row-enter flex items-center gap-1.5" style={{ animationDelay: '1.22s' }}>
         <ThemeSwitch
           title={theme === 'dark' ? 'Switch to light mode (Shift+T)' : 'Switch to dark mode (Shift+T)'}
         />
       </div>
 
       {/* User menu */}
-      <div className="sidebar-row-enter relative" style={{ animationDelay: '2.8s' }}>
+      <div className="sidebar-row-enter relative" style={{ animationDelay: '1.3s' }}>
         <button
           onClick={() => {
             setUserOpen((o) => !o)

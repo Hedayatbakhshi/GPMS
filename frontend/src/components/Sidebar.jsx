@@ -210,7 +210,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange, entrance 
         style={{ '--sidebar-w': `${width}px` }}
       >
         <aside
-          className={`${entrance ? 'sidebar-entrance' : ''} glass-edge sidebar-orbit fixed inset-y-0 start-0 z-40 flex w-72 flex-col overflow-hidden bg-white/40 shadow-xl backdrop-blur-xl dark:bg-neutral-900/40 lg:static lg:h-full lg:w-full lg:rounded-3xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-neutral-800 ${
+          className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow sidebar-orbit fixed inset-y-0 start-0 z-40 flex w-72 flex-col overflow-hidden bg-white/40 shadow-xl backdrop-blur-xl backdrop-saturate-150 dark:bg-white/10 lg:static lg:h-full lg:w-full lg:rounded-3xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-neutral-800 ${
             open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
           }`}
         >
