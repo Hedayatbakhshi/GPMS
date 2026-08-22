@@ -304,7 +304,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
           className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm shadow-slate-900/5 transition-all duration-[1100ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
             handleOpen
               ? 'translate-x-0'
-              : '-translate-x-[calc(100%+2rem)] pointer-events-none rtl:translate-x-[calc(100%+2rem)]'
+              : '-translate-x-[calc(100%+2rem)] pointer-events-none opacity-0 invisible rtl:translate-x-[calc(100%+2rem)]'
           } ${
             dragging
               ? 'cursor-col-resize scale-105 border-brand-400 bg-brand-50 text-brand-600 dark:border-brand-500 dark:bg-brand-950/60 dark:text-brand-300'
