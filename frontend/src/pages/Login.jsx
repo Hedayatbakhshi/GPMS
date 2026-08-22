@@ -21,7 +21,7 @@ export default function Login() {
   if (initializing) {
     // Session is being restored — avoid flashing the form to logged-in users.
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-100 via-slate-50 to-surface dark:from-brand-950 dark:via-black dark:to-black">
+      <div className="login-shell flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-100 via-slate-50 to-surface dark:from-brand-950 dark:via-black dark:to-black">
         <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
       </div>
     )
@@ -71,7 +71,7 @@ export default function Login() {
           they never move when switching between LTR (English) and RTL (Dari/Pashto).
           The pill keeps dir="ltr" internally so the buttons stay in the same
           order in every language. */}
-      <LanguageSwitcher alwaysExpanded className="absolute right-4 top-4 z-10">
+      <LanguageSwitcher alwaysExpanded className="login-controls absolute right-4 top-4 z-10">
         <span className="mx-1 h-4 w-px bg-slate-300 dark:bg-white/10" />
         <ThemeSwitch />
       </LanguageSwitcher>
@@ -90,7 +90,7 @@ export default function Login() {
 
         <form
           onSubmit={handleSubmit}
-          className="login-form-enter glass-edge relative rounded-3xl border border-slate-300/70 bg-white/40 p-7 shadow-2xl shadow-brand-900/10 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/50"
+           className="login-form-enter login-form glass-edge relative rounded-3xl p-7"
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
           <p className="mt-0.5 mb-6 text-sm text-slate-500 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
@@ -163,7 +163,7 @@ export default function Login() {
 
         {/* Demo accounts */}
         <div
-          className="login-demo-enter glass-edge relative mt-6 rounded-3xl border border-slate-200 bg-white/60 p-4 shadow-md shadow-slate-900/5 backdrop-blur-md dark:border-neutral-800 dark:bg-white/5"
+          className="login-demo-enter login-demo glass-edge relative mt-6 rounded-3xl p-4"
         >
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
             <Languages className="h-3.5 w-3.5" />

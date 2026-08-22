@@ -95,9 +95,12 @@ body {
   .card {
     border: 1px solid var(--glass-border);
     background: linear-gradient(135deg, var(--glass-1), var(--glass-2));
-    box-shadow: var(--glass-shadow);
-    backdrop-filter: blur(35px) saturate(175%);
-    -webkit-backdrop-filter: blur(35px) saturate(175%);
+    box-shadow:
+      0 12px 30px rgba(40, 50, 75, 0.07),
+      0 4px 12px rgba(40, 50, 75, 0.035),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
     border-radius: 1rem;
     /* Host the orbit ring: `relative` anchors the ring's absolute inset,
        and `isolation` gives the card its own stacking context so the ring
@@ -118,6 +121,29 @@ body {
   .page-title {
     @apply text-2xl font-bold tracking-tight text-slate-900 dark:text-white;
   }
+}
+
+.dark .card {
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.2),
+    0 5px 14px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Keep keyboard navigation visible across controls that do not use a shared
+   component class. */
+:focus-visible {
+  outline: 2px solid rgb(99 102 241 / 0.7);
+  outline-offset: 3px;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(99 102 241 / 0.35);
 }
 
 /* ---------- Autofill (login + any input) ----------
@@ -501,7 +527,7 @@ input:-webkit-autofill:focus {
 
 @keyframes brand-grow {
   0% {
-    clip-path: inset(0 0 100% 0);
+    clip-path: inset(0 0 100% 0 round 1.5rem);
     opacity: 0;
     filter: blur(6px);
     transform: scale(1.3);
@@ -511,7 +537,7 @@ input:-webkit-autofill:focus {
     filter: blur(0);
   }
   100% {
-    clip-path: inset(0 0 0% 0);
+    clip-path: inset(0 0 0% 0 round 1.5rem);
     opacity: 1;
     filter: blur(0);
     transform: scale(1);
@@ -536,14 +562,14 @@ input:-webkit-autofill:focus {
 
 @keyframes header-grow {
   0% {
-    clip-path: inset(0 100% 0 0);
+    clip-path: inset(0 100% 0 0 round 1.5rem);
     opacity: 0;
   }
   20% {
     opacity: 1;
   }
   100% {
-    clip-path: inset(0 0% 0 0);
+    clip-path: inset(0 0% 0 0 round 1.5rem);
     opacity: 1;
   }
 }
@@ -554,14 +580,14 @@ html[dir='rtl'] .header-entrance {
 
 @keyframes header-grow-rtl {
   0% {
-    clip-path: inset(0 0 0 100%);
+    clip-path: inset(0 0 0 100% round 1.5rem);
     opacity: 0;
   }
   20% {
     opacity: 1;
   }
   100% {
-    clip-path: inset(0 0 0 0%);
+    clip-path: inset(0 0 0 0% round 1.5rem);
     opacity: 1;
   }
 }
@@ -578,14 +604,14 @@ html[dir='rtl'] .header-entrance {
 
 @keyframes sidebar-grow {
   0% {
-    clip-path: inset(0 0 100% 0);
+    clip-path: inset(0 0 100% 0 round 1.5rem);
     opacity: 0;
   }
   15% {
     opacity: 1;
   }
   100% {
-    clip-path: inset(0 0 0% 0);
+    clip-path: inset(0 0 0% 0 round 1.5rem);
     opacity: 1;
   }
 }
@@ -856,8 +882,8 @@ html[dir='rtl'] .header-entrance {
     0 8px 22px rgba(40, 50, 75, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 0 rgba(80, 90, 120, 0.04);
-  backdrop-filter: blur(35px) saturate(175%);
-  -webkit-backdrop-filter: blur(35px) saturate(175%);
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
 }
 
 .dark .glass-edge {
@@ -866,6 +892,39 @@ html[dir='rtl'] .header-entrance {
     0 8px 24px rgba(0, 0, 0, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
     inset 0 -1px 0 rgba(255, 255, 255, 0.025);
+}
+
+.header-scrolled {
+  box-shadow:
+    0 28px 72px rgba(40, 50, 75, 0.16),
+    0 10px 26px rgba(40, 50, 75, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(80, 90, 120, 0.04);
+}
+
+.dark .header-scrolled {
+  box-shadow:
+    0 28px 82px rgba(0, 0, 0, 0.42),
+    0 10px 30px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.025);
+}
+
+/* The shell carries the visual elevation; cards stay quieter so content
+   remains the focus. */
+.glass-edge:hover,
+.glass-edge:has(:focus-visible) {
+  border-color: rgb(129 140 248 / 0.45);
+}
+
+@media (hover: none) {
+  .orbit-ring,
+  .sidebar-orbit::before,
+  .card::before,
+  header.glass-edge::before,
+  .aurora-hover::before {
+    animation: none !important;
+  }
 }
 
 /* ---------- Orbiting light border on the glass islands ----------
@@ -1471,6 +1530,82 @@ header.glass-edge:hover::before,
   opacity: 0.45;
   pointer-events: none;
   will-change: transform;
+}
+
+/* ---------- Login surface hierarchy ----------
+   Keep the login screen's background atmospheric, the form primary, and the
+   demo accounts secondary. The shared glass treatment supplies the color so
+   these surfaces do not stack competing opaque fills. */
+.login-shell {
+  isolation: isolate;
+}
+
+.login-controls {
+  border-color: rgb(203 213 225 / 0.75);
+  background: rgb(255 255 255 / 0.72);
+  box-shadow: 0 12px 28px rgba(40, 50, 75, 0.08);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+.dark .login-controls {
+  border-color: rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+}
+
+.login-logo-enter {
+  box-shadow:
+    0 16px 30px rgba(67, 56, 202, 0.24),
+    0 5px 12px rgba(67, 56, 202, 0.14);
+}
+
+.login-form {
+  box-shadow:
+    0 28px 64px rgba(40, 50, 75, 0.14),
+    0 10px 24px rgba(40, 50, 75, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.dark .login-form {
+  box-shadow:
+    0 30px 72px rgba(0, 0, 0, 0.38),
+    0 10px 28px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.login-demo {
+  box-shadow:
+    0 14px 32px rgba(40, 50, 75, 0.08),
+    0 5px 14px rgba(40, 50, 75, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.dark .login-demo {
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.24),
+    0 6px 16px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.login-demo button {
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.login-demo button:hover {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .login-shell {
+    align-items: flex-start;
+    padding-top: 6.5rem;
+    padding-bottom: 2rem;
+  }
+
+  .login-controls {
+    right: 1rem;
+  }
 }
 
 .login-blob-1 {

@@ -115,6 +115,9 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   }, [dragging])
 
   const showLabels = width >= LABEL_W
+  // Standalone consumers that do not provide visibility control still use the
+  // resize handle for the legacy width toggle behavior.
+  const handleOpen = onToggle ? open : true
 
   const onHandlePointerDown = (e) => {
     pointerUsedRef.current = true
@@ -172,13 +175,19 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
       pointerUsedRef.current = false
       return
     }
-    onToggle()
+    if (onToggle) {
+      onToggle()
+      return
+    }
+    const next = widthRef.current <= MIN_W + 1 ? DEFAULT_W : MIN_W
+    onWidthChange(next)
+    persist(next)
   }
 
   // Panel icon points toward the collapse direction; mirrored for RTL (the
   // sidebar sits on the right edge there, so the panel + arrow flip side).
   const HandleIcon =
-    dir === 'rtl' ? (open ? PanelRightClose : PanelRightOpen) : open ? PanelLeftClose : PanelLeftOpen
+    dir === 'rtl' ? (handleOpen ? PanelRightClose : PanelRightOpen) : handleOpen ? PanelLeftClose : PanelLeftOpen
 
   return (
     <>
@@ -203,8 +212,8 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
         style={{ '--sidebar-w': `${width}px` }}
       >
         <aside
-          className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow sidebar-orbit fixed inset-y-0 start-0 z-50 flex w-72 flex-col overflow-hidden transition-transform duration-[1500ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:static lg:h-full lg:w-full lg:rounded-3xl ${
-            open ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] rtl:translate-x-[calc(100%+2rem)]'
+            className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow sidebar-orbit fixed inset-y-0 start-0 z-50 flex w-72 flex-col overflow-hidden transition-transform duration-[1100ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:static lg:h-full lg:w-full lg:rounded-3xl ${
+            handleOpen ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] rtl:translate-x-[calc(100%+2rem)]'
           }`}
         >
 
@@ -292,16 +301,16 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
           onPointerUp={onHandlePointerEnd}
           onPointerCancel={onHandlePointerCancel}
           onClick={onHandleClick}
-          className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm shadow-slate-900/5 transition-all duration-[1500ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
-            open
-              ? 'translate-x-0 opacity-100'
-              : '-translate-x-[calc(100%+2rem)] pointer-events-none opacity-0 rtl:translate-x-[calc(100%+2rem)]'
+          className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm shadow-slate-900/5 transition-all duration-[1100ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
+            handleOpen
+              ? 'translate-x-0'
+              : '-translate-x-[calc(100%+2rem)] pointer-events-none rtl:translate-x-[calc(100%+2rem)]'
           } ${
             dragging
               ? 'cursor-col-resize scale-105 border-brand-400 bg-brand-50 text-brand-600 dark:border-brand-500 dark:bg-brand-950/60 dark:text-brand-300'
               : 'cursor-col-resize'
           }`}
-          aria-label={open ? t('common.collapseMenu') : t('common.expandMenu')}
+          aria-label={handleOpen ? t('common.collapseMenu') : t('common.expandMenu')}
           title={t('common.resizeHint')}
         >
           <HandleIcon className="h-4 w-4" />

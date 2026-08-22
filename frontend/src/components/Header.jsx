@@ -20,6 +20,7 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
   const navigate = useNavigate()
   const [userOpen, setUserOpen] = useState(false)
   const [bellOpen, setBellOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const rootRef = useRef(null)
 
   // Close the user menu on outside click or Escape. The bell panel dismisses
@@ -115,12 +116,21 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
     }
   }, [])
 
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 8)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   useEffect(() => () => {
     if (snapTimer.current) clearTimeout(snapTimer.current)
   }, [])
 
   return (
-    <header ref={rootRef} className={`${entrance ? 'header-entrance' : ''} glass-edge glass-edge-glow sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-3xl px-4 lg:top-4 lg:mx-0 print:hidden`}>
+    <header ref={rootRef} className={`${entrance ? 'header-entrance' : ''} ${scrolled ? 'header-scrolled' : ''} glass-edge glass-edge-glow sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-3xl px-4 lg:top-4 lg:mx-0 print:hidden`}>
       {/* Orbiting light ring around the island */}
       <span className="orbit-ring" aria-hidden="true" />
 
