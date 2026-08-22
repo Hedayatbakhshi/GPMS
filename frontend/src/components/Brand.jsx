@@ -7,15 +7,18 @@ import { useLanguage } from '../context/LanguageContext'
  * rail, the brand collapses with it to just the logo. Desktop only; the
  * mobile drawer keeps its own compact brand bar.
  */
-export default function Brand({ collapsed = false, entrance = false }) {
+export default function Brand({ open = true, collapsed = false, entrance = false }) {
   const { t } = useLanguage()
 
   // lg:sticky keeps the brand pinned at the top while the page scrolls (like
   // the sidebar below it — whose top-24 offset already accounts for the
-  // brand's 64px + gap sitting above it).
+  // brand's 64px + gap sitting above it). Hidden/shown by the column width
+  // transition in Layout.jsx.
   return (
     <div
-      className={`${entrance ? 'brand-entrance' : ''} glass-edge glass-edge-glow aurora-hover relative z-0 flex h-16 w-full shrink-0 items-center gap-3 rounded-3xl border border-slate-200 bg-white/40 px-5 shadow-md shadow-slate-900/5 backdrop-blur-xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-white/10 lg:sticky lg:top-4 print:hidden ${
+      className={`${entrance ? 'brand-entrance' : ''} glass-edge glass-edge-glow aurora-hover relative z-50 flex h-16 w-full shrink-0 items-center gap-3 rounded-3xl px-5 transition-transform duration-[1500ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:sticky lg:top-4 print:hidden ${
+        open ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] rtl:translate-x-[calc(100%+2rem)]'
+      } ${
         collapsed ? 'justify-center px-0' : ''
       }`}
     >

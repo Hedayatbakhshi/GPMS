@@ -47,7 +47,7 @@ function NavList({ items, showLabels, onClose, t, dir, startIdx = 0, entrance = 
         <li key={to}>
           <NavLink
             to={to}
-            onClick={onClose}
+            onClick={() => { if (window.innerWidth < 1024) onClose() }}
             className={({ isActive }) =>
               `group relative z-0 flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors ${
                 !showLabels ? 'lg:justify-center lg:px-0' : ''
@@ -83,7 +83,7 @@ export function readWidth() {
   return DEFAULT_W
 }
 
-export default function Sidebar({ open, onClose, width, onWidthChange, entrance = false }) {
+export default function Sidebar({ open, onToggle, onClose, width, onWidthChange, entrance = false }) {
   const { permissions } = useAuth()
   const { t, dir } = useLanguage()
   const [dragging, setDragging] = useState(false)
@@ -114,14 +114,7 @@ export default function Sidebar({ open, onClose, width, onWidthChange, entrance 
     }
   }, [dragging])
 
-  const isRail = width <= MIN_W + 1
   const showLabels = width >= LABEL_W
-
-  const toggle = () => {
-    const next = widthRef.current <= MIN_W + 1 ? DEFAULT_W : MIN_W
-    onWidthChange(next)
-    persist(next)
-  }
 
   const onHandlePointerDown = (e) => {
     pointerUsedRef.current = true
@@ -179,13 +172,13 @@ export default function Sidebar({ open, onClose, width, onWidthChange, entrance 
       pointerUsedRef.current = false
       return
     }
-    toggle()
+    onToggle()
   }
 
   // Panel icon points toward the collapse direction; mirrored for RTL (the
   // sidebar sits on the right edge there, so the panel + arrow flip side).
   const HandleIcon =
-    dir === 'rtl' ? (isRail ? PanelRightOpen : PanelRightClose) : isRail ? PanelLeftOpen : PanelLeftClose
+    dir === 'rtl' ? (open ? PanelRightClose : PanelRightOpen) : open ? PanelLeftClose : PanelLeftOpen
 
   return (
     <>
@@ -210,8 +203,8 @@ export default function Sidebar({ open, onClose, width, onWidthChange, entrance 
         style={{ '--sidebar-w': `${width}px` }}
       >
         <aside
-          className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow sidebar-orbit fixed inset-y-0 start-0 z-40 flex w-72 flex-col overflow-hidden bg-white/40 shadow-xl backdrop-blur-xl backdrop-saturate-150 dark:bg-white/10 lg:static lg:h-full lg:w-full lg:rounded-3xl lg:border lg:border-slate-200 lg:shadow-xl lg:shadow-slate-900/5 dark:lg:border-neutral-800 ${
-            open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
+          className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow sidebar-orbit fixed inset-y-0 start-0 z-50 flex w-72 flex-col overflow-hidden transition-transform duration-[1500ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:static lg:h-full lg:w-full lg:rounded-3xl ${
+            open ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] rtl:translate-x-[calc(100%+2rem)]'
           }`}
         >
 
@@ -299,12 +292,16 @@ export default function Sidebar({ open, onClose, width, onWidthChange, entrance 
           onPointerUp={onHandlePointerEnd}
           onPointerCancel={onHandlePointerCancel}
           onClick={onHandleClick}
-          className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white/80 text-slate-500 shadow-sm shadow-slate-900/5 backdrop-blur transition-all duration-200 hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
+          className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm shadow-slate-900/5 transition-all duration-[1500ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
+            open
+              ? 'translate-x-0 opacity-100'
+              : '-translate-x-[calc(100%+2rem)] pointer-events-none opacity-0 rtl:translate-x-[calc(100%+2rem)]'
+          } ${
             dragging
               ? 'cursor-col-resize scale-105 border-brand-400 bg-brand-50 text-brand-600 dark:border-brand-500 dark:bg-brand-950/60 dark:text-brand-300'
               : 'cursor-col-resize'
           }`}
-          aria-label={isRail ? t('common.expandMenu') : t('common.collapseMenu')}
+          aria-label={open ? t('common.collapseMenu') : t('common.expandMenu')}
           title={t('common.resizeHint')}
         >
           <HandleIcon className="h-4 w-4" />

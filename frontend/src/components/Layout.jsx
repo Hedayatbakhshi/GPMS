@@ -44,7 +44,7 @@ function PageLoader() {
 }
 
 export default function Layout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
   // Sidebar width is owned here so the brand island can collapse with it.
@@ -87,9 +87,9 @@ export default function Layout() {
   const goPrefix = useRef(false)
   const goTimer = useRef(null)
 
-  // Close the mobile drawer on navigation.
+  // Close the mobile drawer on navigation (desktop sidebar stays open).
   useEffect(() => {
-    setSidebarOpen(false)
+    if (window.innerWidth < 1024) setSidebarOpen(false)
   }, [location.pathname])
 
   // Global search palette shortcut: press "/" (browsers don't reserve it,
@@ -162,12 +162,15 @@ export default function Layout() {
     // isolate anchors the -z-10 edge glow behind ALL content even if an
     // ancestor ever gains its own stacking context (transform/filter/opacity).
     <div className="isolate flex min-h-screen lg:gap-4 lg:p-4 print:gap-0 print:p-0">
-      {/* Desktop left column: brand island above the sidebar with a gap so
-          the two read as separate cards. Both collapse together to the rail. */}
-      <div className="hidden shrink-0 flex-col gap-4 lg:flex print:hidden">
-        <Brand collapsed={sidebarWidth <= MIN_W + 1} entrance={shellEntrance} />
+      {/* Desktop left column: brand + sidebar, both collapse together. */}
+      <div
+        className="hidden shrink-0 flex-col gap-4 overflow-visible transition-[width] duration-[1500ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:flex print:hidden"
+        style={{ width: sidebarOpen ? sidebarWidth : 0 }}
+      >
+        <Brand open={sidebarOpen} collapsed={sidebarWidth <= MIN_W + 1} entrance={shellEntrance} />
         <Sidebar
           open={sidebarOpen}
+          onToggle={() => setSidebarOpen((o) => !o)}
           onClose={() => setSidebarOpen(false)}
           width={sidebarWidth}
           onWidthChange={setSidebarWidth}

@@ -120,16 +120,16 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
   }, [])
 
   return (
-    <header ref={rootRef} className={`${entrance ? 'header-entrance' : ''} glass-edge glass-edge-glow sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-3xl border border-slate-200 bg-white/40 px-4 shadow-md shadow-slate-900/5 backdrop-blur-xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-white/10 lg:top-4 lg:mx-0 print:hidden`}>
+    <header ref={rootRef} className={`${entrance ? 'header-entrance' : ''} glass-edge glass-edge-glow sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-3xl px-4 lg:top-4 lg:mx-0 print:hidden`}>
       {/* Orbiting light ring around the island */}
       <span className="orbit-ring" aria-hidden="true" />
 
       <button
         onClick={onMenuClick}
-        className="rounded-full p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-neutral-800 lg:hidden"
-        aria-label="Open menu"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-slate-500 backdrop-blur-md transition hover:bg-white/25 hover:text-slate-700 dark:border-white/10 dark:text-neutral-400 dark:hover:bg-white/15 dark:hover:text-neutral-200"
+        aria-label="Toggle sidebar"
       >
-        <Menu className="h-5 w-5" />
+        <Menu className="h-4.5 w-4.5" />
       </button>
 
       <div className="min-w-0 flex-1">
@@ -157,8 +157,7 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
           setUserOpen(false)
           onSearchClick()
         }}
-        className="sidebar-row-enter flex h-9 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 text-slate-500 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
-        style={{ animationDelay: '0.9s' }}
+        className="flex h-9 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 text-slate-500 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
         aria-label={t('header.search')}
         title={`${t('header.search')} (/ )`}
       >
@@ -170,7 +169,7 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
       </button>
 
       {/* Approval bell */}
-      <div className="sidebar-row-enter" style={{ animationDelay: '0.98s' }}>
+      <div>
         <ApprovalBell
           open={bellOpen}
           onToggle={() => {
@@ -182,24 +181,24 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
       </div>
 
       {/* Calendar switcher */}
-      <div className="sidebar-row-enter" style={{ animationDelay: '1.06s' }}>
+      <div>
         <CalendarSwitcher />
       </div>
 
       {/* Language switcher */}
-      <div className="sidebar-row-enter" style={{ animationDelay: '1.14s' }}>
+      <div>
         <LanguageSwitcher />
       </div>
 
       {/* Theme switch */}
-      <div className="sidebar-row-enter flex items-center gap-1.5" style={{ animationDelay: '1.22s' }}>
+      <div className="flex items-center gap-1.5">
         <ThemeSwitch
           title={theme === 'dark' ? 'Switch to light mode (Shift+T)' : 'Switch to dark mode (Shift+T)'}
         />
       </div>
 
       {/* User menu */}
-      <div className="sidebar-row-enter relative" style={{ animationDelay: '1.3s' }}>
+      <div className="relative">
         <button
           onClick={() => {
             setUserOpen((o) => !o)
