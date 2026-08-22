@@ -156,9 +156,7 @@ export default function Proposals() {
     setVersionError(null)
   }
 
-  // Version upload uses POST /proposals/upload (not PUT), which auto-
-  // increments the version number server-side (FR-121). The title carries
-  // over from the previous version if not provided.
+  // Replace files on the existing proposal (not versioning).
   async function handleVersionUpload(e) {
     e.preventDefault()
     if (!versioning) return
@@ -175,7 +173,7 @@ export default function Proposals() {
       if (versionFile.pdf) fd.append('pdf', versionFile.pdf)
       if (versionFile.word) fd.append('word', versionFile.word)
       await apiUpload('/proposals/upload', fd)
-      toast.success(t('crud.created'))
+      toast.success(t('crud.updated'))
       await crud.reload()
       setVersioning(null)
     } catch (err) {
@@ -192,7 +190,7 @@ export default function Proposals() {
       render: (row) => {
         const s = row.student_program?.student
         return (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 py-1">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <FileText className="h-4.5 w-4.5" />
             </span>
@@ -212,17 +210,11 @@ export default function Proposals() {
       ),
     },
     {
-      key: 'version',
-      header: t('fields.version'),
-      render: (row) => (
-        <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">v{row.version}</span>
-      ),
-    },
-    {
       key: 'files',
       header: t('fields.file'),
+      className: 'align-middle',
       render: (row) => (
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex items-center justify-center gap-1 whitespace-nowrap">
           {row.pdf_path && (
             <span className="inline-flex items-center gap-0.5">
               <button
@@ -266,7 +258,7 @@ export default function Proposals() {
                 className="badge cursor-pointer bg-sky-50 text-sky-700 transition hover:bg-sky-100 disabled:cursor-default disabled:opacity-60 dark:bg-sky-950/60 dark:text-sky-400 dark:hover:bg-sky-950/80"
                 title={canView ? t('crud.downloadFile') : undefined}
               >
-                DOC ↓
+                Word ↓
               </button>
 
             </span>
@@ -287,15 +279,15 @@ export default function Proposals() {
     {
       key: 'actions',
       header: t('crud.actions'),
-      className: 'w-32 text-end',
+      className: 'w-32 text-end align-middle',
       render: (row) => (
         <div className="flex justify-end gap-1">
           {canCreate && (
             <button
               onClick={() => openVersion(row)}
               className="btn-ghost p-2"
-              aria-label={t('fields.uploadNewVersion')}
-              title={t('fields.uploadNewVersion')}
+              aria-label={t('fields.replaceFiles')}
+              title={t('fields.replaceFiles')}
             >
               <FileUp className="h-4 w-4" />
             </button>
@@ -345,6 +337,7 @@ export default function Proposals() {
         error={crud.error}
         onRetry={crud.reload}
         onPage={crud.goToPage}
+        rowKey="proposal_id"
       />
 
       {/* Create / Edit modal */}
@@ -451,11 +444,11 @@ export default function Proposals() {
         {previewError && <FormError message={previewError} />}
       </Modal>
 
-      {/* Version upload modal */}
+      {/* Replace files modal */}
       <Modal
         open={Boolean(versioning)}
         onClose={() => setVersioning(null)}
-        title={t('fields.uploadNewVersion')}
+        title={t('fields.replaceFiles')}
         footer={
           <>
             <button onClick={() => setVersioning(null)} disabled={versionBusy} className="btn-ghost">
@@ -468,10 +461,9 @@ export default function Proposals() {
         }
       >
         <form onSubmit={handleVersionUpload} className="space-y-4">
-          <FormError message={versionError} />
-          <p className="flex items-start gap-2 rounded-xl bg-brand-50 px-3.5 py-2.5 text-sm text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
+          <FormError message={versionError} />              <p className="flex items-start gap-2 rounded-xl bg-brand-50 px-3.5 py-2.5 text-sm text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
             <Upload className="mt-0.5 h-4 w-4 shrink-0" />
-            {t('pages.proposals.versionHint')}
+            {t('pages.proposals.replaceHint')}
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t('fields.pdfFile')}>

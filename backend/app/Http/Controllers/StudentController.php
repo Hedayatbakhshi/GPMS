@@ -73,7 +73,7 @@ class StudentController extends Controller
             'father_name'         => ['nullable', 'string', 'max:150'],
             'last_name'           => ['nullable', 'string', 'max:150'],
             'contact_information' => ['nullable', 'string', 'max:100'],
-            'email'               => ['nullable', 'email', 'max:255'],
+            'email'               => ['nullable', 'email', 'max:255', 'unique:students,email'],
         ]);
 
         $student = DB::transaction(function () use ($data) {
@@ -115,7 +115,7 @@ class StudentController extends Controller
             'father_name'         => ['sometimes', 'nullable', 'string', 'max:150'],
             'last_name'           => ['sometimes', 'nullable', 'string', 'max:150'],
             'contact_information' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'email'               => ['sometimes', 'nullable', 'email', 'max:255'],
+            'email'               => ['sometimes', 'nullable', 'email', 'max:255', 'unique:students,email,' . $student->student_id . ',student_id'],
         ]);
 
         $student->update($data);

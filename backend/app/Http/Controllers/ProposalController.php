@@ -79,7 +79,8 @@ class ProposalController extends Controller
     }
 
     /**
-     * POST /proposals/upload — re-submission creates the next version (FR-121).
+     * POST /proposals/upload — replace the existing proposal's files
+     * (instead of creating a new version).
      */
     public function upload(Request $request): JsonResponse
     {
@@ -94,31 +95,35 @@ class ProposalController extends Controller
             return $this->error('Student program outside your organizational scope', [], 403);
         }
 
-        // FR-121: re-submitting creates the next version. We find the
-        // highest existing version for this student program and increment.
-        $latest = Proposal::where('student_program_id', $data['student_program_id'])->max('version') ?? 0;
-        $nextVersion = $latest + 1;
-
-        // Pull the previous version's title as default if the caller doesn't
-        // provide a new one — keeps the title consistent across revisions.
-        $previous = Proposal::where('student_program_id', $data['student_program_id'])
-            ->where('version', $latest)
+        // Find the latest proposal for this student program and replace its files.
+        $proposal = Proposal::where('student_program_id', $data['student_program_id'])
+            ->orderByDesc('version')
             ->first();
 
-        $files = $this->storeFiles($request, $nextVersion);
+        if (! $proposal) {
+            return $this->error('No existing proposal found for this student program', [], 404);
+        }
 
-        $proposal = Proposal::create([
-            'student_program_id' => $data['student_program_id'],
-            'title'              => $data['title'] ?? ($previous->title ?? 'Untitled proposal'),
-            'pdf_path'           => $files['pdf'],
-            'word_path'          => $files['word'],
-            'submission_date'    => now()->toDateString(),
-            'version'            => $nextVersion,
+        $files = $this->storeFiles($request, $proposal->version);
+
+        // Delete old files before replacing.
+        if ($proposal->pdf_path && $files['pdf'] && Storage::disk('local')->exists($proposal->pdf_path)) {
+            Storage::disk('local')->delete($proposal->pdf_path);
+        }
+        if ($proposal->word_path && $files['word'] && Storage::disk('local')->exists($proposal->word_path)) {
+            Storage::disk('local')->delete($proposal->word_path);
+        }
+
+        $proposal->update([
+            'title'           => $data['title'] ?? $proposal->title,
+            'pdf_path'        => $files['pdf'] ?? $proposal->pdf_path,
+            'word_path'       => $files['word'] ?? $proposal->word_path,
+            'submission_date' => now()->toDateString(),
         ]);
 
-        ActivityLogger::log($request->user(), 'proposal.upload', "proposal:{$proposal->proposal_id}", "Uploaded proposal v{$nextVersion}");
+        ActivityLogger::log($request->user(), 'proposal.update', "proposal:{$proposal->proposal_id}", 'Replaced proposal files');
 
-        return $this->success(['id' => $proposal->proposal_id, 'version' => $nextVersion], 'Proposal version uploaded', 201);
+        return $this->success(['id' => $proposal->proposal_id, 'version' => $proposal->version], 'Proposal files updated');
     }
 
     public function show(Request $request, Proposal $proposal): JsonResponse

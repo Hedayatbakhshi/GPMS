@@ -197,6 +197,9 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'email' => 'email',
+        'contact_information' => 'contact information',
+    ],
 
 ];
