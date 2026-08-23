@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Check, X } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import {
@@ -240,7 +241,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
     onClose()
   }
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-black/25 backdrop-blur-[2px] dark:bg-black/30" onClick={onClose} aria-hidden="true" />
       <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white/70 p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900/85">
@@ -330,6 +331,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
           {t('shortcuts.close')}: Esc · {t('dash.periodPickerDone')}: Enter
         </p>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

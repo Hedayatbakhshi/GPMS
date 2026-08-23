@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { GraduationCap, Info, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
+import { useEdgeAutoScroll } from '../hooks/useEdgeAutoScroll'
 import { NAV_SECTIONS } from './nav'
 
 const WIDTH_KEY = 'gpms_sidebar_width'
@@ -90,6 +91,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   const dragRef = useRef(null) // { startX, startW, moved, lastW }
   const widthRef = useRef(width)
   const pointerUsedRef = useRef(false) // guards onClick after pointer gestures
+  const navScroll = useEdgeAutoScroll({ edgeSize: 80, maxSpeed: 10, easing: 0.16 })
 
   // Mirror the width for handlers that need the latest value without re-rendering.
   useEffect(() => {
@@ -239,7 +241,12 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
         {/* Navigation — filtered by permissions (FR-044). Scrolls internally
             (the sidebar is viewport-height); stable gutter keeps the thin
             scrollbar from shifting content when it appears. */}
-        <nav className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable]">
+        <nav
+          ref={navScroll.ref}
+          onMouseMove={navScroll.onMouseMove}
+          onMouseLeave={navScroll.onMouseLeave}
+          className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable]"
+        >
           {(() => {
             let globalIdx = 0
             return NAV_SECTIONS.map((section) => {
