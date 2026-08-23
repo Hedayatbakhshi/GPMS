@@ -116,9 +116,21 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     max: s.criterion?.maximum_score ?? '—',
     score: s.score ?? '—',
   }))
-  const scoreSum = scores.reduce((sum, s) => sum + (Number(s.score) || 0), 0)
-  const maxSum = scores.reduce((sum, s) => sum + (Number(s.max) || 0), 0)
+  const scoreSum = evalData?.total_score ?? 0
+  const maxSum = evalData?.max_score ?? 0
+  const percentage = maxSum > 0 ? (scoreSum / maxSum) * 100 : 0
   const referees = evalData?.referees ?? []
+
+  // Performance grade (matching form.html)
+  function getGrade(pct) {
+    if (pct >= 93) return { text: 'بسیار خوب', color: '#22c55e' }
+    if (pct >= 80) return { text: 'خوب', color: '#f59e0b' }
+    if (pct >= 70) return { text: 'متوسط', color: '#f97316' }
+    if (pct >= 60) return { text: 'ضعیف', color: '#ef4444' }
+    if (pct >= 50) return { text: 'بسیار ضعیف', color: '#dc2626' }
+    return { text: 'مردود', color: '#991b1b' }
+  }
+  const grade = getGrade(percentage)
 
   const body = `
     <table class="info">
@@ -132,18 +144,37 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     </table>
 
     <table class="data">
-      <thead><tr><th style="width:5%">#</th><th>${esc(t('fields.category'))}</th><th></th>
+      <thead><tr><th style="width:5%">#</th><th>${esc(t('fields.category'))}</th><th>${esc(t('pages.defenseEvaluations.criterionText'))}</th>
         <th style="width:14%">${esc(t('fields.maximumScore'))}</th><th style="width:14%">${esc(t('fields.score'))}</th></tr></thead>
       <tbody>
         ${scores
           .map(
-            (s, i) => `<tr><td>${i + 1}</td><td>${esc(s.category)}</td><td>${esc(s.name)}</td><td>${s.max}</td><td>${s.score}</td></tr>`,
+            (s, i) => `<tr><td>${i + 1}</td><td>${esc(s.category)}</td><td>${esc(s.name)}</td><td style="text-align:center">${s.max}</td><td style="text-align:center;font-weight:bold">${s.score}</td></tr>`,
           )
           .join('') || `<tr><td colspan="5" style="text-align:center;color:#94a3b8">—</td></tr>`}
       </tbody>
-    </table>      <div class="totalbar">
-      <div class="box"><div class="lbl">${esc(t('fields.totalScore'))}</div><div class="val">${langDir === 'rtl' ? (maxSum ? `${maxSum} / ` : '') + (scores.length ? scoreSum : (evalData?.total_score ?? '—')) : (scores.length ? scoreSum : (evalData?.total_score ?? '—'))}${langDir !== 'rtl' && maxSum ? ` / ${maxSum}` : ''}</div></div>
-       <div class="box"><div class="lbl">${esc(t('fields.status'))}</div><div class="val">${esc(localizedStatus(evalData?.status ?? '—', t))}</div></div>
+      <tfoot>
+        <tr style="font-weight:bold;border-top:2px solid #4f46e5">
+          <td colspan="3" style="padding:8px 10px;text-align:right">مجموع:</td>
+          <td style="text-align:center;padding:8px 10px">${maxSum}</td>
+          <td style="text-align:center;padding:8px 10px;font-size:14px;color:#4f46e5">${scoreSum}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="totalbar">
+      <div class="box"><div class="lbl">${esc(t('fields.totalScore'))}</div><div class="val">${scoreSum} / ${maxSum}</div></div>
+      <div class="box"><div class="lbl">${esc(t('fields.status'))}</div><div class="val">${esc(localizedStatus(evalData?.status ?? '—', t))}</div></div>
+      <div class="box"><div class="lbl">میزان توانایی</div><div class="val" style="color:${grade.color}">${grade.text}</div></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin:14px 0 8px;flex-wrap:wrap;align-items:center">
+      <span style="font-size:12px;font-weight:600;color:#475569;margin-right:4px">میزان توانایی:</span>
+      <span style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;${percentage >= 93 ? 'background:#111827;color:#fff' : 'background:#e5e7eb;color:#6b7280'}">بسیار خوب (100-93)</span>
+      <span style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;${percentage >= 80 && percentage < 93 ? 'background:#111827;color:#fff' : 'background:#e5e7eb;color:#6b7280'}">خوب (93-80)</span>
+      <span style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;${percentage >= 70 && percentage < 80 ? 'background:#111827;color:#fff' : 'background:#e5e7eb;color:#6b7280'}">متوسط (80-70)</span>
+      <span style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;${percentage >= 60 && percentage < 70 ? 'background:#111827;color:#fff' : 'background:#e5e7eb;color:#6b7280'}">ضعیف (70-60)</span>
+      <span style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;${percentage >= 50 && percentage < 60 ? 'background:#111827;color:#fff' : 'background:#e5e7eb;color:#6b7280'}">بسیار ضعیف (60-50)</span>
     </div>
 
     ${referees.length ? `

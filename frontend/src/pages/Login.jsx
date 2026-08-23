@@ -1,10 +1,89 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { AlertCircle, Eye, EyeOff, GraduationCap, Languages, Loader2, Lock, UserRound } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff, GraduationCap, Languages, Loader2, Lock, Plus, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
+import { api } from '../api/client'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import ThemeSwitch from '../components/ThemeSwitch'
+
+/** Default demo accounts — always visible. */
+const BASE_ACCOUNTS = [
+  {
+    username: 'superadmin',
+    password: 'admin123',
+    icon: '🔑',
+    iconBg: 'bg-violet-600',
+    badge: 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300',
+    roleLabel: 'Super Admin',
+    scope: 'System-wide access — manages all universities, users, and roles',
+    builtin: true,
+  },
+  {
+    username: 'admin',
+    password: 'admin123',
+    icon: '🏛',
+    iconBg: 'bg-blue-600',
+    badge: 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
+    roleLabel: 'University Admin',
+    scope: 'University scope — faculties, departments, students, defenses',
+    builtin: true,
+  },
+  {
+    username: 'teacher01',
+    password: '123456',
+    icon: '👨‍🏫',
+    iconBg: 'bg-emerald-600',
+    badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+    roleLabel: 'Supervisor Teacher',
+    scope: 'Assigned students only — reviews proposals, participates in defenses',
+    builtin: true,
+  },
+]
+
+/** Additional demo accounts — created by the seed button. */
+const EXTRA_ACCOUNTS = [
+  {
+    username: 'sysadmin',
+    password: 'demo123',
+    icon: '🏫',
+    iconBg: 'bg-sky-600',
+    badge: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300',
+    roleLabel: 'Univ. System Admin',
+    scope: 'Single university — manages its faculties, departments, users and data',
+    builtin: false,
+  },
+  {
+    username: 'facadmin',
+    password: 'demo123',
+    icon: '📚',
+    iconBg: 'bg-amber-600',
+    badge: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+    roleLabel: 'Faculty Admin',
+    scope: 'Faculty scope — departments, students, committees, supervisors, defenses',
+    builtin: false,
+  },
+  {
+    username: 'deptadmin',
+    password: 'demo123',
+    icon: '🏢',
+    iconBg: 'bg-rose-600',
+    badge: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300',
+    roleLabel: 'Department Admin',
+    scope: 'Department scope — programs, students, proposals, defenses, evaluations',
+    builtin: false,
+  },
+  {
+    username: 'teachadmin',
+    password: 'demo123',
+    icon: '📋',
+    iconBg: 'bg-teal-600',
+    badge: 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300',
+    roleLabel: 'Teaching Admin',
+    scope: 'Department scope — registers programs, updates records, no deletes',
+    builtin: false,
+  },
+]
 
 export default function Login() {
   const { login, isAuthenticated, initializing } = useAuth()
@@ -17,6 +96,9 @@ export default function Login() {
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [seeded, setSeeded] = useState(false)
+  const [seeding, setSeeding] = useState(false)
+  const [seedError, setSeedError] = useState(null)
 
   if (initializing) {
     // Session is being restored — avoid flashing the form to logged-in users.
@@ -57,6 +139,21 @@ export default function Login() {
     setPassword(p)
     setError(null)
   }
+
+  async function handleSeed() {
+    setSeeding(true)
+    setSeedError(null)
+    try {
+      await api('/seed-demo-users', { method: 'POST' })
+      setSeeded(true)
+    } catch (err) {
+      setSeedError(err.message || 'Failed to seed demo users')
+    } finally {
+      setSeeding(false)
+    }
+  }
+
+  const allAccounts = seeded ? [...BASE_ACCOUNTS, ...EXTRA_ACCOUNTS] : BASE_ACCOUNTS
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-100 via-slate-50 to-surface px-4 py-10 dark:from-brand-950 dark:via-black dark:to-black">
@@ -163,30 +260,63 @@ export default function Login() {
 
         {/* Demo accounts */}
         <div
-          className="login-demo-enter login-demo glass-edge relative mt-6 rounded-3xl p-4"
+          className="login-demo-enter login-demo glass-edge relative mt-6 rounded-3xl p-5"
         >
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
-            <Languages className="h-3.5 w-3.5" />
-            {t('auth.login.demo')}
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={() => fillDemo('admin', 'admin123')}
-              title="admin / admin123"
-              className="group rounded-xl border border-slate-200/80 bg-white/60 px-3 py-2 text-start transition hover:border-brand-300 hover:bg-white hover:shadow-md hover:shadow-brand-600/10 dark:border-white/10 dark:bg-white/5 dark:hover:border-brand-700 dark:hover:bg-white/10"
-            >
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">admin</p>
-              <p className="text-xs text-slate-500 dark:text-neutral-400">University Admin · ••••••••</p>
-            </button>
-            <button
-              onClick={() => fillDemo('teacher01', '123456')}
-              title="teacher01 / 123456"
-              className="group rounded-xl border border-slate-200/80 bg-white/60 px-3 py-2 text-start transition hover:border-brand-300 hover:bg-white hover:shadow-md hover:shadow-brand-600/10 dark:border-white/10 dark:bg-white/5 dark:hover:border-brand-700 dark:hover:bg-white/10"
-            >
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">teacher01</p>
-              <p className="text-xs text-slate-500 dark:text-neutral-400">Supervisor · ••••••</p>
-            </button>
+          <div className="mb-3 flex items-center justify-between">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+              <Languages className="h-3.5 w-3.5" />
+              {t('auth.login.demo')}
+            </p>
+            {!seeded && (
+              <button
+                onClick={handleSeed}
+                disabled={seeding}
+                className="flex items-center gap-1 rounded-full border border-dashed border-slate-300 bg-slate-50/80 px-2.5 py-1 text-[10px] font-semibold text-slate-500 transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600 dark:border-white/15 dark:bg-white/5 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:text-brand-400"
+              >
+                {seeding ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <Plus className="h-3 w-3" />
+                )}
+                Create Demo Users
+              </button>
+            )}
           </div>
+
+          {seedError && (
+            <p className="mb-2 text-xs text-red-500 dark:text-red-400">{seedError}</p>
+          )}
+
+          <div className="space-y-2.5">
+            {allAccounts.map((acc) => (
+              <button
+                key={acc.username}
+                onClick={() => fillDemo(acc.username, acc.password)}
+                title={`${acc.username} / ${acc.password}`}
+                className="group flex w-full items-start gap-3 rounded-xl border border-slate-200/80 bg-white/60 px-3.5 py-3 text-start transition hover:border-brand-300 hover:bg-white hover:shadow-md hover:shadow-brand-600/10 dark:border-white/10 dark:bg-white/5 dark:hover:border-brand-700 dark:hover:bg-white/10"
+              >
+                <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white text-xs font-bold ${acc.iconBg}`}>\n                  {acc.icon}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{acc.username}</p>
+                    <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${acc.badge}`}>\n                      {acc.roleLabel}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-neutral-400 truncate">{acc.scope}</p>
+                </div>
+                <span className="shrink-0 rounded-lg border border-slate-200/60 bg-slate-50 px-2 py-1 text-[10px] font-medium tabular-nums text-slate-400 dark:border-white/10 dark:bg-white/5 dark:text-neutral-500">
+                  {acc.username} / {'•'.repeat(acc.password.length)}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {seeded && (
+            <p className="mt-3 text-center text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+              ✓ All demo accounts created — click any to fill credentials
+            </p>
+          )}
         </div>
       </div>
     </div>

@@ -1,5 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { Award, Check, CheckCircle2, ListChecks, Pencil, Plus, Printer, RotateCcw, Search, Trash2, UserCheck } from 'lucide-react'
+import {
+  Award,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ListChecks,
+  Pencil,
+  Plus,
+  Printer,
+  RotateCcw,
+  Search,
+  Trash2,
+  UserCheck,
+  X,
+} from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -15,6 +30,16 @@ import { buildDefenseFormHtml, openPrintWindow } from '../utils/officialForms'
 
 const EMPTY = { student_program_id: '', location_id: '', defense_date: '' }
 
+/** Performance grade from percentage (100-point scale, matching form.html). */
+function getGrade(percentage) {
+  if (percentage >= 93) return { key: 'excellent', text: 'بسیار خوب', color: 'bg-emerald-500' }
+  if (percentage >= 80) return { key: 'good', text: 'خوب', color: 'bg-amber-500' }
+  if (percentage >= 70) return { key: 'average', text: 'متوسط', color: 'bg-orange-500' }
+  if (percentage >= 60) return { key: 'poor', text: 'ضعیف', color: 'bg-red-400' }
+  if (percentage >= 50) return { key: 'very-poor', text: 'بسیار ضعیف', color: 'bg-red-500' }
+  return { key: 'fail', text: 'مردود', color: 'bg-red-700' }
+}
+
 export default function DefenseEvaluations() {
   const { t, lang, formatDate, formatNumber } = useLanguage()
   const { hasPermission } = useAuth()
@@ -26,39 +51,35 @@ export default function DefenseEvaluations() {
   const [criteria, setCriteria] = useState([])
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
-  const [detail, setDetail] = useState(null) // fetched show() payload
+  const [detail, setDetail] = useState(null)
   const [scores, setScores] = useState({})
   const [modalOpen, setModalOpen] = useState(false)
 
-  // Guard against leaving the page with unsaved edits in the modal.
   const dirty = useDirtyModalForm(form, modalOpen)
   const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
   const [scoreBusy, setScoreBusy] = useState(false)
-  // Guards the async detail fetch so a slower response can't clobber a newer
-  // modal. Each time a modal opens, the counter increments; if the fetch
-  // resolves after another modal opened, its result is silently discarded.
   const detailReqRef = useRef(0)
 
   const canCreate = hasPermission('evaluation.create')
   const canUpdate = hasPermission('evaluation.update')
+  const canDelete = hasPermission('evaluation.delete')
   const canApprove = hasPermission('evaluation.approve')
   const canManageCriteria = hasPermission('criterion.update')
 
-  // Manage criteria (reusable evaluation questions, scored 1-5)
+  // Manage criteria state
   const [manageOpen, setManageOpen] = useState(false)
-  const [criterionDraft, setCriterionDraft] = useState('')
-  const [criterionCategory, setCriterionCategory] = useState('')
+  const [criterionDraft, setCriterionDraft] = useState({ criterion_name: '', category: '', description: '', maximum_score: 10 })
   const [editingCriterion, setEditingCriterion] = useState(null)
   const [removingCriterion, setRemovingCriterion] = useState(null)
   const [manageError, setManageError] = useState(null)
   const [criterionBusy, setCriterionBusy] = useState(false)
   const [removeBusy, setRemoveBusy] = useState(false)
+  const [expandedCategories, setExpandedCategories] = useState(new Set())
 
   useEffect(() => {
     api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
-    // Reference endpoints return plain arrays in the envelope's data field.
     api('/locations-of-presentation').then((res) => setLocations(res.data ?? [])).catch(() => {})
     loadCriteria()
   }, [])
@@ -89,7 +110,6 @@ export default function DefenseEvaluations() {
       location_id: row.location_id ?? '',
       defense_date: row.defense_date ? String(row.defense_date).slice(0, 10) : '',
     })
-    // Clear stale data from a previous modal before the fetch resolves.
     setDetail(null)
     setScores({})
     setFormError(null)
@@ -137,26 +157,32 @@ export default function DefenseEvaluations() {
     }
   }
 
+  /** Save all scores as a batch. */
   async function saveScores() {
     if (!editing) return
     const reqId = detailReqRef.current
     setScoreBusy(true)
     try {
       const entries = Object.entries(scores)
-      for (const [criterionId, value] of entries) {
-        if (value === '' || value === null || value === undefined) continue
+        .filter(([, v]) => v !== '' && v != null && v !== undefined)
+        .map(([criterionId, value]) => ({
+          criterion_id: Number(criterionId),
+          score: Number(value),
+        }))
+
+      if (entries.length > 0) {
         await api(`/defense-evaluations/${editing.defense_evaluation_id}/scores`, {
           method: 'POST',
-          body: { criterion_id: Number(criterionId), score: Number(value) },
+          body: { scores: entries },
         })
       }
+
       toast.success(t('crud.updated'))
       await crud.reload()
-      if (reqId !== detailReqRef.current) return // modal closed / another eval opened
+      if (reqId !== detailReqRef.current) return
       const res = await api(`/defense-evaluations/${editing.defense_evaluation_id}`)
       if (reqId !== detailReqRef.current) return
       setDetail(res.data)
-      // Re-sync inputs with the server-capped values so the UI matches the totals.
       const s = {}
       ;(res.data.scores ?? []).forEach((sc) => {
         s[sc.criterion_id] = sc.score
@@ -169,7 +195,6 @@ export default function DefenseEvaluations() {
     }
   }
 
-  // FR-218: print the official defense-evaluation form for this record.
   async function printOfficialForm(row) {
     try {
       const res = await api(`/defense-evaluations/${row.defense_evaluation_id}`)
@@ -189,7 +214,7 @@ export default function DefenseEvaluations() {
       toast.success(t('crud.updated'))
       await crud.reload()
       setEditing((prev) => (prev ? { ...prev, status: 'completed' } : prev))
-      if (reqId !== detailReqRef.current) return // modal closed / another eval opened
+      if (reqId !== detailReqRef.current) return
       const res = await api(`/defense-evaluations/${editing.defense_evaluation_id}`)
       if (reqId !== detailReqRef.current) return
       setDetail(res.data)
@@ -200,7 +225,6 @@ export default function DefenseEvaluations() {
     }
   }
 
-  /** Re-open a completed evaluation back to pending (status is editable). */
   async function setDefenseStatus(status) {
     if (!editing) return
     const reqId = detailReqRef.current
@@ -210,7 +234,7 @@ export default function DefenseEvaluations() {
       toast.success(t('crud.updated'))
       await crud.reload()
       setEditing((prev) => (prev ? { ...prev, status } : prev))
-      if (reqId !== detailReqRef.current) return // modal closed / another eval opened
+      if (reqId !== detailReqRef.current) return
       const res = await api(`/defense-evaluations/${editing.defense_evaluation_id}`)
       if (reqId !== detailReqRef.current) return
       setDetail(res.data)
@@ -221,26 +245,55 @@ export default function DefenseEvaluations() {
     }
   }
 
-  // ---- manage criteria (reusable evaluation questions) ----
+  async function handleDelete(row) {
+    if (!window.confirm(t('crud.confirmDelete'))) return
+    try {
+      await api(`/defense-evaluations/${row.defense_evaluation_id}`, { method: 'DELETE' })
+      toast.success(t('crud.deleted'))
+      await crud.reload()
+    } catch (err) {
+      toast.error(err.message)
+    }
+  }
+
+  // ---- manage criteria ----
 
   function openManage() {
-    setCriterionDraft('')
-    setCriterionCategory('')
+    setCriterionDraft({ criterion_name: '', category: '', description: '', maximum_score: 10 })
     setEditingCriterion(null)
     setRemovingCriterion(null)
     setManageError(null)
     setManageOpen(true)
+    // Expand all categories by default
+    const cats = new Set(criteria.map((c) => c.category).filter(Boolean))
+    setExpandedCategories(cats)
+  }
+
+  function toggleCategory(cat) {
+    setExpandedCategories((prev) => {
+      const next = new Set(prev)
+      if (next.has(cat)) next.delete(cat)
+      else next.add(cat)
+      return next
+    })
   }
 
   async function addCriterion() {
-    const name = criterionDraft.trim()
+    const name = criterionDraft.criterion_name.trim()
     if (!name) return
     setCriterionBusy(true)
     try {
-      await api('/evaluation-criteria', { method: 'POST', body: { criterion_name: name, category: criterionCategory.trim() || null } })
+      await api('/evaluation-criteria', {
+        method: 'POST',
+        body: {
+          criterion_name: name,
+          category: criterionDraft.category.trim() || null,
+          description: criterionDraft.description.trim() || null,
+          maximum_score: Number(criterionDraft.maximum_score) || 10,
+        },
+      })
       toast.success(t('crud.created'))
-      setCriterionDraft('')
-      setCriterionCategory('')
+      setCriterionDraft({ criterion_name: '', category: '', description: '', maximum_score: 10 })
       await loadCriteria()
     } catch (err) {
       toast.error(err.message)
@@ -251,12 +304,18 @@ export default function DefenseEvaluations() {
 
   async function saveCriterion(e) {
     e.preventDefault()
-    if (!editingCriterion?.criterion_name.trim()) return
+    if (!editingCriterion?.criterion_name?.trim()) return
     setCriterionBusy(true)
     try {
       await api(`/evaluation-criteria/${editingCriterion.criterion_id}`, {
         method: 'PUT',
-        body: { criterion_name: editingCriterion.criterion_name, category: editingCriterion.category },
+        body: {
+          criterion_name: editingCriterion.criterion_name,
+          category: editingCriterion.category,
+          description: editingCriterion.description,
+          maximum_score: Number(editingCriterion.maximum_score) || 10,
+          is_active: editingCriterion.is_active,
+        },
       })
       toast.success(t('crud.updated'))
       setEditingCriterion(null)
@@ -284,6 +343,49 @@ export default function DefenseEvaluations() {
     }
   }
 
+  async function moveCriterion(criterionId, direction) {
+    const sorted = [...criteria].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+    const idx = sorted.findIndex((c) => c.criterion_id === criterionId)
+    if (idx < 0) return
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1
+    if (swapIdx < 0 || swapIdx >= sorted.length) return
+    // Swap sort_order
+    const a = sorted[idx]
+    const b = sorted[swapIdx]
+    const orderA = a.sort_order || 0
+    const orderB = b.sort_order || 0
+    try {
+      await api('/evaluation-criteria/reorder', {
+        method: 'PUT',
+        body: {
+          order: sorted.map((c) => {
+            if (c.criterion_id === a.criterion_id) return b.criterion_id
+            if (c.criterion_id === b.criterion_id) return a.criterion_id
+            return c.criterion_id
+          }),
+        },
+      })
+      await loadCriteria()
+    } catch (err) {
+      toast.error(err.message)
+    }
+  }
+
+  // Group criteria by category for manage criteria UI
+  const groupedCriteria = (() => {
+    const sorted = [...criteria].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+    const groups = {}
+    sorted.forEach((c) => {
+      const cat = c.category || '—'
+      if (!groups[cat]) groups[cat] = []
+      groups[cat].push(c)
+    })
+    return groups
+  })()
+
+  const maxTotal = criteria.filter((c) => c.is_active).reduce((sum, c) => sum + (c.maximum_score || 0), 0)
+
+  // Table columns
   const columns = [
     {
       key: 'student',
@@ -311,14 +413,14 @@ export default function DefenseEvaluations() {
     {
       key: 'total',
       header: t('fields.totalScore'),
-      render: (row) => (
-        <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">
-          {lang !== 'en' && criteria.length > 0 && row.total_score != null
-            ? `${formatNumber(criteria.length * 5)} / ${formatNumber(row.total_score)}`
-            : row.total_score != null ? formatNumber(row.total_score) : '—'}
-          {lang === 'en' && criteria.length > 0 && row.total_score != null ? ` / ${formatNumber(criteria.length * 5)}` : ''}
-        </span>
-      ),
+      render: (row) => {
+        const max = row.max_score || maxTotal || 100
+        return (
+          <span dir="ltr" className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">
+            {row.total_score != null ? `${formatNumber(row.total_score)} / ${formatNumber(max)}` : '—'}
+          </span>
+        )
+      },
     },
     {
       key: 'status',
@@ -328,7 +430,7 @@ export default function DefenseEvaluations() {
     {
       key: 'actions',
       header: t('crud.actions'),
-      className: 'w-20 text-end',
+      className: 'w-24 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
           <button
@@ -344,25 +446,28 @@ export default function DefenseEvaluations() {
               <Pencil className="h-4 w-4" />
             </button>
           )}
+          {canDelete && (
+            <button onClick={() => handleDelete(row)} className="btn-ghost p-2 text-rose-500 hover:text-rose-700" aria-label={t('crud.delete')} title={t('crud.delete')}>
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
         </div>
       ),
     },
   ]
 
-  // Compute live total from local score selections so the UI updates
-  // instantly when the user changes a criterion score, rather than waiting
-  // for the server round-trip (which only happens on 'Save scores').
+  // Live total for evaluation form
   const liveTotal = Object.values(scores).reduce((sum, v) => {
     const n = Number(v)
     return sum + (Number.isFinite(n) ? n : 0)
   }, 0)
-  // If the user has touched any score input, show the local calculation;
-  // otherwise fall back to the server-computed total from the detail payload.
   const hasAnyScore = Object.values(scores).some((v) => v !== '' && v != null)
   const totalFromDetail = hasAnyScore
     ? liveTotal
     : (detail?.total_score ?? editing?.total_score ?? null)
-  const maxTotal = criteria.length * 5
+  const evalMaxScore = detail?.max_score || editing?.max_score || maxTotal || 100
+  const livePercentage = evalMaxScore > 0 ? (liveTotal / evalMaxScore) * 100 : 0
+  const grade = getGrade(livePercentage)
 
   return (
     <div>
@@ -417,6 +522,7 @@ export default function DefenseEvaluations() {
         onPage={crud.goToPage}
       />
 
+      {/* ============ EVALUATION FORM MODAL ============ */}
       <Modal
         open={modalOpen}
         onClose={() => {
@@ -485,60 +591,146 @@ export default function DefenseEvaluations() {
 
           {editing && (
             <>
-              {/* Scores */}
-              <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
-                <div className="mb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
-                    <Award className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-                    {t('fields.criterion')}
+              {/* ============ EVALUATION TABLE (matching form.html) ============ */}
+              <div className="rounded-2xl border border-slate-200 dark:border-neutral-700 overflow-hidden">
+                {/* Header */}
+                <div className="bg-gray-800 text-white px-4 py-3 flex items-center gap-2">
+                  <Award className="h-4 w-4 text-brand-400" />
+                  <span className="text-sm font-semibold">{t('pages.defenseEvaluations.manageCriteria')}</span>
+                </div>
+
+                {/* Table */}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-slate-50 dark:bg-neutral-800/50 text-slate-500 dark:text-neutral-400">
+                        <th className="px-4 py-2.5 text-center text-xs font-semibold w-8">#</th>
+                        <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('fields.category')}</th>
+                        <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('pages.defenseEvaluations.criterionText')}</th>
+                        <th className="px-4 py-2.5 text-center text-xs font-semibold w-24">{t('fields.maximumScore')}</th>
+                        <th className="px-4 py-2.5 text-center text-xs font-semibold w-28">{t('fields.score')}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-neutral-700">
+                      {criteria.filter((c) => c.is_active).length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-400">
+                            {t('crud.noResults')}
+                          </td>
+                        </tr>
+                      )}
+                      {criteria
+                        .filter((c) => c.is_active)
+                        .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                        .map((c, i) => {
+                          const scoreVal = scores[c.criterion_id] ?? ''
+                          const numScore = Number(scoreVal)
+                          const maxSc = c.maximum_score || 10
+                          const overMax = scoreVal !== '' && numScore > maxSc
+                          return (
+                            <tr key={c.criterion_id} className="hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition-colors">
+                              <td className="px-4 py-2.5 text-center text-slate-400 text-xs">{i + 1}</td>
+                              <td className="px-4 py-2.5 text-start font-medium text-slate-700 dark:text-neutral-200">
+                                {c.category || c.criterion_name}
+                                {c.description && (
+                                  <p className="text-xs text-slate-400 dark:text-neutral-500 mt-0.5 leading-relaxed">{c.description}</p>
+                                )}
+                              </td>
+                              <td className="px-4 py-2.5 text-start text-xs text-slate-500 dark:text-neutral-400">
+                                {c.category ? c.criterion_name : '—'}
+                              </td>
+                              <td className="px-4 py-2.5 text-center font-semibold tabular-nums text-slate-600 dark:text-neutral-300">
+                                {maxSc}
+                              </td>
+                              <td className="px-4 py-2.5 text-center">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max={maxSc}
+                                  step="0.5"
+                                  className={`w-20 px-2 py-1.5 border-2 rounded-lg text-center text-sm tabular-nums transition-colors
+                                    focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200
+                                    dark:bg-neutral-800 dark:text-white dark:border-neutral-600
+                                    ${overMax ? 'border-red-400 bg-red-50 dark:bg-red-950/30' : 'border-slate-200 dark:border-neutral-600'}`}
+                                  value={scoreVal}
+                                  onChange={(e) => setScores((s) => ({ ...s, [c.criterion_id]: e.target.value }))}
+                                  aria-label={t('fields.score')}
+                                />
+                              </td>
+                            </tr>
+                          )
+                        })}
+                    </tbody>
+                    <tfoot>
+                      <tr className="bg-slate-50 dark:bg-neutral-800/50 font-bold border-t-2 border-brand-500">
+                        <td colSpan={3} className="px-4 py-3 text-start text-slate-700 dark:text-neutral-200">
+                          مجموع:
+                        </td>
+                        <td className="px-4 py-3 text-center tabular-nums text-slate-600 dark:text-neutral-300">
+                          {evalMaxScore}
+                        </td>
+                        <td dir="ltr" className="px-4 py-3 text-center text-lg font-bold text-blue-600 dark:text-blue-400 tabular-nums">
+                          {formatNumber(totalFromDetail ?? 0)}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+
+                {/* Performance level badges */}
+                <div className="bg-slate-50 dark:bg-neutral-800/30 px-4 py-3 border-t border-slate-200 dark:border-neutral-700">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xs font-semibold text-slate-600 dark:text-neutral-300">میزان توانایی:</span>
                   </div>
-                  <span className="text-xs text-slate-400 dark:text-neutral-500">
-                    {t('fields.totalScore')}:{' '}
-                    <b className="tabular-nums text-slate-700 dark:text-neutral-200">
-                      {lang !== 'en' && criteria.length > 0 && totalFromDetail != null
-                        ? `${formatNumber(maxTotal)} / ${formatNumber(totalFromDetail)}`
-                        : totalFromDetail != null ? formatNumber(totalFromDetail) : '—'}
-                      {lang === 'en' && criteria.length > 0 && totalFromDetail != null ? ` / ${formatNumber(maxTotal)}` : ''}
-                    </b>
-                  </span>
-                </div>
-                <div className="space-y-1.5">
-                  {criteria.length === 0 && <p className="text-sm text-slate-400 dark:text-neutral-500">{t('common.loading')}</p>}
-                  {criteria.map((c) => (
-                    <div key={c.criterion_id} className="flex items-center gap-3">
-                      <div className="min-w-0 flex-1">
-                        {c.category && <p className="text-xs text-slate-400 dark:text-neutral-500">{c.category}</p>}
-                        <p className="truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{c.criterion_name}</p>
-                        <p className="text-xs text-slate-400 dark:text-neutral-500">
-                          {t('fields.maximumScore')}: 5
-                        </p>
-                      </div>
-                      <select
-                        className="input w-24 py-1.5 text-center text-sm tabular-nums"
-                        value={scores[c.criterion_id] ?? ''}
-                        onChange={(e) => setScores((s) => ({ ...s, [c.criterion_id]: e.target.value }))}
-                        aria-label={t('fields.score')}
-                      >
-                        <option value="">—</option>
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <option key={n} value={n}>
-                            {n}
-                          </option>
-                        ))}
-                      </select>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { key: 'excellent', label: 'بسیار خوب (100-93)' },
+                      { key: 'good', label: 'خوب (93-80)' },
+                      { key: 'average', label: 'متوسط (80-70)' },
+                      { key: 'poor', label: 'ضعیف (70-60)' },
+                      { key: 'very-poor', label: 'بسیار ضعیف (60-50)' },
+                    ].map((lvl) => {
+                      const isActive = grade.key === lvl.key
+                      return (
+                        <span
+                          key={lvl.key}
+                          className={`inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold transition-all
+                            ${isActive ? 'bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-900' : 'bg-slate-200 text-slate-500 dark:bg-neutral-700 dark:text-neutral-400'}`}
+                        >
+                          {lvl.label}
+                        </span>
+                      )
+                    })}
+                  </div>
+                  {/* Progress bar */}
+                  <div className="mt-3">
+                    <div className="flex justify-between text-xs text-slate-500 mb-1">
+                      <span>پیشرفت</span>
+                      <span className="tabular-nums">{formatNumber(Math.min(livePercentage, 100))}%</span>
                     </div>
-                  ))}
+                    <div className="h-2 bg-slate-200 rounded-full overflow-hidden dark:bg-neutral-700">
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${Math.min(livePercentage, 100)}%`,
+                          background: 'linear-gradient(90deg, #ef4444, #f59e0b, #22c55e)',
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
-                {criteria.length > 0 && (
+
+                {/* Save scores button */}
+                <div className="px-4 py-3 border-t border-slate-200 dark:border-neutral-700">
                   <button
                     type="button"
                     onClick={saveScores}
                     disabled={scoreBusy}
-                    className="btn-primary mt-3 w-full justify-center"
+                    className="btn-primary w-full justify-center"
                   >
                     {scoreBusy ? t('crud.saving') : t('crud.save')}
                   </button>
-                )}
+                </div>
               </div>
 
               {/* Referees */}
@@ -561,7 +753,7 @@ export default function DefenseEvaluations() {
                 </div>
               )}
 
-              {/* Status — editable after confirmation: re-open a completed evaluation */}
+              {/* Status */}
               {canApprove &&
                 (editing.status === 'completed' ? (
                   <button
@@ -589,7 +781,7 @@ export default function DefenseEvaluations() {
         </form>
       </Modal>
 
-      {/* Manage criteria */}
+      {/* ============ MANAGE CRITERIA MODAL ============ */}
       <Modal
         open={manageOpen}
         onClose={() => setManageOpen(false)}
@@ -599,10 +791,11 @@ export default function DefenseEvaluations() {
         <div className="space-y-5">
           <FormError message={manageError} />
 
+          {/* Add criterion form */}
           <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
               <ListChecks className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-              {t('pages.defenseEvaluations.manageCriteria')}
+              {t('pages.defenseEvaluations.addCriterion')}
             </div>
 
             <form
@@ -610,99 +803,177 @@ export default function DefenseEvaluations() {
                 e.preventDefault()
                 addCriterion()
               }}
-              className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4"
             >
               <input
                 className="input py-2 text-sm"
-                placeholder={t('pages.defenseEvaluations.addCriterion')}
-                value={criterionDraft}
-                onChange={(e) => setCriterionDraft(e.target.value)}
-                aria-label={t('pages.defenseEvaluations.addCriterion')}
+                placeholder={t('fields.category')}
+                value={criterionDraft.category}
+                onChange={(e) => setCriterionDraft((d) => ({ ...d, category: e.target.value }))}
+                aria-label={t('fields.category')}
               />
               <input
                 className="input py-2 text-sm"
-                placeholder={t('fields.category')}
-                value={criterionCategory}
-                onChange={(e) => setCriterionCategory(e.target.value)}
-                aria-label={t('fields.category')}
+                placeholder={t('pages.defenseEvaluations.criterionText')}
+                value={criterionDraft.criterion_name}
+                onChange={(e) => setCriterionDraft((d) => ({ ...d, criterion_name: e.target.value }))}
+                aria-label={t('pages.defenseEvaluations.criterionText')}
               />
-              <button type="submit" disabled={criterionBusy || !criterionDraft.trim()} className="btn-primary py-2 text-sm">
+              <input
+                type="number"
+                min="0.5"
+                max="100"
+                step="0.5"
+                className="input py-2 text-sm text-center tabular-nums"
+                placeholder={t('fields.maximumScore')}
+                value={criterionDraft.maximum_score}
+                onChange={(e) => setCriterionDraft((d) => ({ ...d, maximum_score: e.target.value }))}
+                aria-label={t('fields.maximumScore')}
+              />
+              <button type="submit" disabled={criterionBusy || !criterionDraft.criterion_name.trim()} className="btn-primary py-2 text-sm">
                 <Plus className="h-4 w-4" />
                 {t('pages.defenseEvaluations.addCriterion')}
               </button>
             </form>
-
-            {criteria.length === 0 ? (
-              <p className="text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
-            ) : (
-              <>
-              <div className="mb-1.5 grid grid-cols-12 gap-2 px-3 text-xs font-semibold text-slate-500 dark:text-neutral-400 rtl:grid-flow-dense">
-                <div className="col-span-4 rtl:text-end">{t('fields.category')}</div>
-                <div className="col-span-6"></div>
-                <div className="col-span-2 text-end rtl:text-start">{t('crud.actions')}</div>
-              </div>
-              <ul className="max-h-80 space-y-1.5 overflow-y-auto pe-1">
-                {criteria.map((c) => {
-                  const isEditing = editingCriterion?.criterion_id === c.criterion_id
-                  return (
-                    <li key={c.criterion_id} className="rounded-xl border border-slate-200 px-3 py-2 dark:border-neutral-700">
-                      {isEditing ? (
-                        <form onSubmit={saveCriterion} className="grid grid-cols-12 items-center gap-2 rtl:grid-flow-dense">
-                          <input
-                            className="input col-span-4 py-1.5 text-sm rtl:text-end"
-                            value={editingCriterion.category ?? ''}
-                            onChange={(e) => setEditingCriterion((v) => ({ ...v, category: e.target.value }))}
-                            placeholder={t('fields.category')}
-                            aria-label={t('fields.category')}
-                          />
-                          <input
-                            className="input col-span-4 py-1.5 text-sm"
-                            value={editingCriterion.criterion_name}
-                            onChange={(e) => setEditingCriterion((v) => ({ ...v, criterion_name: e.target.value }))}
-                            autoFocus
-                            aria-label={t('pages.defenseEvaluations.criterionText')}
-                          />
-                          <div className="col-span-4 flex items-center justify-end gap-1 rtl:justify-start">
-                            <button type="submit" disabled={criterionBusy} className="btn-primary py-1.5 text-sm">
-                              <Check className="h-4 w-4" />
-                              {t('crud.save')}
-                            </button>
-                            <button type="button" onClick={() => setEditingCriterion(null)} className="btn-ghost py-1.5 text-sm">
-                              {t('crud.cancel')}
-                            </button>
-                          </div>
-                        </form>
-                      ) : (
-                        <div className="grid grid-cols-12 items-center gap-2 rtl:grid-flow-dense">
-                          <p className="col-span-4 truncate text-sm text-slate-500 dark:text-neutral-400 rtl:text-end">{c.category || '—'}</p>
-                          <p className="col-span-6 truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{c.criterion_name}</p>
-                          <div className="col-span-2 flex shrink-0 items-center justify-end gap-1 rtl:justify-start">
-                            <button
-                              onClick={() => setEditingCriterion({ ...c })}
-                              className="btn-ghost p-1.5"
-                              aria-label={t('crud.edit')}
-                              title={t('crud.edit')}
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              onClick={() => setRemovingCriterion(c)}
-                              className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
-                              aria-label={t('crud.delete')}
-                              title={t('crud.delete')}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-              </>
-            )}
           </div>
+
+          {/* Max total summary */}
+          <div dir="ltr" className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 dark:bg-neutral-800/60">
+            <span className="text-sm text-slate-500 dark:text-neutral-400">
+              {t('fields.totalScore')} (Active):
+            </span>
+            <span className={`text-lg font-bold tabular-nums ${maxTotal === 100 ? 'text-emerald-600 dark:text-emerald-400' : maxTotal > 100 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
+              {formatNumber(maxTotal)} / 100
+            </span>
+          </div>
+
+          {/* Criteria list - grouped by category like form.html */}
+          {Object.keys(groupedCriteria).length === 0 ? (
+            <p className="text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
+          ) : (
+            <div className="space-y-3">
+              {Object.entries(groupedCriteria).map(([cat, items]) => {
+                const catTotal = items.filter((c) => c.is_active).reduce((sum, c) => sum + (c.maximum_score || 0), 0)
+                const isExpanded = expandedCategories.has(cat)
+                return (
+                  <div key={cat} className="rounded-2xl border border-slate-200 overflow-hidden dark:border-neutral-700">
+                    {/* Category header */}
+                    <button
+                      type="button"
+                      onClick={() => toggleCategory(cat)}
+                      className="w-full flex items-center gap-3 px-4 py-3 bg-slate-50 hover:bg-slate-100 dark:bg-neutral-800/60 dark:hover:bg-neutral-800 transition-colors text-start"
+                    >
+                      {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400 shrink-0" /> : <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />}
+                      <span className="text-sm font-bold text-slate-800 dark:text-white flex-1">{cat}</span>
+                      <span className="text-xs font-semibold text-slate-500 dark:text-neutral-400 tabular-nums">
+                        {formatNumber(catTotal)} {t('fields.maximumScore')}
+                      </span>
+                    </button>
+
+                    {/* Criteria rows */}
+                    {isExpanded && (
+                      <div className="divide-y divide-slate-100 dark:divide-neutral-700">
+                        {/* Table header */}
+                        <div className="grid grid-cols-11 gap-2 px-4 py-2 bg-slate-50/50 dark:bg-neutral-800/30 text-xs font-semibold text-slate-500 dark:text-neutral-400">
+                          <div className="col-span-1"></div>
+                          <div className="col-span-4">{t('pages.defenseEvaluations.criterionText')}</div>
+                          <div className="col-span-2 text-center">{t('fields.maximumScore')}</div>
+                          <div className="col-span-4 text-end">{t('crud.actions')}</div>
+                        </div>
+
+                        {items.map((c, idx) => {
+                          const isEditing = editingCriterion?.criterion_id === c.criterion_id
+                          return (
+                            <div key={c.criterion_id} className="px-4 py-2.5 hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition-colors">
+                              {isEditing ? (
+                                <form onSubmit={saveCriterion} className="grid grid-cols-11 items-center gap-2">
+                                  <div className="col-span-1"></div>
+                                  <input
+                                    className="col-span-5 input py-1.5 text-sm"
+                                    value={editingCriterion.criterion_name}
+                                    onChange={(e) => setEditingCriterion((v) => ({ ...v, criterion_name: e.target.value }))}
+                                    autoFocus
+                                  />
+                                  <input
+                                    type="number"
+                                    min="0.5"
+                                    max="100"
+                                    step="0.5"
+                                    className="col-span-2 input py-1.5 text-sm text-center tabular-nums"
+                                    value={editingCriterion.maximum_score}
+                                    onChange={(e) => setEditingCriterion((v) => ({ ...v, maximum_score: e.target.value }))}
+                                  />
+                                  <div className="col-span-3 flex items-center justify-end gap-1">
+                                    <button type="submit" disabled={criterionBusy} className="btn-primary py-1.5 text-xs">
+                                      <Check className="h-3.5 w-3.5" />
+                                      {t('crud.save')}
+                                    </button>
+                                    <button type="button" onClick={() => setEditingCriterion(null)} className="btn-ghost py-1.5 text-xs">
+                                      {t('crud.cancel')}
+                                    </button>
+                                  </div>
+                                </form>
+                              ) : (
+                                <div className="grid grid-cols-11 items-center gap-2">
+                                  <div className="col-span-1 flex items-center gap-1">
+                                    <button
+                                      onClick={() => moveCriterion(c.criterion_id, 'up')}
+                                      disabled={idx === 0}
+                                      className="p-0.5 text-slate-400 hover:text-slate-600 disabled:opacity-30"
+                                      title="↑"
+                                    >
+                                      <ChevronUp className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      onClick={() => moveCriterion(c.criterion_id, 'down')}
+                                      disabled={idx === items.length - 1}
+                                      className="p-0.5 text-slate-400 hover:text-slate-600 disabled:opacity-30"
+                                      title="↓"
+                                    >
+                                      <ChevronDown className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                  <div className="col-span-4">
+                                    <p className="text-sm font-medium text-slate-700 dark:text-neutral-200">
+                                      {c.criterion_name}
+                                    </p>
+                                    {c.description && (
+                                      <p className="text-xs text-slate-400 dark:text-neutral-500 mt-0.5 leading-relaxed truncate">{c.description}</p>
+                                    )}
+                                  </div>
+                                  <div className="col-span-2 text-center text-sm font-semibold tabular-nums text-slate-600 dark:text-neutral-300">
+                                    {c.maximum_score}
+                                  </div>
+                                  <div className="col-span-4 flex items-center justify-end gap-1">
+                                    <button
+                                      onClick={() => setEditingCriterion({ ...c })}
+                                      className="btn-ghost p-1.5"
+                                      aria-label={t('crud.edit')}
+                                      title={t('crud.edit')}
+                                    >
+                                      <Pencil className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      onClick={() => setRemovingCriterion(c)}
+                                      className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-xl transition dark:hover:bg-rose-950/40"
+                                      aria-label={t('crud.delete')}
+                                      title={t('crud.delete')}
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </div>
       </Modal>
 
@@ -713,7 +984,6 @@ export default function DefenseEvaluations() {
         busy={removeBusy}
       />
 
-      {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
       {unsavedDialog}
     </div>
   )

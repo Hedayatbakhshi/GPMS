@@ -16,12 +16,16 @@ class EvaluationCriterion extends Model
         'category',
         'maximum_score',
         'description',
+        'sort_order',
+        'is_active',
     ];
 
     protected function casts(): array
     {
         return [
             'maximum_score' => 'float',
+            'is_active'     => 'boolean',
+            'sort_order'    => 'integer',
         ];
     }
 

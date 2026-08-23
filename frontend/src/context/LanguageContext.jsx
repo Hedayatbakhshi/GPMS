@@ -59,10 +59,20 @@ export function LanguageProvider({ children }) {
     [lang],
   )
 
-  // Locale-aware number formatting: Dari/Pashto switch to Eastern-Arabic
-  // numerals (۰۱۲۳…) via the -u-nu-arabext Unicode extension; English keeps
-  // Western digits with thousands separators. Maximum 2 decimal places.
+  // Always Western digits (123) — used by every page except the Dashboard.
   const formatNumber = useCallback(
+    (n) => {
+      if (n === null || n === undefined || n === '') return n
+      const num = Number(n)
+      if (Number.isNaN(num)) return n
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(num)
+    },
+    [],
+  )
+
+  // Locale-aware number formatting: Dari/Pashto use Eastern-Arabic numerals
+  // (۰۱۲۳…); English uses Western digits. Used only by the Dashboard.
+  const formatNumberLocale = useCallback(
     (n) => {
       if (n === null || n === undefined || n === '') return n
       const num = Number(n)
@@ -100,12 +110,13 @@ export function LanguageProvider({ children }) {
       languages: LANGUAGES,
       dir,
       formatNumber,
+      formatNumberLocale,
       formatDate,
       calendar,
       setCalendar,
       effectiveCalendar,
     }),
-    [lang, t, tRole, dir, formatNumber, formatDate, calendar, effectiveCalendar],
+    [lang, t, tRole, dir, formatNumber, formatNumberLocale, formatDate, calendar, effectiveCalendar],
   )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>

@@ -17,6 +17,7 @@ class DefenseEvaluation extends Model
         'location_id',
         'defense_date',
         'total_score',
+        'max_score',
         'final_grade',
         'status',
     ];
@@ -26,6 +27,7 @@ class DefenseEvaluation extends Model
         return [
             'defense_date' => 'date',
             'total_score'  => 'float',
+            'max_score'    => 'float',
         ];
     }
 

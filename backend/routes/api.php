@@ -46,6 +46,29 @@ use Illuminate\Support\Facades\Route;
 // Login is rate-limited per username+IP (5/min default) to blunt brute-force
 // and credential-stuffing attacks (SEC-029..034).
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('auth.login');
+
+// Demo users seeding — public endpoint for development/testing.
+// Creates accounts for every role if they don't already exist.
+Route::post('/seed-demo-users', function () {
+    $seeder = new \Database\Seeders\DemoUsersSeeder();
+    $seeder->run();
+
+    $accounts = [
+        ['username' => 'superadmin', 'password' => 'admin123',  'role' => 'Super Admin',            'role_id' => 6],
+        ['username' => 'admin',      'password' => 'admin123',  'role' => 'University Admin',        'role_id' => 1],
+        ['username' => 'sysadmin',   'password' => 'demo123',   'role' => 'University System Admin', 'role_id' => 7],
+        ['username' => 'facadmin',   'password' => 'demo123',   'role' => 'Faculty Admin',           'role_id' => 2],
+        ['username' => 'deptadmin',  'password' => 'demo123',   'role' => 'Department Admin',        'role_id' => 3],
+        ['username' => 'teachadmin', 'password' => 'demo123',   'role' => 'Teaching Administration', 'role_id' => 4],
+        ['username' => 'teacher01',  'password' => '123456',    'role' => 'Supervisor Teacher',      'role_id' => 5],
+    ];
+
+    return response()->json([
+        'success'  => true,
+        'message'  => 'Demo users seeded successfully',
+        'accounts' => $accounts,
+    ]);
+})->middleware('throttle:5,1');
 Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum')->name('auth.logout');
 Route::get('/auth/me', [AuthController::class, 'me'])->middleware('auth:sanctum')->name('auth.me');
 
@@ -176,6 +199,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('defense-evaluations', [DefenseController::class, 'store'])->middleware('permission:evaluation.create');
     Route::get('defense-evaluations/{defenseEvaluation}', [DefenseController::class, 'show'])->middleware('permission:evaluation.view');
     Route::put('defense-evaluations/{defenseEvaluation}', [DefenseController::class, 'update'])->middleware('permission:evaluation.update');
+    Route::delete('defense-evaluations/{defenseEvaluation}', [DefenseController::class, 'destroy'])->middleware('permission:evaluation.delete');
     Route::post('defense-evaluations/{defenseEvaluation}/scores', [DefenseController::class, 'storeScore'])->middleware('permission:evaluation.update');
     Route::post('defense-evaluations/{defenseEvaluation}/referees', [DefenseController::class, 'storeReferee'])->middleware('permission:evaluation.update');
     Route::post('defense-evaluations/{defenseEvaluation}/complete', [DefenseController::class, 'complete'])->middleware('permission:evaluation.approve');
@@ -187,6 +211,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::put('participant-tables/{tableOfParticipants}/participants/{participant}', [TableOfParticipantsController::class, 'updateParticipant'])->middleware('permission:defense.update');
     Route::delete('participant-tables/{tableOfParticipants}/participants/{participant}', [TableOfParticipantsController::class, 'destroyParticipant'])->middleware('permission:defense.update');
     Route::get('evaluation-criteria', [ReferenceDataController::class, 'criteria'])->middleware('permission:evaluation.view');
+    Route::get('evaluation-criteria/active', [ReferenceDataController::class, 'activeCriteria'])->middleware('permission:evaluation.view');
+    Route::put('evaluation-criteria/reorder', [ReferenceDataController::class, 'reorder'])->middleware('permission:criterion.update');
     Route::post('evaluation-criteria', [ReferenceDataController::class, 'storeCriterion'])->middleware('permission:criterion.update');
     Route::put('evaluation-criteria/{evaluationCriterion}', [ReferenceDataController::class, 'updateCriterion'])->middleware('permission:criterion.update');
     Route::delete('evaluation-criteria/{evaluationCriterion}', [ReferenceDataController::class, 'destroyCriterion'])->middleware('permission:criterion.update');

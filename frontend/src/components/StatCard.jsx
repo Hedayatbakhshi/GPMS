@@ -74,7 +74,7 @@ function useCountUp(target, { duration = 900, delay = 0 } = {}) {
 // When `to` is given the card becomes a link (dashboard click-through): the
 // whole card navigates to the matching list page and shows a chevron on hover.
 export default function StatCard({ icon: Icon, label, value, hint, accent = 'brand', delay = 0, to, entrance = false }) {
-  const { formatNumber } = useLanguage()
+  const { formatNumberLocale } = useLanguage()
   const display = useCountUp(value, { delay })
 
   const body = (
@@ -90,7 +90,7 @@ export default function StatCard({ icon: Icon, label, value, hint, accent = 'bra
       <div>
         <p className="text-sm font-medium text-slate-500 dark:text-neutral-400">{label}</p>
         <p className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
-          {formatNumber(display) ?? '—'}
+          {formatNumberLocale(display) ?? '—'}
         </p>
         {hint && <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{hint}</p>}
       </div>

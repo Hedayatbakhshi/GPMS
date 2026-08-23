@@ -3,10 +3,11 @@ import { render, screen } from '@testing-library/react'
 import { LanguageProvider, useLanguage } from '../context/LanguageContext'
 
 function Probe() {
-  const { formatNumber, formatDate } = useLanguage()
+  const { formatNumber, formatNumberLocale, formatDate } = useLanguage()
   return (
     <>
       <span data-testid="num">{formatNumber(1234)}</span>
+      <span data-testid="num-locale">{formatNumberLocale(1234)}</span>
       <span data-testid="date">{formatDate('2026-08-12')}</span>
       <span data-testid="no-date">{formatDate(null)}</span>
       <span data-testid="no-num">{formatNumber(undefined) ?? 'EMPTY'}</span>
@@ -28,23 +29,40 @@ describe('locale-aware numbers & dates', () => {
     localStorage.clear()
   })
 
-  it('formats numbers with Western digits and separators in English', () => {
+  // formatNumber always uses Western digits
+  it('formatNumber always uses Western digits in English', () => {
     renderFor('en')
     expect(screen.getByTestId('num').textContent).toBe('1,234')
   })
 
-  it('formats numbers with Eastern-Arabic numerals in Dari', () => {
+  it('formatNumber always uses Western digits in Dari', () => {
     renderFor('fa')
-    const out = screen.getByTestId('num').textContent
+    expect(screen.getByTestId('num').textContent).toBe('1,234')
+  })
+
+  it('formatNumber always uses Western digits in Pashto', () => {
+    renderFor('ps')
+    expect(screen.getByTestId('num').textContent).toBe('1,234')
+  })
+
+  // formatNumberLocale uses Eastern-Arabic for Dari/Pashto
+  it('formatNumberLocale uses Eastern-Arabic numerals in Dari', () => {
+    renderFor('fa')
+    const out = screen.getByTestId('num-locale').textContent
     expect(out).not.toBe('1,234')
     expect(out).toMatch(/[۰-۹]/)
   })
 
-  it('formats numbers with Eastern-Arabic numerals in Pashto', () => {
+  it('formatNumberLocale uses Eastern-Arabic numerals in Pashto', () => {
     renderFor('ps')
-    const out = screen.getByTestId('num').textContent
+    const out = screen.getByTestId('num-locale').textContent
     expect(out).not.toBe('1,234')
     expect(out).toMatch(/[۰-۹]/)
+  })
+
+  it('formatNumberLocale uses Western digits in English', () => {
+    renderFor('en')
+    expect(screen.getByTestId('num-locale').textContent).toBe('1,234')
   })
 
   it('formats dates with the English short format (Gregorian auto)', () => {

@@ -18,8 +18,8 @@ use Illuminate\Http\Request;
 
 /**
  * Defense evaluations (FR-141..161): the total score is computed
- * automatically (FR-145..147) whenever a referee submits scores, on a
- * fixed 1-5 scale per criterion (no letter grade).
+ * automatically (FR-145..147) whenever scores are submitted, on a
+ * 100-point scale.
  */
 class DefenseController extends Controller
 {
@@ -33,7 +33,7 @@ class DefenseController extends Controller
             ->whereHas('studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['studentProgram.student', 'location', 'scores.criterion']);
+            ->with(['studentProgram.student', 'location']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -42,24 +42,19 @@ class DefenseController extends Controller
             $query->where('student_program_id', $request->integer('student_program_id'));
         }
 
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->whereHas('studentProgram.student', function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%");
+            });
+        }
+
         return $this->success(
             $query->orderByDesc('created_at')->paginate((int) $request->input('per_page', 15)),
             'Defense evaluations retrieved'
         );
     }
 
-    /**
-     * POST /defense-evaluations — create a new defense evaluation.
-     * 
-     * Two guards before creation:
-     *  1. Org scope: the student program must be accessible to this user.
-     *  2. FR-135 prerequisite: the student program must already have a
-     *     verification form with status 'verified'.
-     * 
-     * The unique constraint on student_program_id means a program can only
-     * have one defense evaluation. The QueryException catch converts the
-     * raw SQLSTATE 23000 (integrity constraint violation) into a clean 409.
-     */
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -72,7 +67,6 @@ class DefenseController extends Controller
             return $this->error('Student program outside your organizational scope', [], 403);
         }
 
-        // FR-135: only a program verified for defense may be evaluated.
         $verified = VerificationForm::where('student_program_id', $data['student_program_id'])
             ->where('status', 'verified')
             ->exists();
@@ -80,8 +74,13 @@ class DefenseController extends Controller
             return $this->error('Student program must be verified before defense evaluation', [], 422);
         }
 
+        // Calculate max_score from active criteria
+        $maxScore = EvaluationCriterion::where('is_active', true)->sum('maximum_score');
+
         try {
-            $evaluation = DefenseEvaluation::create($data);
+            $evaluation = DefenseEvaluation::create(array_merge($data, [
+                'max_score' => $maxScore,
+            ]));
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
                 return $this->error('A defense evaluation already exists for this student program', [], 409);
@@ -126,18 +125,29 @@ class DefenseController extends Controller
     }
 
     /**
-     * POST /defense-evaluations/{id}/scores — submit one score per criterion
-     * (FR-151..155). Each criterion is scored on a 1-5 scale; total + grade
-     * recomputed (total only — there is no letter grade).
+     * DELETE /defense-evaluations/{id} — remove a defense evaluation.
      */
+    public function destroy(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
+    {
+        if (! $this->evaluationInScope($request->user(), $defenseEvaluation)) {
+            return $this->error('Defense evaluation outside your organizational scope', [], 403);
+        }
+
+        $defenseEvaluation->scores()->delete();
+        $defenseEvaluation->delete();
+
+        ActivityLogger::log($request->user(), 'defense-evaluation.delete', "defense_evaluation:{$defenseEvaluation->defense_evaluation_id}", 'Deleted defense evaluation');
+
+        return $this->success([], 'Defense evaluation deleted');
+    }
+
     /**
-     * POST /defense-evaluations/{id}/scores — submit one score per criterion
-     * (FR-151..155). Each criterion is scored on a 1-5 scale; total + grade
-     * recomputed (total only — there is no letter grade).
-     * 
-     * updateOrCreate is used so that re-submitting a score for the same
-     * criterion simply overwrites the previous value rather than failing
-     * or creating a duplicate row.
+     * POST /defense-evaluations/{id}/scores — submit scores.
+     * Supports two modes:
+     *  - Single: { criterion_id, score }
+     *  - Batch:  { scores: [{ criterion_id, score }, ...] }
+     *
+     * All scores are validated against criterion.maximum_score (0 to max).
      */
     public function storeScore(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
     {
@@ -145,19 +155,45 @@ class DefenseController extends Controller
             return $this->error('Defense evaluation outside your organizational scope', [], 403);
         }
 
+        // Determine if this is a batch request
+        if ($request->has('scores') && is_array($request->input('scores'))) {
+            $validated = $request->validate([
+                'scores'                    => ['required', 'array', 'min:1'],
+                'scores.*.criterion_id'     => ['required', 'integer', 'exists:evaluation_criteria,criterion_id'],
+                'scores.*.score'            => ['required', 'numeric', 'min:0'],
+            ]);
+
+            try {
+                EvaluationService::saveWithScores($defenseEvaluation, $validated['scores']);
+            } catch (\InvalidArgumentException $e) {
+                return $this->error($e->getMessage(), [], 422);
+            }
+
+            ActivityLogger::log($request->user(), 'defense-evaluation.score', "defense_evaluation:{$defenseEvaluation->defense_evaluation_id}", 'Batch scores submitted');
+
+            return $this->success([
+                'total_score' => $defenseEvaluation->fresh()->total_score,
+                'max_score'   => $defenseEvaluation->fresh()->max_score,
+                'final_grade' => $defenseEvaluation->fresh()->final_grade,
+            ], 'Scores saved; evaluation recomputed');
+        }
+
+        // Single score mode
         $data = $request->validate([
             'criterion_id' => ['required', 'integer', 'exists:evaluation_criteria,criterion_id'],
-            'score'        => ['required', 'integer', 'min:1', 'max:5'],
+            'score'        => ['required', 'numeric', 'min:0'],
         ]);
 
-        // updateOrCreate upserts on the (evaluation, criterion) unique key.
+        $criterion = EvaluationCriterion::find($data['criterion_id']);
+        if ($data['score'] > $criterion->maximum_score) {
+            return $this->error("Score cannot exceed maximum of {$criterion->maximum_score}", [], 422);
+        }
+
         $score = $defenseEvaluation->scores()->updateOrCreate(
             ['criterion_id' => $data['criterion_id']],
             ['score' => $data['score']]
         );
 
-        // Recompute the total score immediately so the UI can show the
-        // updated total without a separate fetch.
         EvaluationService::recompute($defenseEvaluation);
 
         ActivityLogger::log($request->user(), 'defense-evaluation.score', "evaluation_score:{$score->evaluation_score_id}", "Scored criterion #{$data['criterion_id']}");
@@ -165,13 +201,13 @@ class DefenseController extends Controller
         return $this->success([
             'id'          => $score->evaluation_score_id,
             'total_score' => $defenseEvaluation->total_score,
+            'max_score'   => $defenseEvaluation->max_score,
             'final_grade' => $defenseEvaluation->final_grade,
         ], 'Score recorded; evaluation recomputed');
     }
 
     /**
-     * POST /defense-evaluations/{id}/referees — attach a defense referee
-     * (FR-156..161).
+     * POST /defense-evaluations/{id}/referees — attach a defense referee.
      */
     public function storeReferee(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
     {
@@ -183,9 +219,6 @@ class DefenseController extends Controller
             'defense_referee_id' => ['required', 'integer', 'exists:defense_referees,defense_referee_id'],
         ]);
 
-        // FR-161: the referee's verification form must belong to the same
-        // student program as the evaluation (also enforced by a trigger;
-        // checking here returns a clean 422).
         $referee = DefenseReferee::with('verificationForm')->findOrFail($data['defense_referee_id']);
         if ($referee->verificationForm?->student_program_id !== $defenseEvaluation->student_program_id) {
             return $this->error('Referee belongs to a different student program', [], 422);
@@ -217,12 +250,15 @@ class DefenseController extends Controller
             return $this->error('Defense evaluation outside your organizational scope', [], 403);
         }
 
+        // Recompute before completing
+        EvaluationService::recompute($defenseEvaluation);
         $defenseEvaluation->update(['status' => 'completed']);
 
         ActivityLogger::log($request->user(), 'defense-evaluation.complete', "defense_evaluation:{$defenseEvaluation->defense_evaluation_id}", "Completed defense, grade {$defenseEvaluation->final_grade}");
 
         return $this->success([
             'total_score' => $defenseEvaluation->total_score,
+            'max_score'   => $defenseEvaluation->max_score,
             'final_grade' => $defenseEvaluation->final_grade,
         ], 'Defense evaluation completed');
     }

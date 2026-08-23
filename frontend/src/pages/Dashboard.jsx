@@ -313,7 +313,7 @@ function fmtDate(d) {
 
 export default function Dashboard() {
     const {user, roles, hasPermission, justLoggedIn} = useAuth()
-    const {t, tRole, formatNumber, formatDate} = useLanguage()
+    const {t, tRole, formatNumber: formatNumberLocale, formatDate} = useLanguage()
     const [data, setData] = useState(null)
     const [org, setOrg] = useState({})
     const [error, setError] = useState(null)
@@ -382,7 +382,7 @@ export default function Dashboard() {
     const hour = new Date().getHours()
     const greetingKey = hour < 12 ? 'dash.greetingMorning' : hour < 18 ? 'dash.greetingAfternoon' : 'dash.greetingEvening'
 
-    const cards = data ? cfg.cards.map((k) => buildCard(k, data, t, formatNumber)).filter(Boolean) : []
+    const cards = data ? cfg.cards.map((k) => buildCard(k, data, t, formatNumberLocale)).filter(Boolean) : []
     const links = cfg.links.filter((l) => hasPermission(l.perm))
 
     return (
@@ -533,7 +533,7 @@ export default function Dashboard() {
                                             <div>
                                                 <p className="text-xs text-slate-500 dark:text-neutral-400">{t(ORG_LABELS[key])}</p>
                                                 <p className="text-xl font-bold leading-tight text-slate-900 tabular-nums dark:text-white">
-                                                    {formatNumber(org[key])}
+                                                    {formatNumberLocale(org[key])}
                                                 </p>
                                             </div>
                                         </div>
