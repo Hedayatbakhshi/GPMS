@@ -713,8 +713,8 @@ export default function DefenseEvaluations() {
                     <thead>
                       <tr className="bg-slate-50 dark:bg-neutral-800/50 text-slate-500 dark:text-neutral-400">
                         <th className="px-4 py-2.5 text-center text-xs font-semibold w-8">#</th>
-                        <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('pages.defenseEvaluations.criterionText')}</th>
                         <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('fields.category')}</th>
+                        <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('pages.defenseEvaluations.criterionText')}</th>
                         <th className="px-4 py-2.5 text-center text-xs font-semibold w-24">{t('fields.maximumScore')}</th>
                         <th className="px-4 py-2.5 text-center text-xs font-semibold w-28">{t('fields.score')}</th>
                       </tr>
@@ -738,11 +738,11 @@ export default function DefenseEvaluations() {
                           return (
                             <tr key={c.criterion_id} className="hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition-colors">
                               <td className="px-4 py-2.5 text-center text-slate-400 text-xs">{i + 1}</td>
-                              <td className="px-4 py-2.5 text-start font-medium text-slate-700 dark:text-neutral-200">
-                                {c.criterion_name}
-                              </td>
                               <td className="px-4 py-2.5 text-start text-sm text-slate-700 dark:text-neutral-200">
                                 {c.category || '—'}
+                              </td>
+                              <td className="px-4 py-2.5 text-start font-medium text-slate-700 dark:text-neutral-200">
+                                {c.criterion_name}
                               </td>
                               <td className="px-4 py-2.5 text-center font-semibold tabular-nums text-slate-600 dark:text-neutral-300">
                                 {maxSc}

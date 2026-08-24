@@ -4,11 +4,8 @@ import { X } from 'lucide-react'
 export default function Modal({ open, onClose, title, children, footer, wide = false }) {
   const panelRef = useRef(null)
   const onCloseRef = useRef(onClose)
+  const scrollRef = useRef({ speed: 0, el: null })
 
-  // Track the latest onClose without re-running the focus effect below —
-  // pages pass inline closures (e.g. () => setModalOpen(false)) that change
-  // identity on every render; depending on onClose directly would re-focus
-  // the panel on each keystroke and steal focus from the field being typed in.
   useEffect(() => {
     onCloseRef.current = onClose
   })
@@ -16,13 +13,8 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
   useEffect(() => {
     if (!open) return
 
-    // Remember what opened the modal so focus can return on close.
     const previouslyFocused = document.activeElement
 
-    // Move focus into the panel — prefer the first real form control (input,
-    // textarea, select, link) over the header close button so typing can
-    // start immediately. Fall back to the first focusable, or the panel
-    // itself (tabIndex=-1 makes it focusable without a visible ring).
     const panel = panelRef.current
     const focusables = () =>
       panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
@@ -40,34 +32,43 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
         return
       }
       if (e.key === 'Tab') {
-        // Trap Tab / Shift+Tab inside the panel so focus can't escape
-        // into the page behind the modal.
         const list = focusables()
-        if (list.length === 0) {
-          e.preventDefault()
-          return
-        }
+        if (list.length === 0) { e.preventDefault(); return }
         const first = list[0]
         const last = list[list.length - 1]
         const active = document.activeElement
         if (e.shiftKey) {
-          if (active === first || active === panel) {
-            e.preventDefault()
-            last.focus()
-          }
+          if (active === first || active === panel) { e.preventDefault(); last.focus() }
         } else if (active === last) {
-          e.preventDefault()
-          first.focus()
+          e.preventDefault(); first.focus()
         }
       }
     }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
 
+    // Smooth edge auto-scroll via rAF
+    let rafId = null
+    function tick() {
+      const { speed, el } = scrollRef.current
+      if (el && Math.abs(speed) > 0.05) {
+        el.scrollTop += speed
+        rafId = requestAnimationFrame(tick)
+      } else {
+        rafId = null
+      }
+    }
+    function startLoop() {
+      if (rafId == null) rafId = requestAnimationFrame(tick)
+    }
+
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
       previouslyFocused?.focus?.()
+      scrollRef.current.speed = 0
+      scrollRef.current.el = null
+      if (rafId != null) cancelAnimationFrame(rafId)
     }
   }, [open])
 
@@ -100,7 +101,50 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
+        <div
+          className="flex-1 min-h-0 overflow-y-auto px-5 py-5"
+          onMouseMove={(e) => {
+            const el = e.currentTarget
+            const rect = el.getBoundingClientRect()
+            const EDGE = 80
+            const MAX_SPEED = 8
+            const y = e.clientY - rect.top
+            const fromBottom = rect.height - y
+
+            let speed = 0
+            if (fromBottom > 0 && fromBottom < EDGE) {
+              // Near bottom → scroll down, quadratic easing
+              speed = MAX_SPEED * Math.pow(1 - fromBottom / EDGE, 2)
+            } else if (y > 0 && y < EDGE) {
+              // Near top → scroll up, quadratic easing
+              speed = -MAX_SPEED * Math.pow(1 - y / EDGE, 2)
+            }
+            scrollRef.current.speed = speed
+            scrollRef.current.el = el
+
+            // Kick the rAF loop if it stopped
+            if (Math.abs(speed) > 0.05) {
+              // Lazy-start tick — the effect's cleanup handles cancel
+              if (!scrollRef.current._looping) {
+                scrollRef.current._looping = true
+                const tick = () => {
+                  const s = scrollRef.current.speed
+                  const elNow = scrollRef.current.el
+                  if (elNow && Math.abs(s) > 0.05) {
+                    elNow.scrollTop += s
+                    requestAnimationFrame(tick)
+                  } else {
+                    scrollRef.current._looping = false
+                  }
+                }
+                requestAnimationFrame(tick)
+              }
+            }
+          }}
+          onMouseLeave={() => {
+            scrollRef.current.speed = 0
+          }}
+        >{children}</div>
 
         {footer && <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4 dark:border-neutral-700">{footer}</div>}
       </div>

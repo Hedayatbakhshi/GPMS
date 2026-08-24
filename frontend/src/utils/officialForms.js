@@ -144,12 +144,12 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     </table>
 
     <table class="data">
-      <thead><tr><th style="width:5%">#</th><th>${esc(t('pages.defenseEvaluations.criterionText'))}</th><th>${esc(t('fields.category'))}</th>
+      <thead><tr><th style="width:5%">#</th><th>${esc(t('fields.category'))}</th><th>${esc(t('pages.defenseEvaluations.criterionText'))}</th>
         <th style="width:14%">${esc(t('fields.maximumScore'))}</th><th style="width:14%">${esc(t('fields.score'))}</th></tr></thead>
       <tbody>
         ${scores
           .map(
-            (s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.category)}</td><td style="text-align:center">${s.max}</td><td style="text-align:center;font-weight:bold">${s.score}</td></tr>`,
+            (s, i) => `<tr><td>${i + 1}</td><td>${esc(s.category)}</td><td>${esc(s.name)}</td><td style="text-align:center">${s.max}</td><td style="text-align:center;font-weight:bold">${s.score}</td></tr>`,
           )
           .join('') || `<tr><td colspan="5" style="text-align:center;color:#94a3b8">—</td></tr>`}
       </tbody>
