@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  GripVertical,
   ListChecks,
   Pencil,
   Plus,
@@ -77,6 +78,12 @@ export default function DefenseEvaluations() {
   const [criterionBusy, setCriterionBusy] = useState(false)
   const [removeBusy, setRemoveBusy] = useState(false)
   const [expandedCategories, setExpandedCategories] = useState(new Set())
+  const [catOrder, setCatOrder] = useState(null)
+  const [draggingCat, setDraggingCat] = useState(null)
+  const [dragY, setDragY] = useState(0)
+  const [dragTop, setDragTop] = useState(0)
+  const dragRef = useRef(null)
+  const dragOriginRef = useRef(null)
 
   useEffect(() => {
     api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
@@ -280,14 +287,19 @@ export default function DefenseEvaluations() {
 
   async function addCriterion() {
     const name = criterionDraft.criterion_name.trim()
+    const cat = criterionDraft.category.trim()
     if (!name) return
+    if (cat && criteria.some((c) => c.category === cat)) {
+      toast.error('This category already exists — edit the existing one instead')
+      return
+    }
     setCriterionBusy(true)
     try {
       await api('/evaluation-criteria', {
         method: 'POST',
         body: {
           criterion_name: name,
-          category: criterionDraft.category.trim() || null,
+          category: cat || null,
           description: criterionDraft.description.trim() || null,
           maximum_score: Number(criterionDraft.maximum_score) || 10,
         },
@@ -369,6 +381,102 @@ export default function DefenseEvaluations() {
     } catch (err) {
       toast.error(err.message)
     }
+  }
+
+  // Gap-insertion drag reorder
+  function handleCatPointerDown(e, cat, el) {
+    if (e.button !== 0) return
+    e.preventDefault()
+    const rect = el.getBoundingClientRect()
+    setDraggingCat(cat)
+    setDragY(e.clientY - rect.top)
+    setDragTop(rect.top)
+    dragOriginRef.current = el
+    const initialOrder = Object.keys(groupedCriteria)
+    setCatOrder(initialOrder)
+    let lastOrder = initialOrder
+    let lastTarget = null
+
+    const GAP = 8 // px gap for the insertion slot
+
+    const onMove = (ev) => {
+      setDragTop(ev.clientY - (e.clientY - rect.top))
+      const container = dragOriginRef.current?.closest('[data-cat-list]')
+      if (!container) return
+      const kids = [...container.children]
+      const pointerY = ev.clientY
+      let newTarget = null
+      for (let i = 0; i < kids.length; i++) {
+        const kid = kids[i]
+        if (kid.dataset.catName === cat) continue
+        const r = kid.getBoundingClientRect()
+        const mid = r.top + r.height / 2
+        if (pointerY < mid && pointerY > r.top - 20) {
+          newTarget = kid.dataset.catName
+          break
+        }
+      }
+      if (newTarget && newTarget !== lastTarget) {
+        const p = lastOrder.indexOf(cat)
+        const t = lastOrder.indexOf(newTarget)
+        if (p >= 0 && t >= 0 && p !== t) {
+          const next = [...lastOrder]
+          next.splice(p, 1)
+          next.splice(t, 0, cat)
+          lastOrder = next
+          lastTarget = newTarget
+          setCatOrder(next)
+        }
+      } else if (!newTarget) {
+        lastTarget = null
+      }
+      // Apply gap + translate to siblings in real time
+      kids.forEach((kid) => {
+        if (kid.dataset.catName === cat) return
+        const catName = kid.dataset.catName
+        const idxInOrder = lastOrder.indexOf(catName)
+        const draggingIdx = lastOrder.indexOf(cat)
+        if (idxInOrder < 0 || draggingIdx < 0) return
+        // Shift siblings away from the drag source position
+        const originalIdx = Object.keys(groupedCriteria).indexOf(catName)
+        const draggingOriginalIdx = Object.keys(groupedCriteria).indexOf(cat)
+        const offset = (idxInOrder - originalIdx) * GAP
+        kid.style.transition = 'transform 150ms cubic-bezier(0.2, 0, 0, 1)'
+        kid.style.transform = `translateY(${offset}px)`
+      })
+    }
+
+    const onUp = async () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      // Reset all transforms with animation
+      const container = dragOriginRef.current?.closest('[data-cat-list]')
+      if (container) {
+        ;[...container.children].forEach((kid) => {
+          kid.style.transition = 'transform 200ms cubic-bezier(0.2, 0, 0, 1)'
+          kid.style.transform = ''
+        })
+      }
+      setDraggingCat(null)
+      setCatOrder(null)
+      setDragY(0)
+      setDragTop(0)
+      const order = lastOrder.flatMap((c) =>
+        (groupedCriteria[c] || []).map((cr) => cr.criterion_id)
+      )
+      try {
+        await api('/evaluation-criteria/reorder', {
+          method: 'PUT',
+          body: { order },
+        })
+        await loadCriteria()
+      } catch (err) {
+        toast.error(err.message)
+      }
+    }
+
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
   }
 
   // Group criteria by category for manage criteria UI
@@ -605,8 +713,8 @@ export default function DefenseEvaluations() {
                     <thead>
                       <tr className="bg-slate-50 dark:bg-neutral-800/50 text-slate-500 dark:text-neutral-400">
                         <th className="px-4 py-2.5 text-center text-xs font-semibold w-8">#</th>
-                        <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('fields.category')}</th>
                         <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('pages.defenseEvaluations.criterionText')}</th>
+                        <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('fields.category')}</th>
                         <th className="px-4 py-2.5 text-center text-xs font-semibold w-24">{t('fields.maximumScore')}</th>
                         <th className="px-4 py-2.5 text-center text-xs font-semibold w-28">{t('fields.score')}</th>
                       </tr>
@@ -631,13 +739,10 @@ export default function DefenseEvaluations() {
                             <tr key={c.criterion_id} className="hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition-colors">
                               <td className="px-4 py-2.5 text-center text-slate-400 text-xs">{i + 1}</td>
                               <td className="px-4 py-2.5 text-start font-medium text-slate-700 dark:text-neutral-200">
-                                {c.category || c.criterion_name}
-                                {c.description && (
-                                  <p className="text-xs text-slate-400 dark:text-neutral-500 mt-0.5 leading-relaxed">{c.description}</p>
-                                )}
+                                {c.criterion_name}
                               </td>
-                              <td className="px-4 py-2.5 text-start text-xs text-slate-500 dark:text-neutral-400">
-                                {c.category ? c.criterion_name : '—'}
+                              <td className="px-4 py-2.5 text-start text-sm text-slate-700 dark:text-neutral-200">
+                                {c.category || '—'}
                               </td>
                               <td className="px-4 py-2.5 text-center font-semibold tabular-nums text-slate-600 dark:text-neutral-300">
                                 {maxSc}
@@ -851,24 +956,29 @@ export default function DefenseEvaluations() {
           {Object.keys(groupedCriteria).length === 0 ? (
             <p className="text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
           ) : (
-            <div className="space-y-3">
-              {Object.entries(groupedCriteria).map(([cat, items]) => {
+            <div className="space-y-3" data-cat-list>
+              {(catOrder || Object.keys(groupedCriteria)).map((cat) => {
+                const items = groupedCriteria[cat]
+                if (!items) return null
                 const catTotal = items.filter((c) => c.is_active).reduce((sum, c) => sum + (c.maximum_score || 0), 0)
                 const isExpanded = expandedCategories.has(cat)
+                const isDragging = draggingCat === cat
                 return (
-                  <div key={cat} className="rounded-2xl border border-slate-200 overflow-hidden dark:border-neutral-700">
+                  <div key={cat} data-cat-name={cat} className={`rounded-2xl border overflow-hidden transition-all duration-200 ${isDragging ? 'border-brand-400 shadow-lg shadow-brand-500/10 opacity-60 scale-[0.98]' : 'border-slate-200 dark:border-neutral-700'}`}>
                     {/* Category header */}
-                    <button
-                      type="button"
-                      onClick={() => toggleCategory(cat)}
-                      className="w-full flex items-center gap-3 px-4 py-3 bg-slate-50 hover:bg-slate-100 dark:bg-neutral-800/60 dark:hover:bg-neutral-800 transition-colors text-start"
+                    <div
+                      onPointerDown={(e) => handleCatPointerDown(e, cat, e.currentTarget)}
+                      className="w-full flex items-center gap-2 px-4 py-3 bg-slate-50 hover:bg-slate-100 dark:bg-neutral-800/60 dark:hover:bg-neutral-800 transition-colors text-start cursor-grab active:cursor-grabbing select-none"
                     >
-                      {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400 shrink-0" /> : <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />}
-                      <span className="text-sm font-bold text-slate-800 dark:text-white flex-1">{cat}</span>
+                      <GripVertical className="h-4 w-4 text-slate-300 dark:text-neutral-600 shrink-0" />
+                      <button type="button" onClick={() => toggleCategory(cat)} className="flex items-center gap-2 flex-1 text-start">
+                        {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400 shrink-0" /> : <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />}
+                        <span className="text-sm font-bold text-slate-800 dark:text-white">{cat}</span>
+                      </button>
                       <span className="text-xs font-semibold text-slate-500 dark:text-neutral-400 tabular-nums">
                         {formatNumber(catTotal)} {t('fields.maximumScore')}
                       </span>
-                    </button>
+                    </div>
 
                     {/* Criteria rows */}
                     {isExpanded && (
@@ -915,31 +1025,28 @@ export default function DefenseEvaluations() {
                                 </form>
                               ) : (
                                 <div className="grid grid-cols-11 items-center gap-2">
-                                  <div className="col-span-1 flex items-center gap-1">
+                                  <div className="col-span-1 flex flex-col items-center gap-0.5">
                                     <button
                                       onClick={() => moveCriterion(c.criterion_id, 'up')}
                                       disabled={idx === 0}
-                                      className="p-0.5 text-slate-400 hover:text-slate-600 disabled:opacity-30"
+                                      className="flex h-5 w-5 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-25 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50"
                                       title="↑"
                                     >
-                                      <ChevronUp className="h-3.5 w-3.5" />
+                                      <ChevronUp className="h-3 w-3" />
                                     </button>
                                     <button
                                       onClick={() => moveCriterion(c.criterion_id, 'down')}
                                       disabled={idx === items.length - 1}
-                                      className="p-0.5 text-slate-400 hover:text-slate-600 disabled:opacity-30"
+                                      className="flex h-5 w-5 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-25 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50"
                                       title="↓"
                                     >
-                                      <ChevronDown className="h-3.5 w-3.5" />
+                                      <ChevronDown className="h-3 w-3" />
                                     </button>
                                   </div>
                                   <div className="col-span-4">
                                     <p className="text-sm font-medium text-slate-700 dark:text-neutral-200">
                                       {c.criterion_name}
                                     </p>
-                                    {c.description && (
-                                      <p className="text-xs text-slate-400 dark:text-neutral-500 mt-0.5 leading-relaxed truncate">{c.description}</p>
-                                    )}
                                   </div>
                                   <div className="col-span-2 text-center text-sm font-semibold tabular-nums text-slate-600 dark:text-neutral-300">
                                     {c.maximum_score}

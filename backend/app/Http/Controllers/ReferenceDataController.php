@@ -52,6 +52,14 @@ class ReferenceDataController extends Controller
             'is_active'      => ['nullable', 'boolean'],
         ]);
 
+        // Prevent duplicate categories
+        if (!empty($data['category'])) {
+            $exists = EvaluationCriterion::where('category', $data['category'])->exists();
+            if ($exists) {
+                return $this->error('This category already exists', [], 422);
+            }
+        }
+
         $maxSortOrder = EvaluationCriterion::max('sort_order') ?? 0;
 
         $criterion = EvaluationCriterion::create([

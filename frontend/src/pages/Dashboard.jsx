@@ -313,7 +313,7 @@ function fmtDate(d) {
 
 export default function Dashboard() {
     const {user, roles, hasPermission, justLoggedIn} = useAuth()
-    const {t, tRole, formatNumber: formatNumberLocale, formatDate} = useLanguage()
+    const {t, tRole, formatNumberLocale, formatDate} = useLanguage()
     const [data, setData] = useState(null)
     const [org, setOrg] = useState({})
     const [error, setError] = useState(null)
