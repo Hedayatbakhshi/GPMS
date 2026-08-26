@@ -15,7 +15,6 @@ function ErrorScreen({ error, onReset }) {
         <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-brand-200/40 blur-3xl dark:bg-brand-900/20" />
       </div>
       <span className="relative z-0 mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
-        <span className="orbit-ring" aria-hidden="true" />
         <AlertTriangle className="h-8 w-8" />
       </span>
       <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t('common.error')}</h1>

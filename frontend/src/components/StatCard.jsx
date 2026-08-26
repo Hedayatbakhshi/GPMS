@@ -81,7 +81,7 @@ export default function StatCard({ icon: Icon, label, value, hint, accent = 'bra
     <>
       {/* Ambient aura — a soft accent wash across the glass, fading in on
           hover (z-index -1 paints it above the card's glass but below its
-          content, like the orbit ring). */}
+          content). */}
       <span
         aria-hidden
         className={`card-aura pointer-events-none absolute inset-0 -z-10 rounded-2xl bg-gradient-to-br opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${AURAS[accent] ?? AURAS.brand}`}

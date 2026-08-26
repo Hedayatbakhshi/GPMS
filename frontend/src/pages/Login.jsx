@@ -177,8 +177,6 @@ export default function Login() {
         {/* Brand */}
         <div className="mb-8 flex flex-col items-center text-center">
           <span className="login-logo-enter relative z-0 mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40">
-            {/* Animated light ring — same orbit-ring as the glass islands */}
-            <span className="orbit-ring" aria-hidden="true" />
             <GraduationCap className="h-7 w-7" />
           </span>
           <h1 className="login-title-enter text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('app.name')}</h1>

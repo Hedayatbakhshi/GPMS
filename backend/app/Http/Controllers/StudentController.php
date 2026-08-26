@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Degree;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\ActivityLogger;
@@ -81,26 +80,10 @@ class StudentController extends Controller
             'last_name'           => ['nullable', 'string', 'max:150'],
             'contact_information' => ['nullable', 'string', 'max:100'],
             'email'               => ['nullable', 'email', 'max:255', 'unique:students,email'],
-            'degree_id'           => ['required', 'integer', 'exists:degrees,degree_id'],
             'registration_number' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9.\/\-]+$/', 'unique:students,registration_number'],
         ]);
 
-        $degree = Degree::findOrFail($data['degree_id']);
-        $isDoctoral = $degree->level === 'phd';
-
-        if (! $isDoctoral) {
-            // Master's level: manual ID is mandatory and comes from the client.
-            if (empty($data['registration_number'])) {
-                return $this->error('Registration number is required when registering a master\'s student', [], 422);
-            }
-        } else {
-            // Doctoral: the system generates the ID.
-            unset($data['registration_number']);
-        }
-
         $student = DB::transaction(function () use ($data) {
-            unset($data['degree_id']);
-
             if (empty($data['registration_number'])) {
                 $data['registration_number'] = $this->nextRegistrationNumber();
             }

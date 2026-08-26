@@ -224,7 +224,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
         style={{ '--sidebar-w': `${width}px` }}
       >
         <aside
-            className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow sidebar-orbit fixed inset-y-0 start-0 z-50 flex w-72 flex-col overflow-hidden transition-transform duration-[1100ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:static lg:h-full lg:w-full lg:rounded-3xl ${
+            className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow fixed inset-y-0 start-0 z-50 flex w-72 flex-col overflow-hidden transition-transform duration-[1100ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:static lg:h-full lg:w-full lg:rounded-3xl ${
             handleOpen ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] rtl:translate-x-[calc(100%+2rem)]'
           }`}
         >

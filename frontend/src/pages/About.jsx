@@ -1,10 +1,17 @@
-import { ExternalLink, GitBranch, GraduationCap, Mail, Phone } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ExternalLink, GitBranch, GraduationCap, Mail, Pencil, Phone } from 'lucide-react'
+import { api } from '../api/client'
+import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
-import { PageHeader } from '../components/ui'
+import { useToast } from '../context/ToastContext'
+import { PageHeader, Field, FormError } from '../components/ui'
+import Modal from '../components/Modal'
 
-// Placeholder contact details — replace with the real links/numbers when ready.
+// Placeholder contact details — the DB rows in `about_team_members` override
+// these (memberKey links each member to its row; names/roles stay translated).
 const TEAM = [
   {
+    memberKey: 'bakhshi',
     nameKey: 'pages.about.nameBakhshi',
     roleKey: 'pages.about.roleFrontend',
     initials: 'HB',
@@ -14,6 +21,7 @@ const TEAM = [
     phone: '+93 7X XXX XXXX',
   },
   {
+    memberKey: 'hemat',
     nameKey: 'pages.about.nameHemat',
     roleKey: 'pages.about.roleBackend',
     initials: 'MH',
@@ -24,19 +32,107 @@ const TEAM = [
   },
 ]
 
+const CONTACT_KEYS = ['linkedin', 'github', 'email', 'phone']
+
 const CONTACT_ROWS = [
   { key: 'linkedin', getIcon: () => ExternalLink, external: true },
   { key: 'github', getIcon: () => GitBranch, external: true },
-  { key: 'email', getIcon: () => Mail, external: false, hrefOf: (m) => `mailto:${m.email}` },
-  { key: 'phone', getIcon: () => Phone, external: false, hrefOf: (m) => `tel:${m.phone.replace(/\s+/g, '')}` },
+  { key: 'email', getIcon: () => Mail, external: false, hrefOf: (v) => `mailto:${v}` },
+  { key: 'phone', getIcon: () => Phone, external: false, hrefOf: (v) => `tel:${v.replace(/\s+/g, '')}` },
 ]
 
 export default function About() {
   const { t } = useLanguage()
+  const { hasPermission } = useAuth()
+  const toast = useToast()
+  const canEdit = hasPermission('system.admin')
+  const [contacts, setContacts] = useState({}) // keyed by member_key
+  const [editOpen, setEditOpen] = useState(false)
+  const [form, setForm] = useState({})
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState(null)
+
+  useEffect(() => {
+    api('/about/team')
+      .then((res) => {
+        const byKey = {}
+        ;(res.data ?? []).forEach((m) => {
+          byKey[m.member_key] = m
+        })
+        setContacts(byKey)
+      })
+      .catch(() => {})
+  }, [])
+
+  // Super Admin-only: open the contact editor, pre-filled from the current
+  // values (DB first, hardcoded defaults as fallback).
+  function openEdit() {
+    const f = {}
+    TEAM.forEach((member) => {
+      const row = contacts[member.memberKey] ?? {}
+      const values = {}
+      CONTACT_KEYS.forEach((key) => {
+        values[key] = row[key] ?? member[key] ?? ''
+      })
+      f[member.memberKey] = values
+    })
+    setForm(f)
+    setFormError(null)
+    setEditOpen(true)
+  }
+
+  function setField(memberKey, field, value) {
+    setForm((prev) => ({ ...prev, [memberKey]: { ...(prev[memberKey] ?? {}), [field]: value } }))
+  }
+
+  async function handleSave(e) {
+    e.preventDefault()
+    setSaving(true)
+    setFormError(null)
+    try {
+      for (const member of TEAM) {
+        const row = contacts[member.memberKey]
+        if (!row?.team_member_id) continue
+        const f = form[member.memberKey]
+        await api(`/about/team/${row.team_member_id}`, {
+          method: 'PUT',
+          body: {
+            linkedin: f.linkedin || null,
+            github: f.github || null,
+            email: f.email || null,
+            phone: f.phone || null,
+          },
+        })
+      }
+      const res = await api('/about/team')
+      const byKey = {}
+      ;(res.data ?? []).forEach((m) => {
+        byKey[m.member_key] = m
+      })
+      setContacts(byKey)
+      setEditOpen(false)
+      toast.success(t('crud.updated'))
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <div className="relative">
-      <PageHeader title={t('pages.about.title')} subtitle={t('pages.about.subtitle')} />
+      <PageHeader
+        title={t('pages.about.title')}
+        subtitle={t('pages.about.subtitle')}
+        actions={
+          canEdit && (
+            <button onClick={openEdit} className="btn-ghost">
+              <Pencil className="h-4 w-4" />
+              {t('crud.edit')}
+            </button>
+          )
+        }
+      />
 
       {/* Intro / hero card */}
       <div className="glass-edge about-card relative z-0 mb-6 rounded-3xl border border-slate-200 bg-white/30 p-6 shadow-md shadow-slate-900/5 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/30 sm:p-8">
@@ -80,8 +176,8 @@ export default function About() {
               {CONTACT_ROWS.map((row) => {
                 const Icon = row.getIcon()
                 const label = t(`fields.${row.key}`)
-                const value = member[row.key]
-                const href = row.hrefOf ? row.hrefOf(member) : member[row.key]
+                const value = contacts[member.memberKey]?.[row.key] ?? member[row.key] ?? ''
+                const href = row.hrefOf ? row.hrefOf(value) : value
                 return (
                   <a
                     key={row.key}
@@ -98,7 +194,7 @@ export default function About() {
                         {label}
                       </span>
                       <span className="block truncate text-sm text-slate-700 group-hover:text-slate-900 dark:text-neutral-200 dark:group-hover:text-white">
-                        {value}
+                        {value || '—'}
                       </span>
                     </span>
                   </a>
@@ -108,6 +204,71 @@ export default function About() {
           </div>
         ))}
       </div>
+
+      <Modal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title={t('crud.edit')}
+        wide
+        footer={
+          <>
+            <button onClick={() => setEditOpen(false)} disabled={saving} className="btn-ghost">
+              {t('crud.cancel')}
+            </button>
+            <button onClick={handleSave} disabled={saving} className="btn-primary">
+              {saving ? t('crud.saving') : t('crud.save')}
+            </button>
+          </>
+        }
+      >
+        <form onSubmit={handleSave} className="space-y-6">
+          <FormError message={formError} />
+          {TEAM.map((member) => {
+            const f = form[member.memberKey] ?? {}
+            return (
+              <div key={member.memberKey} className="space-y-4">
+                <div className="flex items-center gap-2 border-b border-slate-100 pb-2 dark:border-neutral-800">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-bold text-white">
+                    {member.initials}
+                  </span>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-neutral-100">{t(member.nameKey)}</p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={t('fields.linkedin')}>
+                    <input
+                      className="input"
+                      value={f.linkedin ?? ''}
+                      onChange={(e) => setField(member.memberKey, 'linkedin', e.target.value)}
+                    />
+                  </Field>
+                  <Field label={t('fields.github')}>
+                    <input
+                      className="input"
+                      value={f.github ?? ''}
+                      onChange={(e) => setField(member.memberKey, 'github', e.target.value)}
+                    />
+                  </Field>
+                  <Field label={t('fields.email')}>
+                    <input
+                      type="email"
+                      className="input"
+                      value={f.email ?? ''}
+                      onChange={(e) => setField(member.memberKey, 'email', e.target.value)}
+                    />
+                  </Field>
+                  <Field label={t('fields.phone')}>
+                    <input
+                      className="input"
+                      value={f.phone ?? ''}
+                      onChange={(e) => setField(member.memberKey, 'phone', e.target.value)}
+                    />
+                  </Field>
+                </div>
+              </div>
+            )
+          })}
+        </form>
+      </Modal>
     </div>
   )
 }

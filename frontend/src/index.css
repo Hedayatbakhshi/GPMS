@@ -146,6 +146,8 @@ textarea:focus-visible {
   box-shadow: 0 0 0 3px rgb(99 102 241 / 0.35);
 }
 
+
+
 /* ---------- Autofill (login + any input) ----------
    Browsers paint autofilled inputs with their default yellow/blue, which
    clashes with the frosted white cards. Match the input's own surface
@@ -805,78 +807,167 @@ html:not(.shell-entering) .dashboard-card-entrance {
    The backdrop fades in and the glass panel rises + scales in, using the
    same ease-out curve as the floating islands. Entrance-only (the palette
    unmounts when closed); disabled for reduced motion. */
-/* BLUR-IN backdrop (extracted from combined-transitions.html): the veil
-   enters heavily blurred and fades in, settling to its frosted resting
-   state — the page behind the palette slowly "focuses" into place.
-   (Demo ran 3000ms; 0.45s keeps it a snappy palette.) */
-.palette-backdrop {
-  animation: palette-backdrop-in 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+/* ====================== Dynamic Island command palette ==================
+   Two separate rounded elements (pill + card) connected by a neck.
+   CSS-driven, 60 fps.  No transition/animation overlap on close. */
+
+/* ── Shared width ─────────────────────────────────────────────────────── */
+:root {
+  --di-w: min(520px, calc(100vw - 32px));
 }
 
-.palette-panel {
-  animation: palette-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* ── Backdrop ─────────────────────────────────────────────────────────── */
+.di-backdrop {
+  animation: di-bg-in 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.di-backdrop-out {
+  animation: di-bg-out 0.4s ease-in both;
+}
+@keyframes di-bg-in {
+  from { opacity: 0; backdrop-filter: blur(48px); }
+  to   { opacity: 1; backdrop-filter: blur(16px); }
+}
+@keyframes di-bg-out {
+  to { opacity: 0; }
 }
 
-@keyframes palette-backdrop-in {
-  from {
-    opacity: 0;
-    backdrop-filter: blur(60px);
-  }
-  to {
-    opacity: 1;
-    backdrop-filter: blur(16px); /* matches backdrop-blur-lg */
-  }
+/* ── Centre anchor ────────────────────────────────────────────────────── */
+.di-center {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.di-center > * { pointer-events: auto; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   PILL  (search bar — fully rounded, always visible)
+   ═══════════════════════════════════════════════════════════════════════ */
+.di-pill {
+  width: 260px;
+  height: 44px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.85);
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.06),
+    0 4px 16px rgba(0,0,0,0.10),
+    0 1px 4px rgba(0,0,0,0.06);
+  transform-origin: center center;
+}
+.dark .di-pill {
+  background: rgba(23,23,23,0.88);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.08),
+    0 4px 16px rgba(0,0,0,0.3),
+    0 1px 4px rgba(0,0,0,0.15);
+}
+/* Kill the glass catch-light and inset glow on the pill */
+.di-pill::after { display: none; }
+
+/* Phase 1 — pill appears: scale from dot, spring bounce */
+.di-pill-enter {
+  animation: di-pill-in 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+@keyframes di-pill-in {
+  0%   { opacity: 0; transform: scale(0.1); filter: blur(10px); }
+  50%  { opacity: 1; filter: blur(0); }
+  75%  { transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 
-@keyframes palette-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+/* Phase 2 — pill widens (transition, not animation) */
+.di-pill-stretch {
+  width: var(--di-w);
+  border-radius: 28px;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Exit — the mirror image: fade out while the panel shrinks back down.
-   CommandPalette keeps itself mounted during this animation (see
-   requestClose) and unmounts only when it finishes. */
-.palette-backdrop-out {
-  animation: palette-backdrop-out 0.35s ease-in both;
+/* Phase 3 — open (no transition needed, already settled) */
+.di-pill-open {
+  width: var(--di-w);
+  border-radius: 28px;
 }
 
-.palette-panel-out {
-  animation: palette-out 0.35s ease-in both;
+/* Phase 5 — fade out from its exact open position */
+.di-pill-shrink {
+  width: var(--di-w) !important;
+  border-radius: 28px !important;
+  animation: di-pill-out 0.4s ease-in both;
+}
+@keyframes di-pill-out {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
 }
 
-@keyframes palette-backdrop-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+/* ═══════════════════════════════════════════════════════════════════════
+   RESULTS CARD  (fully rounded, separate from pill)
+   ═══════════════════════════════════════════════════════════════════════ */
+.di-results-card {
+  width: var(--di-w);
+  margin-top: 8px;
+  max-height: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  opacity: 0;
+  background: #fff;
+  box-shadow: none;
+  will-change: max-height, opacity;
+}
+.dark .di-results-card {
+  background: #1a1a1a;
 }
 
-@keyframes palette-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
-  }
+/* Open: slide down + shadow fades in (shadow pushes DOWN only, no bleed up) */
+.di-results-open {
+  max-height: 400px;
+  opacity: 1;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.06),
+    0 16px 40px -4px rgba(0,0,0,0.16),
+    0 6px 12px -2px rgba(0,0,0,0.08);
+  transition: max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.4s ease,
+              box-shadow 0.4s ease;
+}
+.dark .di-results-open {
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.06),
+    0 16px 40px -4px rgba(0,0,0,0.4),
+    0 6px 12px -2px rgba(0,0,0,0.2);
 }
 
+/* Close: slide up */
+.di-results-close {
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.4s cubic-bezier(0.55, 0, 1, 0.45),
+              opacity 0.3s ease;
+}
+
+/* ── Input focus reset ────────────────────────────────────────────────── */
+.di-input:focus-visible {
+  box-shadow: none;
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .palette-backdrop,
-  .palette-panel,
-  .palette-backdrop-out,
-  .palette-panel-out {
-    animation: none;
+  .di-backdrop, .di-backdrop-out,
+  .di-pill, .di-pill-enter, .di-pill-stretch, .di-pill-open, .di-pill-shrink,
+  .di-results-card, .di-results-open, .di-results-close {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
   }
+  .di-pill-enter, .di-pill-shrink { opacity: 1; transform: none; filter: none; }
+  .di-pill-stretch, .di-pill-open { width: var(--di-w); border-radius: 28px; }
+  .di-pill-shrink { opacity: 0; }
+  .di-results-open { max-height: 400px; opacity: 1; }
+  .di-results-close { max-height: 0; opacity: 0; }
 }
 
 /* ---------- Glass catch-light for island chrome (header/footer) ----------
@@ -945,153 +1036,13 @@ html:not(.shell-entering) .dashboard-card-entrance {
 }
 
 @media (hover: none) {
-  .orbit-ring,
-  .sidebar-orbit::before,
-  .card::before,
   header.glass-edge::before,
   .aurora-hover::before {
     animation: none !important;
   }
 }
 
-/* ---------- Orbiting light border on the glass islands ----------
-   A soft white streak that orbits a rounded island's perimeter, so the
-   frosted glass looks ringed by light. The ring is a conic gradient masked
-   down to a 2px band along the edge (border-radius: inherit hugs the rounded
-   shape). Rotation is driven by the REGISTERED --orbit-angle property —
-   animating background-image between two conic-gradients only cross-fades
-   identical images (the streak would sit static); @property makes the angle
-   interpolate instead. The sidebar's ring is its ::before (desktop island
-   only); the header and brand island use a real <span class="orbit-ring">
-   child because both of their pseudos are already taken (glass-edge
-   catch-light ::after + aurora-hover ::before). Disabled for reduced motion. */
-@property --orbit-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
 
-/* Shared ring: the islands (span + sidebar pseudo) AND every .card.
-   Idle rings sit as a faint static line — the spin animation only runs
-   while the host is hovered, so idle islands and cards don't burn CPU on
-   per-frame conic-gradient recomputes. `content` is required for the
-   pseudo elements (harmless on the real spans). */
-.orbit-ring,
-.sidebar-orbit::before,
-.card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 2px; /* ring thickness */
-  background-image: conic-gradient(
-    from var(--orbit-angle),
-    transparent 0deg,
-    rgb(139 92 246 / 0.5) 40deg,
-    rgb(139 92 246 / 0.2) 75deg,
-    transparent 110deg
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-   animation: none;
-  opacity: 0.3;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-  z-index: -1;
-}
-
-/* Light mode sits on white glass, so white light would vanish — the ring is
-   a violet streak instead (matching the hover-aurora violet stop). Dark mode
-   keeps the white light, which reads best on the near-black glass. */
-.dark .orbit-ring,
-.dark .sidebar-orbit::before,
-.dark .card::before {
-  background-image: conic-gradient(
-    from var(--orbit-angle),
-    transparent 0deg,
-    rgb(255 255 255 / 0.5) 40deg,
-    rgb(255 255 255 / 0.2) 75deg,
-    transparent 110deg
-  );
-}
-
-/* ---------- Cards: island ring on hover ----------
-   Every .card gets the same orbiting ring as the glass islands. The ring is
-   visible only while hovered and spins only during that hover. */
-.card::before {
-  opacity: 0;
-  transition: opacity 0.45s ease;
-}
-
-.card:hover::before {
-  opacity: 0.65;
-  animation: orbit-burst 1200ms ease-out 1;
-}
-
-/* Keyboard focus gets the same one-shot response as pointer hover. */
-.card:focus-visible::before,
-.card:has(:focus-visible)::before {
-  opacity: 0.65;
-  animation: orbit-burst 1200ms ease-out 1;
-}
-
-/* ---------- Islands: ring bursts on hover/focus ----------
-   Chrome keeps its faint resting ring, but the orbit starts only when the
-   header, brand, or sidebar is hovered or contains a focused control. */
-:has(> .orbit-ring):hover > .orbit-ring,
-.sidebar-orbit:hover::before,
-:has(> .orbit-ring):has(:focus-visible) > .orbit-ring,
-.sidebar-orbit:has(:focus-visible)::before {
-  opacity: 0.65;
-  animation: orbit-burst 1200ms ease-out 1;
-}
-
-/* The sidebar's ring is a pseudo-element — it needs `content`, and it only
-   renders on the desktop rounded island (the mobile drawer is a full-height
-   rectangle and stays clean). */
-@media (min-width: 1024px) {
-  .sidebar-orbit::before {
-    content: '';
-  }
-}
-
-@keyframes sidebar-orbit-spin {
-  to {
-    --orbit-angle: 360deg;
-  }
-}
-
-@keyframes orbit-burst {
-  from {
-    --orbit-angle: 0deg;
-  }
-  to {
-    --orbit-angle: 360deg;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbit-ring,
-  .sidebar-orbit::before,
-  .card::before,
-  :has(> .orbit-ring):hover > .orbit-ring,
-  .sidebar-orbit:hover::before,
-  :has(> .orbit-ring):has(:focus-visible) > .orbit-ring,
-  .sidebar-orbit:has(:focus-visible)::before,
-  .card:focus-visible::before,
-  .card:has(:focus-visible)::before {
-    animation: none;
-    opacity: 0.3; /* faint static ring for users who prefer less motion */
-  }
-
-  /* Cards: keep the fade-in, but no spinning — a static ring on hover. */
-  .card::before,
-  .card:hover::before {
-    animation: none;
-  }
-}
 
 /* ---------- Hover aurora (header + brand island) ----------
    A brand-tinted gradient that sweeps across glass chrome while the
@@ -1453,9 +1404,7 @@ header.glass-edge:hover::before,
     backdrop-filter: none !important;
   }
 
-  .glass-edge::after,
-  .sidebar-orbit::before,
-  .orbit-ring {
+  .glass-edge::after {
     display: none !important;
   }
 

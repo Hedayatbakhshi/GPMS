@@ -24,6 +24,7 @@ USE gpms;
 -- ---------------------------------------------------------------------
 -- DROP TABLES (reverse dependency order, for idempotent re-runs)
 -- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS about_team_members;
 DROP TABLE IF EXISTS personal_access_tokens;
 DROP TABLE IF EXISTS activity_logs;
 DROP TABLE IF EXISTS checklist_answers;
@@ -1010,6 +1011,24 @@ CREATE TABLE thesis_topics_registration (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Thesis topic registration — topic title + approval remark';
 
+-- About Us team members — contact info editable by the Super Admin
+-- (the About page keeps member names/roles in frontend translations; only
+-- these contact rows are DB-backed so the team can update them in-app).
+CREATE TABLE about_team_members (
+  team_member_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  member_key     VARCHAR(50)  NOT NULL,
+  linkedin       VARCHAR(255) NULL,
+  github         VARCHAR(255) NULL,
+  email          VARCHAR(255) NULL,
+  phone          VARCHAR(50)  NULL,
+  sort_order     INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at     TIMESTAMP NULL DEFAULT NULL,
+  updated_at     TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (team_member_id),
+  UNIQUE KEY uq_about_member_key (member_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='About Us page team contacts (editable by Super Admin)';
+
 -- =====================================================================
--- END OF SCHEMA — 47 tables
+-- END OF SCHEMA — 48 tables
 -- =====================================================================

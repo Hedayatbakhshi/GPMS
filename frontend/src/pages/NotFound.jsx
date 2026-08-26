@@ -13,8 +13,6 @@ export default function NotFound() {
         <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-brand-200/40 blur-3xl dark:bg-brand-900/20" />
       </div>
       <span className="relative z-0 mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
-        {/* Animated light ring — same orbit-ring as the glass islands */}
-        <span className="orbit-ring" aria-hidden="true" />
         <Compass className="h-8 w-8" />
       </span>
       <p className="text-5xl font-black tracking-tight text-slate-300 dark:text-neutral-700">404</p>

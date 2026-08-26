@@ -418,6 +418,13 @@ INSERT IGNORE INTO checklist_questions (question_id, category_id, question_text)
   (5, 3, 'The plagiarism report is attached and within the accepted threshold'),
   (6, 3, 'All committee recommendations were addressed');
 
+-- About Us team contacts (editable by the Super Admin from the About page).
+-- member_key links each row to the hardcoded name/role translations in the
+-- frontend (pages.about.nameBakhshi / nameHemat).
+INSERT IGNORE INTO about_team_members (team_member_id, member_key, linkedin, github, email, phone, sort_order, created_at, updated_at) VALUES
+  (1, 'bakhshi', 'https://www.linkedin.com/in/hedayatullah-bakhshi', 'https://github.com/hedayatullah-bakhshi', 'hedayatullah.bakhshi@gmail.com', '+93 7X XXX XXXX', 1, NOW(), NOW()),
+  (2, 'hemat', 'https://www.linkedin.com/in/muhammad-shuaib-hemat', 'https://github.com/muhammad-shuaib-hemat', 'muhammadshuaib.hemat@gmail.com', '+93 7X XXX XXXX', 2, NOW(), NOW());
+
 -- =====================================================================
 -- END OF SEED DATA
 -- =====================================================================

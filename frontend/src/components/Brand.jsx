@@ -22,8 +22,6 @@ export default function Brand({ open = true, collapsed = false, entrance = false
         collapsed ? 'justify-center px-0' : ''
       }`}
     >
-      {/* Orbiting light ring around the island (see .orbit-ring in index.css) */}
-      <span className="orbit-ring" aria-hidden="true" />
       <span className={`${entrance ? 'shell-element-enter' : ''} flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm shadow-brand-600/30`}>
         <GraduationCap className="h-5 w-5" />
       </span>

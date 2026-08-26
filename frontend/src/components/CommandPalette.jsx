@@ -7,38 +7,42 @@ import { useLanguage } from '../context/LanguageContext'
 import { NAV_SECTIONS } from './nav'
 
 /**
- * Global search palette (Ctrl/⌘+K): debounced search across students,
- * student programs, and supervisor teachers — each source permission-gated.
- * Arrow keys navigate, Enter opens the target page, Esc closes.
+ * Dynamic Island command palette (Ctrl/⌘+K).
+ *
+ * Two separate rounded elements — a search pill on top, results card below
+ * — connected by a translucent "neck" bridge that grows on open and
+ * retracts on close.  Both elements are fully rounded (pill shape).
+ *
+ * Phases: 0 closed → 1 pill appears → 2 neck grows + results open →
+ *          3 fully open → 4 results close + neck retracts →
+ *          5 pill shrinks away → 0
  */
 export default function CommandPalette({ open, onClose }) {
   const { hasPermission } = useAuth()
   const { t } = useLanguage()
   const navigate = useNavigate()
+
   const [query, setQuery] = useState('')
   const [results, setResults] = useState({ students: [], programs: [], teachers: [] })
   const [loading, setLoading] = useState(false)
   const [active, setActive] = useState(0)
-  const [closing, setClosing] = useState(false)
+  const [phase, setPhase] = useState(0) // 0-5
+
   const inputRef = useRef(null)
   const listRef = useRef(null)
   const debounceRef = useRef(null)
   const reqRef = useRef(0)
-  const closeTimerRef = useRef(null)
+  const phaseTimer = useRef(null)
 
-  // Every sidebar page the user can see (same permission filter as the nav).
+  /* ── data ──────────────────────────────────────────────────────────── */
   const pageItems = useMemo(() => {
     const items = []
     NAV_SECTIONS.forEach((section) => {
       section.items.forEach((item) => {
         if (hasPermission(item.perm)) {
           items.push({
-            key: 'pages',
-            id: item.to,
-            to: item.to,
-            label: t(item.label),
-            section: t(section.key),
-            icon: item.icon,
+            key: 'pages', id: item.to, to: item.to,
+            label: t(item.label), section: t(section.key), icon: item.icon,
           })
         }
       })
@@ -57,7 +61,6 @@ export default function CommandPalette({ open, onClose }) {
     return list
   }, [hasPermission, t])
 
-  // Flatten grouped results into one navigable list for keyboard handling.
   const flat = useMemo(() => {
     const items = []
     sources.forEach((src) => {
@@ -66,246 +69,226 @@ export default function CommandPalette({ open, onClose }) {
     return items
   }, [sources, results])
 
+  /* ── open ──────────────────────────────────────────────────────────── */
   useEffect(() => {
     if (!open) return
     setQuery('')
-    // Seed pages immediately so the menu is visible on the very first frame.
     setResults({ pages: pageItems, students: [], programs: [], teachers: [] })
     setActive(0)
-    setClosing(false)
-    window.clearTimeout(closeTimerRef.current)
-    window.setTimeout(() => inputRef.current?.focus(), 30)
+
+    setPhase(1)
+    window.clearTimeout(phaseTimer.current)
+    window.setTimeout(() => inputRef.current?.focus(), 50)
+    phaseTimer.current = window.setTimeout(() => setPhase(2), 280)
+    phaseTimer.current = window.setTimeout(() => setPhase(3), 750)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  // Clear the exit timer if the palette unmounts early.
-  useEffect(() => () => window.clearTimeout(closeTimerRef.current), [])
-
-  useEffect(() => {
-    if (!open) return
-    const q = query.trim().toLowerCase()
-    const id = ++reqRef.current
+  useEffect(() => () => {
+    window.clearTimeout(phaseTimer.current)
     window.clearTimeout(debounceRef.current)
+  }, [])
 
-    // Empty query: show the full sidebar menu instantly (no network call).
-    if (!q) {
-      setResults({ pages: pageItems, students: [], programs: [], teachers: [] })
-      setActive(0)
-      setLoading(false)
-      return
-    }
-
-    setLoading(true)
-    debounceRef.current = window.setTimeout(async () => {
-      const out = {
-        pages: pageItems.filter(
-          (p) => p.label.toLowerCase().includes(q) || p.section.toLowerCase().includes(q),
-        ),
-        students: [],
-        programs: [],
-        teachers: [],
-      }
-      await Promise.all(
-        sources
-          .filter((src) => !src.local)
-          .map(async (src) => {
-            try {
-              const endpoint =
-                src.key === 'teachers'
-                  ? 'supervisor-teachers'
-                  : src.key === 'programs'
-                    ? 'student-programs'
-                    : 'students'
-              const res = await api(`/${endpoint}?search=${encodeURIComponent(query.trim())}&per_page=6`)
-              out[src.key] = res.data?.data ?? []
-            } catch {
-              out[src.key] = []
-            }
-          }),
-      )
-      if (reqRef.current === id) {
-        setResults(out)
-        setActive(0)
-        setLoading(false)
-      }
-    }, 250)
-
-    return () => window.clearTimeout(debounceRef.current)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, open, sources, pageItems])
-
-  // Keep the active item scrolled into view inside the results list.
-  useEffect(() => {
-    const el = listRef.current?.querySelector('[data-active="true"]')
-    el?.scrollIntoView({ block: 'nearest' })
-  }, [active])
-
-  // Play the exit animation (mirror of the entrance), then really unmount.
-  // Duration must match the .palette-*-out CSS animation (350ms).
+  /* ── close — no transition/animation overlap ────────────────────────── */
   const requestClose = useCallback(() => {
-    // No-op when already closed (Esc pressed while the palette isn't open
-    // would otherwise flash it on screen) or mid-exit.
-    if (!open || closing) return
-    setClosing(true)
-    window.clearTimeout(closeTimerRef.current)
-    closeTimerRef.current = window.setTimeout(() => {
-      setClosing(false)
-      onClose()
-    }, 350)
-  }, [open, closing, onClose])
+    if (phase === 0 || phase >= 4) return
+    window.clearTimeout(phaseTimer.current)
+    // Phase 4: results + neck collapse (pill stays wide)
+    setPhase(4)
+    phaseTimer.current = window.setTimeout(() => {
+      // Phase 5: pill shrinks away (animation-only, no transition)
+      setPhase(5)
+      phaseTimer.current = window.setTimeout(() => {
+        setPhase(0)
+        onClose()
+      }, 500)
+    }, 450)
+  }, [phase, onClose])
 
-  // Close on Escape even when focus is outside the input (e.g. on a result).
   useEffect(() => {
-    function onKey(e) {
-      if (e.key === 'Escape') requestClose()
+    const onKey = (e) => {
+      if (e.key === 'Escape' && phase >= 1 && phase <= 3) {
+        e.preventDefault(); requestClose()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [requestClose])
+  }, [requestClose, phase])
 
-  if (!open && !closing) return null
+  /* ── search ────────────────────────────────────────────────────────── */
+  useEffect(() => {
+    if (phase < 1) return
+    const q = query.trim().toLowerCase()
+    const id = ++reqRef.current
+    window.clearTimeout(debounceRef.current)
+    if (!q) {
+      setResults({ pages: pageItems, students: [], programs: [], teachers: [] })
+      setActive(0); setLoading(false); return
+    }
+    setLoading(true)
+    debounceRef.current = window.setTimeout(async () => {
+      const out = {
+        pages: pageItems.filter((p) => p.label.toLowerCase().includes(q) || p.section.toLowerCase().includes(q)),
+        students: [], programs: [], teachers: [],
+      }
+      await Promise.all(
+        sources.filter((s) => !s.local).map(async (src) => {
+          try {
+            const ep = src.key === 'teachers' ? 'supervisor-teachers'
+              : src.key === 'programs' ? 'student-programs' : 'students'
+            const res = await api(`/${ep}?search=${encodeURIComponent(query.trim())}&per_page=6`)
+            out[src.key] = res.data?.data ?? []
+          } catch { out[src.key] = [] }
+        }),
+      )
+      if (reqRef.current === id) { setResults(out); setActive(0); setLoading(false) }
+    }, 250)
+    return () => window.clearTimeout(debounceRef.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, phase, sources, pageItems])
 
-  function itemSubtitle(src, row) {
+  useEffect(() => {
+    listRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [active])
+
+  /* ── keyboard ──────────────────────────────────────────────────────── */
+  function onKeyDown(e) {
+    if (e.key === 'ArrowDown' && flat.length > 0) {
+      e.preventDefault(); setActive((i) => Math.min(i + 1, flat.length - 1))
+    } else if (e.key === 'ArrowUp' && flat.length > 0) {
+      e.preventDefault(); setActive((i) => Math.max(i - 1, 0))
+    } else if (e.key === 'Enter') {
+      e.preventDefault(); if (flat[active]) select(flat[active])
+    }
+  }
+  function select(item) { requestClose(); navigate(item.to) }
+  function subtitle(src, row) {
     if (src.local) return row.section
     if (src.key === 'students') return row.registration_number
-    if (src.key === 'programs') {
-      const dept = row.department?.department_name
-      return [row.student?.registration_number, dept].filter(Boolean).join(' · ')
-    }
+    if (src.key === 'programs')
+      return [row.student?.registration_number, row.department?.department_name].filter(Boolean).join(' · ')
     return row.department?.department_name ?? ''
   }
 
-  function onKeyDown(e) {
-    if (e.key === 'ArrowDown' && flat.length > 0) {
-      e.preventDefault()
-      setActive((i) => Math.min(i + 1, flat.length - 1))
-    } else if (e.key === 'ArrowUp' && flat.length > 0) {
-      e.preventDefault()
-      setActive((i) => Math.max(i - 1, 0))
-    } else if (e.key === 'Enter') {
-      e.preventDefault()
-      const item = flat[active]
-      if (item) select(item)
-    } else if (e.key === 'Escape') {
-      e.preventDefault()
-      requestClose()
-    }
-  }
+  if (phase === 0) return null
 
-  function select(item) {
-    requestClose()
-    navigate(item.to)
-  }
+  // Build class strings — each phase maps to exactly one set of classes
+  const pillCls = [
+    'di-pill',
+    phase === 1 && 'di-pill-enter',
+    phase === 2 && 'di-pill-stretch',
+    (phase === 3 || phase === 4) && 'di-pill-open',
+    phase === 5 && 'di-pill-shrink',
+  ].filter(Boolean).join(' ')
+
+  const resultsCls = [
+    'di-results-card',
+    (phase === 2 || phase === 3) && 'di-results-open',
+    phase === 4 && 'di-results-close',
+  ].filter(Boolean).join(' ')
+
+  // Always mount the card from phase 1 so the open transition has a
+  // "before" state (max-height:0, opacity:0) to animate FROM.
+  const showResults = phase >= 1
 
   return (
-    <div
-      className={`palette-backdrop ${closing ? 'palette-backdrop-out' : ''} fixed inset-0 z-50 flex items-center justify-center bg-white/35 px-4 pb-[8vh] backdrop-blur-lg dark:bg-black/50`}
-      onPointerDown={(e) => {
-        if (e.target === e.currentTarget) requestClose()
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('header.search')}
-    >
+    <>
+      {/* ── backdrop ────────────────────────────────────────────────── */}
       <div
-        className={`palette-panel glass-edge relative ${closing ? 'palette-panel-out' : ''} w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white/40 shadow-2xl shadow-slate-900/20 backdrop-blur-xl dark:border-neutral-700 dark:bg-neutral-900/80`}
-      >
-        {/* Input row */}
-        <div className="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-neutral-700">
-          <Search className="h-5 w-5 shrink-0 text-slate-400" />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder={t('palette.placeholder')}
-            className="h-14 w-full bg-transparent text-base text-slate-800 outline-none placeholder:text-slate-400 dark:text-neutral-100"
-            aria-label={t('header.search')}
-          />
-          <kbd className="shrink-0 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-neutral-700 dark:bg-neutral-800">
-            ESC
-          </kbd>
+        className={`di-backdrop ${phase === 5 ? 'di-backdrop-out' : ''} fixed inset-0 z-50 bg-white/20 backdrop-blur-lg dark:bg-white/5`}
+        onPointerDown={(e) => { if (e.target === e.currentTarget) requestClose() }}
+        role="dialog" aria-modal="true" aria-label={t('header.search')}
+      />
+
+      {/* ── Dynamic Island — centred ───────────────────────────────── */}
+      <div className="di-center z-50">
+
+        {/* ── Search pill (fully rounded, always visible) ─────────────── */}
+        <div className={pillCls}>
+          <div className="flex items-center gap-2.5 px-4 py-2.5">
+            <Search className="h-4 w-4 shrink-0 text-slate-400 dark:text-neutral-500" />
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder={t('palette.placeholder')}
+              className="di-input h-full w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-neutral-100 dark:placeholder:text-neutral-500"
+              aria-label={t('header.search')}
+            />
+            <kbd className="di-kbd hidden shrink-0 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 sm:inline dark:border-neutral-700 dark:bg-neutral-800">
+              ESC
+            </kbd>
+          </div>
         </div>
 
-        {/* Results */}
-        <div ref={listRef} className="max-h-80 overflow-y-auto p-2">
-          {query.trim() && loading && (
-            <p className="px-3 py-6 text-center text-sm text-slate-400 dark:text-neutral-500">{t('common.loading')}</p>
-          )}
-
-          {query.trim() && !loading && flat.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-slate-400 dark:text-neutral-500">{t('palette.noResults')}</p>
-          )}
-
-          {!loading &&
-            sources.map((src) => {
-              const rows = results[src.key] ?? []
-              if (rows.length === 0) return null
-              const Icon = src.icon
-              return (
-                <div key={src.key} className="mb-1">
-                  <p className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-neutral-500">
-                    <Icon className="h-3.5 w-3.5" />
-                    {src.label}
-                  </p>
-                  {rows.map((row) => {
-                    const idx = flat.findIndex((f) => f.key === src.key && f.row === row)
-                    const RowIcon = src.local ? row.icon : Icon
-                    return (
-                      <button
-                        key={
-                          row.id ??
-                          row[`${src.key === 'programs' ? 'student_program' : src.key === 'teachers' ? 'supervisor_teacher' : 'student'}_id`] ??
-                          idx
-                        }
-                        data-active={idx === active}
-                        onMouseEnter={() => setActive(idx)}
-                        onClick={() => select(flat[idx])}
-                        className={`relative z-0 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition ${
-                          idx === active ? 'bg-brand-50 dark:bg-brand-950/60' : 'hover:bg-slate-50 dark:hover:bg-neutral-800/60'
-                        }`}
-                      >
-                        <span
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
-                            idx === active
-                              ? 'bg-brand-600 text-white'
-                              : 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'
+        {/* ── Results card (fully rounded, separate element) ──────────── */}
+        {phase >= 1 && (
+          <div className={resultsCls}>
+            <div ref={listRef} className="max-h-80 overflow-y-auto p-2">
+              {query.trim() && loading && (
+                <p className="px-3 py-6 text-center text-sm text-slate-400 dark:text-neutral-500">{t('common.loading')}</p>
+              )}
+              {query.trim() && !loading && flat.length === 0 && (
+                <p className="px-3 py-6 text-center text-sm text-slate-400 dark:text-neutral-500">{t('palette.noResults')}</p>
+              )}
+              {!loading && sources.map((src) => {
+                const rows = results[src.key] ?? []
+                if (!rows.length) return null
+                const Icon = src.icon
+                return (
+                  <div key={src.key} className="mb-1">
+                    <p className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-neutral-500">
+                      <Icon className="h-3.5 w-3.5" />{src.label}
+                    </p>
+                    {rows.map((row) => {
+                      const idx = flat.findIndex((f) => f.key === src.key && f.row === row)
+                      const RowIcon = src.local ? row.icon : Icon
+                      return (
+                        <button
+                          key={row.id ?? row[`${src.key === 'programs' ? 'student_program' : src.key === 'teachers' ? 'supervisor_teacher' : 'student'}_id`] ?? idx}
+                          data-active={idx === active}
+                          onMouseEnter={() => setActive(idx)}
+                          onClick={() => select(flat[idx])}
+                          className={`relative z-0 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition ${
+                            idx === active ? 'bg-brand-50 dark:bg-brand-950/60' : 'hover:bg-slate-50 dark:hover:bg-neutral-800/60'
                           }`}
                         >
-                          <RowIcon className="h-4 w-4" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium text-slate-800 dark:text-neutral-100">
-                            {src.local ? row.label : src.key === 'programs' ? row.student?.name : row.name}
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                            idx === active ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'
+                          }`}>
+                            <RowIcon className="h-4 w-4" />
                           </span>
-                          <span className="block truncate text-xs text-slate-400 dark:text-neutral-500">
-                            {itemSubtitle(src, row)}
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-medium text-slate-800 dark:text-neutral-100">
+                              {src.local ? row.label : src.key === 'programs' ? row.student?.name : row.name}
+                            </span>
+                            <span className="block truncate text-xs text-slate-400 dark:text-neutral-500">{subtitle(src, row)}</span>
                           </span>
-                        </span>
-                        {idx === active && <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-brand-500 dark:text-brand-400" />}
-                      </button>
-                    )
-                  })}
-                </div>
-              )
-            })}
-        </div>
-
-        {/* Footer hints */}
-        <div className="flex items-center justify-between gap-3 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-400 dark:border-neutral-700 dark:text-neutral-500">
-          <span>{t('palette.hint')}</span>
-          <span className="flex shrink-0 items-center gap-3">
-            <span className="flex items-center gap-1">
-              <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-neutral-700 dark:bg-neutral-800">/</kbd>
-              {t('header.search')}
-            </span>
-            <span className="flex items-center gap-1">
-              <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-neutral-700 dark:bg-neutral-800">⇧T</kbd>
-              {t('header.theme')}
-            </span>
-          </span>
-        </div>
+                          {idx === active && <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-brand-500 dark:text-brand-400" />}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )
+              })}
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-400 dark:border-neutral-700 dark:text-neutral-500">
+              <span>{t('palette.hint')}</span>
+              <span className="flex shrink-0 items-center gap-3">
+                <span className="flex items-center gap-1">
+                  <kbd className="di-kbd rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-neutral-700 dark:bg-neutral-800">/</kbd>
+                  {t('header.search')}
+                </span>
+                <span className="flex items-center gap-1">
+                  <kbd className="di-kbd rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-neutral-700 dark:bg-neutral-800">⇧T</kbd>
+                  {t('header.theme')}
+                </span>
+              </span>
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </>
   )
 }

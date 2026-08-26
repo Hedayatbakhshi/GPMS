@@ -131,9 +131,6 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
 
   return (
     <header ref={rootRef} className={`${entrance ? 'header-entrance' : ''} ${scrolled ? 'header-scrolled' : ''} glass-edge glass-edge-glow sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-3xl px-4 lg:top-4 lg:mx-0 print:hidden`}>
-      {/* Orbiting light ring around the island */}
-      <span className="orbit-ring" aria-hidden="true" />
-
       <button
         onClick={onMenuClick}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-slate-500 backdrop-blur-md transition hover:bg-white/25 hover:text-slate-700 dark:border-white/10 dark:text-neutral-400 dark:hover:bg-white/15 dark:hover:text-neutral-200"

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CommitteeController;
@@ -268,4 +269,10 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('reports/defense', [ReportController::class, 'defense'])->middleware('permission:report.view');
     Route::get('reports/documents', [ReportController::class, 'documents'])->middleware('permission:report.view');
     Route::get('reports/dashboard', [ReportController::class, 'dashboard'])->middleware('permission:dashboard.view');
+
+    // ---- 17. ABOUT US TEAM (contact info editable by Super Admin) ----
+    // GET is open to any signed-in user (the About page is not gated);
+    // only updating the contact rows requires system.admin.
+    Route::get('about/team', [AboutController::class, 'team']);
+    Route::put('about/team/{member}', [AboutController::class, 'update'])->middleware('permission:system.admin');
 });
