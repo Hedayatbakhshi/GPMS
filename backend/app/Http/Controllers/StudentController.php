@@ -10,6 +10,7 @@ use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class StudentController extends Controller
 {
@@ -75,13 +76,50 @@ class StudentController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'name'                => ['required', 'string', 'min:2', 'max:150'],
-            'father_name'         => ['nullable', 'string', 'max:150'],
-            'last_name'           => ['nullable', 'string', 'max:150'],
-            'contact_information' => ['nullable', 'string', 'max:100'],
-            'email'               => ['nullable', 'email', 'max:255', 'unique:students,email'],
-            'registration_number' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9.\/\-]+$/', 'unique:students,registration_number'],
+            'name'                        => ['required', 'string', 'min:2', 'max:150'],
+            'father_name'                 => ['nullable', 'string', 'max:150'],
+            'grandfather_name'            => ['nullable', 'string', 'max:150'],
+            'last_name'                   => ['nullable', 'string', 'max:150'],
+            'name_dari'                   => ['nullable', 'string', 'max:150'],
+            'name_english'                => ['nullable', 'string', 'max:150'],
+            'contact_information'         => ['nullable', 'string', 'max:100'],
+            'email'                       => ['nullable', 'email', 'max:255', 'unique:students,email'],
+            'whatsapp'                    => ['nullable', 'string', 'max:50'],
+            'gender'                      => ['nullable', 'string', 'in:male,female'],
+            'date_of_birth'               => ['nullable', 'date'],
+            'birthplace'                  => ['nullable', 'string', 'max:255'],
+            'birthplace_dari'             => ['nullable', 'string', 'max:255'],
+            'birthplace_english'          => ['nullable', 'string', 'max:255'],
+            'permanent_province'          => ['nullable', 'string', 'max:100'],
+            'permanent_district'          => ['nullable', 'string', 'max:100'],
+            'permanent_village'           => ['nullable', 'string', 'max:255'],
+            'current_province'            => ['nullable', 'string', 'max:100'],
+            'current_district'            => ['nullable', 'string', 'max:100'],
+            'current_village'             => ['nullable', 'string', 'max:255'],
+            'tazkira_number'              => ['nullable', 'string', 'max:50'],
+            'tazkira_volume'              => ['nullable', 'string', 'max:50'],
+            'tazkira_page'                => ['nullable', 'string', 'max:50'],
+            'bachelor_institution'        => ['nullable', 'string', 'max:255'],
+            'bachelor_field'              => ['nullable', 'string', 'max:255'],
+            'bachelor_graduation_year'    => ['nullable', 'integer', 'min:1300', 'max:2100'],
+            'job_title'                   => ['nullable', 'string', 'max:255'],
+            'workplace'                   => ['nullable', 'string', 'max:255'],
+            'ministry'                    => ['nullable', 'string', 'max:255'],
+            'office_location'             => ['nullable', 'string', 'max:255'],
+            'emergency_contact_name'      => ['nullable', 'string', 'max:150'],
+            'emergency_contact_relationship' => ['nullable', 'string', 'max:100'],
+            'emergency_contact_phone'     => ['nullable', 'string', 'max:50'],
+            'emergency_contact_address'   => ['nullable', 'string', 'max:500'],
+            'registration_number'         => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9.\/\-]+$/', 'unique:students,registration_number'],
         ]);
+
+        // Handle photo upload
+        if ($request->hasFile('photo')) {
+            $file = $request->file('photo');
+            $filename = 'student_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $data['photo_path'] = $file->storeAs('students', $filename, 'public');
+        }
+        unset($data['photo']);
 
         $student = DB::transaction(function () use ($data) {
             if (empty($data['registration_number'])) {
@@ -120,12 +158,50 @@ class StudentController extends Controller
         }
 
         $data = $request->validate([
-            'name'                => ['sometimes', 'string', 'min:2', 'max:150'],
-            'father_name'         => ['sometimes', 'nullable', 'string', 'max:150'],
-            'last_name'           => ['sometimes', 'nullable', 'string', 'max:150'],
-            'contact_information' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'email'               => ['sometimes', 'nullable', 'email', 'max:255', 'unique:students,email,' . $student->student_id . ',student_id'],
+            'name'                        => ['sometimes', 'string', 'min:2', 'max:150'],
+            'father_name'                 => ['sometimes', 'nullable', 'string', 'max:150'],
+            'grandfather_name'            => ['sometimes', 'nullable', 'string', 'max:150'],
+            'last_name'                   => ['sometimes', 'nullable', 'string', 'max:150'],
+            'name_dari'                   => ['sometimes', 'nullable', 'string', 'max:150'],
+            'name_english'                => ['sometimes', 'nullable', 'string', 'max:150'],
+            'contact_information'         => ['sometimes', 'nullable', 'string', 'max:100'],
+            'email'                       => ['sometimes', 'nullable', 'email', 'max:255', 'unique:students,email,' . $student->student_id . ',student_id'],
+            'whatsapp'                    => ['sometimes', 'nullable', 'string', 'max:50'],
+            'gender'                      => ['sometimes', 'nullable', 'string', 'in:male,female'],
+            'date_of_birth'               => ['sometimes', 'nullable', 'date'],
+            'birthplace'                  => ['sometimes', 'nullable', 'string', 'max:255'],
+            'province'                    => ['sometimes', 'nullable', 'string', 'max:100'],
+            'district'                    => ['sometimes', 'nullable', 'string', 'max:100'],
+            'village'                     => ['sometimes', 'nullable', 'string', 'max:255'],
+            'current_address'             => ['sometimes', 'nullable', 'string', 'max:500'],
+            'permanent_address'           => ['sometimes', 'nullable', 'string', 'max:500'],
+            'tazkira_number'              => ['sometimes', 'nullable', 'string', 'max:50'],
+            'tazkira_volume'              => ['sometimes', 'nullable', 'string', 'max:50'],
+            'tazkira_page'                => ['sometimes', 'nullable', 'string', 'max:50'],
+            'bachelor_institution'        => ['sometimes', 'nullable', 'string', 'max:255'],
+            'bachelor_field'              => ['sometimes', 'nullable', 'string', 'max:255'],
+            'bachelor_graduation_year'    => ['sometimes', 'nullable', 'integer', 'min:1300', 'max:2100'],
+            'job_title'                   => ['sometimes', 'nullable', 'string', 'max:255'],
+            'workplace'                   => ['sometimes', 'nullable', 'string', 'max:255'],
+            'ministry'                    => ['sometimes', 'nullable', 'string', 'max:255'],
+            'office_location'             => ['sometimes', 'nullable', 'string', 'max:255'],
+            'emergency_contact_name'      => ['sometimes', 'nullable', 'string', 'max:150'],
+            'emergency_contact_relationship' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'emergency_contact_phone'     => ['sometimes', 'nullable', 'string', 'max:50'],
+            'emergency_contact_address'   => ['sometimes', 'nullable', 'string', 'max:500'],
         ]);
+
+        // Handle photo upload
+        if ($request->hasFile('photo')) {
+            // Delete old photo if exists
+            if ($student->photo_path) {
+                Storage::disk('public')->delete($student->photo_path);
+            }
+            $file = $request->file('photo');
+            $filename = 'student_' . $student->student_id . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $data['photo_path'] = $file->storeAs('students', $filename, 'public');
+        }
+        unset($data['photo']);
 
         $student->update($data);
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CalendarDays, X } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
+import { formatCalendarDate, resolveCalendar } from '../utils/calendars'
 import WheelDatePicker from './WheelDatePicker'
 
 /**
@@ -13,8 +14,12 @@ import WheelDatePicker from './WheelDatePicker'
  * field must keep a date, matching the old required date input). Optional
  * fields get a small × to clear the date.
  */
-export default function DateField({ value, onChange, className = '', placeholder, labels, required }) {
-  const { t, formatDate } = useLanguage()
+export default function DateField({ value, onChange, className = '', placeholder, labels, required, calendar: calendarProp }) {
+  const { t, formatDate, lang } = useLanguage()
+  // If an explicit calendar prop is given, use it for display; otherwise fall back to language-based formatting.
+  const displayFormat = calendarProp
+    ? (v) => formatCalendarDate(v, resolveCalendar(calendarProp, lang), lang)
+    : formatDate
   const [open, setOpen] = useState(false)
 
   return (
@@ -29,7 +34,7 @@ export default function DateField({ value, onChange, className = '', placeholder
           aria-haspopup="dialog"
         >
           <span className={`truncate ${value ? '' : 'text-slate-400 dark:text-neutral-500'}`}>
-            {value ? formatDate(value) : (placeholder ?? t('dash.periodPickerTitle'))}
+            {value ? displayFormat(value) : (placeholder ?? t('dash.periodPickerTitle'))}
           </span>
           <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
         </button>
@@ -60,6 +65,7 @@ export default function DateField({ value, onChange, className = '', placeholder
           setOpen(false)
         }}
         labels={labels}
+        calendar={calendarProp}
       />
     </>
   )

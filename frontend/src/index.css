@@ -1337,50 +1337,7 @@ header.glass-edge:hover::before,
 }
 
 /* ---------- Modal / Dialog entrance ----------
-   The backdrop fades in while the panel springs up from below with a
-   slight scale overshoot (spring-like feel via cubic-bezier). The panel
-   uses a custom @keyframes because inline Tailwind arbitrary values can't
-   express multi-step springs. Disabled for reduced-motion. */
-@keyframes gpms-modal-in {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.95);
-  }
-  60% {
-    opacity: 1;
-    transform: translateY(-3px) scale(1.01);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes gpms-backdrop-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Panel uses the spring keyframe defined above. */
-.gpms-modal-panel {
-  animation: gpms-modal-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Backdrop fades in. */
-.gpms-modal-backdrop {
-  animation: gpms-backdrop-in 0.25s ease-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gpms-modal-panel,
-  .gpms-modal-backdrop {
-    animation: none;
-  }
-}
+   Panel and backdrop have no entrance animation. */
 
 /* ---------- Print (official forms & documents) ----------
    Paper output should be flat, white and chrome-free: kill the glass/blur
