@@ -242,8 +242,11 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-black/25 backdrop-blur-[2px] dark:bg-black/30" onClick={onClose} aria-hidden="true" />
+    // Scrollable overlay: on short windows the whole panel scrolls into
+    // view instead of being edge-clipped by flex centering.
+    <div className="fixed inset-0 z-[70] overflow-y-auto">
+      <div className="fixed inset-0 bg-black/25 backdrop-blur-[2px] dark:bg-black/30" onClick={onClose} aria-hidden="true" />
+      <div className="relative flex min-h-full items-end justify-center p-3 sm:items-center sm:p-6">
       <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white/85 p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-800/90">
         <div className="flex items-center justify-between">
           <button
@@ -330,6 +333,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
         <p className="mt-2 text-center text-xs text-slate-400 dark:text-neutral-500">
           {t('shortcuts.close')}: Esc · {t('dash.periodPickerDone')}: Enter
         </p>
+      </div>
       </div>
     </div>,
     document.body,

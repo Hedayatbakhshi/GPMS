@@ -237,7 +237,6 @@ export default function Students() {
         loading={crud.loading}
         error={crud.error}
         onRetry={crud.reload}
-Students
         {...bulkDelete(crud, t, toast, 'student_id', canDelete, formatNumber)}
       />
 

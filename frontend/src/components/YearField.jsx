@@ -213,8 +213,10 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
         </button>
       </div>
 
-      <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6">
-        <div className="absolute inset-0 bg-black/25 backdrop-blur-[2px] dark:bg-black/30" onClick={() => setOpen(false)} aria-hidden="true" />
+      {/* Scrollable overlay — same clipping fix as WheelDatePicker. */}
+      <div className="fixed inset-0 z-[70] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/25 backdrop-blur-[2px] dark:bg-black/30" onClick={() => setOpen(false)} aria-hidden="true" />
+        <div className="relative flex min-h-full items-end justify-center p-3 sm:items-center sm:p-6">
         <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white/70 p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900/85">
           <div className="flex items-center justify-between">
             <button onClick={() => setOpen(false)} aria-label={t('dash.periodPickerCancel')} className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800">
@@ -277,6 +279,7 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
           <p className="mt-2 text-center text-xs text-slate-400 dark:text-neutral-500">
             {t('shortcuts.close')}: Esc · {t('auth.login.submit')}: Enter
           </p>
+        </div>
         </div>
       </div>
     </>

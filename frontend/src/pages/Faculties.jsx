@@ -183,7 +183,6 @@ export default function Faculties() {
         loading={crud.loading}
         error={crud.error}
         onRetry={crud.reload}
-Faculties
         {...bulkDelete(crud, t, toast, 'faculty_id', canDelete, formatNumber)}
       />
 

@@ -42,11 +42,11 @@ class AppServiceProvider extends ServiceProvider
 
         // General API limiter applied to all authenticated endpoints. Each
         // page fires parallel requests (list + ref-data), so the ceiling
-        // must accommodate parallel page loads. Default 300/minute.
+        // must accommodate parallel page loads. Default 600/minute.
         RateLimiter::for('api', function (Request $request) {
             $key = $request->user()?->user_id ?? $request->ip();
 
-            return Limit::perMinute((int) env('API_THROTTLE_PER_MINUTE', 300))
+            return Limit::perMinute((int) env('API_THROTTLE_PER_MINUTE', 600))
                 ->by((string) $key);
         });
     }

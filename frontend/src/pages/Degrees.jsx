@@ -166,7 +166,6 @@ export default function Degrees() {
         loading={crud.loading}
         error={crud.error}
         onRetry={crud.reload}
-Degrees
         {...bulkDelete(crud, t, toast, 'degree_id', canDelete, formatNumber)}
       />
 

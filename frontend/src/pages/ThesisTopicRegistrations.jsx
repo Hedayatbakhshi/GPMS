@@ -209,9 +209,8 @@ export default function ThesisTopicRegistrations() {
         open={!!deleting}
         onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
-        loading={deleteBusy}
-        title={t('crud.confirmDelete')}
-        message={t('crud.confirmDeleteHint')}
+        busy={deleteBusy}
+        hint={t('crud.confirmDeleteHint')}
       />
 
       {unsavedDialog}

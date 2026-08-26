@@ -437,7 +437,7 @@ export default function Proposals() {
         {previewBusy ? (
           <div className="flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-neutral-400">
             <Loader2 className="h-5 w-5 animate-spin text-brand-600" />
-            {t('crud.loading')}
+            {t('common.loading')}
           </div>
         ) : preview?.type === 'pdf' && preview.url ? (
           <iframe src={preview.url} title={preview.name} className="h-[70vh] w-full rounded-xl border border-slate-200 bg-white dark:border-neutral-700" />

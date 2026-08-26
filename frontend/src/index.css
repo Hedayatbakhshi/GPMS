@@ -669,10 +669,12 @@ html[dir='rtl'] .header-entrance {
   }
 }
 
-/* ---------- Page entrance (every route: navigation & reload) ----------
-   The whole page content fades + rises in when the route changes. The
-   wrapper is keyed by pathname in Layout, so navigating from the sidebar
-   or reloading replays it. `backwards` fill keeps hover transforms safe. */
+/* ---------- Page entrance (initial load / after login only) ----------
+   The whole page content fades + rises in. These animations are gated by
+   `html.shell-entering` (set by Layout for a short window on mount), so
+   they play once when the shell first appears and are NOT replayed on
+   every sidebar navigation — table data shows up immediately instead of
+   waiting on an animation. `backwards` fill keeps hover transforms safe. */
 .page-entrance {
   animation: page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
@@ -711,6 +713,21 @@ html[dir='rtl'] .header-entrance {
 .dashboard-card-entrance {
   animation: dashboard-card-in 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* ---------- Entrance-animation gate ----------
+   Page/card entrances only play while `html.shell-entering` is present
+   (the brief window right after the shell mounts — first load or login).
+   Outside that window every remounted page (e.g. navigating between
+   sidebar pages) mounts without re-animating, so the table appears the
+   instant its data resolves instead of fading in over ~0.5-1s. The
+   originals above are left untouched and simply win again while the
+   class is set, keeping the staggered dashboard cascade intact. */
+html:not(.shell-entering) .page-entrance,
+html:not(.shell-entering) .card-entrance,
+html:not(.shell-entering) .dashboard-card-entrance {
+  animation: none !important;
+}
+
 
 @keyframes dashboard-card-in {
   0% {

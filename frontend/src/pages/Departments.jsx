@@ -183,7 +183,6 @@ export default function Departments() {
         loading={crud.loading}
         error={crud.error}
         onRetry={crud.reload}
-Departments
         {...bulkDelete(crud, t, toast, 'department_id', canDelete, formatNumber)}
       />
 

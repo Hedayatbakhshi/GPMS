@@ -55,6 +55,21 @@ export default function Layout() {
   const { justLoggedIn } = useAuth()
   const shellEntrance = justLoggedIn
 
+  // Gate page/card entrance animations to the shell's initial paint only
+  // (first load or after login). `html.shell-entering` is present for a
+  // short window on mount — the index.css gate disables the animations
+  // once it's removed, so navigating between pages no longer replays the
+  // ~0.5-1s fade that made tables feel slow to appear.
+  useEffect(() => {
+    const el = document.documentElement
+    el.classList.add('shell-entering')
+    const t = setTimeout(() => el.classList.remove('shell-entering'), 2000)
+    return () => {
+      clearTimeout(t)
+      el.classList.remove('shell-entering')
+    }
+  }, [])
+
   // Breadcrumb trail derived from the current route: Dashboard / section /
   // page. Reuses the sidebar nav labels, so it's localized automatically.
   const crumbs = useMemo(() => {
@@ -182,9 +197,12 @@ export default function Layout() {
         <Header onMenuClick={() => setSidebarOpen((o) => !o)} onSearchClick={() => setPaletteOpen(true)} entrance={shellEntrance} />
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
-          {/* Keyed by pathname so every sidebar navigation (and reload)
-              replays the page entrance animation. */}
-          <div key={location.pathname} className="page-entrance mx-auto max-w-7xl">
+          {/* NOT keyed by pathname: keeping this div mounted means the
+              page-entrance animation isn't replayed on every navigation
+              (the gate in index.css also disables it outside the initial
+              shell-entering window). Lazy routes suspend only inside the
+              Suspense boundary below. */}
+          <div className="page-entrance mx-auto max-w-7xl">
             {crumbs.length > 0 && (
               <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-slate-400 dark:text-neutral-500">
                 {crumbs.map((crumb, i) => {

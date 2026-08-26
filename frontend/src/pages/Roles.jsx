@@ -245,7 +245,6 @@ export default function Roles() {
         loading={crud.loading}
         error={crud.error}
         onRetry={crud.reload}
-Roles
         {...bulkDelete(crud, t, toast, 'role_id', canDelete, formatNumber)}
       />
 
