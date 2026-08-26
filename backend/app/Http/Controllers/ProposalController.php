@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 /**
  * Research proposals (FR-117..121): only file paths are stored; re-submitting
@@ -52,7 +53,7 @@ class ProposalController extends Controller
     {
         $data = $request->validate([
             'student_program_id' => ['required', 'integer', 'exists:student_programs,student_program_id'],
-            'title'              => ['required', 'string', 'min:3', 'max:500'],
+            'title'              => ['required', 'string', 'min:3', 'max:500', 'unique:proposals,title'],
             'pdf'                => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
             'word'               => ['nullable', 'file', 'mimes:doc,docx', 'max:20480'],
             'submission_date'    => ['nullable', 'date'],
@@ -84,9 +85,16 @@ class ProposalController extends Controller
      */
     public function upload(Request $request): JsonResponse
     {
+        // Find the latest proposal for this student program up front so the
+        // title-uniqueness rule can exclude it (re-uploading may keep the
+        // same title without tripping the duplicate check).
+        $existing = Proposal::where('student_program_id', $request->integer('student_program_id'))
+            ->orderByDesc('version')
+            ->first();
+
         $data = $request->validate([
             'student_program_id' => ['required', 'integer', 'exists:student_programs,student_program_id'],
-            'title'              => ['sometimes', 'string', 'min:3', 'max:500'],
+            'title'              => ['sometimes', 'string', 'min:3', 'max:500', Rule::unique('proposals', 'title')->ignore($existing?->proposal_id, 'proposal_id')],
             'pdf'                => ['nullable', 'file', 'mimes:pdf', 'max:20480', 'required_without:word'],
             'word'               => ['nullable', 'file', 'mimes:doc,docx', 'max:20480', 'required_without:pdf'],
         ]);
@@ -95,8 +103,7 @@ class ProposalController extends Controller
             return $this->error('Student program outside your organizational scope', [], 403);
         }
 
-        // Find the latest proposal for this student program and replace its files.
-        $proposal = Proposal::where('student_program_id', $data['student_program_id'])
+        $proposal = $existing ?? Proposal::where('student_program_id', $data['student_program_id'])
             ->orderByDesc('version')
             ->first();
 
@@ -142,7 +149,7 @@ class ProposalController extends Controller
         }
 
         $data = $request->validate([
-            'title'           => ['sometimes', 'string', 'min:3', 'max:500'],
+            'title'           => ['sometimes', 'string', 'min:3', 'max:500', 'unique:proposals,title,'.$proposal->proposal_id.',proposal_id'],
             'submission_date' => ['sometimes', 'nullable', 'date'],
         ]);
 

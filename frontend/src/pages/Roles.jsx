@@ -15,7 +15,7 @@ import { Field, FormError, PageHeader } from '../components/ui'
 const EMPTY = { role_name: '', description: '' }
 
 export default function Roles() {
-  const { t, formatNumber } = useLanguage()
+  const { t, formatNumber, tRole } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -149,6 +149,14 @@ export default function Roles() {
     }
   }
 
+  // Descriptions live in the DB in English; system roles get translated via
+  // rolesDesc.<name> keys — custom roles fall back to their stored text.
+  const roleDescription = (row) => {
+    const key = `rolesDesc.${row.role_name}`
+    const translated = t(key)
+    return translated === key ? row.description : translated
+  }
+
   const columns = [
     {
       key: 'role',
@@ -159,9 +167,9 @@ export default function Roles() {
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <ShieldCheck className="h-4.5 w-4.5" />
           </span>
-          <div>
-            <p className="font-semibold text-slate-900 dark:text-white">{row.role_name}</p>
-            {row.description && <p className="text-xs text-slate-400 dark:text-neutral-500">{row.description}</p>}
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-slate-900 dark:text-white">{tRole(row.role_name)}</p>
+            {roleDescription(row) && <p className="truncate text-xs text-slate-400 dark:text-neutral-500">{roleDescription(row)}</p>}
           </div>
         </div>
       ),
@@ -179,22 +187,23 @@ export default function Roles() {
     {
       key: 'actions',
       header: t('crud.actions'),
-      className: 'w-28 text-end',
+      className: 'w-44 text-end',
       render: (row) => (
-        <div className="flex justify-end gap-1">
+        <div className="flex items-center justify-end gap-1.5">
           {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
+            <button onClick={() => openEdit(row)} className="btn-ghost gap-1 px-2 py-1.5 text-xs font-semibold" aria-label={t('crud.edit')}>
+              <Pencil className="h-3.5 w-3.5" />
+              {t('crud.edit')}
             </button>
           )}
           {canDelete && (
             <button
               onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
+              className="flex items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-semibold text-rose-500 transition hover:bg-rose-50 dark:hover:bg-rose-950/40"
               aria-label={t('crud.delete')}
-              title={t('crud.delete')}
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-3.5 w-3.5" />
+              {t('crud.delete')}
             </button>
           )}
         </div>

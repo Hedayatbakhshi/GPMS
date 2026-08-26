@@ -160,7 +160,7 @@ class DefenseController extends Controller
             $validated = $request->validate([
                 'scores'                    => ['required', 'array', 'min:1'],
                 'scores.*.criterion_id'     => ['required', 'integer', 'exists:evaluation_criteria,criterion_id'],
-                'scores.*.score'            => ['required', 'numeric', 'min:0'],
+                'scores.*.score'            => ['required', 'integer', 'min:0'],
             ]);
 
             try {
@@ -181,7 +181,7 @@ class DefenseController extends Controller
         // Single score mode
         $data = $request->validate([
             'criterion_id' => ['required', 'integer', 'exists:evaluation_criteria,criterion_id'],
-            'score'        => ['required', 'numeric', 'min:0'],
+            'score'        => ['required', 'integer', 'min:0'],
         ]);
 
         $criterion = EvaluationCriterion::find($data['criterion_id']);

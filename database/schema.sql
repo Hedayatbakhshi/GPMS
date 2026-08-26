@@ -48,6 +48,7 @@ DROP TABLE IF EXISTS committee_decisions;
 DROP TABLE IF EXISTS committee_opinions;
 DROP TABLE IF EXISTS committee_members;
 DROP TABLE IF EXISTS committees;
+DROP TABLE IF EXISTS thesis_topics_registration;
 DROP TABLE IF EXISTS suggested_supervisor_teachers;
 DROP TABLE IF EXISTS suggested_topics;
 DROP TABLE IF EXISTS suggestion_forms;
@@ -129,6 +130,7 @@ CREATE TABLE departments (
 CREATE TABLE degrees (
   degree_id    INT UNSIGNED NOT NULL AUTO_INCREMENT,
   degree_name  VARCHAR(150) NOT NULL,
+  level        ENUM('masters','phd') NOT NULL DEFAULT 'masters',
   description  TEXT NULL,
   created_at   TIMESTAMP NULL DEFAULT NULL,
   updated_at   TIMESTAMP NULL DEFAULT NULL,
@@ -160,6 +162,7 @@ CREATE TABLE classes (
   class_id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   educational_plan_id INT UNSIGNED NOT NULL,
   class_name         VARCHAR(150) NOT NULL,
+  year               TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '1=First Year (semesters 1-2), 2=Second Year (semesters 3-4)',
   created_at         TIMESTAMP NULL DEFAULT NULL,
   updated_at         TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (class_id),
@@ -190,7 +193,7 @@ CREATE TABLE subjects (
   subject_code     VARCHAR(30) NOT NULL,
   subject_name     VARCHAR(255) NOT NULL,
   credit_hours     DECIMAL(3,1) UNSIGNED NOT NULL DEFAULT 0,
-  subject_type     ENUM('theory','practical','seminar','mixed') NOT NULL DEFAULT 'theory',
+  subject_type     ENUM('asasi','ekhtesasi','pohantoon_shamul','hama_shamul') NOT NULL DEFAULT 'asasi',
   theory_hours     TINYINT UNSIGNED NULL,
   practical_hours  TINYINT UNSIGNED NULL,
   book_information TEXT NULL,
@@ -554,6 +557,7 @@ CREATE TABLE proposals (
   created_at        TIMESTAMP NULL DEFAULT NULL,
   updated_at        TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (proposal_id),
+  UNIQUE KEY uq_proposals_title (title),
   KEY idx_proposals_program (student_program_id),
   KEY idx_proposals_submission (submission_date),
   CONSTRAINT fk_proposals_program FOREIGN KEY (student_program_id)
@@ -994,6 +998,18 @@ END$$
 
 DELIMITER ;
 
+-- Thesis Topics Registration (new)
+CREATE TABLE thesis_topics_registration (
+  thesis_topic_registration_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  thesis_topic                 VARCHAR(300) NOT NULL,
+  remark                       ENUM('approved','not_approved') NOT NULL DEFAULT 'not_approved',
+  created_at                   TIMESTAMP NULL DEFAULT NULL,
+  updated_at                   TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (thesis_topic_registration_id),
+  UNIQUE KEY uq_ttr_thesis_topic (thesis_topic)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Thesis topic registration — topic title + approval remark';
+
 -- =====================================================================
--- END OF SCHEMA — 46 tables
+-- END OF SCHEMA — 47 tables
 -- =====================================================================

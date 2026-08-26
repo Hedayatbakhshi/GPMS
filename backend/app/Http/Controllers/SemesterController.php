@@ -42,7 +42,8 @@ class SemesterController extends Controller
     {
         $data = $request->validate([
             'class_id'        => ['required', 'integer', 'exists:classes,class_id'],
-            'semester_number' => ['required', 'integer', 'min:1', 'max:2'],
+            // Two-year program: year 1 holds semesters 1-2, year 2 holds 3-4.
+            'semester_number' => ['required', 'integer', 'min:1', 'max:4'],
         ]);
 
         $class = AcademicClass::find($data['class_id']);

@@ -16,12 +16,12 @@ const EMPTY = {
   subject_code: '',
   subject_name: '',
   credit_hours: '',
-  subject_type: 'theory',
+  subject_type: 'asasi',
   theory_hours: '',
   practical_hours: '',
   book_information: '',
 }
-const SUBJECT_TYPES = ['theory', 'practical', 'seminar', 'mixed']
+const SUBJECT_TYPES = ['asasi', 'ekhtesasi', 'pohantoon_shamul', 'hama_shamul']
 
 export default function Subjects() {
   const { t } = useLanguage()
@@ -61,7 +61,7 @@ export default function Subjects() {
       subject_code: row.subject_code,
       subject_name: row.subject_name,
       credit_hours: row.credit_hours ?? '',
-      subject_type: row.subject_type ?? 'theory',
+      subject_type: row.subject_type ?? 'asasi',
       theory_hours: row.theory_hours ?? '',
       practical_hours: row.practical_hours ?? '',
       book_information: row.book_information ?? '',
@@ -105,13 +105,13 @@ export default function Subjects() {
 
   const typeLabel = (type) =>
     t(
-      type === 'theory'
-        ? 'fields.typeTheory'
-        : type === 'practical'
-          ? 'fields.typePractical'
-          : type === 'seminar'
-            ? 'fields.typeSeminar'
-            : 'fields.typeMixed',
+      type === 'ekhtesasi'
+        ? 'fields.typeEkhtesasi'
+        : type === 'pohantoon_shamul'
+          ? 'fields.typePohantoonShamul'
+          : type === 'hama_shamul'
+            ? 'fields.typeHamaShamul'
+            : 'fields.typeAsasi',
     )
 
   const columns = [

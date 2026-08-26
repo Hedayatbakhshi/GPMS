@@ -5,6 +5,7 @@ import { useCrud } from '../hooks/useCrud'
 import { useLanguage } from '../context/LanguageContext'
 import DataTable from '../components/DataTable'
 import { PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { degreeLabel } from '../utils/degrees'
 
 const ACADEMIC_STATUSES = [
   ['active', 'fields.active'],
@@ -48,7 +49,7 @@ function AcademicStatusBadge({ status }) {
 function StudentCell({ row }) {
   const s = row.student ?? row.student_program?.student
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center justify-center gap-3">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
         <UserRound className="h-4.5 w-4.5" />
       </span>
@@ -70,8 +71,8 @@ function orgLine(row) {
   return parts.join(' · ')
 }
 
-function degreeName(row) {
-  return row.degree?.degree_name ?? row.student_program?.degree?.degree_name ?? '—'
+function degreeName(row, t) {
+  return degreeLabel(row.degree ?? row.student_program?.degree, t)
 }
 
 function supervisorName(row) {
@@ -303,14 +304,14 @@ export default function Reports() {
     { key: 'university_id', label: t('fields.university'), type: 'select', options: ref.universities.map((u) => [String(u.university_id), u.university_name]) },
     { key: 'faculty_id', label: t('fields.faculty'), type: 'select', options: ref.faculties.map((f) => [String(f.faculty_id), f.faculty_name]) },
     { key: 'department_id', label: t('fields.department'), type: 'select', options: ref.departments.map((d) => [String(d.department_id), d.department_name]) },
-    { key: 'degree_id', label: t('fields.degree'), type: 'select', options: ref.degrees.map((d) => [String(d.degree_id), d.degree_name]) },
+    { key: 'degree_id', label: t('fields.degree'), type: 'select', options: ref.degrees.map((d) => [String(d.degree_id), degreeLabel(d, t)]) },
     { key: 'supervisor_teacher_id', label: t('fields.supervisorTeacher'), type: 'select', options: ref.supervisors.map((s) => [String(s.supervisor_teacher_id), s.name]) },
   ]
 
   const studentsColumns = [
     { key: 'student', header: t('fields.student'), render: (row) => <StudentCell row={row} />, sortable: true, sortValue: (row) => row.student?.name ?? '', exportValue: (row) => `${row.student?.name ?? ''} ${row.student?.registration_number ?? ''}` },
     { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{orgLine(row)}</span>, sortable: true, sortValue: orgLine, exportValue: orgLine },
-    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row)}</span>, sortable: true, sortValue: degreeName, exportValue: degreeName },
+    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row, t)}</span>, sortable: true, sortValue: (row) => degreeName(row, t), exportValue: (row) => degreeName(row, t) },
     { key: 'supervisor', header: t('fields.supervisorTeacher'), render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{supervisorName(row)}</span>, sortable: true, sortValue: supervisorName, exportValue: supervisorName },
     { key: 'status', header: t('fields.status'), render: (row) => <AcademicStatusBadge status={row.academic_status} />, sortable: true, sortValue: (row) => row.academic_status ?? '', exportValue: (row) => t(ACADEMIC_KEY[row.academic_status] ?? row.academic_status ?? '') },
     { key: 'year', header: t('fields.graduationYear'), render: (row) => <span className="text-sm tabular-nums text-slate-600 dark:text-neutral-300">{row.graduation_year ?? '—'}</span>, sortable: true, sortValue: (row) => row.graduation_year ?? '', exportValue: (row) => row.graduation_year ?? '' },
@@ -319,7 +320,7 @@ export default function Reports() {
   const graduatesColumns = [
     { key: 'student', header: t('fields.student'), render: (row) => <StudentCell row={row} />, sortable: true, sortValue: (row) => row.student?.name ?? '', exportValue: (row) => `${row.student?.name ?? ''} ${row.student?.registration_number ?? ''}` },
     { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{orgLine(row)}</span>, sortable: true, sortValue: orgLine, exportValue: orgLine },
-    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row)}</span>, sortable: true, sortValue: degreeName, exportValue: degreeName },
+    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row, t)}</span>, sortable: true, sortValue: (row) => degreeName(row, t), exportValue: (row) => degreeName(row, t) },
     { key: 'supervisor', header: t('fields.supervisorTeacher'), render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{supervisorName(row)}</span>, sortable: true, sortValue: supervisorName, exportValue: supervisorName },
     { key: 'year', header: t('fields.graduationYear'), render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{row.graduation_year ?? '—'}</span>, sortable: true, sortValue: (row) => row.graduation_year ?? '', exportValue: (row) => row.graduation_year ?? '' },
   ]
@@ -327,7 +328,7 @@ export default function Reports() {
   const defenseColumns = [
     { key: 'student', header: t('fields.student'), render: (row) => <StudentCell row={row} />, sortable: true, sortValue: (row) => row.student_program?.student?.name ?? '', exportValue: (row) => `${row.student_program?.student?.name ?? ''} ${row.student_program?.student?.registration_number ?? ''}` },
     { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{orgLine(row)}</span>, exportValue: orgLine },
-    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row)}</span>, exportValue: degreeName },
+    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row, t)}</span>, exportValue: (row) => degreeName(row, t) },
     { key: 'location', header: t('fields.location'), render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.location?.location_name ?? '—'}</span>, sortable: true, sortValue: (row) => row.location?.location_name ?? '', exportValue: (row) => row.location?.location_name ?? '' },
     { key: 'total', header: t('fields.totalScore'), render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">{row.total_score ?? '—'}</span>, sortable: true, sortValue: (row) => row.total_score ?? '', exportValue: (row) => row.total_score ?? '' },
     { key: 'status', header: t('fields.status'), render: (row) => <WorkflowStatusBadge status={row.status} />, sortable: true, sortValue: (row) => row.status ?? '', exportValue: (row) => row.status ?? '' },
@@ -337,7 +338,7 @@ export default function Reports() {
   const documentsColumns = [
     { key: 'student', header: t('fields.student'), render: (row) => <StudentCell row={row} />, sortable: true, sortValue: (row) => row.student_program?.student?.name ?? '', exportValue: (row) => `${row.student_program?.student?.name ?? ''} ${row.student_program?.student?.registration_number ?? ''}` },
     { key: 'org', header: t('fields.department'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{orgLine(row)}</span>, exportValue: orgLine },
-    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row)}</span>, exportValue: degreeName },
+    { key: 'degree', header: t('fields.degree'), render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{degreeName(row, t)}</span>, exportValue: (row) => degreeName(row, t) },
     { key: 'teacher', header: t('fields.supervisorTeacher'), render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.teacher?.name ?? '—'}</span>, exportValue: (row) => row.teacher?.name ?? '' },
     { key: 'received', header: t('fields.receivedDate'), render: (row) => <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.received_date)}</span>, sortable: true, sortValue: (row) => row.received_date ?? '', exportValue: (row) => shortDate(row.received_date) },
     {

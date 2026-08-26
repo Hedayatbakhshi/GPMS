@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, Pencil, Plus, Search, Users } from 'lucide-react'
+import { BookOpen, Pencil, Plus, Users } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -10,7 +10,7 @@ import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 
-const EMPTY = { educational_plan_id: '', class_name: '' }
+const EMPTY = { educational_plan_id: '', class_name: '', year: '' }
 
 export default function Classes() {
   const { t } = useLanguage()
@@ -45,7 +45,7 @@ export default function Classes() {
 
   function openEdit(row) {
     setEditing(row)
-    setForm({ educational_plan_id: row.educational_plan_id, class_name: row.class_name })
+    setForm({ educational_plan_id: row.educational_plan_id, class_name: row.class_name, year: String(row.year ?? 1) })
     setFormError(null)
     setModalOpen(true)
   }
@@ -54,10 +54,10 @@ export default function Classes() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
-    const payload = { class_name: form.class_name, educational_plan_id: Number(form.educational_plan_id) }
+    const payload = { class_name: form.class_name, educational_plan_id: Number(form.educational_plan_id), year: Number(form.year) }
     try {
       if (editing) {
-        await crud.update(editing.class_id, { class_name: form.class_name })
+        await crud.update(editing.class_id, { class_name: form.class_name, year: Number(form.year) })
         toast.success(t('crud.updated'))
       } else {
         await crud.create(payload)
@@ -76,12 +76,21 @@ export default function Classes() {
       key: 'name',
       header: t('fields.className'),
       render: (row) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <Users className="h-4.5 w-4.5" />
           </span>
           <p className="font-semibold text-slate-900 dark:text-white">{row.class_name}</p>
         </div>
+      ),
+    },
+    {
+      key: 'year',
+      header: t('fields.year'),
+      render: (row) => (
+        <span className="badge bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+          {Number(row.year) === 2 ? t('fields.secondYear') : t('fields.firstYear')}
+        </span>
       ),
     },
     {
@@ -190,6 +199,18 @@ export default function Classes() {
               onChange={(e) => setForm((f) => ({ ...f, class_name: e.target.value }))}
               required
             />
+          </Field>
+          <Field label={t('fields.year')} required>
+            <select
+              className="input"
+              value={form.year}
+              onChange={(e) => setForm((f) => ({ ...f, year: e.target.value }))}
+              required
+            >
+              <option value="">{t('fields.selectYear')}</option>
+              <option value="1">{t('fields.firstYear')}</option>
+              <option value="2">{t('fields.secondYear')}</option>
+            </select>
           </Field>
         </form>
       </Modal>

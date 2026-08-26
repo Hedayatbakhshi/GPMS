@@ -93,43 +93,47 @@ INSERT IGNORE INTO permissions (permission_id, permission_name, description) VAL
   (61, 'proposal.create',            'Upload proposals'),
   (62, 'proposal.update',            'Update proposals / replace files'),
   (63, 'proposal.approve',           'Approve proposals'),
-  (64, 'progress-report.view',       'View progress reports'),
-  (65, 'progress-report.create',     'Create progress reports'),
-  (66, 'progress-report.update',     'Update progress reports'),
-  (67, 'progress-report.approve',    'Approve progress reports (supervisor opinion)'),
-  (68, 'verification.view',          'View verification forms'),
-  (69, 'verification.create',        'Create verification forms'),
-  (70, 'verification.update',        'Update verification forms'),
-  (71, 'verification.approve',       'Verify student programs for defense'),
-  (72, 'defense.view',               'View defense information'),
-  (73, 'defense.create',             'Schedule defenses / register participants'),
-  (74, 'defense.update',             'Update defense information'),
-  (75, 'evaluation.view',            'View defense evaluations'),
-  (76, 'evaluation.create',          'Record evaluations and scores'),
-  (77, 'evaluation.update',          'Update evaluations'),
-  (78, 'evaluation.approve',         'Finalize evaluations / grades'),
-  (79, 'criterion.view',             'View evaluation criteria'),
-  (80, 'criterion.create',           'Create evaluation criteria'),
-  (81, 'criterion.update',           'Update evaluation criteria'),
-  (82, 'receiving-document.view',    'View receiving documents'),
-  (83, 'receiving-document.create',  'Register receiving documents'),
-  (84, 'receiving-document.update',  'Update receiving documents'),
-  (85, 'library.view',               'View libraries'),
-  (86, 'library.create',             'Register libraries'),
-  (87, 'library.update',             'Update libraries'),
-  (88, 'library.delete',             'Delete libraries'),
-  (89, 'librarian.view',             'View librarians'),
-  (90, 'librarian.create',           'Register librarians'),
-  (91, 'librarian.update',           'Update librarians'),
-  (92, 'document.approve',           'Approve library documents'),
-  (93, 'checklist.view',             'View thesis checklists'),
-  (94, 'checklist.create',           'Create thesis checklists'),
-  (95, 'checklist.update',           'Update thesis checklists'),
-  (96, 'report.view',                'View and generate reports'),
-  (97, 'dashboard.view',             'View role dashboard'),
-  (98, 'university.manage-admin',    'Assign or change the University System Admin of a university (Super Admin only)'),
-  (99, 'system.admin',               'System-level administration scope: access to every university (Super Admin only)'),
-  (100, 'teacher.assigned-only',     'SEC-019 scope: Supervisor Teachers access only their assigned Student Programs');
+  (64, 'thesis-topic-registration.view', 'View thesis topic registrations'),
+  (65, 'thesis-topic-registration.create', 'Create thesis topic registrations'),
+  (66, 'thesis-topic-registration.update', 'Update thesis topic registrations'),
+  (67, 'thesis-topic-registration.delete', 'Delete thesis topic registrations'),
+  (68, 'progress-report.view',       'View progress reports'),
+  (69, 'progress-report.create',     'Create progress reports'),
+  (70, 'progress-report.update',     'Update progress reports'),
+  (71, 'progress-report.approve',    'Approve progress reports (supervisor opinion)'),
+  (72, 'verification.view',          'View verification forms'),
+  (73, 'verification.create',        'Create verification forms'),
+  (74, 'verification.update',        'Update verification forms'),
+  (75, 'verification.approve',       'Verify student programs for defense'),
+  (76, 'defense.view',               'View defense information'),
+  (77, 'defense.create',             'Schedule defenses / register participants'),
+  (78, 'defense.update',             'Update defense information'),
+  (79, 'evaluation.view',            'View defense evaluations'),
+  (80, 'evaluation.create',          'Record evaluations and scores'),
+  (81, 'evaluation.update',          'Update evaluations'),
+  (82, 'evaluation.approve',         'Finalize evaluations / grades'),
+  (83, 'criterion.view',             'View evaluation criteria'),
+  (84, 'criterion.create',           'Create evaluation criteria'),
+  (85, 'criterion.update',           'Update evaluation criteria'),
+  (86, 'receiving-document.view',    'View receiving documents'),
+  (87, 'receiving-document.create',  'Register receiving documents'),
+  (88, 'receiving-document.update',  'Update receiving documents'),
+  (89, 'library.view',               'View libraries'),
+  (90, 'library.create',             'Register libraries'),
+  (91, 'library.update',             'Update libraries'),
+  (92, 'library.delete',             'Delete libraries'),
+  (93, 'librarian.view',             'View librarians'),
+  (94, 'librarian.create',           'Register librarians'),
+  (95, 'librarian.update',           'Update librarians'),
+  (96, 'document.approve',           'Approve library documents'),
+  (97, 'checklist.view',             'View thesis checklists'),
+  (98, 'checklist.create',           'Create thesis checklists'),
+  (99, 'checklist.update',           'Update thesis checklists'),
+  (100, 'report.view',               'View and generate reports'),
+  (101, 'dashboard.view',            'View role dashboard'),
+  (102, 'university.manage-admin',   'Assign or change the University System Admin of a university (Super Admin only)'),
+  (103, 'system.admin',              'System-level administration scope: access to every university (Super Admin only)'),
+  (104, 'teacher.assigned-only',     'SEC-019 scope: Supervisor Teachers access only their assigned Student Programs');
 
 -- ---------------------------------------------------------------------
 -- ROLE → PERMISSION MAPPING
@@ -221,6 +225,7 @@ WHERE permission_name IN (
   'suggestion.view','suggestion.create','suggestion.update',
   'committee.view','committee.create','committee.update',
   'proposal.view','proposal.create','proposal.update','proposal.approve',
+  'thesis-topic-registration.view','thesis-topic-registration.create','thesis-topic-registration.update','thesis-topic-registration.delete',
   'progress-report.view','progress-report.create','progress-report.update','progress-report.approve',
   'verification.view','verification.create','verification.update','verification.approve',
   'defense.view','defense.create','defense.update',
@@ -314,24 +319,24 @@ INSERT IGNORE INTO faculties (faculty_id, university_id, faculty_name, status) V
 INSERT IGNORE INTO departments (department_id, faculty_id, department_name, status) VALUES
   (1, 1, 'Department of Computer Science', 'active');
 
-INSERT IGNORE INTO degrees (degree_id, degree_name, description) VALUES
-  (1, 'Master of Science (MSc)', 'Postgraduate research master degree'),
-  (2, 'Doctor of Philosophy (PhD)', 'Doctoral research degree');
+INSERT IGNORE INTO degrees (degree_id, degree_name, level, description) VALUES
+  (1, 'Master''s', 'masters', 'Postgraduate research master degree'),
+  (2, 'PhD', 'phd', 'Doctoral research degree');
 
 INSERT IGNORE INTO educational_plans (educational_plan_id, department_id, degree_id, plan_name, approval_date) VALUES
   (1, 1, 1, 'MSc Computer Science Plan 2026', '2026-01-15');
 
-INSERT IGNORE INTO classes (class_id, educational_plan_id, class_name) VALUES
-  (1, 1, 'Class of 2026');
+INSERT IGNORE INTO classes (class_id, educational_plan_id, class_name, year) VALUES
+  (1, 1, 'Class of 2026', 1);
 
 INSERT IGNORE INTO semesters (semester_id, class_id, semester_number) VALUES
   (1, 1, 1),
   (2, 1, 2);
 
 INSERT IGNORE INTO subjects (subject_id, semester_id, subject_code, subject_name, credit_hours, subject_type, theory_hours, practical_hours, book_information) VALUES
-  (1, 1, 'CS501', 'Advanced Algorithms',         3.0, 'theory',    3, 0, 'Introduction to Algorithms, 4th Ed.'),
-  (2, 1, 'CS502', 'Research Methodology',         3.0, 'theory',    3, 0, 'Research Methods for Graduate Studies'),
-  (3, 2, 'CS601', 'Machine Learning',             3.0, 'mixed',     2, 2, 'Pattern Recognition and Machine Learning');
+  (1, 1, 'CS501', 'Advanced Algorithms',         3.0, 'asasi',    3, 0, 'Introduction to Algorithms, 4th Ed.'),
+  (2, 1, 'CS502', 'Research Methodology',         3.0, 'asasi',    3, 0, 'Research Methods for Graduate Studies'),
+  (3, 2, 'CS601', 'Machine Learning',             3.0, 'ekhtesasi',     2, 2, 'Pattern Recognition and Machine Learning');
 
 -- ---------------------------------------------------------------------
 -- USERS (passwords are bcrypt hashes — never plain text, SEC-003/004)
@@ -368,7 +373,7 @@ INSERT IGNORE INTO students (student_id, registration_number, name, father_name,
 -- teacher01's user account (user_id 2) is linked to this supervisor record
 -- so SEC-019 can resolve the teacher's assigned Student Programs.
 INSERT IGNORE INTO supervisor_teachers (supervisor_teacher_id, department_id, user_id, name, academic_rank, contact_information) VALUES
-  (1, 1, 2, 'Dr. Mohammad Rahim', 'Assistant Professor', '0700 000 001');
+  (1, 1, 2, 'Dr. Mohammad Rahim', 'pohanyar', '0700 000 001');
 
 -- ---------------------------------------------------------------------
 -- STUDENT PROGRAM (central entity)

@@ -7,11 +7,12 @@ import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import { bulkDelete } from '../utils/bulkActions'
+import { degreeLabel } from '../utils/degrees'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
 
-const EMPTY = { degree_name: '', description: '' }
+const EMPTY = { level: '', description: '' }
 
 export default function Degrees() {
   const { t, formatNumber } = useLanguage()
@@ -35,6 +36,9 @@ export default function Degrees() {
   const canUpdate = hasPermission('degree.update')
   const canDelete = hasPermission('degree.delete')
 
+  // Names are stored canonically in the DB; show them localized.
+  const degreeName = (row) => degreeLabel(row, t)
+
   function openCreate() {
     setEditing(null)
     setForm(EMPTY)
@@ -44,7 +48,7 @@ export default function Degrees() {
 
   function openEdit(row) {
     setEditing(row)
-    setForm({ degree_name: row.degree_name, description: row.description ?? '' })
+    setForm({ level: row.level ?? 'masters', description: row.description ?? '' })
     setFormError(null)
     setModalOpen(true)
   }
@@ -89,11 +93,11 @@ export default function Degrees() {
       key: 'name',
       header: t('fields.degree'),
       render: (row) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <GraduationCap className="h-4.5 w-4.5" />
           </span>
-          <p className="font-semibold text-slate-900 dark:text-white">{row.degree_name}</p>
+          <p className="font-semibold text-slate-900 dark:text-white">{degreeName(row)}</p>
         </div>
       ),
     },
@@ -184,12 +188,17 @@ Degrees
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           <Field label={t('fields.degree')} required>
-            <input
+            <select
               className="input"
-              value={form.degree_name}
-              onChange={(e) => setForm((f) => ({ ...f, degree_name: e.target.value }))}
+              value={form.level}
+              onChange={(e) => setForm((f) => ({ ...f, level: e.target.value }))}
               required
-            />
+              disabled={Boolean(editing) && !canUpdate}
+            >
+              <option value="">{t('fields.selectDegree')}</option>
+              <option value="masters">{t('fields.levelMasters')}</option>
+              <option value="phd">{t('fields.levelPhd')}</option>
+            </select>
           </Field>
           <Field label={t('fields.description')}>
             <textarea

@@ -10,6 +10,7 @@ import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { degreeLabel } from '../utils/degrees'
 
 const EMPTY = { department_id: '', degree_id: '', plan_name: '', approval_date: '' }
 
@@ -90,7 +91,7 @@ export default function EducationalPlans() {
       key: 'plan',
       header: t('fields.planName'),
       render: (row) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <BookOpen className="h-4.5 w-4.5" />
           </span>
@@ -113,7 +114,7 @@ export default function EducationalPlans() {
     {
       key: 'degree',
       header: t('fields.degree'),
-      render: (row) => <span className="text-slate-500 dark:text-neutral-400">{row.degree?.degree_name ?? '—'}</span>,
+      render: (row) => <span className="text-slate-500 dark:text-neutral-400">{degreeLabel(row.degree, t)}</span>,
     },
     {
       key: 'actions',
@@ -233,7 +234,7 @@ export default function EducationalPlans() {
                   <option value="">{t('fields.selectDegree')}</option>
                   {degrees.map((d) => (
                     <option key={d.degree_id} value={d.degree_id}>
-                      {d.degree_name}
+                      {degreeLabel(d, t)}
                     </option>
                   ))}
                 </select>
@@ -242,7 +243,7 @@ export default function EducationalPlans() {
           )}
           {editing && (
             <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
-              {t('fields.department')}: {editing.department?.department_name} · {t('fields.degree')}: {editing.degree?.degree_name}
+              {t('fields.department')}: {editing.department?.department_name ?? '—'} · {t('fields.degree')}: {degreeLabel(editing.degree, t)}
             </p>
           )}
           <Field label={t('fields.approvalDate')}>

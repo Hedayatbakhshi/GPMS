@@ -19,6 +19,7 @@ class AcademicClass extends Model
     protected $fillable = [
         'educational_plan_id',
         'class_name',
+        'year',
     ];
 
     public function educationalPlan(): BelongsTo

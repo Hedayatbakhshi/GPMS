@@ -432,6 +432,63 @@ class WorkflowTest extends BaseTestCase
         }
     }
 
+    /**
+     * Proposal titles must be unique across the system (duplicate check on
+     * create, edit, and file-replacement). A user may keep their own title,
+     * but may not reuse another proposal's title.
+     */
+    public function test_proposal_titles_must_be_unique(): void
+    {
+        $token = $this->login('admin', 'admin123');
+
+        $programA = $this->makeProgram();
+        $programB = $this->makeProgram();
+
+        // First submission is accepted.
+        $this->apiPost('/api/proposals', [
+            'student_program_id' => $programA,
+            'title'              => 'Unique Thesis Title',
+        ], $token)->assertStatus(201);
+
+        // A second submission reusing the title is rejected.
+        $this->apiPost('/api/proposals', [
+            'student_program_id' => $programB,
+            'title'              => 'Unique Thesis Title',
+        ], $token)->assertStatus(422);
+
+        // Editing a proposal may keep its own title.
+        $proposal = Proposal::where('student_program_id', $programA)->first();
+        $this->apiPut('/api/proposals/'.$proposal->proposal_id, [
+            'title' => 'Unique Thesis Title',
+        ], $token)->assertOk();
+
+        // Editing may not adopt another proposal's title.
+        $this->apiPost('/api/proposals', [
+            'student_program_id' => $programB,
+            'title'              => 'Another Thesis Title',
+        ], $token)->assertStatus(201);
+
+        $this->apiPut('/api/proposals/'.$proposal->proposal_id, [
+            'title' => 'Another Thesis Title',
+        ], $token)->assertStatus(422);
+
+        // File replacement may keep its own title, but not take another's.
+        Storage::fake('local');
+        $pdf = UploadedFile::fake()->create('proposal.pdf', 100, 'application/pdf');
+
+        $this->apiPost('/api/proposals/upload', [
+            'student_program_id' => $programA,
+            'title'              => 'Unique Thesis Title',
+            'pdf'                => $pdf,
+        ], $token)->assertStatus(200);
+
+        $this->apiPost('/api/proposals/upload', [
+            'student_program_id' => $programA,
+            'title'              => 'Another Thesis Title',
+            'pdf'                => $pdf,
+        ], $token)->assertStatus(422);
+    }
+
     private function login(string $username, string $password): string
     {
         $response = $this->postJson('/api/auth/login', compact('username', 'password'));

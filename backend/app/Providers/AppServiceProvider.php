@@ -40,13 +40,13 @@ class AppServiceProvider extends ServiceProvider
                 });
         });
 
-        // General API limiter applied to all authenticated endpoints. Higher
-        // ceiling than login but still guards against runaway / abusive
-        // clients. Default 120 requests/minute per user or IP.
+        // General API limiter applied to all authenticated endpoints. Each
+        // page fires parallel requests (list + ref-data), so the ceiling
+        // must accommodate parallel page loads. Default 300/minute.
         RateLimiter::for('api', function (Request $request) {
             $key = $request->user()?->user_id ?? $request->ip();
 
-            return Limit::perMinute((int) env('API_THROTTLE_PER_MINUTE', 120))
+            return Limit::perMinute((int) env('API_THROTTLE_PER_MINUTE', 300))
                 ->by((string) $key);
         });
     }

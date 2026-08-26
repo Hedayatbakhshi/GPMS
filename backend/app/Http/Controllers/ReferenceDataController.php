@@ -47,7 +47,7 @@ class ReferenceDataController extends Controller
             'criterion_name' => ['required', 'string', 'min:2', 'max:255'],
             'category'       => ['nullable', 'string', 'max:255'],
             'description'    => ['nullable', 'string', 'max:2000'],
-            'maximum_score'  => ['required', 'numeric', 'min:0.5', 'max:100'],
+            'maximum_score'  => ['required', 'integer', 'min:1', 'max:100'],
             'sort_order'     => ['nullable', 'integer'],
             'is_active'      => ['nullable', 'boolean'],
         ]);
@@ -83,7 +83,7 @@ class ReferenceDataController extends Controller
             'criterion_name' => ['sometimes', 'required', 'string', 'min:2', 'max:255'],
             'category'       => ['sometimes', 'nullable', 'string', 'max:255'],
             'description'    => ['nullable', 'string', 'max:2000'],
-            'maximum_score'  => ['sometimes', 'numeric', 'min:0.5', 'max:100'],
+            'maximum_score'  => ['sometimes', 'integer', 'min:1', 'max:100'],
             'sort_order'     => ['nullable', 'integer'],
             'is_active'      => ['nullable', 'boolean'],
         ]);

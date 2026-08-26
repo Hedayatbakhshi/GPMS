@@ -9,7 +9,7 @@ const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
 export const UNAUTHORIZED_EVENT = 'gpms:unauthorized'
 
-async function request(path, { method = 'GET', body, headers = {}, isForm = false } = {}) {
+async function request(path, { method = 'GET', body, headers = {}, isForm = false, _retries = 2 } = {}) {
   const token = localStorage.getItem('gpms_token')
   // Tell the backend which language to answer in (en / fa / ps) so error
   // messages come back translated — matches the active UI language.
@@ -30,6 +30,14 @@ async function request(path, { method = 'GET', body, headers = {}, isForm = fals
   }
 
   const res = await fetch(`${API_BASE}${path}`, opts)
+
+  // 429 Too Many Requests — automatically retry after the Retry-After
+  // header (or a short backoff) so page loads recover gracefully.
+  if (res.status === 429 && _retries > 0) {
+    const retryAfter = Number(res.headers.get('Retry-After')) || 1
+    await new Promise((r) => setTimeout(r, retryAfter * 1000))
+    return request(path, { method, body, headers, isForm, _retries: _retries - 1 })
+  }
 
   let payload = null
   try {

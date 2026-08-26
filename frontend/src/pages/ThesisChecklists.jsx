@@ -16,7 +16,7 @@ import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components
 const EMPTY = { student_program_id: '', graduation_year: '', create_date: '' }
 
 export default function ThesisChecklists() {
-  const { t } = useLanguage()
+  const { t, formatNumber } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -310,7 +310,7 @@ export default function ThesisChecklists() {
       render: (row) => {
         const s = row.student_program?.student
         return (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <ListChecks className="h-4.5 w-4.5" />
             </span>
@@ -602,16 +602,15 @@ export default function ThesisChecklists() {
                 e.preventDefault()
                 addCategory()
               }}
-              className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3"
+              className="mb-3 flex flex-wrap items-center gap-2"
             >
               <input
-                className="input py-2 text-sm"
+                className="input min-w-0 flex-1 py-2 text-sm"
                 placeholder={t('pages.checklists.addCategory')}
                 value={categoryDraft}
                 onChange={(e) => setCategoryDraft(e.target.value)}
                 aria-label={t('pages.checklists.addCategory')}
               />
-              <div />
               <button type="submit" disabled={categoryBusy || !categoryDraft.trim()} className="btn-primary py-2 text-sm">
                 <Plus className="h-4 w-4" />
                 {t('pages.checklists.addCategory')}
@@ -623,24 +622,25 @@ export default function ThesisChecklists() {
             ) : (
               <>
               <div className="mb-1.5 grid grid-cols-12 gap-2 px-3 text-xs font-semibold text-slate-500 dark:text-neutral-400 rtl:grid-flow-dense">
-                <div className="col-span-9"></div>
-                <div className="col-span-3 text-end rtl:text-start">{t('crud.actions')}</div>
+                <div className="col-span-8"></div>
+                <div className="col-span-4 text-end rtl:text-start">{t('fields.question')}</div>
               </div>
               <ul className="max-h-40 space-y-1.5 overflow-y-auto pe-1">
                 {categories.map((c) => {
                   const isEditing = editingCategory?.category_id === c.category_id
+                  const count = questions.filter((q) => q.category?.category_id === c.category_id).length
                   return (
                     <li key={c.category_id} className="rounded-xl border border-slate-200 px-3 py-2 dark:border-neutral-700">
                       {isEditing ? (
-                        <form onSubmit={saveCategory} className="grid grid-cols-12 items-center gap-2 rtl:grid-flow-dense">
+                        <form onSubmit={saveCategory} className="flex items-center gap-2">
                           <input
-                            className="input col-span-9 py-1.5 text-sm"
+                            className="input min-w-0 flex-1 py-1.5 text-sm"
                             value={editingCategory.category_name}
                             onChange={(e) => setEditingCategory((v) => ({ ...v, category_name: e.target.value }))}
                             autoFocus
                             aria-label={t('fields.category')}
                           />
-                          <div className="col-span-3 flex items-center justify-end gap-1 rtl:justify-start">
+                          <div className="flex flex-none items-center gap-1">
                             <button type="submit" disabled={categoryBusy} className="btn-primary py-1.5 text-sm">
                               <Check className="h-4 w-4" />
                               {t('crud.save')}
@@ -651,9 +651,12 @@ export default function ThesisChecklists() {
                           </div>
                         </form>
                       ) : (
-                        <div className="grid grid-cols-12 items-center gap-2 rtl:grid-flow-dense">
-                          <p className="col-span-9 truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{c.category_name}</p>
-                          <div className="col-span-3 flex shrink-0 items-center justify-end gap-1 rtl:justify-start">
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{c.category_name}</p>
+                          <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 text-xs tabular-nums text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">
+                            {formatNumber(count)}
+                          </span>
+                          <div className="flex shrink-0 items-center gap-1">
                             <button
                               onClick={() => setEditingCategory({ ...c })}
                               className="btn-ghost p-1.5"
@@ -693,11 +696,11 @@ export default function ThesisChecklists() {
                 e.preventDefault()
                 addQuestion()
               }}
-              className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-4"
+              className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_14rem_auto]"
             >
               <input
                 className="input py-2 text-sm"
-                placeholder={t('pages.checklists.addQuestion')}
+                placeholder={t('pages.checklists.questionText')}
                 value={questionDraft}
                 onChange={(e) => setQuestionDraft(e.target.value)}
                 aria-label={t('pages.checklists.addQuestion')}
@@ -708,7 +711,7 @@ export default function ThesisChecklists() {
                 onChange={(e) => setQuestionCategory(e.target.value)}
                 aria-label={t('fields.category')}
               >
-                <option value="">{t('fields.category')}</option>
+                <option value="">{t('pages.checklists.uncategorized')}</option>
                 {categories.map((c) => (
                   <option key={c.category_id} value={c.category_id}>{c.category_name}</option>
                 ))}
@@ -722,75 +725,111 @@ export default function ThesisChecklists() {
             {questions.length === 0 ? (
               <p className="text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
             ) : (
-              <>
-              <div className="mb-1.5 grid grid-cols-12 gap-2 px-3 text-xs font-semibold text-slate-500 dark:text-neutral-400 rtl:grid-flow-dense">
-                <div className="col-span-3">{t('fields.category')}</div>
-                <div className="col-span-6"></div>
-                <div className="col-span-3 text-end rtl:text-start">{t('crud.actions')}</div>
-              </div>
-              <ul className="max-h-80 space-y-1.5 overflow-y-auto pe-1">
-                {questions.map((q) => {
-                  const isEditing = editingQuestion?.question_id === q.question_id
-                  return (
-                    <li key={q.question_id} className="rounded-xl border border-slate-200 px-3 py-2 dark:border-neutral-700">
-                      {isEditing ? (
-                        <form onSubmit={saveQuestion} className="grid grid-cols-12 items-center gap-2 rtl:grid-flow-dense">
-                          <select
-                            className="input col-span-3 py-1.5 text-sm"
-                            value={editingQuestion.category_id ?? ''}
-                            onChange={(e) => setEditingQuestion((v) => ({ ...v, category_id: Number(e.target.value) }))}
-                            aria-label={t('fields.category')}
-                          >
-                            {categories.map((c) => (
-                              <option key={c.category_id} value={c.category_id}>{c.category_name}</option>
-                            ))}
-                          </select>
-                          <input
-                            className="input col-span-6 py-1.5 text-sm"
-                            value={editingQuestion.question_text}
-                            onChange={(e) => setEditingQuestion((v) => ({ ...v, question_text: e.target.value }))}
-                            autoFocus
-                            aria-label={t('pages.checklists.questionText')}
-                          />
-                          <div className="col-span-3 flex items-center justify-end gap-1 rtl:justify-start">
-                            <button type="submit" disabled={questionBusy} className="btn-primary py-1.5 text-sm">
-                              <Check className="h-4 w-4" />
-                              {t('crud.save')}
-                            </button>
-                            <button type="button" onClick={() => setEditingQuestion(null)} className="btn-ghost py-1.5 text-sm">
-                              {t('crud.cancel')}
-                            </button>
-                          </div>
-                        </form>
-                      ) : (
-                        <div className="grid grid-cols-12 items-center gap-2 rtl:grid-flow-dense">
-                          <p className="col-span-3 truncate text-sm text-slate-500 dark:text-neutral-400 rtl:text-end">{q.category?.category_name || '—'}</p>
-                          <p className="col-span-6 truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{q.question_text}</p>
-                          <div className="col-span-3 flex shrink-0 items-center justify-end gap-1 rtl:justify-start">
-                            <button
-                              onClick={() => setEditingQuestion({ ...q })}
-                              className="btn-ghost p-1.5"
-                              aria-label={t('crud.edit')}
-                              title={t('crud.edit')}
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              onClick={() => setRemovingQuestion(q)}
-                              className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
-                              aria-label={t('crud.delete')}
-                              title={t('crud.delete')}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
+              (() => {
+                // Group questions under their category; uncategorized last.
+                const groups = []
+                const keyOf = (q) => q.category?.category_id ?? null
+                questions.forEach((q) => {
+                  const key = keyOf(q)
+                  let g = groups.find((x) => x.key === key)
+                  if (!g) {
+                    g = { key, name: q.category?.category_name ?? null, items: [] }
+                    groups.push(g)
+                  }
+                  g.items.push(q)
+                })
+                const uncategorized = groups.find((g) => g.key === null)
+                const ordered = [...groups.filter((g) => g.key !== null), ...(uncategorized ? [uncategorized] : [])]
+
+                return (
+                  <div className="max-h-96 space-y-4 overflow-y-auto pe-1">
+                    {ordered.map((g) => (
+                      <div key={g.key ?? 'none'}>
+                        <div className="mb-1.5 flex items-center justify-between px-1">
+                          <p className={`text-xs font-bold uppercase tracking-wide ${g.key === null ? 'text-slate-400 dark:text-neutral-500' : 'text-brand-600 dark:text-brand-400'}`}>
+                            {g.name ?? t('pages.checklists.uncategorized')}
+                          </p>
+                          <span className="text-xs tabular-nums text-slate-400 dark:text-neutral-500">{formatNumber(g.items.length)}</span>
                         </div>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-              </>
+                        <ul className="space-y-1.5">
+                          {g.items.map((q) => {
+                            const isEditing = editingQuestion?.question_id === q.question_id
+                            return (
+                              <li
+                                key={q.question_id}
+                                className={`rounded-xl border px-3 py-2 transition ${
+                                  isEditing
+                                    ? 'border-brand-300 bg-brand-50/50 dark:border-brand-700 dark:bg-brand-950/30'
+                                    : 'border-slate-200 hover:border-slate-300 dark:border-neutral-700 dark:hover:border-neutral-600'
+                                }`}
+                              >
+                                {isEditing ? (
+                                  <form onSubmit={saveQuestion} className="flex flex-wrap items-center gap-2">
+                                    <select
+                                      className="input w-auto min-w-36 flex-none py-1.5 text-sm"
+                                      value={editingQuestion.category_id ?? ''}
+                                      onChange={(e) =>
+                                        setEditingQuestion((v) => ({
+                                          ...v,
+                                          category_id: e.target.value === '' ? null : Number(e.target.value),
+                                        }))
+                                      }
+                                      aria-label={t('fields.category')}
+                                    >
+                                      <option value="">{t('pages.checklists.uncategorized')}</option>
+                                      {categories.map((c) => (
+                                        <option key={c.category_id} value={c.category_id}>{c.category_name}</option>
+                                      ))}
+                                    </select>
+                                    <input
+                                      className="input min-w-0 flex-1 py-1.5 text-sm"
+                                      value={editingQuestion.question_text}
+                                      onChange={(e) => setEditingQuestion((v) => ({ ...v, question_text: e.target.value }))}
+                                      autoFocus
+                                      aria-label={t('pages.checklists.questionText')}
+                                    />
+                                    <div className="flex flex-none items-center gap-1">
+                                      <button type="submit" disabled={questionBusy} className="btn-primary py-1.5 text-sm">
+                                        <Check className="h-4 w-4" />
+                                        {t('crud.save')}
+                                      </button>
+                                      <button type="button" onClick={() => setEditingQuestion(null)} className="btn-ghost py-1.5 text-sm">
+                                        {t('crud.cancel')}
+                                      </button>
+                                    </div>
+                                  </form>
+                                ) : (
+                                  <div className="flex items-center justify-between gap-3">
+                                    <p className="min-w-0 flex-1 text-sm font-medium text-slate-700 dark:text-neutral-200">{q.question_text}</p>
+                                    <div className="flex shrink-0 items-center gap-1">
+                                      <button
+                                        onClick={() => setEditingQuestion({ ...q, category_id: q.category?.category_id ?? null })}
+                                        className="btn-ghost p-1.5"
+                                        aria-label={t('crud.edit')}
+                                        title={t('crud.edit')}
+                                      >
+                                        <Pencil className="h-3.5 w-3.5" />
+                                      </button>
+                                      <button
+                                        onClick={() => setRemovingQuestion(q)}
+                                        className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
+                                        aria-label={t('crud.delete')}
+                                        title={t('crud.delete')}
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )
+              })()
             )}
           </div>
         </div>

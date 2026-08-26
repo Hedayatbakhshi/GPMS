@@ -41,7 +41,7 @@ class SupervisorTeacherController extends Controller
         $data = $request->validate([
             'department_id'       => ['required', 'integer', 'exists:departments,department_id'],
             'name'                => ['required', 'string', 'min:2', 'max:150'],
-            'academic_rank'       => ['nullable', 'string', 'max:100'],
+            'academic_rank'       => ['nullable', 'in:pohanyar,pohandoy,pohanwal,pohand'],
             'contact_information' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -73,7 +73,7 @@ class SupervisorTeacherController extends Controller
 
         $data = $request->validate([
             'name'                => ['sometimes', 'string', 'min:2', 'max:150'],
-            'academic_rank'       => ['sometimes', 'nullable', 'string', 'max:100'],
+            'academic_rank'       => ['sometimes', 'nullable', 'in:pohanyar,pohandoy,pohanwal,pohand'],
             'contact_information' => ['sometimes', 'nullable', 'string', 'max:100'],
         ]);
 

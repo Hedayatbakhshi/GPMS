@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Degree;
 use App\Services\ActivityLogger;
 use App\Traits\ApiResponse;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -25,14 +26,30 @@ class DegreeController extends Controller
         return $this->success($degrees, 'Degrees retrieved');
     }
 
+    /**
+     * Degrees are a closed set: only Master's and PhD exist. The client picks
+     * the level; the canonical degree_name is derived from it server-side so
+     * naming stays consistent regardless of UI language.
+     */
+    public const NAMES_BY_LEVEL = [
+        'masters' => "Master's",
+        'phd'     => 'PhD',
+    ];
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'degree_name' => ['required', 'string', 'min:2', 'max:150', 'unique:degrees,degree_name'],
+            'level'       => ['required', 'in:masters,phd'],
             'description' => ['nullable', 'string'],
         ]);
 
-        $degree = Degree::create($data);
+        $data['degree_name'] = self::NAMES_BY_LEVEL[$data['level']];
+
+        try {
+            $degree = Degree::create($data);
+        } catch (QueryException) {
+            return $this->error('A degree with this level already exists', [], 409);
+        }
 
         ActivityLogger::log($request->user(), 'degree.create', "degree:{$degree->degree_id}", "Created degree {$degree->degree_name}");
 
@@ -47,11 +64,19 @@ class DegreeController extends Controller
     public function update(Request $request, Degree $degree): JsonResponse
     {
         $data = $request->validate([
-            'degree_name' => ['sometimes', 'string', 'min:2', 'max:150', 'unique:degrees,degree_name,'.$degree->degree_id.',degree_id'],
+            'level'       => ['sometimes', 'in:masters,phd'],
             'description' => ['sometimes', 'nullable', 'string'],
         ]);
 
-        $degree->update($data);
+        if (isset($data['level'])) {
+            $data['degree_name'] = self::NAMES_BY_LEVEL[$data['level']];
+        }
+
+        try {
+            $degree->update($data);
+        } catch (QueryException) {
+            return $this->error('A degree with this level already exists', [], 409);
+        }
 
         ActivityLogger::log($request->user(), 'degree.update', "degree:{$degree->degree_id}", "Updated degree {$degree->degree_name}");
 

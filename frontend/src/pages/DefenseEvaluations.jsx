@@ -501,7 +501,7 @@ export default function DefenseEvaluations() {
       render: (row) => {
         const s = row.student_program?.student
         return (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <Award className="h-4.5 w-4.5" />
             </span>
@@ -752,7 +752,7 @@ export default function DefenseEvaluations() {
                                   type="number"
                                   min="0"
                                   max={maxSc}
-                                  step="0.5"
+                                  step="1"
                                   className={`w-20 px-2 py-1.5 border-2 rounded-lg text-center text-sm tabular-nums transition-colors
                                     focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200
                                     dark:bg-neutral-800 dark:text-white dark:border-neutral-600
@@ -926,9 +926,9 @@ export default function DefenseEvaluations() {
               />
               <input
                 type="number"
-                min="0.5"
+                min="1"
                 max="100"
-                step="0.5"
+                step="1"
                 className="input py-2 text-sm text-center tabular-nums"
                 placeholder={t('fields.maximumScore')}
                 value={criterionDraft.maximum_score}
@@ -1006,9 +1006,9 @@ export default function DefenseEvaluations() {
                                   />
                                   <input
                                     type="number"
-                                    min="0.5"
+                                    min="1"
                                     max="100"
-                                    step="0.5"
+                                    step="1"
                                     className="col-span-2 input py-1.5 text-sm text-center tabular-nums"
                                     value={editingCriterion.maximum_score}
                                     onChange={(e) => setEditingCriterion((v) => ({ ...v, maximum_score: e.target.value }))}

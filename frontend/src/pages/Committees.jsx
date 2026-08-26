@@ -10,6 +10,7 @@ import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import { degreeLabel } from '../utils/degrees'
 import { Field, FormError, PageHeader } from '../components/ui'
 
 const EMPTY = { committee_name: '', department_id: '', degree_id: '', academic_year: '', status: 'active' }
@@ -213,7 +214,7 @@ export default function Committees() {
       key: 'name',
       header: t('fields.committeeName'),
       render: (row) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <ShieldCheck className="h-4.5 w-4.5" />
           </span>
@@ -230,7 +231,7 @@ export default function Committees() {
       render: (row) => (
         <span className="text-sm text-slate-600 dark:text-neutral-300">
           {row.department?.department_name ?? '—'}
-          <span className="text-xs text-slate-400"> · {row.degree?.degree_name ?? ''}</span>
+          <span className="text-xs text-slate-400"> · {row.degree ? degreeLabel(row.degree, t) : ''}</span>
         </span>
       ),
     },
@@ -384,7 +385,7 @@ export default function Committees() {
                 <option value="">{t('fields.selectDegree')}</option>
                 {degrees.map((d) => (
                   <option key={d.degree_id} value={d.degree_id}>
-                    {d.degree_name}
+                    {degreeLabel(d, t)}
                   </option>
                 ))}
               </select>

@@ -10,6 +10,8 @@
  * the user can "Save as PDF" from the browser dialog (RTL-aware).
  */
 
+import { degreeLabel } from './degrees'
+
 // HTML-escape for safe injection into template literals.
 // All dynamic values in the form builders pass through this.
 function esc(value) {
@@ -136,7 +138,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     <table class="info">
       <tr><td class="k">${esc(t('fields.student'))}</td><td>${esc(student.name ?? '—')}</td>
           <td class="k">${esc(t('fields.registrationNumber'))}</td><td>${esc(student.registration_number ?? '—')}</td></tr>
-      <tr><td class="k">${esc(t('fields.degree'))}</td><td>${esc(sp.degree?.degree_name ?? '—')}</td>
+      <tr><td class="k">${esc(t('fields.degree'))}</td><td>${esc(degreeLabel(sp.degree, t))}</td>
           <td class="k">${esc(t('fields.department'))}</td><td>${esc(orgLine || '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
           <td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(fmtDate(evalData?.defense_date))}</td></tr>
@@ -219,7 +221,7 @@ export function buildVerificationFormHtml(form, t, langDir, fmtDate = rawDate) {
     <table class="info">
       <tr><td class="k">${esc(t('fields.student'))}</td><td>${esc(student.name ?? '—')}</td>
           <td class="k">${esc(t('fields.registrationNumber'))}</td><td>${esc(student.registration_number ?? '—')}</td></tr>
-      <tr><td class="k">${esc(t('fields.degree'))}</td><td>${esc(sp.degree?.degree_name ?? '—')}</td>
+      <tr><td class="k">${esc(t('fields.degree'))}</td><td>${esc(degreeLabel(sp.degree, t))}</td>
           <td class="k">${esc(t('fields.department'))}</td><td>${esc(orgLine || '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
           <td class="k">${esc(t('fields.verificationDate'))}</td><td>${esc(fmtDate(form?.verification_date))}</td></tr>

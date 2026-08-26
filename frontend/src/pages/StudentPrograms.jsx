@@ -12,6 +12,7 @@ import YearField from '../components/YearField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { degreeLabel } from '../utils/degrees'
 
 const STATUS_COLORS = {
   active: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
@@ -190,7 +191,7 @@ export default function StudentPrograms() {
       render: (row) => {
         const s = row.student
         return (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <ClipboardList className="h-4.5 w-4.5" />
             </span>
@@ -207,7 +208,7 @@ export default function StudentPrograms() {
       header: t('fields.degree'),
       render: (row) => (
         <div>
-          <p className="text-sm font-medium text-slate-700 dark:text-neutral-200">{row.degree?.degree_name ?? '—'}</p>
+          <p className="text-sm font-medium text-slate-700 dark:text-neutral-200">{degreeLabel(row.degree, t)}</p>
           <p className="text-xs text-slate-400 dark:text-neutral-500">{row.department?.department_name}</p>
         </div>
       ),
@@ -357,7 +358,7 @@ export default function StudentPrograms() {
                 <option value="">{t('fields.selectDegree')}</option>
                 {degrees.map((d) => (
                   <option key={d.degree_id} value={d.degree_id}>
-                    {d.degree_name}
+                    {degreeLabel(d, t)}
                   </option>
                 ))}
               </select>

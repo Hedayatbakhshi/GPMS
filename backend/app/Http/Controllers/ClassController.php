@@ -40,6 +40,8 @@ class ClassController extends Controller
         $data = $request->validate([
             'educational_plan_id' => ['required', 'integer', 'exists:educational_plans,educational_plan_id'],
             'class_name'          => ['required', 'string', 'min:2', 'max:150'],
+            // Two-year program: 1=First Year (semesters 1-2), 2=Second Year (semesters 3-4).
+            'year'                => ['required', 'integer', 'in:1,2'],
         ]);
 
         $plan = EducationalPlan::find($data['educational_plan_id']);
@@ -76,7 +78,17 @@ class ClassController extends Controller
 
         $data = $request->validate([
             'class_name' => ['sometimes', 'string', 'min:2', 'max:150'],
+            'year'       => ['sometimes', 'integer', 'in:1,2'],
         ]);
+
+        // The year decides which semesters (1-2 or 3-4) the class may hold;
+        // refuse a switch that would contradict semesters already created.
+        if (isset($data['year']) && (int) $data['year'] !== (int) $class->year) {
+            $range = (int) $data['year'] === 1 ? [1, 2] : [3, 4];
+            if ($class->semesters()->whereNotIn('semester_number', $range)->exists()) {
+                return $this->error('Class has semesters outside this year range and cannot be switched', [], 409);
+            }
+        }
 
         $class->update($data);
 

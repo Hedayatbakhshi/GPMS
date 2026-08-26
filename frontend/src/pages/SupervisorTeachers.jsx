@@ -12,6 +12,18 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
 
 const EMPTY = { department_id: '', name: '', academic_rank: '', contact_information: '' }
+const ACADEMIC_RANKS = ['pohanyar', 'pohandoy', 'pohanwal', 'pohand']
+
+const rankLabel = (rank, t) =>
+  t(
+    rank === 'pohandoy'
+      ? 'fields.rankPohandoy'
+      : rank === 'pohanwal'
+        ? 'fields.rankPohanwal'
+        : rank === 'pohand'
+          ? 'fields.rankPohand'
+          : 'fields.rankPohanyar',
+  )
 
 export default function SupervisorTeachers() {
   const { t } = useLanguage()
@@ -110,13 +122,13 @@ export default function SupervisorTeachers() {
       key: 'name',
       header: t('fields.name'),
       render: (row) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <UserCog className="h-4.5 w-4.5" />
           </span>
-          <div>
+          <div className="text-center">
             <p className="font-semibold text-slate-900 dark:text-white">{row.name}</p>
-            {row.academic_rank && <p className="text-xs text-slate-400 dark:text-neutral-500">{row.academic_rank}</p>}
+            {row.academic_rank && <p className="text-xs text-slate-400 dark:text-neutral-500">{rankLabel(row.academic_rank, t)}</p>}
           </div>
         </div>
       ),
@@ -255,11 +267,18 @@ export default function SupervisorTeachers() {
             </p>
           )}
           <Field label={t('fields.academicRank')}>
-            <input
+            <select
               className="input"
               value={form.academic_rank}
               onChange={(e) => setForm((f) => ({ ...f, academic_rank: e.target.value }))}
-            />
+            >
+              <option value="">{t('fields.selectAcademicRank')}</option>
+              {ACADEMIC_RANKS.map((r) => (
+                <option key={r} value={r}>
+                  {rankLabel(r, t)}
+                </option>
+              ))}
+            </select>
           </Field>
           <Field label={t('fields.contactInformation')}>
             <input

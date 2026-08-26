@@ -185,6 +185,17 @@ class SuggestionController extends Controller
         }
     }
 
+    /** Flat list of all suggested topics (for dropdowns). */
+    public function topics(Request $request): JsonResponse
+    {
+        $topics = \App\Models\SuggestedTopic::query()
+            ->with(['suggestionForm.studentProgram.student'])
+            ->orderByDesc('suggested_topic_id')
+            ->paginate($request->integer('per_page', 15));
+
+        return $this->success($topics);
+    }
+
     private function formInScope(User $user, SuggestionForm $form): bool
     {
         return $this->programInScope($user, $form->student_program_id);

@@ -10,7 +10,19 @@ import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 
-const EMPTY = { class_id: '', semester_number: '1' }
+const EMPTY = { class_id: '', semester_number: '' }
+
+// Year 1 covers semesters 1-2, year 2 covers semesters 3-4.
+const YEAR_SEMESTERS = {
+  1: [
+    { value: '1', labelKey: 'fields.firstSemester' },
+    { value: '2', labelKey: 'fields.secondSemester' },
+  ],
+  2: [
+    { value: '3', labelKey: 'fields.thirdSemester' },
+    { value: '4', labelKey: 'fields.fourthSemester' },
+  ],
+}
 
 export default function Semesters() {
   const { t } = useLanguage()
@@ -29,6 +41,10 @@ export default function Semesters() {
   const [formError, setFormError] = useState(null)
 
   const canCreate = hasPermission('semester.create')
+
+  // The year comes from the class itself — no separate picker needed here.
+  const selectedClass = classes.find((c) => String(c.class_id) === String(form.class_id))
+  const classYear = selectedClass ? Number(selectedClass.year ?? 1) : null
 
   useEffect(() => {
     api('/classes?per_page=500').then((res) => setClasses(res.data.data ?? [])).catch(() => {})
@@ -57,6 +73,16 @@ export default function Semesters() {
 
   const columns = [
     {
+      key: 'class',
+      header: t('fields.class'),
+      render: (row) => (
+        <span className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-neutral-300">
+          <Users className="h-3.5 w-3.5 text-slate-400" />
+          {row.class?.class_name ?? '—'}
+        </span>
+      ),
+    },
+    {
       key: 'number',
       header: t('fields.semesterNumber'),
       render: (row) => (
@@ -65,17 +91,11 @@ export default function Semesters() {
             ? t('fields.firstSemester')
             : row.semester_number === 2
               ? t('fields.secondSemester')
-              : row.semester_number}
-        </span>
-      ),
-    },
-    {
-      key: 'class',
-      header: t('fields.class'),
-      render: (row) => (
-        <span className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-neutral-300">
-          <Users className="h-3.5 w-3.5 text-slate-400" />
-          {row.class?.class_name ?? '—'}
+              : row.semester_number === 3
+                ? t('fields.thirdSemester')
+                : row.semester_number === 4
+                  ? t('fields.fourthSemester')
+                  : row.semester_number}
         </span>
       ),
     },
@@ -135,7 +155,11 @@ export default function Semesters() {
             <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
               {t('crud.cancel')}
             </button>
-            <button onClick={handleSave} disabled={saving} className="btn-primary">
+            <button
+              onClick={handleSave}
+              disabled={saving || !form.class_id || !form.semester_number}
+              className="btn-primary"
+            >
               {saving ? t('crud.saving') : t('crud.save')}
             </button>
           </>
@@ -147,7 +171,7 @@ export default function Semesters() {
             <select
               className="input"
               value={form.class_id}
-              onChange={(e) => setForm((f) => ({ ...f, class_id: e.target.value }))}
+              onChange={(e) => setForm((f) => ({ ...f, class_id: e.target.value, semester_number: '' }))}
               required
             >
               <option value="">{t('fields.selectClass')}</option>
@@ -158,31 +182,35 @@ export default function Semesters() {
               ))}
             </select>
           </Field>
-          <Field label={t('fields.semesterNumber')} required>
-            <div className="flex gap-1.5">
-              {[
-                { value: '1', label: t('fields.firstSemester') },
-                { value: '2', label: t('fields.secondSemester') },
-              ].map((opt) => {
-                const active = form.semester_number === opt.value
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setForm((f) => ({ ...f, semester_number: opt.value }))}
-                    aria-pressed={active}
-                    className={`flex-1 cursor-pointer rounded-xl border px-3 py-2 text-sm font-medium transition ${
-                      active
-                        ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                        : 'border-slate-200 bg-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-600 dark:hover:text-neutral-200'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                )
-              })}
-            </div>
-          </Field>
+          {Boolean(form.class_id) && (
+            <>
+              <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
+                {classYear === 2 ? t('fields.secondYear') : t('fields.firstYear')}
+              </p>
+              <Field label={t('fields.semesterNumber')} required>
+                <div className="flex gap-1.5">
+                  {YEAR_SEMESTERS[classYear].map((opt) => {
+                    const active = form.semester_number === opt.value
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setForm((f) => ({ ...f, semester_number: opt.value }))}
+                        aria-pressed={active}
+                        className={`flex-1 cursor-pointer rounded-xl border px-3 py-2 text-sm font-medium transition ${
+                          active
+                            ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
+                            : 'border-slate-200 bg-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-600 dark:hover:text-neutral-200'
+                        }`}
+                      >
+                        {t(opt.labelKey)}
+                      </button>
+                    )
+                  })}
+                </div>
+              </Field>
+            </>
+          )}
         </form>
       </Modal>
 

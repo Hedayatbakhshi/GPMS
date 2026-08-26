@@ -16,16 +16,13 @@ trait ApiResponse
     {
         return response()->json([
             'success' => true,
-            'message' => $message,
+            'message' => __($message),
             'data'    => $data,
         ], $status);
     }
 
     protected function error(string $message = 'Operation failed', array $errors = [], int $status = 400): JsonResponse
     {
-        // Every controller message is a translation key — the English string
-        // is the fallback when no lang/<locale>.json entry exists, so adding
-        // a language never breaks existing call sites.
         return response()->json([
             'success' => false,
             'message' => __($message),
