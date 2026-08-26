@@ -21,6 +21,10 @@ function NavList({ items, showLabels, onClose, t, dir, startIdx = 0, entrance = 
   const ulRef = useRef(null)
   const location = useLocation()
   const [thumb, setThumb] = useState({ top: 0, height: 0, visible: false })
+  // The pill's fade-in (with its delay) should only play once on the shell
+  // entrance — not every time the indicator reappears during navigation,
+  // which is what made it vanish for 0.8s before showing again.
+  const entranceShown = useRef(false)
 
   useEffect(() => {
     const ul = ulRef.current
@@ -32,14 +36,20 @@ function NavList({ items, showLabels, onClose, t, dir, startIdx = 0, entrance = 
     }
     const ur = ul.getBoundingClientRect()
     const ar = active.getBoundingClientRect()
-    setThumb({ top: ar.top - ur.top, height: ar.height, visible: true })
-  }, [location.pathname, showLabels, items])
+    setThumb((th) => {
+      // Once shown, keep the entrance class so the fade isn't replayed
+      // (replaying it hid the pill for the animation delay on navigation).
+      const animate = !entranceShown.current && entrance
+      entranceShown.current = true
+      return { top: ar.top - ur.top, height: ar.height, visible: true, entrance: animate || th.entrance }
+    })
+  }, [location.pathname, showLabels, items, entrance])
 
   return (
     <ul ref={ulRef} className="relative space-y-0.5">
       <span
         aria-hidden="true"
-        className={`nav-thumb ${thumb.visible ? 'nav-thumb-visible' : ''}`}
+        className={`nav-thumb ${thumb.visible ? 'nav-thumb-visible' : ''} ${thumb.entrance ? 'nav-thumb-entrance' : ''}`}
         style={{ top: thumb.top, height: thumb.height }}
       />
       {items.map(({ to, label, icon: Icon }, idx) => {

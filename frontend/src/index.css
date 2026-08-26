@@ -490,7 +490,17 @@ input:-webkit-autofill:focus {
 
 .nav-thumb-visible {
   opacity: 1;
-  animation: nav-thumb-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.8s both;
+}
+
+/* The fade-in (with its delay) plays only once on the shell entrance —
+   `nav-thumb-entrance` is applied by NavList just the first time the pill
+   appears. Navigating afterwards only glides (top/height transition) and
+   never replays the animation, so the indicator no longer vanishes for the
+   delay period before showing. Uses `backwards` fill (NOT `both`/forwards)
+   so a finished entrance can't keep the pill visible at opacity 1 once the
+   row stops being active — otherwise it would stay stuck behind the old row. */
+.nav-thumb-entrance {
+  animation: nav-thumb-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.8s backwards;
 }
 
 @keyframes nav-thumb-in {

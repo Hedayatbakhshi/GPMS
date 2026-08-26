@@ -10,6 +10,7 @@ import CommandPalette from './CommandPalette'
 import ShortcutsCheatSheet from './ShortcutsCheatSheet'
 import { RouteSkeleton } from './Skeleton'
 import { NAV_SECTIONS } from './nav'
+import { usePageEdgeScroll } from '../hooks/usePageEdgeScroll'
 
 // Route → translation key for the browser-tab title (reuses the sidebar nav
 // labels, so titles are localized in all three languages automatically).
@@ -54,6 +55,10 @@ export default function Layout() {
   const { t } = useLanguage()
   const { justLoggedIn } = useAuth()
   const shellEntrance = justLoggedIn
+
+  // Magnetic edge auto-scroll for the page (like the sidebar's own nav):
+  // hovering near the top/bottom of the viewport scrolls the page.
+  usePageEdgeScroll()
 
   // Gate page/card entrance animations to the shell's initial paint only
   // (first load or after login). `html.shell-entering` is present for a
