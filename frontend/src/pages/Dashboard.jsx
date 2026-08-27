@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {Link} from 'react-router-dom'
 import {
     Award,
@@ -323,6 +323,10 @@ export default function Dashboard() {
     const [preset, setPreset] = useState('all') // '7d' | '30d' | '90d' | 'all' | 'custom'
     // Which wheel picker is open: 'from' | 'to' | null (iOS-style glass picker).
     const [picker, setPicker] = useState(null)
+    const groupRef = useRef(null)
+    const btnRefs = useRef({})
+    const [tabBar, setTabBar] = useState({ left: 0, width: 0, visible: false })
+    const [hoveredBtn, setHoveredBtn] = useState(null)
 
     const roleKey = ROLE_KEYS[roles[0]] ?? 'university'
     const cfg = ROLE_CONFIG[roleKey]
@@ -385,6 +389,30 @@ export default function Dashboard() {
     const cards = data ? cfg.cards.map((k) => buildCard(k, data, t, formatNumberLocale)).filter(Boolean) : []
     const links = cfg.links.filter((l) => hasPermission(l.perm))
 
+    // Track active/hovered period button for the gliding handlebar
+    const updateBar = useCallback((key) => {
+        const group = groupRef.current
+        if (!group) return
+        const btn = btnRefs.current[key]
+        if (!btn) {
+            setTabBar((b) => (b.visible ? { ...b, visible: false } : b))
+            return
+        }
+        const gr = group.getBoundingClientRect()
+        const br = btn.getBoundingClientRect()
+        setTabBar({
+            left: br.left - gr.left + group.scrollLeft,
+            width: br.width,
+            visible: true,
+        })
+    }, [])
+
+    useEffect(() => {
+        updateBar(hoveredBtn ?? (preset === 'custom' ? 'custom' : preset))
+    }, [preset, hoveredBtn, updateBar])
+
+
+
     return (
         <div className="space-y-6">
             {/* Greeting */}
@@ -408,18 +436,22 @@ export default function Dashboard() {
             {/* Period filter — glassy segmented presets + expandable custom range */}
             <div className="flex flex-wrap items-center gap-2">
                 <div
+                    ref={groupRef}
                     role="group"
                     aria-label={t('dash.periodLabel')}
-                    className="inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-white/40 p-1 shadow-sm backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/40"
+                    className="relative inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-white/40 p-1 shadow-sm backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/40"
                 >
                     <CalendarRange className="ms-2 me-1 h-4 w-4 shrink-0 text-slate-400"/>
                     {PERIOD_PRESETS.map((p) => (
                         <button
                             key={p.key}
+                            ref={(el) => { btnRefs.current[p.key] = el }}
                             onClick={() => applyPreset(p.key)}
+                            onMouseEnter={() => setHoveredBtn(p.key)}
+                            onMouseLeave={() => setHoveredBtn(null)}
                             className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                                 preset === p.key
-                                    ? 'bg-brand-600 text-white shadow-sm'
+                                    ? 'text-brand-600 dark:text-brand-400'
                                     : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
                             }`}
                         >
@@ -427,25 +459,41 @@ export default function Dashboard() {
                         </button>
                     ))}
                     <button
+                        ref={(el) => { btnRefs.current['all'] = el }}
                         onClick={() => applyPreset('all')}
+                        onMouseEnter={() => setHoveredBtn('all')}
+                        onMouseLeave={() => setHoveredBtn(null)}
                         className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                             preset === 'all'
-                                ? 'bg-brand-600 text-white shadow-sm'
+                                ? 'text-brand-600 dark:text-brand-400'
                                 : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
                         }`}
                     >
                         {t('dash.periodAll')}
                     </button>
                     <button
+                        ref={(el) => { btnRefs.current['custom'] = el }}
                         onClick={toggleCustom}
+                        onMouseEnter={() => setHoveredBtn('custom')}
+                        onMouseLeave={() => setHoveredBtn(null)}
                         className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                             preset === 'custom'
-                                ? 'bg-brand-600 text-white shadow-sm'
+                                ? 'text-brand-600 dark:text-brand-400'
                                 : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
                         }`}
                     >
                         {t('dash.periodCustom')}
                     </button>
+                    {/* Gliding handlebar under the active button */}
+                    <span
+                        aria-hidden="true"
+                        className="period-handlebar"
+                        style={{
+                            left: tabBar.left,
+                            width: tabBar.width,
+                            opacity: tabBar.visible ? 1 : 0,
+                        }}
+                    />
                 </div>
 
                 {/* Custom range — glass pill with from/to triggers that open the wheel picker */}
@@ -524,7 +572,7 @@ export default function Dashboard() {
                                     return (
                                         <div
                                             key={key}
-                                            className="dashboard-card-entrance flex min-w-40 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/60"
+                                            className="dashboard-card-entrance dash-card-hover relative flex min-w-40 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/60"
                                         >
                       <span
                           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm dark:bg-neutral-700 dark:text-brand-300">
@@ -536,6 +584,7 @@ export default function Dashboard() {
                                                     {formatNumberLocale(org[key])}
                                                 </p>
                                             </div>
+                                            <span aria-hidden className="dash-handlebar" />
                                         </div>
                                     )
                                 })}
@@ -555,7 +604,7 @@ export default function Dashboard() {
                                     <Link
                                         key={l.to}
                                         to={l.to}
-                                        className="dashboard-card-entrance card card-hover group flex items-center gap-3 p-4"
+                                        className="dashboard-card-entrance dash-card-hover group relative flex items-center gap-3 p-4"
                                     >
                     <span
                         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-950/60 dark:text-brand-300">
@@ -563,6 +612,7 @@ export default function Dashboard() {
                     </span>
                                         <span
                                             className="text-sm font-medium text-slate-700 dark:text-neutral-200">{t(l.label)}</span>
+                                        <span aria-hidden className="dash-handlebar" />
                                     </Link>
                                 ))}
                             </div>

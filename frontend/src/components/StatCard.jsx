@@ -106,10 +106,11 @@ export default function StatCard({ icon: Icon, label, value, hint, accent = 'bra
         </span>
       </span>
       </div>
+      <span aria-hidden className="dash-handlebar" />
     </>
   )
 
-  const cls = `card card-hover group block p-5 ${entrance ? 'dashboard-card-entrance' : 'card-entrance'}`
+  const cls = `card dash-card-hover group relative block p-5 ${entrance ? 'dashboard-card-entrance' : 'card-entrance'}`
   // No inline delay when 0 — an inline value would override the CSS
   // row-grouping delays (.stat-grid) that make a whole row rise together.
   const style = delay ? { animationDelay: `${delay}ms` } : undefined

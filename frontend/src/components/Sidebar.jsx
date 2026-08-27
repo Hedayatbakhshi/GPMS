@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+
 import { NavLink, useLocation } from 'react-router-dom'
 import { GraduationCap, Info, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -19,39 +20,12 @@ const LABEL_W = 160 // below this the text labels are hidden
 // (Uses aria-current="page", which react-router's NavLink sets for us.)
 function NavList({ items, showLabels, onClose, t, dir, startIdx = 0, entrance = false }) {
   const ulRef = useRef(null)
-  const location = useLocation()
-  const [thumb, setThumb] = useState({ top: 0, height: 0, visible: false })
-  // The pill's fade-in (with its delay) should only play once on the shell
-  // entrance — not every time the indicator reappears during navigation,
-  // which is what made it vanish for 0.8s before showing again.
-  const entranceShown = useRef(false)
-
-  useEffect(() => {
-    const ul = ulRef.current
-    if (!ul) return
-    const active = ul.querySelector('a[aria-current="page"]')
-    if (!active) {
-      setThumb((th) => (th.visible ? { ...th, visible: false } : th))
-      return
-    }
-    const ur = ul.getBoundingClientRect()
-    const ar = active.getBoundingClientRect()
-    setThumb((th) => {
-      // Once shown, keep the entrance class so the fade isn't replayed
-      // (replaying it hid the pill for the animation delay on navigation).
-      const animate = !entranceShown.current && entrance
-      entranceShown.current = true
-      return { top: ar.top - ur.top, height: ar.height, visible: true, entrance: animate || th.entrance }
-    })
-  }, [location.pathname, showLabels, items, entrance])
 
   return (
     <ul ref={ulRef} className="relative space-y-0.5">
-      <span
-        aria-hidden="true"
-        className={`nav-thumb ${thumb.visible ? 'nav-thumb-visible' : ''} ${thumb.entrance ? 'nav-thumb-entrance' : ''}`}
-        style={{ top: thumb.top, height: thumb.height }}
-      />
+
+
+
       {items.map(({ to, label, icon: Icon }, idx) => {
         const delay = `${0.5 + (startIdx + idx) * 0.15}s`
         return (
@@ -69,8 +43,12 @@ function NavList({ items, showLabels, onClose, t, dir, startIdx = 0, entrance = 
               }`
             }
           >
-            <Icon className={`${entrance ? 'shell-element-enter' : ''} h-4.5 w-4.5 shrink-0`} style={entrance ? { animationDelay: delay } : undefined} />
-            <span className={`${entrance ? 'shell-element-enter' : ''} truncate ${!showLabels ? 'lg:hidden' : ''}`} style={entrance ? { animationDelay: delay } : undefined}>{t(label)}</span>
+            {({ isActive }) => (
+              <>
+                <Icon className={`${entrance ? 'shell-element-enter' : ''} h-4.5 w-4.5 shrink-0`} style={entrance ? { animationDelay: delay } : undefined} />
+                <span className={`${entrance ? 'shell-element-enter' : ''} truncate ${!showLabels ? 'lg:hidden' : ''}`} style={entrance ? { animationDelay: delay } : undefined}>{t(label)}</span>
+              </>
+            )}
           </NavLink>
         </li>
         )
@@ -97,11 +75,14 @@ export function readWidth() {
 export default function Sidebar({ open, onToggle, onClose, width, onWidthChange, entrance = false }) {
   const { permissions } = useAuth()
   const { t, dir } = useLanguage()
+  const location = useLocation()
   const [dragging, setDragging] = useState(false)
   const dragRef = useRef(null) // { startX, startW, moved, lastW }
   const widthRef = useRef(width)
   const pointerUsedRef = useRef(false) // guards onClick after pointer gestures
   const navScroll = useEdgeAutoScroll({ edgeSize: 80, maxSpeed: 10, easing: 0.16 })
+  const navRef = useRef(null)
+  const [handlebar, setHandlebar] = useState({ top: 0, height: 0, visible: false })
 
   // Mirror the width for handlers that need the latest value without re-rendering.
   useEffect(() => {
@@ -127,6 +108,25 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   }, [dragging])
 
   const showLabels = width >= LABEL_W
+
+  // Track active row across all sections for the persistent handlebar
+  useEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    const active = nav.querySelector('a[aria-current="page"]')
+    if (!active) {
+      setHandlebar((h) => (h.visible ? { ...h, visible: false } : h))
+      return
+    }
+    const navRect = nav.getBoundingClientRect()
+    const activeRect = active.getBoundingClientRect()
+    setHandlebar({
+      top: activeRect.top - navRect.top + nav.scrollTop,
+      height: activeRect.height,
+      visible: true,
+    })
+  }, [location.pathname, showLabels])
+
   // Standalone consumers that do not provide visibility control still use the
   // resize handle for the legacy width toggle behavior.
   const handleOpen = onToggle ? open : true
@@ -252,11 +252,23 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
             (the sidebar is viewport-height); stable gutter keeps the thin
             scrollbar from shifting content when it appears. */}
         <nav
-          ref={navScroll.ref}
+          ref={(el) => { navScroll.ref.current = el; navRef.current = el; }}
           onMouseMove={navScroll.onMouseMove}
           onMouseLeave={navScroll.onMouseLeave}
-          className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable]"
+          className="sidebar-scroll relative flex-1 space-y-5 overflow-y-auto px-3 py-4 [scrollbar-gutter:stable]"
         >
+          {/* Persistent nav-thumb — glides across all sections */}
+          <span
+            aria-hidden="true"
+            className={`nav-thumb ${handlebar.visible ? 'nav-thumb-visible' : ''}`}
+            style={{ top: handlebar.top, height: handlebar.height }}
+          />
+          {/* Persistent handlebar — glides across all sections */}
+          <span
+            aria-hidden="true"
+            className={`nav-handlebar ${handlebar.visible ? 'nav-handlebar-visible' : ''}`}
+            style={{ top: handlebar.top, height: handlebar.height }}
+          />
           {(() => {
             let globalIdx = 0
             return NAV_SECTIONS.map((section) => {

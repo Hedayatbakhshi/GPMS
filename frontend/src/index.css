@@ -479,12 +479,12 @@ input:-webkit-autofill:focus {
 .nav-thumb {
   position: absolute;
   inset-inline: 8px;
-  border-radius: 9999px;
+  border-radius: 12px;
   background: rgb(99 102 241 / 0.1);
   box-shadow: inset 0 0 0 1px rgb(99 102 241 / 0.16);
   transition:
-    top 0.35s cubic-bezier(0.34, 1.2, 0.64, 1),
-    height 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+    top 0.55s cubic-bezier(0.34, 1.2, 0.64, 1),
+    height 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
   opacity: 0;
   pointer-events: none;
   z-index: 0;
@@ -526,6 +526,104 @@ input:-webkit-autofill:focus {
     transition: none;
   }
 }
+
+/* Handlebar — thin vertical indicator next to the icon on active rows */
+.nav-handlebar {
+  position: absolute;
+  inset-inline-start: 2px;
+  width: 3px;
+  border-radius: 2px;
+  background: rgb(99 102 241 / 0.5);
+  box-shadow: inset 0 0 0 1px rgb(99 102 241 / 0.6), 0 0 8px 2px rgb(99 102 241 / 0.4);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition:
+    top 0.55s cubic-bezier(0.34, 1.2, 0.64, 1),
+    height 0.55s cubic-bezier(0.34, 1.2, 0.64, 1),
+    opacity 0.3s ease;
+}
+
+.nav-handlebar-visible {
+  opacity: 1;
+}
+
+.dark .nav-handlebar {
+  background: rgb(99 102 241 / 0.5);
+  box-shadow: inset 0 0 0 1px rgb(99 102 241 / 0.6), 0 0 10px 3px rgb(99 102 241 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-handlebar {
+    transition: none;
+  }
+}
+
+/* Dashboard card hover — no border color change, just transform + shadow */
+.dash-card-hover {
+  transition: all 0.2s ease;
+}
+.dash-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+.dark .dash-card-hover:hover {
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.2);
+}
+
+/* Dashboard handlebar — smaller than sidebar version */
+.dash-handlebar {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: rgb(99 102 241 / 0.5);
+  box-shadow: 0 0 6px 2px rgb(99 102 241 / 0.3);
+  pointer-events: none;
+  opacity: 0;
+  transition: width 0.3s cubic-bezier(0.34, 1.2, 0.64, 1), opacity 0.2s ease;
+}
+.dark .dash-handlebar {
+  background: rgb(99 102 241 / 0.6);
+  box-shadow: 0 0 8px 3px rgb(99 102 241 / 0.35);
+}
+.dash-card-hover:hover .dash-handlebar {
+  width: 60%;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-handlebar {
+    transition: none;
+  }
+}
+
+/* Period handlebar — glides horizontally under active period button */
+.period-handlebar {
+  position: absolute;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgb(99 102 241 / 0.5);
+  box-shadow: 0 0 6px 2px rgb(99 102 241 / 0.3);
+  pointer-events: none;
+  transition: left 0.4s cubic-bezier(0.34, 1.2, 0.64, 1), width 0.3s cubic-bezier(0.34, 1.2, 0.64, 1), opacity 0.2s ease;
+}
+
+.dark .period-handlebar {
+  background: rgb(99 102 241 / 0.6);
+  box-shadow: 0 0 8px 3px rgb(99 102 241 / 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .period-handlebar {
+    transition: none;
+  }
+}
+
+
 
 /* ---------- Brand entrance animation (desktop only) ----------
    The brand island grows from the logo outward using clip-path,
@@ -1030,9 +1128,19 @@ html:not(.shell-entering) .dashboard-card-entrance {
 
 /* The shell carries the visual elevation; cards stay quieter so content
    remains the focus. */
-.glass-edge:hover,
-.glass-edge:has(:focus-visible) {
+.glass-edge:hover {
   border-color: rgb(129 140 248 / 0.45);
+}
+
+/* Remove only the focus ring from header, brand, sidebar */
+header.glass-edge:focus-visible,
+header.glass-edge *:focus-visible,
+aside.glass-edge:focus-visible,
+aside.glass-edge *:focus-visible,
+.brand-entrance:focus-visible,
+.brand-entrance *:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 @media (hover: none) {

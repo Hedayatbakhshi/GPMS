@@ -68,7 +68,7 @@ export default function Layout() {
   useEffect(() => {
     const el = document.documentElement
     el.classList.add('shell-entering')
-    const t = setTimeout(() => el.classList.remove('shell-entering'), 2000)
+    const t = setTimeout(() => el.classList.remove('shell-entering'), 6000)
     return () => {
       clearTimeout(t)
       el.classList.remove('shell-entering')
