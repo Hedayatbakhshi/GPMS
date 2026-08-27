@@ -773,6 +773,56 @@ html[dir='rtl'] .header-entrance {
   }
 }
 
+/* Sidebar wrapper shadow — animated in sync with sidebar-grow on the
+   parent div (which is NOT clipped by clip-path). The aside's own
+   glass-edge shadow is clipped during the reveal, so we put the
+   shadow on the unclipped wrapper and grow it simultaneously. */
+@media (min-width: 1024px) {
+  .sidebar-shadow-wrap {
+    animation: sidebar-shadow-grow 7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+  }
+}
+
+@keyframes sidebar-shadow-grow {
+  0% {
+    box-shadow: none;
+  }
+  15% {
+    box-shadow:
+      0 4px 12px rgba(40, 50, 75, 0.04),
+      0 2px 4px rgba(40, 50, 75, 0.02);
+  }
+  100% {
+    box-shadow:
+      0 24px 60px rgba(40, 50, 75, 0.12),
+      0 8px 22px rgba(40, 50, 75, 0.06);
+  }
+}
+
+.dark .sidebar-shadow-wrap {
+  animation: sidebar-shadow-grow-dark 7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+
+@keyframes sidebar-shadow-grow-dark {
+  0% {
+    box-shadow: none;
+  }
+  15% {
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.1),
+      0 2px 4px rgba(0, 0, 0, 0.06);
+  }
+  100% {
+    box-shadow:
+      0 24px 70px rgba(0, 0, 0, 0.32),
+      0 8px 24px rgba(0, 0, 0, 0.16);
+  }
+}
+
+.dark .sidebar-entrance {
+  animation: sidebar-grow 7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar-entrance {
     animation: none;
