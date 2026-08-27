@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Building2, ChevronDown, ChevronRight, LogOut, Menu, Search, UserRound } from 'lucide-react'
+import { Building2, ChevronDown, LogOut, Menu, Search, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -49,72 +49,7 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
     navigate('/login', { replace: true })
   }
 
-  // --- Swipe-to-logout (iPhone slide-to-power-off style) -------------------
-  const KNOB_SIZE = 36
-  const TRACK_PAD = 4
-  const SNAP_THRESHOLD = 0.85
-  const SNAP_MS = 300
-  const [swipeProgress, setSwipeProgress] = useState(0)
-  const [swiping, setSwiping] = useState(false)
-  const trackRef = useRef(null)
-  const swipeRef = useRef({ startX: 0, dir: 1, max: 0, active: false })
-  const snappedRef = useRef(false)
-  const snapTimer = useRef(null)
 
-  function onSwipeStart(e) {
-    const rect = trackRef.current.getBoundingClientRect()
-    swipeRef.current = {
-      startX: e.clientX,
-      dir: document.documentElement.dir === 'rtl' ? -1 : 1,
-      max: Math.max(0, rect.width - KNOB_SIZE - TRACK_PAD * 2),
-      active: true,
-    }
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId)
-    } catch {
-      /* pointer already inactive */
-    }
-    setSwiping(true)
-    setSwipeProgress(0)
-  }
-
-  function onSwipeMove(e) {
-    const { startX, dir, max, active } = swipeRef.current
-    if (!active || !max || snappedRef.current) return
-    const pct = Math.min(1, Math.max(0, ((e.clientX - startX) * dir) / max))
-    setSwipeProgress(pct)
-    if (pct >= SNAP_THRESHOLD) {
-      snappedRef.current = true
-      setSwiping(false)
-      setSwipeProgress(1)
-      snapTimer.current = setTimeout(() => {
-        snapTimer.current = null
-        handleLogout().catch(() => {
-          snappedRef.current = false
-          setSwiping(false)
-          setSwipeProgress(0)
-        })
-      }, SNAP_MS)
-    }
-  }
-
-  function endSwipe() {
-    swipeRef.current.active = false
-    if (snappedRef.current) return
-    setSwiping(false)
-    setSwipeProgress(0)
-  }
-
-  useEffect(() => {
-    window.addEventListener('pointerup', endSwipe)
-    window.addEventListener('pointercancel', endSwipe)
-    window.addEventListener('lostpointercapture', endSwipe)
-    return () => {
-      window.removeEventListener('pointerup', endSwipe)
-      window.removeEventListener('pointercancel', endSwipe)
-      window.removeEventListener('lostpointercapture', endSwipe)
-    }
-  }, [])
 
   useEffect(() => {
     function onScroll() {
@@ -123,10 +58,6 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  useEffect(() => () => {
-    if (snapTimer.current) clearTimeout(snapTimer.current)
   }, [])
 
   return (
@@ -245,56 +176,14 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
                 )}
               </div>
             </div>
-            {/* Swipe-to-sign-out track */}
-            <div
-              ref={trackRef}
-              onPointerDown={onSwipeStart}
-              onPointerMove={onSwipeMove}
-              onPointerUp={endSwipe}
-              onPointerCancel={endSwipe}
-              onLostPointerCapture={endSwipe}
-              role="slider"
-              aria-label={t('auth.logoutSwipe')}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(swipeProgress * 100)}
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  handleLogout()
-                }
-              }}
-              title={t('auth.logoutSwipe')}
-              className="relative mx-2 mb-2 flex h-10 cursor-grab touch-none select-none items-center overflow-hidden rounded-full bg-slate-100 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-rose-400 dark:bg-neutral-900/70 active:cursor-grabbing"
+            {/* Sign-out button */}
+            <button
+              onClick={handleLogout}
+              className="mx-2 mb-2 flex h-10 items-center justify-center gap-2 rounded-full bg-rose-500/10 px-20 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-500/20 dark:bg-rose-500/15 dark:text-rose-400 dark:hover:bg-rose-500/25"
             >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 start-0 bg-rose-500/15 dark:bg-rose-500/20"
-                style={{ width: `${swipeProgress * 100}%` }}
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400"
-                style={{ opacity: 1 - swipeProgress * 0.6 }}
-              >
-                {t('auth.logoutSwipe')}
-                <ChevronRight
-                  className={`h-3.5 w-3.5 ${document.documentElement.dir === 'rtl' ? 'rotate-180' : ''}`}
-                />
-              </span>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-rose-600 text-white shadow-md shadow-rose-600/30"
-                style={{
-                  insetInlineStart: TRACK_PAD,
-                  transform: `translate(${swipeProgress * swipeRef.current.max * swipeRef.current.dir}px, -50%)`,
-                  transition: swiping ? 'none' : 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                }}
-              >
-                <LogOut className="h-4 w-4" />
-              </span>
-            </div>
+              <LogOut className="h-4 w-4" />
+              {t('auth.logoutSwipe')}
+            </button>
           </div>
         )}
       </div>

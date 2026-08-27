@@ -92,7 +92,7 @@ export default function StatCard({ icon: Icon, label, value, hint, accent = 'bra
         <p className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
           {formatNumberLocale(display) ?? '—'}
         </p>
-        {hint && <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{hint}</p>}
+
       </div>
       <span className="relative">
         <span
@@ -117,7 +117,7 @@ export default function StatCard({ icon: Icon, label, value, hint, accent = 'bra
 
   if (to) {
     return (
-      <Link to={to} className={cls} style={style} title={label}>
+      <Link to={to} className={cls} style={style}>
         {body}
       </Link>
     )

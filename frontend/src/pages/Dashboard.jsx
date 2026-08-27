@@ -170,7 +170,7 @@ function buildCard(key, d, t, fmt) {
                 icon: ClipboardList,
                 label: t('dash.programs'),
                 value: d.programs.total,
-                hint: `${fmt(d.programs.active)} ${t('dash.programsActive')}`,
+
                 accent: 'emerald',
                 to: '/student-programs',
             }
@@ -180,7 +180,7 @@ function buildCard(key, d, t, fmt) {
                 icon: ClipboardList,
                 label: t('dash.programsActive'),
                 value: d.programs.active,
-                hint: `${fmt(d.programs.graduated)} ${t('dash.programsGraduated')}`,
+
                 accent: 'emerald',
                 to: '/student-programs',
             }
@@ -208,7 +208,7 @@ function buildCard(key, d, t, fmt) {
                 icon: Award,
                 label: t('dash.defenses'),
                 value: d.defenses.pending,
-                hint: `${fmt(d.defenses.completed)} ${t('dash.defensesCompleted')}`,
+
                 accent: 'amber',
                 to: '/defense-evaluations',
             }
@@ -218,10 +218,7 @@ function buildCard(key, d, t, fmt) {
                 icon: UserCheck,
                 label: t('dash.defensesCompleted'),
                 value: d.defenses.completed,
-                hint:
-                    d.defenses.average_total_score !== null
-                        ? `${t('dash.defensesAvg')}: ${fmt(d.defenses.average_total_score)}`
-                        : undefined,
+
                 accent: 'violet',
                 to: '/defense-evaluations',
             }
@@ -231,7 +228,7 @@ function buildCard(key, d, t, fmt) {
                 icon: BadgeCheck,
                 label: t('dash.suggestions'),
                 value: d.suggestions.total,
-                hint: `${fmt(d.suggestions.approved)} ${t('dash.suggestionsApproved')}`,
+
                 accent: 'emerald',
                 to: '/suggestion-forms',
             }
@@ -250,7 +247,7 @@ function buildCard(key, d, t, fmt) {
                 icon: TrendingUp,
                 label: t('dash.progressPending'),
                 value: d.progress_reports.pending,
-                hint: `${fmt(d.progress_reports.total)} ${t('nav.progressReports')}`,
+
                 accent: 'rose',
                 to: '/progress-reports',
             }
@@ -260,7 +257,7 @@ function buildCard(key, d, t, fmt) {
                 icon: Inbox,
                 label: t('dash.documents'),
                 value: d.documents.total,
-                hint: `${fmt(d.documents.approved)} ${t('dash.documentsApproved')}`,
+
                 accent: 'sky',
                 to: '/receiving-documents',
             }
@@ -270,7 +267,7 @@ function buildCard(key, d, t, fmt) {
                 icon: ListChecks,
                 label: t('dash.checklists'),
                 value: d.checklists.total,
-                hint: `${fmt(d.checklists.completed)} ${t('dash.checklistsCompleted')}`,
+
                 accent: 'amber',
                 to: '/checklists',
             }
@@ -594,12 +591,13 @@ export default function Dashboard() {
 
                     {/* Quick links */}
                     {links.length > 0 && (
-                        <div>
+                        <div className="card p-6">
                             <h2 className="text-base font-semibold text-slate-800 dark:text-neutral-100">{t('dash.quickLinks')}</h2>
                             {/* Quick links animate one grid row at a time (see
                   .quicklinks-grid in index.css). */}
+                            <div className="mt-4">
                             <div
-                                className="quicklinks-grid mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                                className="quicklinks-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                                 {links.map((l) => (
                                     <Link
                                         key={l.to}
@@ -615,6 +613,7 @@ export default function Dashboard() {
                                         <span aria-hidden className="dash-handlebar" />
                                     </Link>
                                 ))}
+                            </div>
                             </div>
                         </div>
                     )}
