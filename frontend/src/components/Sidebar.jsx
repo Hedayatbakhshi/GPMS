@@ -72,7 +72,7 @@ export function readWidth() {
   return DEFAULT_W
 }
 
-export default function Sidebar({ open, onToggle, onClose, width, onWidthChange, entrance = false }) {
+export default function Sidebar({ open, onToggle, onClose, width, onWidthChange, entrance = false, onResizingChange }) {
   const { permissions } = useAuth()
   const { t, dir } = useLanguage()
   const location = useLocation()
@@ -80,14 +80,21 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   const dragRef = useRef(null) // { startX, startW, moved, lastW }
   const widthRef = useRef(width)
   const pointerUsedRef = useRef(false) // guards onClick after pointer gestures
+  const rafRef = useRef(null) // RAF-throttled state update during drag
   const navScroll = useEdgeAutoScroll({ edgeSize: 80, maxSpeed: 10, easing: 0.16 })
   const navRef = useRef(null)
   const [handlebar, setHandlebar] = useState({ top: 0, height: 0, visible: false })
+  const [iconSpin, setIconSpin] = useState(false)
 
   // Mirror the width for handlers that need the latest value without re-rendering.
   useEffect(() => {
     widthRef.current = width
   }, [width])
+
+  // Notify parent (Layout) when resizing state changes so it can disable transitions.
+  useEffect(() => {
+    onResizingChange?.(dragging)
+  }, [dragging, onResizingChange])
 
   const persist = (w) => {
     try {
@@ -109,8 +116,8 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
 
   const showLabels = width >= LABEL_W
 
-  // Track active row across all sections for the persistent handlebar
-  useEffect(() => {
+  // Track active row across all sections for the persistent handlebar.
+  const measureHandlebar = () => {
     const nav = navRef.current
     if (!nav) return
     const active = nav.querySelector('a[aria-current="page"]')
@@ -125,11 +132,58 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
       height: activeRect.height,
       visible: true,
     })
-  }, [location.pathname, showLabels])
+  }
+
+  // Re-measure after route change (immediate — no transition)
+  useEffect(() => {
+    measureHandlebar()
+  }, [location.pathname])
+
+  // After collapse/expand toggle, wait for the CSS width transition to
+  // finish before measuring — the nav rows reflow during the 1500ms
+  // animation and getBoundingClientRect() returns mid-transition values.
+  // We listen for transitionend on the sidebar wrapper and also keep a
+  // timeout fallback in case the event doesn't fire.
+  useEffect(() => {
+    // The nav → aside → wrapper chain; the wrapper carries the width transition.
+    const wrapper = navRef.current?.parentElement?.parentElement
+    if (!wrapper) { measureHandlebar(); return }
+
+    let done = false
+    const finalize = () => {
+      if (done) return
+      done = true
+      measureHandlebar()
+    }
+
+    const onTransitionEnd = (e) => {
+      if (e.propertyName === 'width') finalize()
+    }
+    wrapper.addEventListener('transitionend', onTransitionEnd)
+    // Fallback: if transitionend doesn't fire (e.g. no transition),
+    // measure after a short delay.
+    const fallback = setTimeout(finalize, 1600)
+
+    return () => {
+      wrapper.removeEventListener('transitionend', onTransitionEnd)
+      clearTimeout(fallback)
+    }
+  }, [showLabels])
 
   // Standalone consumers that do not provide visibility control still use the
   // resize handle for the legacy width toggle behavior.
   const handleOpen = onToggle ? open : true
+  const prevHandleOpenRef = useRef(handleOpen)
+
+  // Trigger icon morph animation on toggle
+  useEffect(() => {
+    if (prevHandleOpenRef.current !== handleOpen) {
+      setIconSpin(true)
+      const t = setTimeout(() => setIconSpin(false), 1400)
+      return () => clearTimeout(t)
+    }
+    prevHandleOpenRef.current = handleOpen
+  }, [handleOpen])
 
   const onHandlePointerDown = (e) => {
     pointerUsedRef.current = true
@@ -149,10 +203,17 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
     d.moved = Math.max(d.moved, Math.abs(delta))
     const next = Math.round(Math.min(MAX_W, Math.max(MIN_W, d.startW + delta)))
     d.lastW = next
-    onWidthChange(next)
+    // Throttle React state updates to animation frames — avoids re-rendering
+    // the entire Layout tree on every raw pointermove event.
+    if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null
+      onWidthChange(next)
+    })
   }
 
   const onHandlePointerEnd = () => {
+    if (rafRef.current) { cancelAnimationFrame(rafRef.current); rafRef.current = null }
     const d = dragRef.current
     dragRef.current = null
     setDragging(false)
@@ -342,7 +403,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
           aria-label={handleOpen ? t('common.collapseMenu') : t('common.expandMenu')}
           title={t('common.resizeHint')}
         >
-          <HandleIcon className="h-4 w-4" />
+          <HandleIcon className={`h-4 w-4 ${iconSpin ? 'icon-morph' : ''}`} />
         </button>
       </div>
     </>

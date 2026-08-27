@@ -10,7 +10,6 @@ import CommandPalette from './CommandPalette'
 import ShortcutsCheatSheet from './ShortcutsCheatSheet'
 import { RouteSkeleton } from './Skeleton'
 import { NAV_SECTIONS } from './nav'
-import { usePageEdgeScroll } from '../hooks/usePageEdgeScroll'
 
 // Route → translation key for the browser-tab title (reuses the sidebar nav
 // labels, so titles are localized in all three languages automatically).
@@ -50,15 +49,12 @@ export default function Layout() {
   const [sheetOpen, setSheetOpen] = useState(false)
   // Sidebar width is owned here so the brand island can collapse with it.
   const [sidebarWidth, setSidebarWidth] = useState(readWidth)
+  const [sidebarResizing, setSidebarResizing] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const { t } = useLanguage()
   const { justLoggedIn } = useAuth()
   const shellEntrance = justLoggedIn
-
-  // Magnetic edge auto-scroll for the page (like the sidebar's own nav):
-  // hovering near the top/bottom of the viewport scrolls the page.
-  usePageEdgeScroll()
 
   // Gate page/card entrance animations to the shell's initial paint only
   // (first load or after login). `html.shell-entering` is present for a
@@ -184,7 +180,7 @@ export default function Layout() {
     <div className="isolate flex min-h-screen lg:gap-4 lg:p-4 print:gap-0 print:p-0">
       {/* Desktop left column: brand + sidebar, both collapse together. */}
       <div
-        className="hidden shrink-0 flex-col gap-4 overflow-visible transition-[width] duration-[1500ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:flex print:hidden"
+        className={`hidden shrink-0 flex-col gap-4 overflow-visible lg:flex print:hidden ${sidebarResizing ? '' : 'transition-[width] duration-[1500ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]'}`}
         style={{ width: sidebarOpen ? sidebarWidth : 0 }}
       >
         <Brand open={sidebarOpen} collapsed={sidebarWidth <= MIN_W + 1} entrance={shellEntrance} />
@@ -194,6 +190,7 @@ export default function Layout() {
           onClose={() => setSidebarOpen(false)}
           width={sidebarWidth}
           onWidthChange={setSidebarWidth}
+          onResizingChange={setSidebarResizing}
           entrance={shellEntrance}
         />
       </div>
