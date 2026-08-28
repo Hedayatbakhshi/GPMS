@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, ChevronDown, ChevronUp, GripVertical, Pencil, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
+import { AlertTriangle, Camera, ChevronDown, ChevronUp, GripVertical, Pencil, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
 import { api, apiUpload } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
+import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -86,7 +87,7 @@ function PhotoUpload({ value, onChange }) {
     <div className="flex flex-col items-center gap-2">
       <div
         onClick={() => fileRef.current?.click()}
-        className="relative flex h-36 w-28 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 transition hover:border-brand-400 hover:bg-brand-50/30 dark:border-neutral-600 dark:bg-neutral-800 dark:hover:border-brand-500 overflow-hidden"
+        className="relative flex aspect-[3/4] w-40 cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 transition hover:border-brand-400 hover:bg-brand-50/30 dark:border-neutral-600 dark:bg-neutral-800 dark:hover:border-brand-500 overflow-hidden"
       >
         {preview ? (
           <>
@@ -141,6 +142,11 @@ export default function Students() {
   const [formError, setFormError] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
+
+  const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => {
+    setModalOpen(false)
+    setFormError(null)
+  })
 
   // Section drag reorder
   const SECTION_IDS = ['personal', 'personalEn', 'birth', 'address', 'tazkira', 'education', 'employment', 'emergency']
@@ -411,12 +417,12 @@ export default function Students() {
       {/* ============ FULL REGISTRATION FORM MODAL ============ */}
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={requestClose}
         title={editing ? t('pages.students.edit') : t('pages.students.add')}
         wide
         footer={
           <>
-            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+            <button onClick={requestClose} disabled={saving} className="btn-ghost">
               {t('crud.cancel')}
             </button>
             <button onClick={handleSave} disabled={saving} className="btn-primary">
@@ -429,19 +435,17 @@ export default function Students() {
           <FormError message={formError} />
 
           {/* ---- Photo + Registration Number Header ---- */}
-          <div className="flex items-start gap-4 rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
             <PhotoUpload
               value={form.photo || form.photo_path}
               onChange={(file) => update('photo', file)}
             />
-            <div className="flex-1 space-y-2">
-              {editing && (
-                <div className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-neutral-800/60">
-                  <span className="text-xs text-slate-500 dark:text-neutral-400">{t('fields.registrationNumber')}: </span>
-                  <span dir="ltr" className="text-sm font-bold text-slate-800 dark:text-white">{editing.registration_number}</span>
-                </div>
-              )}
-            </div>
+            {editing && (
+              <div className="rounded-xl bg-slate-50 px-4 py-2 dark:bg-neutral-800/60">
+                <span className="text-xs text-slate-500 dark:text-neutral-400">{t('fields.registrationNumber')}: </span>
+                <span dir="ltr" className="text-sm font-bold text-slate-800 dark:text-white">{editing.registration_number}</span>
+              </div>
+            )}
           </div>
 
           {orderedSections.map((section) => {
@@ -539,7 +543,7 @@ export default function Students() {
                   <Field label={t('fields.bachelorField')}><input className="input" value={form.bachelor_field} onChange={(e) => update('bachelor_field', e.target.value)} /></Field>
                   <Field label={t('fields.bachelorGraduationYear')}><YearField value={form.bachelor_graduation_year} onChange={(v) => update('bachelor_graduation_year', v)} /></Field>
                   <Field label={t('fields.admissionYear')}><YearField value={form.admission_year} onChange={(v) => update('admission_year', v)} /></Field>
-                  <Field label={t('fields.concoursScore')}><input className="input" value={form.concours_score} onChange={(e) => update('concours_score', e.target.value)} /></Field>
+                  <Field label={t('fields.concoursScore')}><input type="number" step="0.01" min="0" className="input" dir="ltr" value={form.concours_score} onChange={(e) => update('concours_score', e.target.value)} /></Field>
                 </div>
               </Section>
             )
@@ -575,6 +579,7 @@ export default function Students() {
         hint={t('pages.students.deleteHint')}
       />
 
+      {dirtyCloseDialog}
       {unsavedDialog}
     </div>
   )

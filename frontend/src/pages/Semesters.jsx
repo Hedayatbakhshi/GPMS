@@ -3,6 +3,7 @@ import { Plus, Users } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
+import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -37,6 +38,7 @@ export default function Semesters() {
   // Guard against leaving the page with unsaved edits in the modal.
   const dirty = useDirtyModalForm(form, modalOpen)
   const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
+  const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
 
@@ -148,11 +150,11 @@ export default function Semesters() {
 
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={requestClose}
         title={t('pages.semesters.add')}
         footer={
           <>
-            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+            <button onClick={requestClose} disabled={saving} className="btn-ghost">
               {t('crud.cancel')}
             </button>
             <button
@@ -215,6 +217,7 @@ export default function Semesters() {
       </Modal>
 
       {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
+      {dirtyCloseDialog}
       {unsavedDialog}
     </div>
   )

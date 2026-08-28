@@ -3,6 +3,7 @@ import { Landmark, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
+import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -33,6 +34,7 @@ export default function Faculties() {
   // Guard against leaving the page with unsaved edits in the modal.
   const dirty = useDirtyModalForm(form, modalOpen)
   const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
+  const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
   const [deleting, setDeleting] = useState(null)
@@ -188,11 +190,11 @@ export default function Faculties() {
 
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={requestClose}
         title={editing ? t('pages.faculties.edit') : t('pages.faculties.add')}
         footer={
           <>
-            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+            <button onClick={requestClose} disabled={saving} className="btn-ghost">
               {t('crud.cancel')}
             </button>
             <button onClick={handleSave} disabled={saving} className="btn-primary">
@@ -250,6 +252,7 @@ export default function Faculties() {
       />
 
       {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
+      {dirtyCloseDialog}
       {unsavedDialog}
     </div>
   )

@@ -56,6 +56,8 @@ class Student extends Model
     protected $casts = [
         'date_of_birth' => 'date',
         'bachelor_graduation_year' => 'integer',
+        'admission_year' => 'integer',
+        'concours_score' => 'decimal:2',
     ];
 
     public function studentPrograms(): HasMany

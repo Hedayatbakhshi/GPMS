@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Pencil, Plus, ScrollText, Search, Trash2 } from 'lucide-react'
 import { useCrud } from '../hooks/useCrud'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
+import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -26,6 +27,7 @@ export default function ThesisTopicRegistrations() {
 
   const dirty = useDirtyModalForm(form, modalOpen)
   const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
+  const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
 
@@ -168,11 +170,11 @@ export default function ThesisTopicRegistrations() {
 
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={requestClose}
         title={editing ? t('pages.thesisTopicRegistrations.edit') : t('pages.thesisTopicRegistrations.add')}
         footer={
           <>
-            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+            <button onClick={requestClose} disabled={saving} className="btn-ghost">
               {t('crud.cancel')}
             </button>
             <button onClick={handleSave} disabled={saving} className="btn-primary">
@@ -213,6 +215,7 @@ export default function ThesisTopicRegistrations() {
         hint={t('crud.confirmDeleteHint')}
       />
 
+      {dirtyCloseDialog}
       {unsavedDialog}
     </div>
   )

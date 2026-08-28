@@ -3,6 +3,7 @@ import { Eye, FileText, FileUp, Loader2, Pencil, Plus, Search, Upload } from 'lu
 import { api, apiUpload, downloadFile, fetchFile } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
+import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -54,6 +55,7 @@ export default function Proposals() {
   // then blocks browser close/refresh and in-app navigation while dirty.
   const dirty = useDirtyModalForm(form, modalOpen)
   const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
+  const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
 
   async function handleDownload(row, type) {
     try {
@@ -347,12 +349,12 @@ export default function Proposals() {
       {/* Create / Edit modal */}
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={requestClose}
         title={editing ? t('pages.proposals.edit') : t('pages.proposals.add')}
         wide
         footer={
           <>
-            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+            <button onClick={requestClose} disabled={saving} className="btn-ghost">
               {t('crud.cancel')}
             </button>
             <button onClick={handleSave} disabled={saving} className="btn-primary">
@@ -501,6 +503,7 @@ export default function Proposals() {
       </Modal>
 
       {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
+      {dirtyCloseDialog}
       {unsavedDialog}
     </div>
   )

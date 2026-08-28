@@ -22,7 +22,7 @@ return new class extends Migration
 
         Schema::table('students', function (Blueprint $table) {
             $table->smallInteger('admission_year')->unsigned()->nullable()->after('bachelor_graduation_year');
-            $table->string('concours_score', 20)->nullable()->after('admission_year');
+            $table->decimal('concours_score', 5, 2)->nullable()->after('admission_year');
         });
     }
 

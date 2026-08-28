@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
+import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
@@ -31,6 +32,10 @@ export default function Libraries() {
   // Guard against leaving the page with unsaved edits in the modal.
   const dirty = useDirtyModalForm(form, modalOpen)
   const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
+  const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => {
+    detailReqRef.current += 1
+    setModalOpen(false)
+  })
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
   const [deleting, setDeleting] = useState(null)
@@ -330,15 +335,12 @@ export default function Libraries() {
 
       <Modal
         open={modalOpen}
-        onClose={() => {
-          detailReqRef.current += 1
-          setModalOpen(false)
-        }}
+        onClose={requestClose}
         title={editing ? t('pages.libraries.edit') : t('pages.libraries.add')}
         wide
         footer={
           <>
-            <button onClick={() => setModalOpen(false)} disabled={saving} className="btn-ghost">
+            <button onClick={requestClose} disabled={saving} className="btn-ghost">
               {t('crud.cancel')}
             </button>
             <button onClick={handleSave} disabled={saving} className="btn-primary">
@@ -485,6 +487,7 @@ export default function Libraries() {
       />
 
       {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
+      {dirtyCloseDialog}
       {unsavedDialog}
     </div>
   )
