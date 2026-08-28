@@ -103,7 +103,7 @@ export default function Login() {
   if (initializing) {
     // Session is being restored — avoid flashing the form to logged-in users.
     return (
-      <div className="login-shell flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-100 via-slate-50 to-surface dark:from-brand-950 dark:via-black dark:to-black">
+      <div className="login-shell flex min-h-screen items-center justify-center bg-[#FAFAFA] dark:bg-gradient-to-br dark:from-brand-950 dark:via-black dark:to-black">
         <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
       </div>
     )
@@ -156,7 +156,7 @@ export default function Login() {
   const allAccounts = seeded ? [...BASE_ACCOUNTS, ...EXTRA_ACCOUNTS] : BASE_ACCOUNTS
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-brand-100 via-slate-50 to-surface px-4 py-10 dark:from-brand-950 dark:via-black dark:to-black">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FAFAFA] px-4 py-10 dark:bg-gradient-to-br dark:from-brand-950 dark:via-black dark:to-black">
       {/* Floating gradient blobs — soft, slow-drifting orbs that give the
           background a living, breathing feel. pointer-events:none so they
           never intercept clicks. */}

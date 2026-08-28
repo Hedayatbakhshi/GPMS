@@ -18,8 +18,9 @@ import { parseGregorian, toCalendarParts, fromCalendarParts, gregorianToIso } fr
 const EMPTY = {
   // Personal
   name: '', father_name: '', grandfather_name: '', last_name: '',
-  name_dari: '', name_english: '', email: '', contact_information: '', whatsapp: '',
-  gender: '', photo: null, photo_path: '',
+  name_dari: '', name_english: '', email: '', contact_information: '',
+  last_name_english: '', father_name_english: '', grandfather_name_english: '',
+  photo: null, photo_path: '',
   // Birth
   date_of_birth: '', birthplace: '', birthplace_dari: '', birthplace_english: '',
   // Address
@@ -29,6 +30,7 @@ const EMPTY = {
   tazkira_number: '', tazkira_volume: '', tazkira_page: '',
   // Education
   bachelor_institution: '', bachelor_field: '', bachelor_graduation_year: '',
+  admission_year: '', concours_score: '',
   // Employment
   job_title: '', workplace: '', ministry: '', office_location: '',
   // Emergency
@@ -141,7 +143,7 @@ export default function Students() {
   const [deleteBusy, setDeleteBusy] = useState(false)
 
   // Section drag reorder
-  const SECTION_IDS = ['personal', 'birth', 'address', 'tazkira', 'education', 'employment', 'emergency']
+  const SECTION_IDS = ['personal', 'personalEn', 'birth', 'address', 'tazkira', 'education', 'employment', 'emergency']
   const [sectionOrder, setSectionOrder] = useState(null)
   const [draggingSection, setDraggingSection] = useState(null)
   const sectionDragRef = useRef({ startY: 0, startOrder: null })
@@ -205,10 +207,11 @@ export default function Students() {
       last_name: row.last_name ?? '',
       name_dari: row.name_dari ?? '',
       name_english: row.name_english ?? '',
+      last_name_english: row.last_name_english ?? '',
+      father_name_english: row.father_name_english ?? '',
+      grandfather_name_english: row.grandfather_name_english ?? '',
       email: row.email ?? '',
       contact_information: row.contact_information ?? '',
-      whatsapp: row.whatsapp ?? '',
-      gender: row.gender ?? '',
       photo: null,
       photo_path: row.photo_path ?? '',
       date_of_birth: row.date_of_birth ?? '',
@@ -227,6 +230,8 @@ export default function Students() {
       bachelor_institution: row.bachelor_institution ?? '',
       bachelor_field: row.bachelor_field ?? '',
       bachelor_graduation_year: row.bachelor_graduation_year ?? '',
+      admission_year: row.admission_year ?? '',
+      concours_score: row.concours_score ?? '',
       job_title: row.job_title ?? '',
       workplace: row.workplace ?? '',
       ministry: row.ministry ?? '',
@@ -251,11 +256,14 @@ export default function Students() {
     // Append all non-empty fields
     const textFields = [
       'father_name', 'grandfather_name', 'last_name', 'name_dari', 'name_english',
-      'email', 'contact_information', 'whatsapp', 'gender',      'date_of_birth', 'birthplace', 'birthplace_dari', 'birthplace_english',
+      'last_name_english', 'father_name_english', 'grandfather_name_english',
+      'email', 'contact_information',
+      'date_of_birth', 'birthplace', 'birthplace_dari', 'birthplace_english',
       'permanent_province', 'permanent_district', 'permanent_village',
       'current_province', 'current_district', 'current_village',
       'tazkira_number', 'tazkira_volume', 'tazkira_page',
       'bachelor_institution', 'bachelor_field', 'bachelor_graduation_year',
+      'admission_year', 'concours_score',
       'job_title', 'workplace', 'ministry', 'office_location',
       'emergency_contact_name', 'emergency_contact_relationship',
       'emergency_contact_phone', 'emergency_contact_address',
@@ -433,46 +441,57 @@ export default function Students() {
                   <span dir="ltr" className="text-sm font-bold text-slate-800 dark:text-white">{editing.registration_number}</span>
                 </div>
               )}
-              <Field label={t('fields.name')} required>
-                <input
-                  ref={nameInputRef}
-                  className="input"
-                  value={form.name}
-                  onChange={(e) => update('name', e.target.value)}
-                  required
-                />
-              </Field>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label={t('fields.fatherName')}>
-                  <input className="input" value={form.father_name} onChange={(e) => update('father_name', e.target.value)} />
-                </Field>
-                <Field label={t('fields.grandfatherName')}>
-                  <input className="input" value={form.grandfather_name} onChange={(e) => update('grandfather_name', e.target.value)} />
-                </Field>
-              </div>
             </div>
           </div>
 
           {orderedSections.map((section) => {
+            const sectionTitles = {
+              personal: t('pages.students.sectionPersonal'),
+              personalEn: t('pages.students.sectionPersonalEn'),
+              birth: t('pages.students.sectionBirth'),
+              address: t('pages.students.sectionAddress'),
+              tazkira: t('pages.students.sectionTazkira'),
+              education: t('pages.students.sectionEducation'),
+              employment: t('pages.students.sectionEmployment'),
+              emergency: t('pages.students.sectionEmergency'),
+            }
             const isDragging = draggingSection === section
             const dragHandleProps = {
               onPointerDown: (e) => handleSectionPointerDown(e, section),
             }
+            const title = sectionTitles[section]
             if (section === 'personal') return (
-              <Section key={section} title={t('pages.students.sectionPersonal')} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label={t('fields.nameDari')}><input className="input" value={form.name_dari} onChange={(e) => update('name_dari', e.target.value)} /></Field>
-                  <Field label={t('fields.nameEnglish')}><input className="input" value={form.name_english} onChange={(e) => update('name_english', e.target.value)} /></Field>
+                  <Field label={t('fields.name')} required>
+                    <input
+                      ref={nameInputRef}
+                      className="input"
+                      value={form.name}
+                      onChange={(e) => update('name', e.target.value)}
+                      required
+                    />
+                  </Field>
                   <Field label={t('fields.lastName')}><input className="input" value={form.last_name} onChange={(e) => update('last_name', e.target.value)} /></Field>
-                  <Field label={t('fields.gender')}><select className="input" value={form.gender} onChange={(e) => update('gender', e.target.value)}><option value="">{t('fields.selectOption')}</option><option value="male">{t('fields.genderMale')}</option><option value="female">{t('fields.genderFemale')}</option></select></Field>
+                  <Field label={t('fields.fatherName')}><input className="input" value={form.father_name} onChange={(e) => update('father_name', e.target.value)} /></Field>
+                  <Field label={t('fields.grandfatherName')}><input className="input" value={form.grandfather_name} onChange={(e) => update('grandfather_name', e.target.value)} /></Field>
+                </div>
+              </Section>
+            )
+            if (section === 'personalEn') return (
+              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label={t('fields.nameEnglish')}><input className="input" value={form.name_english} onChange={(e) => update('name_english', e.target.value)} /></Field>
+                  <Field label={t('fields.lastNameEnglish')}><input className="input" value={form.last_name_english} onChange={(e) => update('last_name_english', e.target.value)} /></Field>
+                  <Field label={t('fields.fatherNameEnglish')}><input className="input" value={form.father_name_english} onChange={(e) => update('father_name_english', e.target.value)} /></Field>
+                  <Field label={t('fields.grandfatherNameEnglish')}><input className="input" value={form.grandfather_name_english} onChange={(e) => update('grandfather_name_english', e.target.value)} /></Field>
                   <Field label={t('fields.email')}><input type="email" className="input" dir="ltr" value={form.email} onChange={(e) => update('email', e.target.value)} /></Field>
                   <Field label={t('fields.contactInformation')}><input className="input" dir="ltr" value={form.contact_information} onChange={(e) => update('contact_information', e.target.value)} /></Field>
-                  <Field label={t('fields.whatsapp')}><input className="input" dir="ltr" value={form.whatsapp} onChange={(e) => update('whatsapp', e.target.value)} /></Field>
                 </div>
               </Section>
             )
             if (section === 'birth') return (
-              <Section key={section} title={t('pages.students.sectionBirth')} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('pages.students.dateOfBirthShamsi')}><DateField value={form.date_of_birth} onChange={(v) => update('date_of_birth', v)} /></Field>
                   <Field label={t('pages.students.dateOfBirthGregorian')}><DateField value={form.date_of_birth} onChange={(v) => update('date_of_birth', v)} calendar="gregorian" /></Field>
@@ -482,7 +501,7 @@ export default function Students() {
               </Section>
             )
             if (section === 'address') return (
-              <Section key={section} title={t('pages.students.sectionAddress')} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
                 <div className="space-y-4">
                   <div>
                     <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300 uppercase tracking-wide">{t('pages.students.permanentResidence')}</p>
@@ -504,7 +523,7 @@ export default function Students() {
               </Section>
             )
             if (section === 'tazkira') return (
-              <Section key={section} title={t('pages.students.sectionTazkira')} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('fields.tazkiraNumber')}><input className="input" dir="ltr" value={form.tazkira_number} onChange={(e) => update('tazkira_number', e.target.value)} /></Field>
                   <Field label={t('fields.tazkiraVolume')}><input className="input" dir="ltr" value={form.tazkira_volume} onChange={(e) => update('tazkira_volume', e.target.value)} /></Field>
@@ -514,16 +533,18 @@ export default function Students() {
               </Section>
             )
             if (section === 'education') return (
-              <Section key={section} title={t('pages.students.sectionEducation')} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Field label={t('fields.bachelorInstitution')}><input className="input" value={form.bachelor_institution} onChange={(e) => update('bachelor_institution', e.target.value)} /></Field>
                   <Field label={t('fields.bachelorField')}><input className="input" value={form.bachelor_field} onChange={(e) => update('bachelor_field', e.target.value)} /></Field>
                   <Field label={t('fields.bachelorGraduationYear')}><YearField value={form.bachelor_graduation_year} onChange={(v) => update('bachelor_graduation_year', v)} /></Field>
+                  <Field label={t('fields.admissionYear')}><YearField value={form.admission_year} onChange={(v) => update('admission_year', v)} /></Field>
+                  <Field label={t('fields.concoursScore')}><input className="input" value={form.concours_score} onChange={(e) => update('concours_score', e.target.value)} /></Field>
                 </div>
               </Section>
             )
             if (section === 'employment') return (
-              <Section key={section} title={t('pages.students.sectionEmployment')} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('fields.jobTitle')}><input className="input" value={form.job_title} onChange={(e) => update('job_title', e.target.value)} /></Field>
                   <Field label={t('fields.workplace')}><input className="input" value={form.workplace} onChange={(e) => update('workplace', e.target.value)} /></Field>
@@ -532,7 +553,7 @@ export default function Students() {
               </Section>
             )
             if (section === 'emergency') return (
-              <Section key={section} title={t('pages.students.sectionEmergency')} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('fields.relativeName')}><input className="input" value={form.emergency_contact_name} onChange={(e) => update('emergency_contact_name', e.target.value)} /></Field>
                   <Field label={t('fields.relativePhone')}><input className="input" dir="ltr" value={form.emergency_contact_phone} onChange={(e) => update('emergency_contact_phone', e.target.value)} /></Field>

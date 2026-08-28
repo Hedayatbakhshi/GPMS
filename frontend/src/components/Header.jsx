@@ -128,9 +128,7 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
       {/* User menu */}
       <div className="relative">
         <button
-          onClick={() => {
-            setUserOpen((o) => !o)
-          }}
+          onClick={() => setUserOpen((o) => !o)}
           className="flex items-center gap-2 rounded-full p-1.5 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
           aria-label="Account menu"
         >

@@ -711,7 +711,7 @@ export default function DefenseEvaluations() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="bg-slate-50 dark:bg-neutral-800/50 text-slate-500 dark:text-neutral-400">
+                      <tr className="bg-[#EEF2FF] dark:bg-neutral-800/50 text-slate-500 dark:text-neutral-400">
                         <th className="px-4 py-2.5 text-center text-xs font-semibold w-8">#</th>
                         <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('fields.category')}</th>
                         <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('pages.defenseEvaluations.criterionText')}</th>

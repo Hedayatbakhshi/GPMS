@@ -304,7 +304,7 @@ export default function Libraries() {
       ) : (
         <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-neutral-800">
           <table className="w-full text-center text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-neutral-900 dark:text-neutral-400">
+            <thead className="bg-[#EEF2FF] text-xs uppercase tracking-wide text-slate-500 dark:bg-neutral-900 dark:text-neutral-400">
               <tr>
                 {columns.map((c) => (
                   <th key={c.key} className={`px-4 py-3 font-semibold ${c.className ?? ''}`}>

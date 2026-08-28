@@ -17,8 +17,8 @@
   --color-brand-900: #312e81;
   --color-brand-950: #1e1b4b;
 
-  /* Light-mode page surface — very soft lavender, close to white */
-  --color-surface: #F0F1FA;
+  /* Light-mode page surface — soft periwinkle lavender */
+  --color-surface: #E6E8FA;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-dari: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -625,28 +625,7 @@ input:-webkit-autofill:focus {
 
 
 
-/* ---------- Brand entrance animation (desktop only) ----------
-   The brand island grows from the logo outward using clip-path,
-   starting first so the sidebar can extend from it. Snappier:
-   1.8s vs old 3s, with smoother deceleration. */
-@media (min-width: 1024px) {
-  .brand-entrance {
-    animation: brand-grow 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-  }
-}
-
-@keyframes brand-grow {
-  0% {
-    opacity: 0;
-    transform: translateY(-30px);
-    filter: blur(6px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
-}
+/* ---------- Brand entrance — static, no animation ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .brand-entrance,
@@ -1229,15 +1208,52 @@ html:not(.shell-entering) .dashboard-card-entrance {
   border-color: rgb(129 140 248 / 0.45);
 }
 
-/* Remove only the focus ring from header, brand, sidebar */
+/* No hover border ring on shell chrome (header, brand, sidebar) */
+header.glass-edge:hover,
+aside.glass-edge:hover,
+.brand-entrance:hover {
+  border-color: var(--glass-border) !important;
+}
+
+/* Remove focus ring from header, brand, sidebar */
+header.glass-edge:focus,
 header.glass-edge:focus-visible,
+header.glass-edge *:focus,
 header.glass-edge *:focus-visible,
+aside.glass-edge:focus,
 aside.glass-edge:focus-visible,
+aside.glass-edge *:focus,
 aside.glass-edge *:focus-visible,
+.brand-entrance:focus,
 .brand-entrance:focus-visible,
+.brand-entrance *:focus,
 .brand-entrance *:focus-visible {
   outline: none !important;
   box-shadow: none !important;
+}
+
+/* Also kill any persistent ring on brand in dark mode */
+.dark .brand-entrance {
+  box-shadow: none !important;
+}
+
+/* Remove the brand logo shadow ring in dark mode */
+.dark .brand-entrance > span:first-child {
+  box-shadow: none !important;
+}
+
+/* Kill any outline/ring on brand pill and all children */
+div.brand-entrance,
+div.brand-entrance span,
+div.brand-entrance div,
+div.brand-entrance p {
+  outline: none !important;
+  box-shadow: none !important;
+  --tw-ring-offset-width: 0 !important;
+  --tw-ring-offset-color: transparent !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-offset-shadow: none !important;
+  --tw-ring-shadow: none !important;
 }
 
 @media (hover: none) {
@@ -1274,18 +1290,10 @@ header.glass-edge::before,
     rgba(56, 189, 248, 0.18) 62%,
     transparent 85%
   );
-  /* Tile is exactly 2× the host, so sweeping 0% → 200% covers precisely
-     one full tile period — the loop wraps seamlessly (no visible blink).
-     The sweep only runs WHILE HOVERED (idle elements must not burn CPU on
-     per-frame gradient repaints — the sidebar alone used to run dozens of
-     these). Leaving fades the aura out via opacity; the next hover restarts
-     the sweep from the top of the tile, hidden by the fade-in. */
-   background-size: 200% 100%;
+  background-size: 200% 100%;
   animation: none;
   opacity: 0;
-  /* Slow fade-OUT when the pointer leaves (release); the hover rule below
-     keeps the fade-IN quick so the sweep snaps in responsively. */
-  transition: opacity 1.2s ease;
+  transition: opacity 2.5s ease;
 }
 
 header.glass-edge:hover::before,

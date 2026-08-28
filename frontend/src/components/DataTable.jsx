@@ -289,11 +289,11 @@ export default function DataTable({
           <thead
             className={
               sticky
-                ? 'sticky top-0 z-10 bg-slate-50/95 shadow-[0_1px_0_0] shadow-slate-200 backdrop-blur dark:bg-neutral-900/95 dark:shadow-neutral-800'
+                ? 'sticky top-0 z-10 bg-[#EEF2FF]/95 shadow-[0_1px_0_0] shadow-slate-200 backdrop-blur dark:bg-neutral-900/95 dark:shadow-neutral-800'
                 : ''
             }
           >
-            <tr className="border-b border-slate-200 bg-slate-50 text-center dark:border-neutral-800 dark:bg-neutral-800/50">
+            <tr className="border-b border-slate-200 bg-[#EEF2FF] text-center dark:border-neutral-800 dark:bg-neutral-800/50">
               {selectable && (
                 <th className={`${thClass} w-10`}>
                   <input
