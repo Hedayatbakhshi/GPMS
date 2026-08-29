@@ -15,6 +15,7 @@ import DateField from '../components/DateField'
 import YearField from '../components/YearField'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { parseGregorian, toCalendarParts, fromCalendarParts, gregorianToIso } from '../utils/calendars'
+import { AFGHANISTAN_PROVINCES_DARI, AFGHANISTAN_PROVINCES_ENGLISH } from '../utils/provinces'
 
 const EMPTY = {
   // Personal
@@ -24,6 +25,7 @@ const EMPTY = {
   photo: null, photo_path: '',
   // Birth
   date_of_birth: '', birthplace: '', birthplace_dari: '', birthplace_english: '',
+  province_dari: '', province_english: '',
   // Address
   permanent_province: '', permanent_district: '', permanent_village: '',
   current_province: '', current_district: '', current_village: '',
@@ -32,6 +34,8 @@ const EMPTY = {
   // Education
   bachelor_institution: '', bachelor_field: '', bachelor_graduation_year: '',
   admission_year: '', concours_score: '',
+  master_institution: '', master_field: '', master_graduation_year: '',
+  master_admission_year: '',
   // Employment
   job_title: '', workplace: '', ministry: '', office_location: '',
   // Emergency
@@ -224,6 +228,8 @@ export default function Students() {
       birthplace: row.birthplace ?? '',
       birthplace_dari: row.birthplace_dari ?? '',
       birthplace_english: row.birthplace_english ?? '',
+      province_dari: row.province_dari ?? '',
+      province_english: row.province_english ?? '',
       permanent_province: row.permanent_province ?? '',
       permanent_district: row.permanent_district ?? '',
       permanent_village: row.permanent_village ?? '',
@@ -238,6 +244,10 @@ export default function Students() {
       bachelor_graduation_year: row.bachelor_graduation_year ?? '',
       admission_year: row.admission_year ?? '',
       concours_score: row.concours_score ?? '',
+      master_institution: row.master_institution ?? '',
+      master_field: row.master_field ?? '',
+      master_graduation_year: row.master_graduation_year ?? '',
+      master_admission_year: row.master_admission_year ?? '',
       job_title: row.job_title ?? '',
       workplace: row.workplace ?? '',
       ministry: row.ministry ?? '',
@@ -265,11 +275,14 @@ export default function Students() {
       'last_name_english', 'father_name_english', 'grandfather_name_english',
       'email', 'contact_information',
       'date_of_birth', 'birthplace', 'birthplace_dari', 'birthplace_english',
+      'province_dari', 'province_english',
       'permanent_province', 'permanent_district', 'permanent_village',
       'current_province', 'current_district', 'current_village',
       'tazkira_number', 'tazkira_volume', 'tazkira_page',
       'bachelor_institution', 'bachelor_field', 'bachelor_graduation_year',
       'admission_year', 'concours_score',
+      'master_institution', 'master_field', 'master_graduation_year',
+      'master_admission_year',
       'job_title', 'workplace', 'ministry', 'office_location',
       'emergency_contact_name', 'emergency_contact_relationship',
       'emergency_contact_phone', 'emergency_contact_address',
@@ -501,6 +514,18 @@ export default function Students() {
                   <Field label={t('pages.students.dateOfBirthGregorian')}><DateField value={form.date_of_birth} onChange={(v) => update('date_of_birth', v)} calendar="gregorian" /></Field>
                   <Field label={t('fields.birthplaceDari')}><input className="input" value={form.birthplace_dari} onChange={(e) => update('birthplace_dari', e.target.value)} /></Field>
                   <Field label={t('fields.birthplaceEnglish')}><input className="input" value={form.birthplace_english} onChange={(e) => update('birthplace_english', e.target.value)} /></Field>
+                  <Field label={t('fields.provinceDari')}>
+                    <select className="input" value={form.province_dari} onChange={(e) => update('province_dari', e.target.value)}>
+                      <option value="">—</option>
+                      {AFGHANISTAN_PROVINCES_DARI.map((p) => <option key={p} value={p}>{p}</option>)}
+                    </select>
+                  </Field>
+                  <Field label={t('fields.provinceEnglish')}>
+                    <select className="input" value={form.province_english} onChange={(e) => update('province_english', e.target.value)}>
+                      <option value="">—</option>
+                      {AFGHANISTAN_PROVINCES_ENGLISH.map((p) => <option key={p} value={p}>{p}</option>)}
+                    </select>
+                  </Field>
                 </div>
               </Section>
             )
@@ -538,12 +563,26 @@ export default function Students() {
             )
             if (section === 'education') return (
               <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <Field label={t('fields.bachelorInstitution')}><input className="input" value={form.bachelor_institution} onChange={(e) => update('bachelor_institution', e.target.value)} /></Field>
-                  <Field label={t('fields.bachelorField')}><input className="input" value={form.bachelor_field} onChange={(e) => update('bachelor_field', e.target.value)} /></Field>
-                  <Field label={t('fields.bachelorGraduationYear')}><YearField value={form.bachelor_graduation_year} onChange={(v) => update('bachelor_graduation_year', v)} /></Field>
-                  <Field label={t('fields.admissionYear')}><YearField value={form.admission_year} onChange={(v) => update('admission_year', v)} /></Field>
-                  <Field label={t('fields.concoursScore')}><input type="number" step="0.01" min="0" className="input" dir="ltr" value={form.concours_score} onChange={(e) => update('concours_score', e.target.value)} /></Field>
+                <div className="space-y-4">
+                  <div>
+                    <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300 uppercase tracking-wide">{t('pages.students.educationBachelor')}</p>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <Field label={t('fields.bachelorInstitution')}><input className="input" value={form.bachelor_institution} onChange={(e) => update('bachelor_institution', e.target.value)} /></Field>
+                      <Field label={t('fields.bachelorField')}><input className="input" value={form.bachelor_field} onChange={(e) => update('bachelor_field', e.target.value)} /></Field>
+                      <Field label={t('fields.bachelorGraduationYear')}><YearField value={form.bachelor_graduation_year} onChange={(v) => update('bachelor_graduation_year', v)} /></Field>
+                      <Field label={t('fields.admissionYear')}><YearField value={form.admission_year} onChange={(v) => update('admission_year', v)} /></Field>
+                      <Field label={t('fields.concoursScore')}><input type="number" step="0.01" min="0" className="input" dir="ltr" value={form.concours_score} onChange={(e) => update('concours_score', e.target.value)} /></Field>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300 uppercase tracking-wide">{t('pages.students.educationMaster')}</p>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <Field label={t('fields.masterInstitution')}><input className="input" value={form.master_institution} onChange={(e) => update('master_institution', e.target.value)} /></Field>
+                      <Field label={t('fields.masterField')}><input className="input" value={form.master_field} onChange={(e) => update('master_field', e.target.value)} /></Field>
+                      <Field label={t('fields.masterGraduationYear')}><YearField value={form.master_graduation_year} onChange={(v) => update('master_graduation_year', v)} /></Field>
+                      <Field label={t('fields.masterAdmissionYear')}><YearField value={form.master_admission_year} onChange={(v) => update('master_admission_year', v)} /></Field>
+                    </div>
+                  </div>
                 </div>
               </Section>
             )

@@ -29,6 +29,8 @@ class Student extends Model
         'birthplace',
         'birthplace_dari',
         'birthplace_english',
+        'province_dari',
+        'province_english',
         'permanent_province',
         'permanent_district',
         'permanent_village',
@@ -43,6 +45,10 @@ class Student extends Model
         'bachelor_graduation_year',
         'admission_year',
         'concours_score',
+        'master_institution',
+        'master_field',
+        'master_graduation_year',
+        'master_admission_year',
         'job_title',
         'workplace',
         'ministry',
@@ -58,6 +64,8 @@ class Student extends Model
         'bachelor_graduation_year' => 'integer',
         'admission_year' => 'integer',
         'concours_score' => 'decimal:2',
+        'master_graduation_year' => 'integer',
+        'master_admission_year' => 'integer',
     ];
 
     public function studentPrograms(): HasMany
