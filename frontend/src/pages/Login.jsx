@@ -110,7 +110,7 @@ export default function Login() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />
+    return <Navigate to={localStorage.getItem('gpms_last_route') || '/dashboard'} replace />
   }
 
   async function handleSubmit(e) {
@@ -125,7 +125,7 @@ export default function Login() {
     setSubmitting(true)
     try {
       await login(username.trim(), password)
-      const from = location.state?.from || '/dashboard'
+      const from = location.state?.from || localStorage.getItem('gpms_last_route') || '/dashboard'
       navigate(from, { replace: true })
     } catch (err) {
       setError(err.message || t('auth.login.error'))

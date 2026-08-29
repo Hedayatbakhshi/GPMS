@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { api, UNAUTHORIZED_EVENT } from '../api/client'
+import useInactivityLogout from '../hooks/useInactivityLogout'
 
 const AuthContext = createContext(null)
 
@@ -21,23 +22,22 @@ export function AuthProvider({ children }) {
   const [permissions, setPermissions] = useState([])
   const [initializing, setInitializing] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
   const [justLoggedIn, setJustLoggedIn] = useState(false)
-  // Set right after login() so the restore effect skips the redundant
-  // /auth/me call — the login response already carries user/roles/permissions.
-  // Without this flag, the restore effect would fire on the token state
-  // change and make an unnecessary round-trip.
   const skipRestore = useRef(false)
 
   const clearSession = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(USER_KEY)
+    localStorage.removeItem('gpms_last_route')
     setToken(null)
     setUser(null)
     setRoles([])
     setPermissions([])
   }, [])
 
+  // Auto-logout after 30 minutes of inactivity (silent, no warning).
+  useInactivityLogout(Boolean(token), clearSession)
+
   // Restore the session on page reload via /auth/me (FR-008).
-  // Runs once on mount when a token exists in localStorage.
   useEffect(() => {
     if (!token) {
       setInitializing(false)
@@ -64,8 +64,6 @@ export function AuthProvider({ children }) {
   }, [token, clearSession])
 
   // Any 401 from the API clears the session (SEC-044).
-  // The client.js fires a custom DOM event so this context can react
-  // without importing the API module (avoids circular dependency).
   useEffect(() => {
     window.addEventListener(UNAUTHORIZED_EVENT, clearSession)
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, clearSession)
@@ -74,11 +72,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (username, password) => {
     const res = await api('/auth/login', { method: 'POST', body: { username, password } })
     const d = res.data
-
     localStorage.setItem(TOKEN_KEY, d.token)
-    // organization arrives as a top-level field of the login payload; fold it
-    // into the user object so components can read user.organization.name
-    // without a separate context or extra fetch.
     const u = { ...(d.user ?? {}), organization: d.organization ?? null }
     localStorage.setItem(USER_KEY, JSON.stringify(u))
     skipRestore.current = true
@@ -95,8 +89,6 @@ export function AuthProvider({ children }) {
     try {
       if (token) await api('/auth/logout', { method: 'POST' })
     } catch {
-      // Session may already be invalid (expired token) — clear locally
-      // regardless so the user isn't stuck on the login page.
       clearSession()
     }
   }, [token, clearSession])

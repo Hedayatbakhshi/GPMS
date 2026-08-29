@@ -51,6 +51,13 @@ export default function Layout() {
   const [sidebarWidth, setSidebarWidth] = useState(readWidth)
   const [sidebarResizing, setSidebarResizing] = useState(false)
   const location = useLocation()
+
+  // Persist the current route so post-login can return here.
+  useEffect(() => {
+    if (location.pathname && location.pathname !== '/login') {
+      localStorage.setItem('gpms_last_route', location.pathname)
+    }
+  }, [location.pathname])
   const navigate = useNavigate()
   const { t } = useLanguage()
   const { justLoggedIn } = useAuth()
