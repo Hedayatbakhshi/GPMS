@@ -59,6 +59,25 @@ export function LanguageProvider({ children }) {
     [lang],
   )
 
+  // Permission names arrive from the database (e.g. 'user.create').
+  // Translate them via perm.<name> keys; fall back to the raw English name.
+  const tPerm = useCallback(
+    (name) => {
+      if (!name) return ''
+      return translations[lang]?.[`perm.${name}`] ?? translations.en[`perm.${name}`] ?? name
+    },
+    [lang],
+  )
+
+  // Permission descriptions — translate via permDesc.<name> keys.
+  const tPermDesc = useCallback(
+    (name) => {
+      if (!name) return ''
+      return translations[lang]?.[`permDesc.${name}`] ?? translations.en[`permDesc.${name}`] ?? name
+    },
+    [lang],
+  )
+
   // Always Western digits (123) — used by every page except the Dashboard.
   const formatNumber = useCallback(
     (n) => {
@@ -107,6 +126,8 @@ export function LanguageProvider({ children }) {
       setLang,
       t,
       tRole,
+      tPerm,
+      tPermDesc,
       languages: LANGUAGES,
       dir,
       formatNumber,
@@ -116,7 +137,7 @@ export function LanguageProvider({ children }) {
       setCalendar,
       effectiveCalendar,
     }),
-    [lang, t, tRole, dir, formatNumber, formatNumberLocale, formatDate, calendar, effectiveCalendar],
+    [lang, t, tRole, tPerm, tPermDesc, dir, formatNumber, formatNumberLocale, formatDate, calendar, effectiveCalendar],
   )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>

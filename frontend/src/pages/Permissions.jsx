@@ -5,7 +5,7 @@ import DataTable from '../components/DataTable'
 import { PageHeader } from '../components/ui'
 
 export default function Permissions() {
-  const { t } = useLanguage()
+  const { t, tPerm, tPermDesc } = useLanguage()
   const crud = useCrud('/permissions', { perPage: 100 })
 
   const columns = [
@@ -17,7 +17,7 @@ export default function Permissions() {
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <Lock className="h-4.5 w-4.5" />
           </span>
-          <p className="font-semibold text-slate-900 dark:text-white">{row.permission_name}</p>
+          <p className="font-semibold text-slate-900 dark:text-white">{tPerm(row.permission_name)}</p>
         </div>
       ),
     },
@@ -25,7 +25,7 @@ export default function Permissions() {
       key: 'description',
       header: t('fields.description'),
       render: (row) => (
-        <span className="text-sm text-slate-500 dark:text-neutral-400">{row.description ?? '—'}</span>
+        <span className="text-sm text-slate-500 dark:text-neutral-400">{row.description ? tPermDesc(row.permission_name) : '—'}</span>
       ),
     },
   ]

@@ -16,7 +16,7 @@ import { Field, FormError, PageHeader } from '../components/ui'
 const EMPTY = { role_name: '', description: '' }
 
 export default function Roles() {
-  const { t, formatNumber, tRole } = useLanguage()
+  const { t, formatNumber, tRole, tPerm } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -325,7 +325,7 @@ export default function Roles() {
                       />
                       <span className="min-w-0">
                         <span className="block truncate font-medium text-slate-800 dark:text-neutral-200">
-                          {p.permission_name}
+                          {tPerm(p.permission_name)}
                         </span>
                         {p.description && (
                           <span className="block truncate text-xs text-slate-400 dark:text-neutral-500">
