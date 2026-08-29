@@ -281,7 +281,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
       <div
         className={`relative lg:sticky lg:top-24 lg:h-[calc(100vh-7rem)] lg:w-[var(--sidebar-w)] ${
           dragging ? '' : 'transition-all duration-200'
-        } ${entrance ? 'sidebar-shadow-wrap' : ''}`}
+        }`}
         style={{ '--sidebar-w': `${width}px` }}
       >
         <aside
