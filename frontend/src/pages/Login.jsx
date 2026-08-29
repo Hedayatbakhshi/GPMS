@@ -110,7 +110,7 @@ export default function Login() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to={localStorage.getItem('gpms_last_route') || '/dashboard'} replace />
+    return <Navigate to='/dashboard' replace />
   }
 
   async function handleSubmit(e) {
