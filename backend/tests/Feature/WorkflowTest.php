@@ -18,6 +18,7 @@ use App\Models\Library;
 use App\Models\Proposal;
 use App\Models\ReceivingDocument;
 use App\Models\ResearchProgressReport;
+use App\Models\Student;
 use App\Models\StudentProgram;
 use App\Models\SuggestionForm;
 use App\Models\SupervisorTeacher;
@@ -73,7 +74,7 @@ class WorkflowTest extends BaseTestCase
 
         // 1. Student program (FR-091..099)
         $program = $this->apiPost('/api/student-programs', [
-            'student_id'            => 1,
+            'student_id'            => $this->makeTestStudent()->student_id,
             'department_id'         => 1,
             'degree_id'             => 1,
             'educational_plan_id'   => 1,
@@ -406,7 +407,7 @@ class WorkflowTest extends BaseTestCase
             ]);
 
             $program = StudentProgram::create([
-                'student_id'            => 1,
+                'student_id'            => $this->makeTestStudent()->student_id,
                 'department_id'         => $department->department_id,
                 'degree_id'             => 1,
                 'educational_plan_id'   => 1,
@@ -500,8 +501,16 @@ class WorkflowTest extends BaseTestCase
 
     private function makeProgram(): int
     {
+        // Use a fresh student to avoid unique constraint on student_id
+        $student = \App\Models\Student::create([
+            'name'         => 'Test Student ' . now()->timestamp,
+            'father_name'  => 'Test Father',
+            'contact_information' => '0700000000',
+            'registration_number' => 'REG-' . mt_rand(10000, 99999),
+        ]);
+
         $program = StudentProgram::create([
-            'student_id'            => 1,
+            'student_id'            => $student->student_id,
             'department_id'         => 1,
             'degree_id'             => 1,
             'educational_plan_id'   => 1,
@@ -556,5 +565,15 @@ class WorkflowTest extends BaseTestCase
         $this->freshRequest();
 
         return $this->withToken($token)->deleteJson($uri);
+    }
+
+    private function makeTestStudent(): \App\Models\Student
+    {
+        return \App\Models\Student::create([
+            'name' => 'Test Student ' . now()->timestamp . mt_rand(1, 99999),
+            'father_name' => 'Test Father',
+            'contact_information' => '0700000000',
+            'registration_number' => 'REG-' . mt_rand(10000, 99999),
+        ]);
     }
 }

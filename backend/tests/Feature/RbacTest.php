@@ -379,7 +379,7 @@ class RbacTest extends BaseTestCase
             app('auth')->forgetGuards();
             $this->withToken($adminToken)->deleteJson('/api/users/'.$user->user_id.'/organizations/'.$orgId)
                 ->assertStatus(403)
-                ->assertJsonPath('message', 'Only a Super Admin may change the organizational scope of an administrator');
+                ->assertJsonPath('message', 'errors.only_a_super_admin_may_change_the_organizational_scope_of_an_administrator');
 
             app('auth')->forgetGuards();
             $this->withToken($superToken)->deleteJson('/api/users/'.$user->user_id.'/organizations/'.$orgId)
@@ -425,7 +425,7 @@ class RbacTest extends BaseTestCase
             $this->withToken($adminToken)->putJson('/api/users/'.$user->user_id, [
                 'status' => 'inactive',
             ])->assertStatus(403)
-                ->assertJsonPath('message', 'Only a Super Admin may manage administrator accounts');
+                ->assertJsonPath('message', 'errors.only_a_super_admin_may_manage_administrator_accounts');
 
             app('auth')->forgetGuards();
             $this->withToken($superToken)->putJson('/api/users/'.$user->user_id, [
@@ -473,7 +473,7 @@ class RbacTest extends BaseTestCase
             $this->withToken($adminToken)->putJson('/api/users/'.$user->user_id, [
                 'status' => 'inactive',
             ])->assertStatus(403)
-                ->assertJsonPath('message', 'Only a Super Admin may manage administrator accounts');
+                ->assertJsonPath('message', 'errors.only_a_super_admin_may_manage_administrator_accounts');
 
             app('auth')->forgetGuards();
             $this->withToken($superToken)->putJson('/api/users/'.$user->user_id, [
@@ -523,14 +523,14 @@ class RbacTest extends BaseTestCase
             $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/organizations', [
                 'university_id' => $second->university_id,
             ])->assertStatus(422)
-                ->assertJsonPath('message', 'An administrator can be assigned to only one university');
+                ->assertJsonPath('message', 'errors.an_administrator_can_be_assigned_to_only_one_university');
 
             // A faculty-level scope may not replace the university scope.
             app('auth')->forgetGuards();
             $this->withToken($superToken)->postJson('/api/users/'.$user->user_id.'/organizations', [
                 'faculty_id' => 1,
             ])->assertStatus(422)
-                ->assertJsonPath('message', 'Administrator accounts must be assigned a university scope');
+                ->assertJsonPath('message', 'errors.administrator_accounts_must_be_assigned_a_university_scope');
         } finally {
             \App\Models\UserOrganization::where('user_id', $user->user_id)->delete();
             $user->delete();

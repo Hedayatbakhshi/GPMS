@@ -203,16 +203,16 @@ class LibraryController extends Controller
         $hasUniversity = ! empty($data['university_id']);
 
         if ($hasFaculty && $hasUniversity) {
-            return 'Library must belong to exactly one organization level (faculty or university), not both';
+            return 'errors.library_must_belong_to_exactly_one_organization_level_not_both';
         }
         if (! $hasFaculty && ! $hasUniversity) {
-            return 'Library must belong to exactly one organization level (faculty or university)';
+            return 'errors.library_must_belong_to_exactly_one_organization_level';
         }
         if ($hasFaculty && ($data['library_type'] ?? null) === 'university') {
-            return 'University library cannot belong to a faculty';
+            return 'errors.university_library_cannot_belong_to_a_faculty';
         }
         if ($hasUniversity && ($data['library_type'] ?? null) === 'faculty') {
-            return 'Faculty library cannot belong to a university';
+            return 'errors.faculty_library_cannot_belong_to_a_university';
         }
 
         return null;

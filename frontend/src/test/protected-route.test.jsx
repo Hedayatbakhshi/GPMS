@@ -3,19 +3,21 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from '../components/ProtectedRoute'
 import { AuthProvider } from '../context/AuthContext'
+import { LanguageProvider } from '../context/LanguageContext'
+import { ToastProvider } from '../context/ToastContext'
 import { mockApi, seedSession } from './utils'
 
 function renderRoute() {
   return render(
     <MemoryRouter initialEntries={['/']}>
-      <AuthProvider>
+      <LanguageProvider><ToastProvider><AuthProvider>
         <Routes>
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<div>SECRET-MARKER</div>} />
           </Route>
           <Route path="/login" element={<div>LOGIN-MARKER</div>} />
         </Routes>
-      </AuthProvider>
+      </AuthProvider></ToastProvider></LanguageProvider>
     </MemoryRouter>,
   )
 }

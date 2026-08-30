@@ -7,6 +7,7 @@ use App\Models\CommitteeDecision;
 use App\Models\CommitteeOpinion;
 use App\Models\DefenseEvaluation;
 use App\Models\DefenseReferee;
+use App\Models\Student;
 use App\Models\StudentProgram;
 use App\Models\SupervisorTeacher;
 use App\Models\User;
@@ -53,7 +54,7 @@ class DatabaseInvariantTest extends BaseTestCase
                 'supervisor_teacher_id' => $outsider->supervisor_teacher_id,
                 'opinion'               => 'Not a member',
             ], ['Authorization' => "Bearer $token"])->assertStatus(422)
-                ->assertJsonPath('message', 'Supervisor is not a member of this committee');
+                ->assertJsonPath('message', 'errors.supervisor_is_not_a_member_of_this_committee');
         } finally {
             CommitteeOpinion::where('committee_id', $committee)->delete();
             Committee::where('committee_id', $committee)->delete();
@@ -84,7 +85,7 @@ class DatabaseInvariantTest extends BaseTestCase
             // The opinion history protects the member from removal (RESTRICT FK).
             $this->deleteJson("/api/committees/{$committee}/members/{$memberId}", [], ['Authorization' => "Bearer $token"])
                 ->assertStatus(409)
-                ->assertJsonPath('message', 'Member has recorded opinions and cannot be removed');
+                ->assertJsonPath('message', 'errors.member_has_recorded_opinions_and_cannot_be_removed');
         } finally {
             CommitteeOpinion::where('committee_id', $committee)->delete();
             Committee::where('committee_id', $committee)->delete();
@@ -122,7 +123,7 @@ class DatabaseInvariantTest extends BaseTestCase
             $this->putJson('/api/suggestion-forms/'.$form, [
                 'topics' => [['topic_name' => 'Replacement Topic']],
             ], ['Authorization' => "Bearer $token"])->assertStatus(409)
-                ->assertJsonPath('message', 'Topics and supervisors cannot be changed after a committee decision');
+                ->assertJsonPath('message', 'errors.topics_and_supervisors_cannot_be_changed_after_a_committee_decision');
         } finally {
             CommitteeDecision::where('suggestion_form_id', $form)->delete();
             Committee::where('committee_id', $committee)->delete();
@@ -169,7 +170,7 @@ class DatabaseInvariantTest extends BaseTestCase
     {
         $token = $this->login('admin', 'admin123');
         $programB = StudentProgram::create([
-            'student_id'            => 1,
+            'student_id'            => $this->makeTestStudent()->student_id,
             'department_id'         => 1,
             'degree_id'             => 1,
             'educational_plan_id'   => 1,
@@ -191,7 +192,7 @@ class DatabaseInvariantTest extends BaseTestCase
             $this->postJson("/api/defense-evaluations/{$evaluation}/referees", [
                 'defense_referee_id' => $refereeB->defense_referee_id,
             ], ['Authorization' => "Bearer $token"])->assertStatus(422)
-                ->assertJsonPath('message', 'Referee belongs to a different student program');
+                ->assertJsonPath('message', 'errors.referee_belongs_to_a_different_student_program');
 
             // Referee from the evaluation's own program → accepted.
             $this->postJson("/api/defense-evaluations/{$evaluation}/referees", [
@@ -208,7 +209,7 @@ class DatabaseInvariantTest extends BaseTestCase
     private function makeProgram(): StudentProgram
     {
         return StudentProgram::create([
-            'student_id'            => 1,
+            'student_id'            => $this->makeTestStudent()->student_id,
             'department_id'         => 1,
             'degree_id'             => 1,
             'educational_plan_id'   => 1,
@@ -223,5 +224,15 @@ class DatabaseInvariantTest extends BaseTestCase
         $response->assertOk();
 
         return $response->json('data.token');
+    }
+
+    private function makeTestStudent(): \App\Models\Student
+    {
+        return \App\Models\Student::create([
+            'name' => 'Test Student ' . now()->timestamp . mt_rand(1, 99999),
+            'father_name' => 'Test Father',
+            'contact_information' => '0700000000',
+            'registration_number' => 'REG-' . mt_rand(10000, 99999),
+        ]);
     }
 }

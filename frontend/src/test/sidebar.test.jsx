@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Sidebar, { DEFAULT_W } from '../components/Sidebar'
 import { AuthProvider } from '../context/AuthContext'
+import { ToastProvider } from '../context/ToastContext'
 import { LanguageProvider } from '../context/LanguageContext'
 import { mockApi, seedSession } from './utils'
 
@@ -26,9 +27,9 @@ function renderSidebar(permissions) {
   const utils = render(
     <MemoryRouter>
       <LanguageProvider>
-        <AuthProvider>
+        <ToastProvider><AuthProvider>
           <SidebarHarness />
-        </AuthProvider>
+        </AuthProvider></ToastProvider>
       </LanguageProvider>
     </MemoryRouter>,
   )

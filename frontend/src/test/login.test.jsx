@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import Login from '../pages/Login'
 import { AuthProvider } from '../context/AuthContext'
+import { ToastProvider } from '../context/ToastContext'
 import { LanguageProvider } from '../context/LanguageContext'
 import { ThemeProvider } from '../context/ThemeContext'
 import { mockApi } from './utils'
@@ -23,12 +24,12 @@ function renderLogin() {
     <MemoryRouter initialEntries={['/login']}>
       <ThemeProvider>
         <LanguageProvider>
-          <AuthProvider>
+          <ToastProvider><AuthProvider>
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route path="/dashboard" element={<div>DASHBOARD-MARKER</div>} />
             </Routes>
-          </AuthProvider>
+          </AuthProvider></ToastProvider>
         </LanguageProvider>
       </ThemeProvider>
     </MemoryRouter>,

@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import ApprovalBell from '../components/ApprovalBell'
 import { AuthProvider } from '../context/AuthContext'
+import { ToastProvider } from '../context/ToastContext'
 import { LanguageProvider } from '../context/LanguageContext'
 import { mockApi, seedSession } from './utils'
 
@@ -34,9 +35,9 @@ function renderBell(refreshMs) {
   return render(
     <MemoryRouter>
       <LanguageProvider>
-        <AuthProvider>
+        <ToastProvider><AuthProvider>
           <Harness refreshMs={refreshMs} />
-        </AuthProvider>
+        </AuthProvider></ToastProvider>
       </LanguageProvider>
     </MemoryRouter>,
   )

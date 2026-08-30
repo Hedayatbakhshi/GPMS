@@ -70,7 +70,7 @@ class ReportTest extends BaseTestCase
         ]);
 
         $outOfScope = StudentProgram::create([
-            'student_id'            => 1,
+            'student_id'            => $this->makeTestStudent()->student_id,
             'department_id'         => $department->department_id,
             'degree_id'             => 1,
             'educational_plan_id'   => 1,
@@ -97,7 +97,7 @@ class ReportTest extends BaseTestCase
         $token = $this->login('admin', 'admin123');
 
         $graduate = StudentProgram::create([
-            'student_id'            => 1,
+            'student_id'            => $this->makeTestStudent()->student_id,
             'department_id'         => 1,
             'degree_id'             => 1,
             'educational_plan_id'   => 1,
@@ -125,7 +125,7 @@ class ReportTest extends BaseTestCase
         $token = $this->login('admin', 'admin123');
 
         $program = StudentProgram::create([
-            'student_id'            => 1,
+            'student_id'            => $this->makeTestStudent()->student_id,
             'department_id'         => 1,
             'degree_id'             => 1,
             'educational_plan_id'   => 1,
@@ -168,7 +168,7 @@ class ReportTest extends BaseTestCase
         $token = $this->login('admin', 'admin123');
 
         $program = StudentProgram::create([
-            'student_id'            => 1,
+            'student_id'            => $this->makeTestStudent()->student_id,
             'department_id'         => 1,
             'degree_id'             => 1,
             'educational_plan_id'   => 1,
@@ -250,5 +250,15 @@ class ReportTest extends BaseTestCase
         app('auth')->forgetGuards();
 
         return $this->withToken($token)->getJson($uri);
+    }
+
+    private function makeTestStudent(): \App\Models\Student
+    {
+        return \App\Models\Student::create([
+            'name' => 'Test Student ' . now()->timestamp . mt_rand(1, 99999),
+            'father_name' => 'Test Father',
+            'contact_information' => '0700000000',
+            'registration_number' => 'REG-' . mt_rand(10000, 99999),
+        ]);
     }
 }

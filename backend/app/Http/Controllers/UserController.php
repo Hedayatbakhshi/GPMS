@@ -529,7 +529,7 @@ class UserController extends Controller
         }
 
         if (! isset($data['university_id'])) {
-            return 'Administrator accounts must be assigned a university scope';
+            return 'errors.administrator_accounts_must_be_assigned_a_university_scope';
         }
 
         $hasOtherScope = $target->organizations()
@@ -537,7 +537,7 @@ class UserController extends Controller
             ->exists();
 
         if ($hasOtherScope) {
-            return 'An administrator can be assigned to only one university';
+            return 'errors.an_administrator_can_be_assigned_to_only_one_university';
         }
 
         return null;

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuthProvider, useAuth } from '../context/AuthContext'
+import { LanguageProvider } from '../context/LanguageContext'
+import { ToastProvider } from '../context/ToastContext'
 import { mockApi, seedSession } from './utils'
 
 function Probe() {
@@ -50,9 +52,9 @@ describe('AuthContext', () => {
     const user = userEvent.setup()
 
     render(
-      <AuthProvider>
+      <LanguageProvider><ToastProvider><AuthProvider>
         <Probe />
-      </AuthProvider>,
+      </AuthProvider></ToastProvider></LanguageProvider>,
     )
 
     await user.click(screen.getByRole('button', { name: 'login' }))
@@ -78,9 +80,9 @@ describe('AuthContext', () => {
     })
 
     render(
-      <AuthProvider>
+      <LanguageProvider><ToastProvider><AuthProvider>
         <Probe />
-      </AuthProvider>,
+      </AuthProvider></ToastProvider></LanguageProvider>,
     )
 
     await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('teacher01'))
@@ -94,9 +96,9 @@ describe('AuthContext', () => {
     mockApi(() => ({ status: 401, body: { success: false, message: 'Unauthenticated' } }))
 
     render(
-      <AuthProvider>
+      <LanguageProvider><ToastProvider><AuthProvider>
         <Probe />
-      </AuthProvider>,
+      </AuthProvider></ToastProvider></LanguageProvider>,
     )
 
     await waitFor(() => expect(screen.getByTestId('token')).toHaveTextContent('null'))
@@ -109,9 +111,9 @@ describe('AuthContext', () => {
     mockApi(() => ({ body: ME_OK }))
 
     render(
-      <AuthProvider>
+      <LanguageProvider><ToastProvider><AuthProvider>
         <Probe />
-      </AuthProvider>,
+      </AuthProvider></ToastProvider></LanguageProvider>,
     )
     await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('teacher01'))
 
@@ -133,9 +135,9 @@ describe('AuthContext', () => {
     const user = userEvent.setup()
 
     render(
-      <AuthProvider>
+      <LanguageProvider><ToastProvider><AuthProvider>
         <Probe />
-      </AuthProvider>,
+      </AuthProvider></ToastProvider></LanguageProvider>,
     )
     await waitFor(() => expect(screen.getByTestId('user')).toHaveTextContent('teacher01'))
 
