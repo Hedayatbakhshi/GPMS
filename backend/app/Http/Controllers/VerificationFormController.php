@@ -75,7 +75,7 @@ class VerificationFormController extends Controller
         }
 
         return $this->success(
-            $verificationForm->load(['studentProgram.student', 'referees.supervisorTeacher']),
+            $verificationForm->load(['studentProgram.student', 'studentProgram.department', 'studentProgram.supervisorTeacher', 'referees.supervisorTeacher']),
             'Verification form retrieved'
         );
     }

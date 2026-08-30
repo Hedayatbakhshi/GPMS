@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Plus, Search, TrendingUp } from 'lucide-react'
+import { Pencil, Plus, Printer, Search, TrendingUp } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -11,13 +11,14 @@ import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { buildProgressReportFormHtml, openPrintWindow } from '../utils/officialForms'
 
 const APPROVAL_STATUS = ['pending', 'approved', 'rejected']
 
 const EMPTY = { student_program_id: '', report_date: '', supervisor_opinion: '', approval_status: 'pending', remarks: '' }
 
 export default function ProgressReports() {
-  const { t , formatDate } = useLanguage()
+  const { t, formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -90,6 +91,16 @@ export default function ProgressReports() {
     }
   }
 
+  async function printOfficialForm(row) {
+    try {
+      const res = await api(`/progress-reports/${row.progress_report_id}`)
+      const ok = openPrintWindow(buildProgressReportFormHtml(res.data, t, document.documentElement.dir, formatDate))
+      if (!ok) toast.error(t('forms.popupBlocked'))
+    } catch (err) {
+      toast.error(err.message)
+    }
+  }
+
   const statusLabel = {
     pending: t('fields.statusPending'),
     approved: t('fields.statusApproved'),
@@ -141,9 +152,17 @@ export default function ProgressReports() {
     {
       key: 'actions',
       header: t('crud.actions'),
-      className: 'w-20 text-end',
+      className: 'w-24 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
+          <button
+            onClick={() => printOfficialForm(row)}
+            className="btn-ghost p-2"
+            aria-label={t('forms.print')}
+            title={t('forms.print')}
+          >
+            <Printer className="h-4 w-4" />
+          </button>
           {canUpdate && (
             <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
               <Pencil className="h-4 w-4" />

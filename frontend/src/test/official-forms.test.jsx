@@ -24,6 +24,7 @@ describe('officialForms (FR-218)', () => {
         location: { location_name: 'Hall A' },
         defense_date: '2026-06-15',
         total_score: 9,
+        max_score: 10,
         final_grade: null,
         status: 'completed',
         scores: [
@@ -47,35 +48,33 @@ describe('officialForms (FR-218)', () => {
     expect(html).toContain('dir="ltr"')
   })
 
-  it('renders the verification form with referees and remarks', () => {
+  it('renders appendices 3 and 4 only', () => {
     const html = buildVerificationFormHtml(
-      {
-        student_program: SAMPLE_PROGRAM,
-        verification_date: '2026-05-01',
-        defense_date: '2026-06-15',
-        status: 'verified',
-        remarks: 'All documents verified',
-        referees: [{ supervisor_teacher: { name: 'Dr. Noori' } }],
-      },
+      { student_program: SAMPLE_PROGRAM },
       t,
       'rtl',
     )
 
-    expect(html).toContain('All documents verified')
-    expect(html).toContain('Dr. Noori')
+    expect(html).toContain('ضمایم')
+    expect(html).toContain('ضمیمه شماره (3) گزارش تحقیق')
+    expect(html).toContain('ضمیمه شماره (4) فورم تأییدی از تکمیل پروژه')
+    expect(html).not.toContain('ضمیمه شماره (1)')
+    expect(html).not.toContain('ضمیمه شماره (2)')
     expect(html).toContain('dir="rtl"')
-    expect(html).toContain('2026-05-01')
   })
 
-  it('localizes workflow status in a Dari verification form', () => {
+  it('fills parentheses from backend data, keeps signature empty', () => {
     const html = buildVerificationFormHtml(
-      { student_program: SAMPLE_PROGRAM, status: 'verified' },
-      dariT,
+      { student_program: SAMPLE_PROGRAM, referees: [] },
+      t,
       'rtl',
     )
 
-    expect(html).toContain('تأیید شده')
-    expect(html).not.toContain('Verified')
+    expect(html).toContain('Ahmad Wardak')
+    expect(html).toContain('Computer Science')
+    expect(html).toContain('Dr. Rahimi')
+    expect(html).toContain('امضاء')
+    expect(html).not.toContain('محترم ( ) فرزند ( )')
   })
 
   it('escapes HTML in dynamic fields', () => {

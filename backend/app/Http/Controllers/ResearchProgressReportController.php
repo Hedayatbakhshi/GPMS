@@ -74,7 +74,13 @@ class ResearchProgressReportController extends Controller
             return $this->error('Progress report outside your organizational scope', [], 403);
         }
 
-        return $this->success($researchProgressReport->load('studentProgram.student'), 'Progress report retrieved');
+        return $this->success($researchProgressReport->load([
+            'studentProgram.student',
+            'studentProgram.department.faculty.university',
+            'studentProgram.degree',
+            'studentProgram.supervisorTeacher',
+            'studentProgram.educationalPlan',
+        ]), 'Progress report retrieved');
     }
 
     public function update(Request $request, ResearchProgressReport $researchProgressReport): JsonResponse

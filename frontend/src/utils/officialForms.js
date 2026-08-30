@@ -11,6 +11,7 @@
  */
 
 import { degreeLabel } from './degrees'
+import { parseGregorian, toCalendarParts } from './calendars'
 
 // HTML-escape for safe injection into template literals.
 // All dynamic values in the form builders pass through this.
@@ -208,54 +209,149 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
  * Official Verification form — reproduces the scanned verification sheet.
  * form: the payload from GET /verification-forms/{id} (show).
  */
-export function buildVerificationFormHtml(form, t, langDir, fmtDate = rawDate) {
+export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate) {
+  const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
   const sp = form?.student_program ?? {}
+  const student = sp.student ?? {}
+  const studentName = student.name ?? ''
+  const fatherName = student.father_name ?? ''
+  const dept = sp.department?.department_name ?? ''
+  const thesisTopic = sp.thesis_topic ?? ''
+  const supervisor = sp.supervisor_teacher?.name ?? ''
+  const defenseDate = form?.defense_date ?? ''
+  const referees = form?.referees ?? []
+
+  // Convert Gregorian defense date to Solar Hijri (هـ.ش) and Lunar Hijri (هـ.ق)
+  function fmtHijri(dateStr, calendar) {
+    if (!dateStr) return '/ /'
+    const g = parseGregorian(dateStr)
+    if (!g) return '/ /'
+    const p = toCalendarParts(g, calendar)
+    const pad = (n) => String(n).padStart(2, '0')
+    return `${p.year}/${pad(p.month)}/${pad(p.day)}`
+  }
+  const solarDate = fmtHijri(defenseDate, 'shamsi')
+  const lunarDate = fmtHijri(defenseDate, 'qamari')
+
+  const body = `
+    <h3 style="text-align:center;font-size:14px;color:#0f172a;margin:0 0 6px;font-weight:700">ضمیمه شماره (3) گزارش تحقیق</h3>
+    <p style="text-align:center;font-size:12px;color:#475569;margin:0 0 18px;line-height:1.6">تهیه و ترتیب محتوا، منابع و سایر مسائل مربوط به تیزس/ دیزیرتیشن باید مطابق رهنمود نگارش، تهیه آثار و رساله های علمی و تحقیقی ریاست تحقیق، تألیف و ترجمه وزارت تحصیلات عالی صورت گیرد.</p>
+
+    <h3 style="text-align:center;font-size:14px;color:#0f172a;margin:12px 0 6px;font-weight:700">ضمیمه شماره (4) فورم تأییدی از تکمیل پروژه تحقیقی تیزس/ دیزیرتیشن</h3>
+    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">محترم ( ${esc(studentName)} ) فرزند ( ${esc(fatherName)} ) محصل/ سکالر دیپارتمنت ( ${esc(dept)} ) پروژه تحقیقی تیزس / دیزیرتیشن خود را تحت عنوان ( ${esc(thesisTopic)} )</p>
+    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">براساس منابع علمی و معتبر تحت رهنمایی بنده تهیه و تکمیل نموده است و پس از بررسی و ارزیابی های که روی اثر مزبور صورت گرفت از جانب من مورد تأیید است.</p>
+    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl;text-align:center;font-weight:600">با احترام</p>
+    <div style="display:flex;justify-content:center;direction:rtl;margin-top:40px;gap:60px">
+      <div style="text-align:center">
+        <div style="min-height:50px"></div>
+        <div style="font-size:12px;color:#475569">اسم استاد رهنما ( ${esc(supervisor)} )</div>
+      </div>
+      <div style="text-align:center">
+        <div style="min-height:50px"></div>
+        <div style="font-size:12px;color:#475569">امضاء (&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</div>
+      </div>
+    </div>
+    <br/>
+    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">اعضای هیئت ژوروی پروژه تحقیقی تیزس/ دیزیرتیشن و تاریخ دفاع ${esc(lunarDate)} هـ. ق مطابق ${esc(solarDate)} هـ. ش</p>
+    <table class="info">
+      <tr><td class="k" style="width:5%">1</td><td class="k" style="width:45%">اسم ( ${esc(referees[0]?.supervisor_teacher?.name ?? referees[0]?.name ?? '')} )</td><td style="width:50%"><div style="min-height:30px"></div><div style="border-top:1px solid #94a3b8;padding-top:4px;font-size:11px;color:#475569;text-align:center">امضاء</div></td></tr>
+      <tr><td class="k">2</td><td class="k">اسم ( ${esc(referees[1]?.supervisor_teacher?.name ?? referees[1]?.name ?? '')} )</td><td><div style="min-height:30px"></div><div style="border-top:1px solid #94a3b8;padding-top:4px;font-size:11px;color:#475569;text-align:center">امضاء</div></td></tr>
+      <tr><td class="k">3</td><td class="k">اسم ( ${esc(referees[2]?.supervisor_teacher?.name ?? referees[2]?.name ?? '')} )</td><td><div style="min-height:30px"></div><div style="border-top:1px solid #94a3b8;padding-top:4px;font-size:11px;color:#475569;text-align:center">امضاء</div></td></tr>
+    </table>
+    <br/>
+    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">به این ترتیب تیزس/ دیزیرتیشن دوره فوق لسانس ( ماســتری/ دکتوری ) محترم ( ${esc(studentName)} ) فرزند ( ${esc(fatherName)} ) تأیید است.</p>
+    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">تاریخ و شماره ثبت پروژه تیزس/ دیزیرتیشن<span style="display:inline-block;width:24px"></span>${esc(solarDate)}</p>
+  `
+
+  return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
+<title>ضمایم</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
+  .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 16mm 18mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
+  .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
+  .info td.k { background: #f1f5f9; font-weight: 600; color: #334155; }
+  .foot { margin-top: 26px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #94a3b8; display: flex; justify-content: space-between; }
+  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 10mm 12mm; } }
+</style></head><body>
+<div class="page">
+  ${body}
+</div>
+</body></html>`
+}
+
+/**
+ * Official Progress Report form — reproduces Appendix No. 2:
+ * "گزارش دهی ماهوار از فعالیت‌های تحقیقی و نوشتن تیزس/دیزتریشن به استاد رهنما"
+ *
+ * report: the payload from GET /progress-reports/{id} (show) — includes
+ * studentProgram.student, studentProgram.department, etc.
+ */
+export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDate) {
+  const sp = report?.student_program ?? {}
   const student = sp.student ?? {}
   const uni = sp.department?.faculty?.university?.university_name ?? 'University'
   const orgLine = [sp.department?.department_name, sp.department?.faculty?.faculty_name]
     .filter(Boolean)
     .join(' — ')
-  const referees = form?.referees ?? []
 
   const body = `
+    <h3 style="text-align:center;font-size:14px;color:#0f172a;margin:0 0 6px;font-weight:700">${esc(t('forms.progressReport.appendix1Title'))}</h3>
+    <p style="text-align:center;font-size:12px;color:#475569;margin:0 0 18px;line-height:1.6">${esc(t('forms.progressReport.appendix1Desc'))}</p>
+    <h3 style="text-align:center;font-size:14px;color:#0f172a;margin:12px 0 6px;font-weight:700">${esc(t('forms.progressReport.subtitle'))}</h3>
     <table class="info">
+      <tr><td colspan="4" style="text-align:center;font-weight:700;font-size:13px;background:#f1f5f9;padding:10px 8px">${esc(t('forms.progressReport.tableHeader'))}</td></tr>
       <tr><td class="k">${esc(t('fields.student'))}</td><td>${esc(student.name ?? '—')}</td>
-          <td class="k">${esc(t('fields.registrationNumber'))}</td><td>${esc(student.registration_number ?? '—')}</td></tr>
-      <tr><td class="k">${esc(t('fields.degree'))}</td><td>${esc(degreeLabel(sp.degree, t))}</td>
-          <td class="k">${esc(t('fields.department'))}</td><td>${esc(orgLine || '—')}</td></tr>
+          <td class="k">${esc(t('fields.fatherName'))}</td><td>${esc(student.father_name ?? '—')}</td></tr>
+      <tr><td class="k">${esc(t('fields.class'))}</td><td>${esc(sp.section ?? '—')}</td>
+          <td class="k">${esc(t('fields.semester'))}</td><td>${esc(sp.educational_plan?.plan_name ?? '—')}</td></tr>
+      <tr><td class="k">${esc(t('fields.program'))}</td><td>${esc(orgLine || '—')}</td>
+          <td class="k">${esc(t('fields.department'))}</td><td>${esc(sp.department?.department_name ?? '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
-          <td class="k">${esc(t('fields.verificationDate'))}</td><td>${esc(fmtDate(form?.verification_date))}</td></tr>
-       <tr><td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(fmtDate(form?.defense_date))}</td>
-           <td class="k">${esc(t('fields.status'))}</td><td>${esc(localizedStatus(form?.status ?? '—', t))}</td></tr>
-      <tr><td class="k">${esc(t('fields.remarks'))}</td><td colspan="3">${esc(form?.remarks ?? '—')}</td></tr>
+          <td class="k">${esc(t('fields.thesisTopic'))}</td><td>${esc(sp.thesis_topic ?? report?.thesis_topic ?? '—')}</td></tr>
+      <tr><td class="k">${esc(t('fields.researchType'))}</td><td>${esc(report?.research_type ?? '—')}</td>
+          <td class="k">${esc(t('fields.reportDate'))}</td><td>${esc(fmtDate(report?.report_date))}</td></tr>
     </table>
 
-    ${referees.length ? `
-    <table class="data">
-      <thead><tr><th style="width:6%">#</th><th>${esc(t('fields.referees'))}</th><th style="width:34%">${esc(t('fields.signature'))}</th></tr></thead>
-      <tbody>${referees.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.supervisor_teacher?.name ?? r.name ?? '—')}</td><td></td></tr>`).join('')}</tbody>
-    </table>` : ''}
+    <table class="info">
+      <tr><td class="k" style="width:30%">${esc(t('forms.progressReport.summaryTitle'))}</td><td>${esc(report?.remarks ?? '—')}</td></tr>
+      <tr><td class="k">${esc(t('fields.supervisorOpinion'))}</td><td>${esc(report?.supervisor_opinion ?? '—')}</td></tr>
+    </table>
 
-    <div class="sign">
-      <div class="col"><div class="line">${esc(t('fields.studentSignature'))}</div></div>
-      <div class="col"><div class="line">${esc(t('fields.supervisorSignature'))}</div></div>
-      <div class="col"><div class="line">${esc(t('fields.committeeSignature'))}</div></div>
+    <div style="margin-top:40px;text-align:right;font-size:12px;color:#475569">
+      <div style="display:inline-block;border-top:1px solid #94a3b8;margin-top:52px;padding-top:6px;width:280px">محل امضا</div>
     </div>
   `
 
-  return shell({
-    title: t('forms.verification.title'),
-    subtitle: t('forms.verification.subtitle'),
-    university: uni,
-    langDir,
-    body,
-    generatedBy: `${t('forms.generatedBy')} ${t('app.short')}`,
-    footerNote: t('forms.generatedOn') + ' ' + new Date().toLocaleString(),
-    letterheadSub: t('forms.letterheadSub'),
-  })
+  // Custom header for the official appendix format — no GPMS seal,
+  // centered "ضمایم" title with university name above it.
+  const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
+  const headerHtml = `
+    <div style="text-align:center;margin-bottom:18px;border-bottom:3px solid #4f46e5;padding-bottom:12px">
+      <h1 style="margin:0;font-size:26px;color:#0f172a;font-weight:900">${esc(t('forms.progressReport.appendixTitle'))}</h1>
+    </div>
+  `
+
+  return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
+<title>${esc(t('forms.progressReport.appendixTitle'))}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
+  .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 16mm 18mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
+  .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
+  .info td.k { background: #f1f5f9; font-weight: 600; width: 26%; color: #334155; }
+  .foot { margin-top: 26px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #94a3b8; display: flex; justify-content: space-between; }
+  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 10mm 12mm; } }
+</style></head><body>
+<div class="page">
+  ${headerHtml}
+  ${body}
+</div>
+</body></html>`
 }
 
-/** Open a print window with the given HTML and trigger the print dialog. */
 /**
  * Open a print window with the given HTML and trigger the print dialog.
  * The 400ms delay lets the browser finish rendering the iframe before
