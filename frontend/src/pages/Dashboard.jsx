@@ -412,22 +412,11 @@ export default function Dashboard() {
 
     return (
         <div className="space-y-6">
-            {/* Greeting */}
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h1 className="page-title">{t(cfg.titleKey)}</h1>
                     <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{t(cfg.subtitleKey)}</p>
                 </div>
-                <p className="text-sm text-slate-500 dark:text-neutral-400">
-                    {t(greetingKey)}, <span
-                    className="font-semibold text-slate-800 dark:text-neutral-100">{user?.username}</span>
-                    {roles[0] ? (
-                        <span
-                            className="badge ms-2 bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
-              {tRole(roles[0])}
-            </span>
-                    ) : null}
-                </p>
             </div>
 
             {/* Period filter — glassy segmented presets + expandable custom range */}
