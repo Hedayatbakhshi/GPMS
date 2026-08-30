@@ -55,7 +55,7 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
   const buttonClass = (active) =>
     // All labels are bold (font-bold) so the pill reads evenly; only the
     // color marks the active language.
-    `relative cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-bold transition-colors duration-300 ${
+    `relative cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors duration-300 ${
       active
         ? 'text-brand-700 dark:text-white'
         : 'text-slate-500 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-white'

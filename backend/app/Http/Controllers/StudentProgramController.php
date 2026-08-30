@@ -30,7 +30,7 @@ class StudentProgramController extends Controller
     {
         $query = StudentProgram::query();
         OrgScopeService::scopeStudentProgramQuery($query, $request->user());
-        $query->with(['student', 'department', 'degree', 'educationalPlan', 'supervisorTeacher']);
+        $query->with(['student', 'department', 'degree', 'educationalPlan', 'supervisorTeacher', 'suggestedTopic']);
 
         if ($request->filled('academic_status')) {
             $query->where('academic_status', $request->input('academic_status'));
@@ -74,7 +74,7 @@ class StudentProgramController extends Controller
         }
 
         return $this->success(
-            $studentProgram->load(['student', 'department', 'degree', 'educationalPlan', 'supervisorTeacher']),
+            $studentProgram->load(['student', 'department', 'degree', 'educationalPlan', 'supervisorTeacher', 'suggestedTopic']),
             'Student program retrieved'
         );
     }
@@ -85,7 +85,7 @@ class StudentProgramController extends Controller
             return $this->error('Student program outside your organizational scope', [], 403);
         }
 
-        $data = $this->validated($request, true);
+        $data = $this->validated($request, true, $studentProgram);
 
         if (isset($data['department_id']) && ! in_array($data['department_id'], OrgScopeService::allowedDepartmentIds($request->user()), true)) {
             return $this->error('Department outside your organizational scope', [], 403);
@@ -132,14 +132,22 @@ class StudentProgramController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function validated(Request $request, bool $partial = false): array
+    private function validated(Request $request, bool $partial = false, ?StudentProgram $except = null): array
     {
+        $studentIdRule = ['required', 'integer', 'exists:students,student_id'];
+        if ($except) {
+            $studentIdRule[] = 'unique:student_programs,student_id,' . $except->student_program_id . ',student_program_id';
+        } else {
+            $studentIdRule[] = 'unique:student_programs,student_id';
+        }
+
         $rules = [
-            'student_id'            => ['required', 'integer', 'exists:students,student_id'],
+            'student_id'            => $studentIdRule,
             'department_id'         => ['required', 'integer', 'exists:departments,department_id'],
             'degree_id'             => ['required', 'integer', 'exists:degrees,degree_id'],
             'educational_plan_id'   => ['required', 'integer', 'exists:educational_plans,educational_plan_id'],
             'supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
+            'suggested_topic_id'    => ['nullable', 'integer', 'exists:suggested_topics,suggested_topic_id'],
             'academic_status'       => ['sometimes', 'in:active,suspended,graduated,withdrawn'],
             'start_date'            => ['nullable', 'date'],
             'enrollment_date'       => ['nullable', 'date'],

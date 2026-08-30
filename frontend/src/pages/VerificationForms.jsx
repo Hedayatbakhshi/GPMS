@@ -194,7 +194,7 @@ export default function VerificationForms() {
       key: 'referees',
       header: t('fields.referees'),
       render: (row) => (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap justify-center gap-1">
           {(row.referees ?? []).length === 0 ? (
             <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
           ) : (

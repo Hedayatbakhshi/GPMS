@@ -24,4 +24,9 @@ class SuggestedTopic extends Model
     {
         return $this->belongsTo(SuggestionForm::class, 'suggestion_form_id');
     }
+
+    public function studentProgram()
+    {
+        return $this->hasOne(StudentProgram::class, 'suggested_topic_id');
+    }
 }

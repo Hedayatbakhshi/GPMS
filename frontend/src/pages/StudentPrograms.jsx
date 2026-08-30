@@ -38,6 +38,7 @@ const EMPTY = {
   degree_id: '',
   educational_plan_id: '',
   supervisor_teacher_id: '',
+  suggested_topic_id: '',
   academic_status: 'active',
   start_date: '',
   enrollment_date: '',
@@ -56,6 +57,7 @@ export default function StudentPrograms() {
   const [degrees, setDegrees] = useState([])
   const [plans, setPlans] = useState([])
   const [teachers, setTeachers] = useState([])
+  const [topics, setTopics] = useState([])
 
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
@@ -77,6 +79,7 @@ export default function StudentPrograms() {
     api('/students?per_page=500').then((res) => setStudents(res.data.data ?? [])).catch(() => {})
     api('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
     api('/degrees?per_page=500').then((res) => setDegrees(res.data.data ?? [])).catch(() => {})
+    api('/suggested-topics').then((res) => setTopics(res.data.data ?? res.data ?? [])).catch(() => {})
   }, [])
 
   // Plans and teachers are department-scoped: both live under a single
@@ -128,6 +131,7 @@ export default function StudentPrograms() {
       degree_id: row.degree_id,
       educational_plan_id: row.educational_plan_id,
       supervisor_teacher_id: row.supervisor_teacher_id,
+      suggested_topic_id: row.suggested_topic_id ?? '',
       academic_status: row.academic_status,
       start_date: row.start_date ?? '',
       enrollment_date: row.enrollment_date ?? '',
@@ -149,6 +153,7 @@ export default function StudentPrograms() {
       degree_id: Number(form.degree_id),
       educational_plan_id: Number(form.educational_plan_id),
       supervisor_teacher_id: Number(form.supervisor_teacher_id),
+      suggested_topic_id: form.suggested_topic_id ? Number(form.suggested_topic_id) : null,
       start_date: form.start_date || null,
       enrollment_date: form.enrollment_date || null,
       graduation_year: form.graduation_year ? Number(form.graduation_year) : null,
@@ -218,6 +223,11 @@ export default function StudentPrograms() {
       key: 'supervisor',
       header: t('fields.supervisorTeacher'),
       render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.supervisor_teacher?.name ?? '—'}</span>,
+    },
+    {
+      key: 'suggested_topic',
+      header: t('fields.suggestedTopic'),
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.suggested_topic?.topic_name ?? '—'}</span>,
     },
     {
       key: 'status',
@@ -390,6 +400,20 @@ export default function StudentPrograms() {
                 {teachers.map((x) => (
                   <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
                     {x.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.suggestedTopic')}>
+              <select
+                className="input"
+                value={form.suggested_topic_id}
+                onChange={(e) => setField('suggested_topic_id', e.target.value)}
+              >
+                <option value="">—</option>
+                {topics.map((tp) => (
+                  <option key={tp.suggested_topic_id} value={tp.suggested_topic_id}>
+                    {tp.topic_name}
                   </option>
                 ))}
               </select>

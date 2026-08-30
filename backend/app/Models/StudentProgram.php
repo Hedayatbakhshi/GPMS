@@ -21,6 +21,7 @@ class StudentProgram extends Model
         'degree_id',
         'educational_plan_id',
         'supervisor_teacher_id',
+        'suggested_topic_id',
         'academic_status',
         'start_date',
         'enrollment_date',
@@ -59,5 +60,10 @@ class StudentProgram extends Model
     public function supervisorTeacher(): BelongsTo
     {
         return $this->belongsTo(SupervisorTeacher::class, 'supervisor_teacher_id');
+    }
+
+    public function suggestedTopic(): BelongsTo
+    {
+        return $this->belongsTo(SuggestedTopic::class, 'suggested_topic_id');
     }
 }
