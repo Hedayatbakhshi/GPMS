@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\SuggestedTopic;
 use App\Models\ThesisTopicRegistration;
+use App\Services\ActivityLogger;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,6 +40,8 @@ class ThesisTopicRegistrationController extends Controller
 
         $registration = ThesisTopicRegistration::create($data);
 
+        ActivityLogger::log($request->user(), 'thesis-topic.create', "thesis_topic:{$registration->thesis_topic_registration_id}", 'Registered thesis topic');
+
         return $this->success($registration, 'Thesis topic registration created', 201);
     }
 
@@ -56,11 +59,15 @@ class ThesisTopicRegistrationController extends Controller
 
         $thesisTopicRegistration->update($data);
 
+        ActivityLogger::log($request->user(), 'thesis-topic.update', "thesis_topic:{$thesisTopicRegistration->thesis_topic_registration_id}", 'Updated thesis topic registration');
+
         return $this->success($thesisTopicRegistration, 'Thesis topic registration updated');
     }
 
     public function destroy(ThesisTopicRegistration $thesisTopicRegistration): JsonResponse
     {
+        ActivityLogger::log($request->user(), 'thesis-topic.delete', "thesis_topic:{$thesisTopicRegistration->thesis_topic_registration_id}", 'Deleted thesis topic registration');
+
         $thesisTopicRegistration->delete();
 
         return $this->success([], 'Thesis topic registration deleted');
