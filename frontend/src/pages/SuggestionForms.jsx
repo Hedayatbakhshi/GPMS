@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Lightbulb, Pencil, Plus, PlusCircle, Search, Trash2, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
-import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
+import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -29,7 +29,6 @@ export default function SuggestionForms() {
 
   // Guard against leaving the page with unsaved edits in the modal.
   const dirty = useDirtyModalForm(form, modalOpen)
-  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
@@ -149,7 +148,7 @@ export default function SuggestionForms() {
       key: 'topics',
       header: t('fields.topics'),
       render: (row) => (
-        <div className="flex max-w-xs flex-wrap gap-1">
+        <div className="flex max-w-xs flex-wrap justify-center gap-1">
           {(row.topics ?? []).length === 0 ? (
             <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
           ) : (
@@ -171,7 +170,7 @@ export default function SuggestionForms() {
       render: (row) => {
         const list = row.suggested_supervisors ?? row.suggestedSupervisors ?? []
         return (
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap justify-center gap-1">
             {list.length === 0 ? (
               <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
             ) : (
@@ -437,7 +436,6 @@ export default function SuggestionForms() {
 
       {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
       {dirtyCloseDialog}
-      {unsavedDialog}
     </div>
   )
 }

@@ -4,8 +4,8 @@ import { api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
-import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
+import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
@@ -31,7 +31,6 @@ export default function Libraries() {
 
   // Guard against leaving the page with unsaved edits in the modal.
   const dirty = useDirtyModalForm(form, modalOpen)
-  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => {
     detailReqRef.current += 1
     setModalOpen(false)
@@ -307,7 +306,7 @@ export default function Libraries() {
           <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{t('crud.noResultsHint')}</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-neutral-800">
+        <div className="card overflow-hidden">
           <table className="w-full text-center text-sm">
             <thead className="bg-[#EEF2FF] text-xs uppercase tracking-wide text-slate-500 dark:bg-neutral-900 dark:text-neutral-400">
               <tr>
@@ -320,7 +319,7 @@ export default function Libraries() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-neutral-800">
               {filtered.map((row) => (
-                <tr key={row.library_id} className="bg-white transition hover:bg-slate-50 dark:bg-[#121212] dark:hover:bg-neutral-900">
+                <tr key={row.library_id} className="transition hover:bg-slate-50 dark:hover:bg-neutral-900">
                   {columns.map((c) => (
                     <td key={c.key} className={`px-4 py-3 align-middle ${c.className ?? ''}`}>
                       {c.render(row)}
@@ -488,7 +487,6 @@ export default function Libraries() {
 
       {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
       {dirtyCloseDialog}
-      {unsavedDialog}
     </div>
   )
 }

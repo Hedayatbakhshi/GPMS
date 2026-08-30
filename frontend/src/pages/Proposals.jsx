@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Eye, FileText, FileUp, Loader2, Pencil, Plus, Search, Upload } from 'lucide-react'
 import { api, apiUpload, downloadFile, fetchFile } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
-import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
+import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -54,7 +54,6 @@ export default function Proposals() {
   // any subsequent field change makes it dirty. useUnsavedChangesGuard
   // then blocks browser close/refresh and in-app navigation while dirty.
   const dirty = useDirtyModalForm(form, modalOpen)
-  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
 
   async function handleDownload(row, type) {
@@ -196,13 +195,13 @@ export default function Proposals() {
       render: (row) => {
         const s = row.student_program?.student
         return (
-          <div className="flex items-center gap-3 py-1">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+          <div className="relative flex items-center justify-center py-1">
+            <span className="absolute start-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <FileText className="h-4.5 w-4.5" />
             </span>
-            <div>
-              <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
+            <div className="min-w-0 px-14 text-center">
+              <p className="truncate font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
+              <p className="truncate text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -504,7 +503,6 @@ export default function Proposals() {
 
       {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
       {dirtyCloseDialog}
-      {unsavedDialog}
     </div>
   )
 }

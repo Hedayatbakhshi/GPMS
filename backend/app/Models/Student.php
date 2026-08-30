@@ -40,6 +40,7 @@ class Student extends Model
         'tazkira_number',
         'tazkira_volume',
         'tazkira_page',
+        'tazkira_electronic',
         'bachelor_institution',
         'bachelor_field',
         'bachelor_graduation_year',

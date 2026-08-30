@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Building2, KeyRound, Pencil, Plus, Power, Search, Trash2, UserRound, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
-import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
+import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -29,7 +29,6 @@ export default function Users() {
 
   // Guard against leaving the page with unsaved edits in the modal.
   const dirty = useDirtyModalForm(form, modalOpen)
-  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
@@ -695,7 +694,6 @@ export default function Users() {
 
       {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}
       {dirtyCloseDialog}
-      {unsavedDialog}
     </div>
   )
 }

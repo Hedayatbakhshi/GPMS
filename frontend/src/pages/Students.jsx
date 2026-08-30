@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, Camera, ChevronDown, ChevronUp, GripVertical, Pencil, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
 import { api, apiUpload } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
-import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
+import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -30,7 +30,7 @@ const EMPTY = {
   permanent_province: '', permanent_district: '', permanent_village: '',
   current_province: '', current_district: '', current_village: '',
   // Tazkira
-  tazkira_number: '', tazkira_volume: '', tazkira_page: '',
+  tazkira_number: '', tazkira_volume: '', tazkira_page: '', tazkira_electronic: '',
   // Education
   bachelor_institution: '', bachelor_field: '', bachelor_graduation_year: '',
   admission_year: '', concours_score: '',
@@ -141,7 +141,6 @@ export default function Students() {
   }, [modalOpen])
 
   const dirty = useDirtyModalForm(form, modalOpen)
-  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
   const [deleting, setDeleting] = useState(null)
@@ -239,6 +238,7 @@ export default function Students() {
       tazkira_number: row.tazkira_number ?? '',
       tazkira_volume: row.tazkira_volume ?? '',
       tazkira_page: row.tazkira_page ?? '',
+      tazkira_electronic: row.tazkira_electronic ?? '',
       bachelor_institution: row.bachelor_institution ?? '',
       bachelor_field: row.bachelor_field ?? '',
       bachelor_graduation_year: row.bachelor_graduation_year ?? '',
@@ -278,7 +278,7 @@ export default function Students() {
       'province_dari', 'province_english',
       'permanent_province', 'permanent_district', 'permanent_village',
       'current_province', 'current_district', 'current_village',
-      'tazkira_number', 'tazkira_volume', 'tazkira_page',
+      'tazkira_number', 'tazkira_volume', 'tazkira_page', 'tazkira_electronic',
       'bachelor_institution', 'bachelor_field', 'bachelor_graduation_year',
       'admission_year', 'concours_score',
       'master_institution', 'master_field', 'master_graduation_year',
@@ -553,11 +553,22 @@ export default function Students() {
             )
             if (section === 'tazkira') return (
               <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label={t('fields.tazkiraNumber')}><input className="input" dir="ltr" value={form.tazkira_number} onChange={(e) => update('tazkira_number', e.target.value)} /></Field>
-                  <Field label={t('fields.tazkiraVolume')}><input className="input" dir="ltr" value={form.tazkira_volume} onChange={(e) => update('tazkira_volume', e.target.value)} /></Field>
-                  <Field label={t('fields.tazkiraPage')}><input className="input" dir="ltr" value={form.tazkira_page} onChange={(e) => update('tazkira_page', e.target.value)} /></Field>
-                  <Field label={t('fields.registrationNumber')}><input className="input" dir="ltr" value={editing?.registration_number ?? ''} disabled /></Field>
+                <div className="space-y-4">
+                  <div>
+                    <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300 uppercase tracking-wide">{t('pages.students.tazkiraPaper')}</p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field label={t('fields.tazkiraNumber')}><input className="input" dir="ltr" value={form.tazkira_number} onChange={(e) => update('tazkira_number', e.target.value)} /></Field>
+                      <Field label={t('fields.tazkiraVolume')}><input className="input" dir="ltr" value={form.tazkira_volume} onChange={(e) => update('tazkira_volume', e.target.value)} /></Field>
+                      <Field label={t('fields.tazkiraPage')}><input className="input" dir="ltr" value={form.tazkira_page} onChange={(e) => update('tazkira_page', e.target.value)} /></Field>
+                      <Field label={t('fields.registrationNumber')}><input className="input" dir="ltr" value={editing?.registration_number ?? ''} disabled /></Field>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300 uppercase tracking-wide">{t('pages.students.tazkiraElectronic')}</p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field label={t('fields.tazkiraElectronicNumber')}><input className="input" dir="ltr" value={form.tazkira_electronic} onChange={(e) => update('tazkira_electronic', e.target.value)} /></Field>
+                    </div>
+                  </div>
                 </div>
               </Section>
             )
@@ -619,7 +630,6 @@ export default function Students() {
       />
 
       {dirtyCloseDialog}
-      {unsavedDialog}
     </div>
   )
 }

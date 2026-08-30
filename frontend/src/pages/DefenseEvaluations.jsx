@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
-import useUnsavedChangesGuard, { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
+import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -58,7 +58,6 @@ export default function DefenseEvaluations() {
   const [modalOpen, setModalOpen] = useState(false)
 
   const dirty = useDirtyModalForm(form, modalOpen)
-  const { dialog: unsavedDialog } = useUnsavedChangesGuard(dirty)
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => {
     detailReqRef.current += 1
     setModalOpen(false)
@@ -1094,7 +1093,6 @@ export default function DefenseEvaluations() {
       />
 
       {dirtyCloseDialog}
-      {unsavedDialog}
     </div>
   )
 }
