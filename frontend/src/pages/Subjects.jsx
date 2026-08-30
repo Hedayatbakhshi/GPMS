@@ -11,6 +11,7 @@ import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = {
   semester_id: '',
@@ -98,7 +99,7 @@ export default function Subjects() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }

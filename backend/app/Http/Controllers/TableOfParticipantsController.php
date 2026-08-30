@@ -47,7 +47,7 @@ class TableOfParticipantsController extends Controller
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         $table = TableOfParticipants::create($data);
@@ -60,7 +60,7 @@ class TableOfParticipantsController extends Controller
     public function show(Request $request, TableOfParticipants $tableOfParticipants): JsonResponse
     {
         if (! $this->tableInScope($request->user(), $tableOfParticipants)) {
-            return $this->error('Participant table outside your organizational scope', [], 403);
+            return $this->error('errors.participant_table_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($tableOfParticipants->load(['studentProgram.student', 'participants']), 'Participant table retrieved');
@@ -71,7 +71,7 @@ class TableOfParticipantsController extends Controller
     public function participants(Request $request, TableOfParticipants $tableOfParticipants): JsonResponse
     {
         if (! $this->tableInScope($request->user(), $tableOfParticipants)) {
-            return $this->error('Participant table outside your organizational scope', [], 403);
+            return $this->error('errors.participant_table_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($tableOfParticipants->participants()->orderBy('name')->get(), 'Participants retrieved');
@@ -80,7 +80,7 @@ class TableOfParticipantsController extends Controller
     public function storeParticipant(Request $request, TableOfParticipants $tableOfParticipants): JsonResponse
     {
         if (! $this->tableInScope($request->user(), $tableOfParticipants)) {
-            return $this->error('Participant table outside your organizational scope', [], 403);
+            return $this->error('errors.participant_table_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -101,11 +101,11 @@ class TableOfParticipantsController extends Controller
     public function updateParticipant(Request $request, TableOfParticipants $tableOfParticipants, DefenseParticipant $participant): JsonResponse
     {
         if (! $this->tableInScope($request->user(), $tableOfParticipants)) {
-            return $this->error('Participant table outside your organizational scope', [], 403);
+            return $this->error('errors.participant_table_outside_your_organizational_scope', [], 403);
         }
 
         if ($participant->participant_table_id !== $tableOfParticipants->participant_table_id) {
-            return $this->error('Participant does not belong to this table', [], 422);
+            return $this->error('errors.participant_does_not_belong_to_this_table', [], 422);
         }
 
         $data = $request->validate([
@@ -126,11 +126,11 @@ class TableOfParticipantsController extends Controller
     public function destroyParticipant(Request $request, TableOfParticipants $tableOfParticipants, DefenseParticipant $participant): JsonResponse
     {
         if (! $this->tableInScope($request->user(), $tableOfParticipants)) {
-            return $this->error('Participant table outside your organizational scope', [], 403);
+            return $this->error('errors.participant_table_outside_your_organizational_scope', [], 403);
         }
 
         if ($participant->participant_table_id !== $tableOfParticipants->participant_table_id) {
-            return $this->error('Participant does not belong to this table', [], 422);
+            return $this->error('errors.participant_does_not_belong_to_this_table', [], 422);
         }
 
         $participant->delete();

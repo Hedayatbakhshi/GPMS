@@ -49,13 +49,13 @@ class FacultyController extends Controller
         ]);
 
         if (! OrgScopeService::canAccess($request->user(), 'university', $data['university_id'])) {
-            return $this->error('University outside your organizational scope', [], 403);
+            return $this->error('errors.university_outside_your_organizational_scope', [], 403);
         }
 
         try {
             $faculty = Faculty::create($data);
         } catch (QueryException) {
-            return $this->error('A faculty with this name already exists in the university', [], 409);
+            return $this->error('errors.a_faculty_with_this_name_already_exists_in_the_university', [], 409);
         }
 
         ActivityLogger::log($request->user(), 'faculty.create', "faculty:{$faculty->faculty_id}", "Created faculty {$faculty->faculty_name}");
@@ -94,7 +94,7 @@ class FacultyController extends Controller
     public function destroy(Request $request, Faculty $faculty): JsonResponse
     {
         if ($faculty->departments()->exists()) {
-            return $this->error('Faculty has departments and cannot be deleted', [], 409);
+            return $this->error('errors.faculty_has_departments_and_cannot_be_deleted', [], 409);
         }
 
         $faculty->delete();

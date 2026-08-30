@@ -49,13 +49,13 @@ class SemesterController extends Controller
         $class = AcademicClass::find($data['class_id']);
 
         if ($class && ! OrgScopeService::canAccess($request->user(), 'department', $class->educationalPlan?->department_id ?? 0)) {
-            return $this->error('Class outside your organizational scope', [], 403);
+            return $this->error('errors.class_outside_your_organizational_scope', [], 403);
         }
 
         try {
             $semester = Semester::create($data);
         } catch (QueryException) {
-            return $this->error('A semester with this number already exists in the class', [], 409);
+            return $this->error('errors.a_semester_with_this_number_already_exists_in_the_class', [], 409);
         }
 
         ActivityLogger::log($request->user(), 'semester.create', "semester:{$semester->semester_id}", "Created semester {$semester->semester_number}");
@@ -66,7 +66,7 @@ class SemesterController extends Controller
     public function show(Request $request, Semester $semester): JsonResponse
     {
         if (! OrgScopeService::canAccess($request->user(), 'department', $semester->class?->educationalPlan?->department_id ?? 0)) {
-            return $this->error('Semester outside your organizational scope', [], 403);
+            return $this->error('errors.semester_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($semester->load('class'), 'Semester retrieved');

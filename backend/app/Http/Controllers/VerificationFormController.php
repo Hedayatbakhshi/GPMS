@@ -51,14 +51,14 @@ class VerificationFormController extends Controller
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         try {
             $form = VerificationForm::create($data);
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
-                return $this->error('A verification form already exists for this student program', [], 409);
+                return $this->error('errors.a_verification_form_already_exists_for_this_student_program', [], 409);
             }
             throw $e;
         }
@@ -71,7 +71,7 @@ class VerificationFormController extends Controller
     public function show(Request $request, VerificationForm $verificationForm): JsonResponse
     {
         if (! $this->formInScope($request->user(), $verificationForm)) {
-            return $this->error('Verification form outside your organizational scope', [], 403);
+            return $this->error('errors.verification_form_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success(
@@ -83,7 +83,7 @@ class VerificationFormController extends Controller
     public function update(Request $request, VerificationForm $verificationForm): JsonResponse
     {
         if (! $this->formInScope($request->user(), $verificationForm)) {
-            return $this->error('Verification form outside your organizational scope', [], 403);
+            return $this->error('errors.verification_form_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -105,7 +105,7 @@ class VerificationFormController extends Controller
     public function referees(Request $request, VerificationForm $verificationForm): JsonResponse
     {
         if (! $this->formInScope($request->user(), $verificationForm)) {
-            return $this->error('Verification form outside your organizational scope', [], 403);
+            return $this->error('errors.verification_form_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($verificationForm->referees()->with('supervisorTeacher')->get(), 'Defense referees retrieved');
@@ -114,7 +114,7 @@ class VerificationFormController extends Controller
     public function storeReferee(Request $request, VerificationForm $verificationForm): JsonResponse
     {
         if (! $this->formInScope($request->user(), $verificationForm)) {
-            return $this->error('Verification form outside your organizational scope', [], 403);
+            return $this->error('errors.verification_form_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -126,7 +126,7 @@ class VerificationFormController extends Controller
             $referee = $verificationForm->referees()->create($data);
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
-                return $this->error('This supervisor is already a referee for the form', [], 409);
+                return $this->error('errors.this_supervisor_is_already_a_referee_for_the_form', [], 409);
             }
             throw $e;
         }
@@ -139,11 +139,11 @@ class VerificationFormController extends Controller
     public function destroyReferee(Request $request, VerificationForm $verificationForm, DefenseReferee $defenseReferee): JsonResponse
     {
         if (! $this->formInScope($request->user(), $verificationForm)) {
-            return $this->error('Verification form outside your organizational scope', [], 403);
+            return $this->error('errors.verification_form_outside_your_organizational_scope', [], 403);
         }
 
         if ($defenseReferee->verification_form_id !== $verificationForm->verification_form_id) {
-            return $this->error('Referee does not belong to this verification form', [], 422);
+            return $this->error('errors.referee_does_not_belong_to_this_verification_form', [], 422);
         }
 
         $defenseReferee->delete();

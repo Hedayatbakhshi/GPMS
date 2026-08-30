@@ -56,7 +56,7 @@ class ReferenceDataController extends Controller
         if (!empty($data['category'])) {
             $exists = EvaluationCriterion::where('category', $data['category'])->exists();
             if ($exists) {
-                return $this->error('This category already exists', [], 422);
+                return $this->error('errors.this_category_already_exists', [], 422);
             }
         }
 

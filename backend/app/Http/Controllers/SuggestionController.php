@@ -59,7 +59,7 @@ class SuggestionController extends Controller
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         try {
@@ -70,7 +70,7 @@ class SuggestionController extends Controller
             ]);
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
-                return $this->error('A suggestion form already exists for this student program', [], 409);
+                return $this->error('errors.a_suggestion_form_already_exists_for_this_student_program', [], 409);
             }
             throw $e;
         }
@@ -95,7 +95,7 @@ class SuggestionController extends Controller
     public function show(Request $request, SuggestionForm $suggestionForm): JsonResponse
     {
         if (! $this->formInScope($request->user(), $suggestionForm)) {
-            return $this->error('Suggestion form outside your organizational scope', [], 403);
+            return $this->error('errors.suggestion_form_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success(
@@ -107,7 +107,7 @@ class SuggestionController extends Controller
     public function update(Request $request, SuggestionForm $suggestionForm): JsonResponse
     {
         if (! $this->formInScope($request->user(), $suggestionForm)) {
-            return $this->error('Suggestion form outside your organizational scope', [], 403);
+            return $this->error('errors.suggestion_form_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -125,7 +125,7 @@ class SuggestionController extends Controller
         // bubble up — gives the frontend a translatable message.
         $changesProposals = array_key_exists('topics', $data) || array_key_exists('supervisors', $data);
         if ($changesProposals && CommitteeDecision::where('suggestion_form_id', $suggestionForm->suggestion_form_id)->exists()) {
-            return $this->error('Topics and supervisors cannot be changed after a committee decision', [], 409);
+            return $this->error('errors.topics_and_supervisors_cannot_be_changed_after_a_committee_decision', [], 409);
         }
 
         $suggestionForm->update([
@@ -155,11 +155,11 @@ class SuggestionController extends Controller
     public function destroy(Request $request, SuggestionForm $suggestionForm): JsonResponse
     {
         if (! $this->formInScope($request->user(), $suggestionForm)) {
-            return $this->error('Suggestion form outside your organizational scope', [], 403);
+            return $this->error('errors.suggestion_form_outside_your_organizational_scope', [], 403);
         }
 
         if (CommitteeDecision::where('suggestion_form_id', $suggestionForm->suggestion_form_id)->exists()) {
-            return $this->error('Suggestion form has a committee decision and cannot be deleted', [], 409);
+            return $this->error('errors.suggestion_form_has_a_committee_decision_and_cannot_be_deleted', [], 409);
         }
 
         $suggestionForm->delete();

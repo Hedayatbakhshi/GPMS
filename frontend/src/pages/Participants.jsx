@@ -11,6 +11,7 @@ import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY_PARTICIPANT = { name: '', last_name: '', job: '', workplace: '' }
 const CONFIRMATION_OPTIONS = ['pending', 'confirmed', 'not_confirmed']
@@ -74,7 +75,7 @@ export default function Participants() {
     try {
       await loadParticipants(row.participant_table_id, reqId)
     } catch (err) {
-      if (reqId === detailReqRef.current) setFormError(err.message)
+      if (reqId === detailReqRef.current) setFormError(translateError(err, t))
     }
   }
 
@@ -87,7 +88,7 @@ export default function Participants() {
       toast.success(t('crud.created'))
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -109,7 +110,7 @@ export default function Participants() {
       await loadParticipants(editing.participant_table_id)
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setParticipantBusy(false)
     }
@@ -130,7 +131,7 @@ export default function Participants() {
       await loadParticipants(editing.participant_table_id)
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setParticipantBusy(false)
     }
@@ -146,7 +147,7 @@ export default function Participants() {
       setParticipants((prev) => prev.map((p) => (p.participant_id === participant.participant_id ? { ...p, confirmation_status: value } : p)))
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     }
   }
 
@@ -160,7 +161,7 @@ export default function Participants() {
       await loadParticipants(editing.participant_table_id)
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
       setRemoving(null)
     } finally {
       setRemoveBusy(false)

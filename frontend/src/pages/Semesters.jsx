@@ -10,6 +10,7 @@ import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { class_id: '', semester_number: '' }
 
@@ -66,7 +67,7 @@ export default function Semesters() {
       toast.success(t('crud.created'))
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }

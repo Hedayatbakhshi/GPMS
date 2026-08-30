@@ -41,11 +41,11 @@ class EducationalPlanController extends Controller
         ]);
 
         if (! OrgScopeService::canAccess($request->user(), 'department', $data['department_id'])) {
-            return $this->error('Department outside your organizational scope', [], 403);
+            return $this->error('errors.department_outside_your_organizational_scope', [], 403);
         }
 
         if (EducationalPlan::where('department_id', $data['department_id'])->where('degree_id', $data['degree_id'])->exists()) {
-            return $this->error('An educational plan already exists for this department and degree (BR-005)', [], 409);
+            return $this->error('errors.an_educational_plan_already_exists_for_this_department_and_degree_br_005', [], 409);
         }
 
         $plan = EducationalPlan::create($data);
@@ -58,7 +58,7 @@ class EducationalPlanController extends Controller
     public function show(Request $request, EducationalPlan $educationalPlan): JsonResponse
     {
         if (! OrgScopeService::canAccess($request->user(), 'department', $educationalPlan->department_id)) {
-            return $this->error('Educational plan outside your organizational scope', [], 403);
+            return $this->error('errors.educational_plan_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($educationalPlan->load('department', 'degree', 'classes'), 'Educational plan retrieved');
@@ -67,7 +67,7 @@ class EducationalPlanController extends Controller
     public function update(Request $request, EducationalPlan $educationalPlan): JsonResponse
     {
         if (! OrgScopeService::canAccess($request->user(), 'department', $educationalPlan->department_id)) {
-            return $this->error('Educational plan outside your organizational scope', [], 403);
+            return $this->error('errors.educational_plan_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([

@@ -11,6 +11,7 @@ import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { student_program_id: '', title: '', pdf: null, word: null, submission_date: '' }
 
@@ -62,7 +63,7 @@ export default function Proposals() {
       const name = fileLabel(stored) || (type === 'pdf' ? 'proposal.pdf' : 'proposal.docx')
       await downloadFile(`/proposals/${row.proposal_id}/download/${type}`, name)
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     }
   }
 
@@ -149,7 +150,7 @@ export default function Proposals() {
         setModalOpen(false)
       }
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -388,7 +389,7 @@ export default function Proposals() {
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
               required
             >
-              <option value="">{t('fields.thesisTopic')}</option>
+              <option value="">{t('fields.selectOption')}</option>
               {(topics.some((tp) => tp.thesis_topic === form.title) || !form.title
                 ? topics
                 : [{ thesis_topic_registration_id: 'current', thesis_topic: form.title }, ...topics]

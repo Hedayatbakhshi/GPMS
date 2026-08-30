@@ -9,6 +9,7 @@ import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { library_name: '', library_type: 'faculty', faculty_id: '', university_id: '' }
 const EMPTY_LIBRARIAN = { librarian_name: '', phone: '', signature: '' }
@@ -109,7 +110,7 @@ export default function Libraries() {
     try {
       await loadLibrarians(row.library_id, reqId)
     } catch (err) {
-      if (reqId === detailReqRef.current) setFormError(err.message)
+      if (reqId === detailReqRef.current) setFormError(translateError(err, t))
     }
   }
 
@@ -134,7 +135,7 @@ export default function Libraries() {
       setModalOpen(false)
       await load()
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -149,7 +150,7 @@ export default function Libraries() {
       setDeleting(null)
       await load()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
       setDeleting(null)
     } finally {
       setDeleteBusy(false)
@@ -169,7 +170,7 @@ export default function Libraries() {
       await loadLibrarians(editing.library_id)
       await load()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setLibrarianBusy(false)
     }
@@ -184,7 +185,7 @@ export default function Libraries() {
       await loadLibrarians(editing.library_id)
       await load()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setLibrarianBusy(false)
     }

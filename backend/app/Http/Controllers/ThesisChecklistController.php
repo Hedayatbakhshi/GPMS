@@ -53,14 +53,14 @@ class ThesisChecklistController extends Controller
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         try {
             $checklist = ThesisChecklist::create($data);
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
-                return $this->error('A thesis checklist already exists for this student program', [], 409);
+                return $this->error('errors.a_thesis_checklist_already_exists_for_this_student_program', [], 409);
             }
             throw $e;
         }
@@ -73,7 +73,7 @@ class ThesisChecklistController extends Controller
     public function show(Request $request, ThesisChecklist $thesisChecklist): JsonResponse
     {
         if (! $this->checklistInScope($request->user(), $thesisChecklist)) {
-            return $this->error('Checklist outside your organizational scope', [], 403);
+            return $this->error('errors.checklist_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success(
@@ -85,7 +85,7 @@ class ThesisChecklistController extends Controller
     public function update(Request $request, ThesisChecklist $thesisChecklist): JsonResponse
     {
         if (! $this->checklistInScope($request->user(), $thesisChecklist)) {
-            return $this->error('Checklist outside your organizational scope', [], 403);
+            return $this->error('errors.checklist_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -106,11 +106,11 @@ class ThesisChecklistController extends Controller
     public function destroy(Request $request, ThesisChecklist $thesisChecklist): JsonResponse
     {
         if (! $this->checklistInScope($request->user(), $thesisChecklist)) {
-            return $this->error('Checklist outside your organizational scope', [], 403);
+            return $this->error('errors.checklist_outside_your_organizational_scope', [], 403);
         }
 
         if ($thesisChecklist->answers()->exists()) {
-            return $this->error('Checklist has recorded answers and cannot be deleted', [], 409);
+            return $this->error('errors.checklist_has_recorded_answers_and_cannot_be_deleted', [], 409);
         }
 
         $thesisChecklist->delete();
@@ -125,7 +125,7 @@ class ThesisChecklistController extends Controller
     public function answers(Request $request, ThesisChecklist $thesisChecklist): JsonResponse
     {
         if (! $this->checklistInScope($request->user(), $thesisChecklist)) {
-            return $this->error('Checklist outside your organizational scope', [], 403);
+            return $this->error('errors.checklist_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($thesisChecklist->answers()->with('question.category')->get(), 'Checklist answers retrieved');
@@ -134,7 +134,7 @@ class ThesisChecklistController extends Controller
     public function storeAnswer(Request $request, ThesisChecklist $thesisChecklist): JsonResponse
     {
         if (! $this->checklistInScope($request->user(), $thesisChecklist)) {
-            return $this->error('Checklist outside your organizational scope', [], 403);
+            return $this->error('errors.checklist_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -176,7 +176,7 @@ class ThesisChecklistController extends Controller
             $data['category_id'] = $default?->category_id;
 
             if ($data['category_id'] === null) {
-                return $this->error('No checklist category exists to assign this question to', [], 409);
+                return $this->error('errors.no_checklist_category_exists_to_assign_this_question_to', [], 409);
             }
         }
 
@@ -204,7 +204,7 @@ class ThesisChecklistController extends Controller
     public function destroyQuestion(Request $request, ChecklistQuestion $checklistQuestion): JsonResponse
     {
         if ($checklistQuestion->answers()->exists()) {
-            return $this->error('Question has recorded answers and cannot be deleted', [], 409);
+            return $this->error('errors.question_has_recorded_answers_and_cannot_be_deleted', [], 409);
         }
 
         $checklistQuestion->delete();
@@ -244,7 +244,7 @@ class ThesisChecklistController extends Controller
     public function destroyCategory(Request $request, ChecklistCategory $checklistCategory): JsonResponse
     {
         if ($checklistCategory->questions()->exists()) {
-            return $this->error('Category has questions and cannot be deleted', [], 409);
+            return $this->error('errors.category_has_questions_and_cannot_be_deleted', [], 409);
         }
 
         $checklistCategory->delete();

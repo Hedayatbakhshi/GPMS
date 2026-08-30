@@ -13,6 +13,7 @@ import YearField from '../components/YearField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { student_program_id: '', graduation_year: '', create_date: '' }
 
@@ -118,7 +119,7 @@ export default function ThesisChecklists() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -132,7 +133,7 @@ export default function ThesisChecklists() {
       toast.success(t('crud.deleted'))
       setDeleting(null)
     } catch (err) {
-      toast.error(err.message || t('crud.cannotDelete'))
+      toast.error(translateError(err, t) || t('crud.cannotDelete'))
       setDeleting(null)
     } finally {
       setDeleteBusy(false)
@@ -150,7 +151,7 @@ export default function ThesisChecklists() {
       setAnswers((a) => ({ ...a, [questionId]: value }))
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setAnswerBusy(false)
     }
@@ -165,7 +166,7 @@ export default function ThesisChecklists() {
       await crud.reload()
       setEditing((prev) => (prev ? { ...prev, status } : prev))
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -207,7 +208,7 @@ export default function ThesisChecklists() {
       setCategoryDraft('')
       await loadManageData()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setCategoryBusy(false)
     }
@@ -226,7 +227,7 @@ export default function ThesisChecklists() {
       setEditingCategory(null)
       await loadManageData()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setCategoryBusy(false)
     }
@@ -241,7 +242,7 @@ export default function ThesisChecklists() {
       setRemovingCategory(null)
       await loadManageData()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
       setRemovingCategory(null)
     } finally {
       setRemoveCatBusy(false)
@@ -261,7 +262,7 @@ export default function ThesisChecklists() {
       await loadManageData()
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setQuestionBusy(false)
     }
@@ -281,7 +282,7 @@ export default function ThesisChecklists() {
       await loadManageData()
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setQuestionBusy(false)
     }
@@ -297,7 +298,7 @@ export default function ThesisChecklists() {
       await loadManageData()
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
       setRemovingQuestion(null)
     } finally {
       setRemoveBusy(false)

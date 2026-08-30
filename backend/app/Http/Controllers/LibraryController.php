@@ -54,7 +54,7 @@ class LibraryController extends Controller
         }
 
         if (! $this->organizationInScope($request->user(), $data)) {
-            return $this->error('Library organization outside your organizational scope', [], 403);
+            return $this->error('errors.library_organization_outside_your_organizational_scope', [], 403);
         }
 
         $library = Library::create($data);
@@ -67,7 +67,7 @@ class LibraryController extends Controller
     public function show(Request $request, Library $library): JsonResponse
     {
         if (! $this->libraryInScope($request->user(), $library)) {
-            return $this->error('Library outside your organizational scope', [], 403);
+            return $this->error('errors.library_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($library->load(['faculty', 'university', 'librarians']), 'Library retrieved');
@@ -76,7 +76,7 @@ class LibraryController extends Controller
     public function update(Request $request, Library $library): JsonResponse
     {
         if (! $this->libraryInScope($request->user(), $library)) {
-            return $this->error('Library outside your organizational scope', [], 403);
+            return $this->error('errors.library_outside_your_organizational_scope', [], 403);
         }
 
         $data = $this->validated($request, true);
@@ -92,7 +92,7 @@ class LibraryController extends Controller
         }
 
         if (! $this->organizationInScope($request->user(), $merged)) {
-            return $this->error('Library organization outside your organizational scope', [], 403);
+            return $this->error('errors.library_organization_outside_your_organizational_scope', [], 403);
         }
 
         $library->update($data);
@@ -105,12 +105,12 @@ class LibraryController extends Controller
     public function destroy(Request $request, Library $library): JsonResponse
     {
         if (! $this->libraryInScope($request->user(), $library)) {
-            return $this->error('Library outside your organizational scope', [], 403);
+            return $this->error('errors.library_outside_your_organizational_scope', [], 403);
         }
 
         if ($library->librarians()->exists()
             || DocumentLibraryApproval::where('library_id', $library->library_id)->exists()) {
-            return $this->error('Library has librarians or approvals and cannot be deleted', [], 409);
+            return $this->error('errors.library_has_librarians_or_approvals_and_cannot_be_deleted', [], 409);
         }
 
         $library->delete();
@@ -125,7 +125,7 @@ class LibraryController extends Controller
     public function librarians(Request $request, Library $library): JsonResponse
     {
         if (! $this->libraryInScope($request->user(), $library)) {
-            return $this->error('Library outside your organizational scope', [], 403);
+            return $this->error('errors.library_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($library->librarians()->get(), 'Librarians retrieved');
@@ -134,7 +134,7 @@ class LibraryController extends Controller
     public function storeLibrarian(Request $request, Library $library): JsonResponse
     {
         if (! $this->libraryInScope($request->user(), $library)) {
-            return $this->error('Library outside your organizational scope', [], 403);
+            return $this->error('errors.library_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -153,15 +153,15 @@ class LibraryController extends Controller
     public function destroyLibrarian(Request $request, Library $library, Librarian $librarian): JsonResponse
     {
         if (! $this->libraryInScope($request->user(), $library)) {
-            return $this->error('Library outside your organizational scope', [], 403);
+            return $this->error('errors.library_outside_your_organizational_scope', [], 403);
         }
 
         if ($librarian->library_id !== $library->library_id) {
-            return $this->error('Librarian does not belong to this library', [], 422);
+            return $this->error('errors.librarian_does_not_belong_to_this_library', [], 422);
         }
 
         if (DocumentLibraryApproval::where('librarian_id', $librarian->librarian_id)->exists()) {
-            return $this->error('Librarian has recorded approvals and cannot be deleted', [], 409);
+            return $this->error('errors.librarian_has_recorded_approvals_and_cannot_be_deleted', [], 409);
         }
 
         $librarian->delete();

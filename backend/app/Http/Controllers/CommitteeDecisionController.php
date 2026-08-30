@@ -36,12 +36,12 @@ class CommitteeDecisionController extends Controller
         $user = $request->user();
 
         if (! OrgScopeService::canAccessStudentProgram($user, $suggestionForm->studentProgram)) {
-            return $this->error('Suggestion form outside your organizational scope', [], 403);
+            return $this->error('errors.suggestion_form_outside_your_organizational_scope', [], 403);
         }
 
         $committee = Committee::findOrFail($data['committee_id']);
         if ($committee->department_id !== $suggestionForm->studentProgram->department_id) {
-            return $this->error('Committee does not belong to the student program department', [], 422);
+            return $this->error('errors.committee_does_not_belong_to_the_student_program_department', [], 422);
         }
 
         if (isset($data['approved_topic_id'])) {
@@ -49,7 +49,7 @@ class CommitteeDecisionController extends Controller
                 ->whereKey($data['approved_topic_id'])
                 ->exists();
             if (! $topicBelongsToForm) {
-                return $this->error('Approved topic does not belong to this suggestion form', [], 422);
+                return $this->error('errors.approved_topic_does_not_belong_to_this_suggestion_form', [], 422);
             }
         }
 
@@ -58,7 +58,7 @@ class CommitteeDecisionController extends Controller
                 ->whereKey($data['approved_supervisor_id'])
                 ->exists();
             if (! $supervisorBelongsToForm) {
-                return $this->error('Approved supervisor does not belong to this suggestion form', [], 422);
+                return $this->error('errors.approved_supervisor_does_not_belong_to_this_suggestion_form', [], 422);
             }
         }
 
@@ -66,7 +66,7 @@ class CommitteeDecisionController extends Controller
             $decision = CommitteeDecision::create($data);
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
-                return $this->error('A decision already exists for this suggestion form', [], 409);
+                return $this->error('errors.a_decision_already_exists_for_this_suggestion_form', [], 409);
             }
             throw $e;
         }
@@ -82,7 +82,7 @@ class CommitteeDecisionController extends Controller
     public function show(Request $request, CommitteeDecision $committeeDecision): JsonResponse
     {
         if (! $this->inScope($request->user(), $committeeDecision)) {
-            return $this->error('Decision outside your organizational scope', [], 403);
+            return $this->error('errors.decision_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success(

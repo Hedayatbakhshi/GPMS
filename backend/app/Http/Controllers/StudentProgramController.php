@@ -57,7 +57,7 @@ class StudentProgramController extends Controller
         $data = $this->validated($request);
 
         if (! in_array($data['department_id'], OrgScopeService::allowedDepartmentIds($request->user()), true)) {
-            return $this->error('Department outside your organizational scope', [], 403);
+            return $this->error('errors.department_outside_your_organizational_scope', [], 403);
         }
 
         $program = StudentProgram::create($data);
@@ -70,7 +70,7 @@ class StudentProgramController extends Controller
     public function show(Request $request, StudentProgram $studentProgram): JsonResponse
     {
         if (! $this->inScope($request->user(), $studentProgram)) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success(
@@ -82,13 +82,13 @@ class StudentProgramController extends Controller
     public function update(Request $request, StudentProgram $studentProgram): JsonResponse
     {
         if (! $this->inScope($request->user(), $studentProgram)) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         $data = $this->validated($request, true, $studentProgram);
 
         if (isset($data['department_id']) && ! in_array($data['department_id'], OrgScopeService::allowedDepartmentIds($request->user()), true)) {
-            return $this->error('Department outside your organizational scope', [], 403);
+            return $this->error('errors.department_outside_your_organizational_scope', [], 403);
         }
 
         $studentProgram->update($data);
@@ -104,7 +104,7 @@ class StudentProgramController extends Controller
     public function destroy(Request $request, StudentProgram $studentProgram): JsonResponse
     {
         if (! $this->inScope($request->user(), $studentProgram)) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         // BR-011: a student program can't be deleted while any workflow
@@ -121,7 +121,7 @@ class StudentProgramController extends Controller
             || TableOfParticipants::where('student_program_id', $studentProgram->student_program_id)->exists();
 
         if ($linked) {
-            return $this->error('Student program has associated workflow documents and cannot be deleted', [], 409);
+            return $this->error('errors.student_program_has_associated_workflow_documents_and_cannot_be_deleted', [], 409);
         }
 
         $studentProgram->delete();

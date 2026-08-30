@@ -13,6 +13,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader, StatusBadge } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { username: '', email: '', password: '', status: 'active', role_ids: [] }
 
@@ -204,7 +205,7 @@ export default function Users() {
         setOrgValue('')
       }
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -218,7 +219,7 @@ export default function Users() {
       toast.success(t('crud.deleted'))
       setDeleting(null)
     } catch (err) {
-      toast.error(err.message || t('crud.cannotDelete'))
+      toast.error(translateError(err, t) || t('crud.cannotDelete'))
       setDeleting(null)
     } finally {
       setDeleteBusy(false)
@@ -234,7 +235,7 @@ export default function Users() {
       await crud.update(row.user_id, { status: next })
       toast.success(next === 'inactive' ? t('crud.disabled') : t('crud.enabled'))
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     }
   }
 
@@ -252,7 +253,7 @@ export default function Users() {
         return { ...prev, roles: [...(prev.roles ?? []), role] }
       })
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setAssigning(false)
     }
@@ -269,7 +270,7 @@ export default function Users() {
         prev ? { ...prev, roles: (prev.roles ?? []).filter((r) => r.role_id !== roleId) } : prev,
       )
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setAssigning(false)
     }

@@ -30,7 +30,7 @@ class AuthController extends Controller
         try {
             [$user, $token] = $this->auth->login($credentials['username'], $credentials['password']);
         } catch (ValidationException $e) {
-            return $this->error('Invalid credentials', $e->errors(), 401);
+            return $this->error('errors.invalid_credentials', $e->errors(), 401);
         }
 
         return $this->success([

@@ -47,13 +47,13 @@ class ClassController extends Controller
         $plan = EducationalPlan::find($data['educational_plan_id']);
 
         if ($plan && ! OrgScopeService::canAccess($request->user(), 'department', $plan->department_id)) {
-            return $this->error('Educational plan outside your organizational scope', [], 403);
+            return $this->error('errors.educational_plan_outside_your_organizational_scope', [], 403);
         }
 
         try {
             $class = AcademicClass::create($data);
         } catch (QueryException) {
-            return $this->error('A class with this name already exists in the educational plan', [], 409);
+            return $this->error('errors.a_class_with_this_name_already_exists_in_the_educational_plan', [], 409);
         }
 
         ActivityLogger::log($request->user(), 'class.create', "class:{$class->class_id}", "Created class {$class->class_name}");
@@ -64,7 +64,7 @@ class ClassController extends Controller
     public function show(Request $request, AcademicClass $class): JsonResponse
     {
         if (! OrgScopeService::canAccess($request->user(), 'department', $class->educationalPlan?->department_id ?? 0)) {
-            return $this->error('Class outside your organizational scope', [], 403);
+            return $this->error('errors.class_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($class->load('educationalPlan', 'semesters'), 'Class retrieved');
@@ -73,7 +73,7 @@ class ClassController extends Controller
     public function update(Request $request, AcademicClass $class): JsonResponse
     {
         if (! OrgScopeService::canAccess($request->user(), 'department', $class->educationalPlan?->department_id ?? 0)) {
-            return $this->error('Class outside your organizational scope', [], 403);
+            return $this->error('errors.class_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -86,7 +86,7 @@ class ClassController extends Controller
         if (isset($data['year']) && (int) $data['year'] !== (int) $class->year) {
             $range = (int) $data['year'] === 1 ? [1, 2] : [3, 4];
             if ($class->semesters()->whereNotIn('semester_number', $range)->exists()) {
-                return $this->error('Class has semesters outside this year range and cannot be switched', [], 409);
+                return $this->error('errors.class_has_semesters_outside_this_year_range_and_cannot_be_switched', [], 409);
             }
         }
 

@@ -12,6 +12,7 @@ import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { receiving_document_id: '', library_id: '', librarian_id: '', status: 'pending', approval_date: '', remarks: '' }
 const STATUS_OPTIONS = ['pending', 'approved', 'rejected']
@@ -111,7 +112,7 @@ export default function DocumentApprovals() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }

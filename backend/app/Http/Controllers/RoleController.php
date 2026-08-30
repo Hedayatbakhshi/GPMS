@@ -86,7 +86,7 @@ class RoleController extends Controller
         try {
             $role->delete();
         } catch (QueryException) {
-            return $this->error('Role is currently assigned to users and cannot be deleted', [], 409);
+            return $this->error('errors.role_is_currently_assigned_to_users_and_cannot_be_deleted', [], 409);
         }
 
         ActivityLogger::log($request->user(), 'role.delete', "role:{$role->role_id}", "Deleted role {$role->role_name}");

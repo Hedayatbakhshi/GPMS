@@ -13,6 +13,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { degreeLabel } from '../utils/degrees'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { committee_name: '', department_id: '', degree_id: '', academic_year: '', status: 'active' }
 const EMPTY_MEMBER = { supervisor_teacher_id: '', role: '', section: '' }
@@ -112,7 +113,7 @@ export default function Committees() {
     try {
       await loadDetail(row.committee_id, reqId)
     } catch (err) {
-      if (reqId === detailReqRef.current) setFormError(err.message)
+      if (reqId === detailReqRef.current) setFormError(translateError(err, t))
     }
   }
 
@@ -138,7 +139,7 @@ export default function Committees() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -152,7 +153,7 @@ export default function Committees() {
       toast.success(t('crud.deleted'))
       setDeleting(null)
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
       setDeleting(null)
     } finally {
       setDeleteBusy(false)
@@ -172,7 +173,7 @@ export default function Committees() {
       await loadDetail(editing.committee_id)
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setNestedBusy(false)
     }
@@ -187,7 +188,7 @@ export default function Committees() {
       await loadDetail(editing.committee_id)
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setNestedBusy(false)
     }
@@ -205,7 +206,7 @@ export default function Committees() {
       setOpinionForm(EMPTY_OPINION)
       await loadDetail(editing.committee_id)
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setNestedBusy(false)
     }

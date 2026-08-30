@@ -48,7 +48,7 @@ class DegreeController extends Controller
         try {
             $degree = Degree::create($data);
         } catch (QueryException) {
-            return $this->error('A degree with this level already exists', [], 409);
+            return $this->error('errors.a_degree_with_this_level_already_exists', [], 409);
         }
 
         ActivityLogger::log($request->user(), 'degree.create', "degree:{$degree->degree_id}", "Created degree {$degree->degree_name}");
@@ -75,7 +75,7 @@ class DegreeController extends Controller
         try {
             $degree->update($data);
         } catch (QueryException) {
-            return $this->error('A degree with this level already exists', [], 409);
+            return $this->error('errors.a_degree_with_this_level_already_exists', [], 409);
         }
 
         ActivityLogger::log($request->user(), 'degree.update', "degree:{$degree->degree_id}", "Updated degree {$degree->degree_name}");
@@ -89,7 +89,7 @@ class DegreeController extends Controller
     public function destroy(Request $request, Degree $degree): JsonResponse
     {
         if ($degree->studentPrograms()->exists()) {
-            return $this->error('Degree is assigned to student programs and cannot be deleted', [], 409);
+            return $this->error('errors.degree_is_assigned_to_student_programs_and_cannot_be_deleted', [], 409);
         }
 
         $degree->delete();

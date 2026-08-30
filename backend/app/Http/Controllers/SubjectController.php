@@ -63,13 +63,13 @@ class SubjectController extends Controller
         $semester = Semester::find($data['semester_id']);
 
         if ($semester && ! OrgScopeService::canAccess($request->user(), 'department', $semester->class?->educationalPlan?->department_id ?? 0)) {
-            return $this->error('Semester outside your organizational scope', [], 403);
+            return $this->error('errors.semester_outside_your_organizational_scope', [], 403);
         }
 
         try {
             $subject = Subject::create($data);
         } catch (QueryException) {
-            return $this->error('A subject with this code already exists in the semester', [], 409);
+            return $this->error('errors.a_subject_with_this_code_already_exists_in_the_semester', [], 409);
         }
 
         ActivityLogger::log($request->user(), 'subject.create', "subject:{$subject->subject_id}", "Created subject {$subject->subject_name}");
@@ -80,7 +80,7 @@ class SubjectController extends Controller
     public function show(Request $request, Subject $subject): JsonResponse
     {
         if (! OrgScopeService::canAccess($request->user(), 'department', $subject->semester?->class?->educationalPlan?->department_id ?? 0)) {
-            return $this->error('Subject outside your organizational scope', [], 403);
+            return $this->error('errors.subject_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($subject->load('semester'), 'Subject retrieved');
@@ -89,7 +89,7 @@ class SubjectController extends Controller
     public function update(Request $request, Subject $subject): JsonResponse
     {
         if (! OrgScopeService::canAccess($request->user(), 'department', $subject->semester?->class?->educationalPlan?->department_id ?? 0)) {
-            return $this->error('Subject outside your organizational scope', [], 403);
+            return $this->error('errors.subject_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([

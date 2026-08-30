@@ -123,7 +123,7 @@ class UserController extends Controller
         // reserved for the Super Admin — enforced the same way as
         // assignRole (SUPER ADMIN REQUIREMENT §1, §2).
         if ($roleIds !== [] && ! $this->mayAssignRoles($request->user(), $roleIds)) {
-            return $this->error('Only a Super Admin may assign or change university administrators', [], 403);
+            return $this->error('errors.only_a_super_admin_may_assign_or_change_university_administrators', [], 403);
         }
 
         $org = array_filter([
@@ -133,7 +133,7 @@ class UserController extends Controller
         ]);
 
         if (count($org) > 1) {
-            return $this->error('Provide exactly one organizational level (university, faculty or department)', [], 422);
+            return $this->error('errors.provide_exactly_one_organizational_level_university_faculty_or_department', [], 422);
         }
         if ($org !== [] && ! $this->orgWithinScope($request->user(), $org)) {
             return $this->outOfScope();
@@ -176,7 +176,7 @@ class UserController extends Controller
         if ($this->isAdminUser($user)
             && $user->user_id !== $request->user()->user_id
             && ! $this->mayManageAdmins($request->user())) {
-            return $this->error('Only a Super Admin may view administrator accounts', [], 403);
+            return $this->error('errors.only_a_super_admin_may_view_administrator_accounts', [], 403);
         }
 
         $user->load('roles', 'organizations.university', 'organizations.faculty', 'organizations.department');
@@ -206,7 +206,7 @@ class UserController extends Controller
         if ($this->isAdminUser($user)
             && $user->user_id !== $request->user()->user_id
             && ! $this->mayManageAdmins($request->user())) {
-            return $this->error('Only a Super Admin may manage administrator accounts', [], 403);
+            return $this->error('errors.only_a_super_admin_may_manage_administrator_accounts', [], 403);
         }
 
         $data = $request->validate([
@@ -261,15 +261,15 @@ class UserController extends Controller
             return $this->outOfScope();
         }
         if ($this->isAdminUser($user) && ! $this->mayManageAdmins($request->user())) {
-            return $this->error('Only a Super Admin may manage administrator accounts', [], 403);
+            return $this->error('errors.only_a_super_admin_may_manage_administrator_accounts', [], 403);
         }
 
         if ($user->user_id === $request->user()->user_id) {
-            return $this->error('You cannot delete your own account', [], 409);
+            return $this->error('errors.you_cannot_delete_your_own_account', [], 409);
         }
 
         if (DB::table('activity_logs')->where('user_id', $user->user_id)->exists()) {
-            return $this->error('User is referenced by audit records and cannot be deleted', [], 409);
+            return $this->error('errors.user_is_referenced_by_audit_records_and_cannot_be_deleted', [], 409);
         }
 
         ActivityLogger::log($request->user(), 'user.delete', "user:{$user->user_id}", "Deleted user {$user->username}");
@@ -293,7 +293,7 @@ class UserController extends Controller
         ]);
 
         if ($this->isAdminRole($data['role_id']) && ! $this->mayManageAdmins($request->user())) {
-            return $this->error('Only a Super Admin may assign or change university administrators', [], 403);
+            return $this->error('errors.only_a_super_admin_may_assign_or_change_university_administrators', [], 403);
         }
 
         $user->roles()->syncWithoutDetaching([$data['role_id']]);
@@ -314,7 +314,7 @@ class UserController extends Controller
         }
 
         if ($this->isAdminRole($role->role_id) && ! $this->mayManageAdmins($request->user())) {
-            return $this->error('Only a Super Admin may assign or change university administrators', [], 403);
+            return $this->error('errors.only_a_super_admin_may_assign_or_change_university_administrators', [], 403);
         }
 
         $user->roles()->detach($role->role_id);
@@ -352,7 +352,7 @@ class UserController extends Controller
             return $this->outOfScope();
         }
         if ($this->isAdminUser($user) && ! $this->mayManageAdmins($request->user())) {
-            return $this->error('Only a Super Admin may change the organizational scope of an administrator', [], 403);
+            return $this->error('errors.only_a_super_admin_may_change_the_organizational_scope_of_an_administrator', [], 403);
         }
 
         $data = $this->validateOrganization($request);
@@ -384,13 +384,13 @@ class UserController extends Controller
     public function updateOrganization(Request $request, User $user, UserOrganization $userOrganization): JsonResponse
     {
         if ($userOrganization->user_id !== $user->user_id) {
-            return $this->error('Organization scope does not belong to this user', [], 422);
+            return $this->error('errors.organization_scope_does_not_belong_to_this_user', [], 422);
         }
         if (! $this->canManage($request->user(), $user)) {
             return $this->outOfScope();
         }
         if ($this->isAdminUser($user) && ! $this->mayManageAdmins($request->user())) {
-            return $this->error('Only a Super Admin may change the organizational scope of an administrator', [], 403);
+            return $this->error('errors.only_a_super_admin_may_change_the_organizational_scope_of_an_administrator', [], 403);
         }
 
         $data = $this->validateOrganization($request);
@@ -421,13 +421,13 @@ class UserController extends Controller
     public function destroyOrganization(Request $request, User $user, UserOrganization $userOrganization): JsonResponse
     {
         if ($userOrganization->user_id !== $user->user_id) {
-            return $this->error('Organization scope does not belong to this user', [], 422);
+            return $this->error('errors.organization_scope_does_not_belong_to_this_user', [], 422);
         }
         if (! $this->canManage($request->user(), $user)) {
             return $this->outOfScope();
         }
         if ($this->isAdminUser($user) && ! $this->mayManageAdmins($request->user())) {
-            return $this->error('Only a Super Admin may change the organizational scope of an administrator', [], 403);
+            return $this->error('errors.only_a_super_admin_may_change_the_organizational_scope_of_an_administrator', [], 403);
         }
 
         ActivityLogger::log(
@@ -603,6 +603,6 @@ class UserController extends Controller
 
     private function outOfScope(): JsonResponse
     {
-        return $this->error('Access outside your organizational scope', [], 403);
+        return $this->error('errors.access_outside_your_organizational_scope', [], 403);
     }
 }

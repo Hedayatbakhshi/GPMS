@@ -13,6 +13,7 @@ import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { buildVerificationFormHtml, openPrintWindow } from '../utils/officialForms'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '' }
 
@@ -92,7 +93,7 @@ export default function VerificationForms() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -107,7 +108,7 @@ export default function VerificationForms() {
       setEditing((prev) => (prev ? { ...prev, status } : prev))
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -120,7 +121,7 @@ export default function VerificationForms() {
       const ok = openPrintWindow(buildVerificationFormHtml(res.data, t, document.documentElement.dir, formatDate))
       if (!ok) toast.error(t('forms.popupBlocked'))
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     }
   }
 
@@ -145,7 +146,7 @@ export default function VerificationForms() {
         }
       })
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setRefereeBusy(false)
     }
@@ -162,7 +163,7 @@ export default function VerificationForms() {
         prev ? { ...prev, referees: (prev.referees ?? []).filter((r) => r.defense_referee_id !== refereeId) } : prev,
       )
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setRefereeBusy(false)
     }

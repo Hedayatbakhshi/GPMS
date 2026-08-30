@@ -50,7 +50,7 @@ class DocumentLibraryApprovalController extends Controller
 
         $document = ReceivingDocument::findOrFail($data['receiving_document_id']);
         if (! $this->documentInScope($request->user(), $document)) {
-            return $this->error('Receiving document outside your organizational scope', [], 403);
+            return $this->error('errors.receiving_document_outside_your_organizational_scope', [], 403);
         }
 
         $library = Library::findOrFail($data['library_id']);
@@ -59,14 +59,14 @@ class DocumentLibraryApprovalController extends Controller
             || ($library->faculty_id !== null
                 && in_array($library->faculty_id, OrgScopeService::allowedFacultyIds($request->user()), true));
         if (! $inLibraryScope) {
-            return $this->error('Library outside your organizational scope', [], 403);
+            return $this->error('errors.library_outside_your_organizational_scope', [], 403);
         }
 
         try {
             $approval = DocumentLibraryApproval::create($data);
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
-                return $this->error('An approval already exists for this document in this library', [], 409);
+                return $this->error('errors.an_approval_already_exists_for_this_document_in_this_library', [], 409);
             }
             throw $e;
         }
@@ -79,7 +79,7 @@ class DocumentLibraryApprovalController extends Controller
     public function show(Request $request, DocumentLibraryApproval $documentLibraryApproval): JsonResponse
     {
         if (! $this->approvalInScope($request->user(), $documentLibraryApproval)) {
-            return $this->error('Approval outside your organizational scope', [], 403);
+            return $this->error('errors.approval_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success(
@@ -91,7 +91,7 @@ class DocumentLibraryApprovalController extends Controller
     public function update(Request $request, DocumentLibraryApproval $documentLibraryApproval): JsonResponse
     {
         if (! $this->approvalInScope($request->user(), $documentLibraryApproval)) {
-            return $this->error('Approval outside your organizational scope', [], 403);
+            return $this->error('errors.approval_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([

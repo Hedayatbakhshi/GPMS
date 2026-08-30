@@ -64,14 +64,14 @@ class DefenseController extends Controller
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         $verified = VerificationForm::where('student_program_id', $data['student_program_id'])
             ->where('status', 'verified')
             ->exists();
         if (! $verified) {
-            return $this->error('Student program must be verified before defense evaluation', [], 422);
+            return $this->error('errors.student_program_must_be_verified_before_defense_evaluation', [], 422);
         }
 
         // Calculate max_score from active criteria
@@ -83,7 +83,7 @@ class DefenseController extends Controller
             ]));
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
-                return $this->error('A defense evaluation already exists for this student program', [], 409);
+                return $this->error('errors.a_defense_evaluation_already_exists_for_this_student_program', [], 409);
             }
             throw $e;
         }
@@ -96,7 +96,7 @@ class DefenseController extends Controller
     public function show(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
     {
         if (! $this->evaluationInScope($request->user(), $defenseEvaluation)) {
-            return $this->error('Defense evaluation outside your organizational scope', [], 403);
+            return $this->error('errors.defense_evaluation_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success(
@@ -108,7 +108,7 @@ class DefenseController extends Controller
     public function update(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
     {
         if (! $this->evaluationInScope($request->user(), $defenseEvaluation)) {
-            return $this->error('Defense evaluation outside your organizational scope', [], 403);
+            return $this->error('errors.defense_evaluation_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -130,7 +130,7 @@ class DefenseController extends Controller
     public function destroy(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
     {
         if (! $this->evaluationInScope($request->user(), $defenseEvaluation)) {
-            return $this->error('Defense evaluation outside your organizational scope', [], 403);
+            return $this->error('errors.defense_evaluation_outside_your_organizational_scope', [], 403);
         }
 
         $defenseEvaluation->scores()->delete();
@@ -152,7 +152,7 @@ class DefenseController extends Controller
     public function storeScore(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
     {
         if (! $this->evaluationInScope($request->user(), $defenseEvaluation)) {
-            return $this->error('Defense evaluation outside your organizational scope', [], 403);
+            return $this->error('errors.defense_evaluation_outside_your_organizational_scope', [], 403);
         }
 
         // Determine if this is a batch request
@@ -212,7 +212,7 @@ class DefenseController extends Controller
     public function storeReferee(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
     {
         if (! $this->evaluationInScope($request->user(), $defenseEvaluation)) {
-            return $this->error('Defense evaluation outside your organizational scope', [], 403);
+            return $this->error('errors.defense_evaluation_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -221,7 +221,7 @@ class DefenseController extends Controller
 
         $referee = DefenseReferee::with('verificationForm')->findOrFail($data['defense_referee_id']);
         if ($referee->verificationForm?->student_program_id !== $defenseEvaluation->student_program_id) {
-            return $this->error('Referee belongs to a different student program', [], 422);
+            return $this->error('errors.referee_belongs_to_a_different_student_program', [], 422);
         }
 
         try {
@@ -231,7 +231,7 @@ class DefenseController extends Controller
             ]);
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
-                return $this->error('Referee already attached to this evaluation', [], 409);
+                return $this->error('errors.referee_already_attached_to_this_evaluation', [], 409);
             }
             throw $e;
         }
@@ -247,7 +247,7 @@ class DefenseController extends Controller
     public function complete(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
     {
         if (! $this->evaluationInScope($request->user(), $defenseEvaluation)) {
-            return $this->error('Defense evaluation outside your organizational scope', [], 403);
+            return $this->error('errors.defense_evaluation_outside_your_organizational_scope', [], 403);
         }
 
         // Recompute before completing

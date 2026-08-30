@@ -46,7 +46,7 @@ class SupervisorTeacherController extends Controller
         ]);
 
         if (! OrgScopeService::canAccess($request->user(), 'department', $data['department_id'])) {
-            return $this->error('Department outside your organizational scope', [], 403);
+            return $this->error('errors.department_outside_your_organizational_scope', [], 403);
         }
 
         $teacher = SupervisorTeacher::create($data);
@@ -59,7 +59,7 @@ class SupervisorTeacherController extends Controller
     public function show(Request $request, SupervisorTeacher $supervisorTeacher): JsonResponse
     {
         if (! OrgScopeService::canAccess($request->user(), 'department', $supervisorTeacher->department_id)) {
-            return $this->error('Supervisor teacher outside your organizational scope', [], 403);
+            return $this->error('errors.supervisor_teacher_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($supervisorTeacher->load('department'), 'Supervisor teacher retrieved');
@@ -68,7 +68,7 @@ class SupervisorTeacherController extends Controller
     public function update(Request $request, SupervisorTeacher $supervisorTeacher): JsonResponse
     {
         if (! OrgScopeService::canAccess($request->user(), 'department', $supervisorTeacher->department_id)) {
-            return $this->error('Supervisor teacher outside your organizational scope', [], 403);
+            return $this->error('errors.supervisor_teacher_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -91,11 +91,11 @@ class SupervisorTeacherController extends Controller
     public function destroy(Request $request, SupervisorTeacher $supervisorTeacher): JsonResponse
     {
         if (! OrgScopeService::canAccess($request->user(), 'department', $supervisorTeacher->department_id)) {
-            return $this->error('Supervisor teacher outside your organizational scope', [], 403);
+            return $this->error('errors.supervisor_teacher_outside_your_organizational_scope', [], 403);
         }
 
         if ($supervisorTeacher->studentPrograms()->where('academic_status', 'active')->exists()) {
-            return $this->error('Supervisor teacher is assigned to active student programs and cannot be deleted', [], 409);
+            return $this->error('errors.supervisor_teacher_is_assigned_to_active_student_programs_and_cannot_be_deleted', [], 409);
         }
 
         $supervisorTeacher->delete();
@@ -113,7 +113,7 @@ class SupervisorTeacherController extends Controller
     public function students(Request $request, SupervisorTeacher $supervisorTeacher): JsonResponse
     {
         if (! OrgScopeService::canAccess($request->user(), 'department', $supervisorTeacher->department_id)) {
-            return $this->error('Supervisor teacher outside your organizational scope', [], 403);
+            return $this->error('errors.supervisor_teacher_outside_your_organizational_scope', [], 403);
         }
 
         $programs = $supervisorTeacher->studentPrograms()->with('student', 'degree')->get();

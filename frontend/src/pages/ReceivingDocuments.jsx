@@ -11,6 +11,7 @@ import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { student_program_id: '', teacher_id: '', file: null, received_date: '', remarks: '' }
 
@@ -41,7 +42,7 @@ export default function ReceivingDocuments() {
       const original = String(row.file_path).split('/').pop()
       await downloadFile(`/receiving-documents/${row.receiving_document_id}/download`, original || `receiving-document-${row.receiving_document_id}`)
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     }
   }
 
@@ -96,7 +97,7 @@ export default function ReceivingDocuments() {
         setModalOpen(false)
       }
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }

@@ -6,6 +6,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import { PageHeader, Field, FormError } from '../components/ui'
 import Modal from '../components/Modal'
+import { translateError } from '../utils/translateError'
 
 // Placeholder contact details — the DB rows in `about_team_members` override
 // these (memberKey links each member to its row; names/roles stay translated).
@@ -113,7 +114,7 @@ export default function About() {
       setEditOpen(false)
       toast.success(t('crud.updated'))
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }

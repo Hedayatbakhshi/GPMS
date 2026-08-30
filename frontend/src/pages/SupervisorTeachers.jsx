@@ -11,6 +11,7 @@ import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { department_id: '', name: '', academic_rank: '', contact_information: '' }
 const ACADEMIC_RANKS = ['pohanyar', 'pohandoy', 'pohanwal', 'pohand']
@@ -97,7 +98,7 @@ export default function SupervisorTeachers() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -111,7 +112,7 @@ export default function SupervisorTeachers() {
       toast.success(t('crud.deleted'))
       setDeleting(null)
     } catch (err) {
-      toast.error(err.message || t('crud.cannotDelete'))
+      toast.error(translateError(err, t) || t('crud.cannotDelete'))
       setDeleting(null)
     } finally {
       setDeleteBusy(false)

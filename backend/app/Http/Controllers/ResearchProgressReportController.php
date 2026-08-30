@@ -58,7 +58,7 @@ class ResearchProgressReportController extends Controller
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         $report = ResearchProgressReport::create($data);
@@ -71,7 +71,7 @@ class ResearchProgressReportController extends Controller
     public function show(Request $request, ResearchProgressReport $researchProgressReport): JsonResponse
     {
         if (! $this->reportInScope($request->user(), $researchProgressReport)) {
-            return $this->error('Progress report outside your organizational scope', [], 403);
+            return $this->error('errors.progress_report_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($researchProgressReport->load([
@@ -87,7 +87,7 @@ class ResearchProgressReportController extends Controller
     public function update(Request $request, ResearchProgressReport $researchProgressReport): JsonResponse
     {
         if (! $this->reportInScope($request->user(), $researchProgressReport)) {
-            return $this->error('Progress report outside your organizational scope', [], 403);
+            return $this->error('errors.progress_report_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([

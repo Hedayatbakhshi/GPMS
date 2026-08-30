@@ -16,6 +16,7 @@ import YearField from '../components/YearField'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { parseGregorian, toCalendarParts, fromCalendarParts, gregorianToIso } from '../utils/calendars'
 import { AFGHANISTAN_PROVINCES_DARI, AFGHANISTAN_PROVINCES_ENGLISH } from '../utils/provinces'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = {
   // Personal
@@ -307,7 +308,7 @@ export default function Students() {
       setModalOpen(false)
       crud.reload()
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -321,7 +322,7 @@ export default function Students() {
       toast.success(t('crud.deleted'))
       setDeleting(null)
     } catch (err) {
-      toast.error(err.message || t('crud.cannotDelete'))
+      toast.error(translateError(err, t) || t('crud.cannotDelete'))
       setDeleting(null)
     } finally {
       setDeleteBusy(false)

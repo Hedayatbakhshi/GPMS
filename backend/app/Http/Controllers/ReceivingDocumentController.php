@@ -51,7 +51,7 @@ class ReceivingDocumentController extends Controller
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         $filePath = null;
@@ -75,7 +75,7 @@ class ReceivingDocumentController extends Controller
     public function show(Request $request, ReceivingDocument $receivingDocument): JsonResponse
     {
         if (! $this->documentInScope($request->user(), $receivingDocument)) {
-            return $this->error('Receiving document outside your organizational scope', [], 403);
+            return $this->error('errors.receiving_document_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success(
@@ -87,7 +87,7 @@ class ReceivingDocumentController extends Controller
     public function update(Request $request, ReceivingDocument $receivingDocument): JsonResponse
     {
         if (! $this->documentInScope($request->user(), $receivingDocument)) {
-            return $this->error('Receiving document outside your organizational scope', [], 403);
+            return $this->error('errors.receiving_document_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -113,11 +113,11 @@ class ReceivingDocumentController extends Controller
     public function download(Request $request, ReceivingDocument $receivingDocument)
     {
         if (! $this->documentInScope($request->user(), $receivingDocument)) {
-            return $this->error('Receiving document outside your organizational scope', [], 403);
+            return $this->error('errors.receiving_document_outside_your_organizational_scope', [], 403);
         }
 
         if ($receivingDocument->file_path === null || ! Storage::disk('local')->exists($receivingDocument->file_path)) {
-            return $this->error('Receiving document file not found', [], 404);
+            return $this->error('errors.receiving_document_file_not_found', [], 404);
         }
 
         $name = 'receiving-document-'.$receivingDocument->receiving_document_id.'-'.basename((string) $receivingDocument->file_path);

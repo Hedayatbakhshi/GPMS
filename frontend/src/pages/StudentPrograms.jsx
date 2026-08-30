@@ -14,6 +14,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { degreeLabel } from '../utils/degrees'
+import { translateError } from '../utils/translateError'
 
 const STATUS_COLORS = {
   active: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
@@ -169,7 +170,7 @@ export default function StudentPrograms() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -183,7 +184,7 @@ export default function StudentPrograms() {
       toast.success(t('crud.deleted'))
       setDeleting(null)
     } catch (err) {
-      toast.error(err.message || t('crud.cannotDelete'))
+      toast.error(translateError(err, t) || t('crud.cannotDelete'))
       setDeleting(null)
     } finally {
       setDeleteBusy(false)

@@ -52,9 +52,14 @@ async function request(path, { method = 'GET', body, headers = {}, isForm = fals
     if (res.status === 401) {
       window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT))
     }
-    const error = new Error(payload?.message || `Request failed (${res.status})`)
+    const msg = payload?.message || `Request failed (${res.status})`
+    const error = new Error(msg)
     error.status = res.status
     error.data = payload
+    // Attach translation key if backend returns an errors.* key
+    if (msg && msg.startsWith('errors.')) {
+      error.translationKey = msg
+    }
     throw error
   }
 

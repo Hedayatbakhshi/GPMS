@@ -60,7 +60,7 @@ class ProposalController extends Controller
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         $files = $this->storeFiles($request, 1);
@@ -100,7 +100,7 @@ class ProposalController extends Controller
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
-            return $this->error('Student program outside your organizational scope', [], 403);
+            return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
         $proposal = $existing ?? Proposal::where('student_program_id', $data['student_program_id'])
@@ -108,7 +108,7 @@ class ProposalController extends Controller
             ->first();
 
         if (! $proposal) {
-            return $this->error('No existing proposal found for this student program', [], 404);
+            return $this->error('errors.no_existing_proposal_found_for_this_student_program', [], 404);
         }
 
         $files = $this->storeFiles($request, $proposal->version);
@@ -136,7 +136,7 @@ class ProposalController extends Controller
     public function show(Request $request, Proposal $proposal): JsonResponse
     {
         if (! $this->proposalInScope($request->user(), $proposal)) {
-            return $this->error('Proposal outside your organizational scope', [], 403);
+            return $this->error('errors.proposal_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($proposal->load('studentProgram.student'), 'Proposal retrieved');
@@ -145,7 +145,7 @@ class ProposalController extends Controller
     public function update(Request $request, Proposal $proposal): JsonResponse
     {
         if (! $this->proposalInScope($request->user(), $proposal)) {
-            return $this->error('Proposal outside your organizational scope', [], 403);
+            return $this->error('errors.proposal_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -168,7 +168,7 @@ class ProposalController extends Controller
     public function download(Request $request, Proposal $proposal, string $type)
     {
         if (! $this->proposalInScope($request->user(), $proposal)) {
-            return $this->error('Proposal outside your organizational scope', [], 403);
+            return $this->error('errors.proposal_outside_your_organizational_scope', [], 403);
         }
 
         $path = match ($type) {
@@ -178,7 +178,7 @@ class ProposalController extends Controller
         };
 
         if ($path === null || ! Storage::disk('local')->exists($path)) {
-            return $this->error('Proposal file not found', [], 404);
+            return $this->error('errors.proposal_file_not_found', [], 404);
         }
 
         // Keep the uploaded, human-readable filename (e.g. Ahmad_STU-2026-0001_v1_proposal.pdf)
@@ -199,7 +199,7 @@ class ProposalController extends Controller
     public function share(Request $request, Proposal $proposal, string $type)
     {
         if (! $this->proposalInScope($request->user(), $proposal)) {
-            return $this->error('Proposal outside your organizational scope', [], 403);
+            return $this->error('errors.proposal_outside_your_organizational_scope', [], 403);
         }
 
         $path = match ($type) {
@@ -209,7 +209,7 @@ class ProposalController extends Controller
         };
 
         if ($path === null || ! Storage::disk('local')->exists($path)) {
-            return $this->error('Proposal file not found', [], 404);
+            return $this->error('errors.proposal_file_not_found', [], 404);
         }
 
         // TTL controls how long the share link stays valid (default 60 min).
@@ -246,12 +246,12 @@ class ProposalController extends Controller
         // Reject expired links first (fast check), then verify the HMAC.
         // hash_equals prevents timing attacks on the signature comparison.
         if ($expires < time()) {
-            return $this->error('Share link has expired', [], 410);
+            return $this->error('errors.share_link_has_expired', [], 410);
         }
 
         $expected = hash_hmac('sha256', implode('|', [$proposal->proposal_id, $type, $expires]), (string) config('app.key'));
         if (! hash_equals($expected, $signature)) {
-            return $this->error('Invalid share link', [], 403);
+            return $this->error('errors.invalid_share_link', [], 403);
         }
 
         $path = match ($type) {
@@ -261,7 +261,7 @@ class ProposalController extends Controller
         };
 
         if ($path === null || ! Storage::disk('local')->exists($path)) {
-            return $this->error('Proposal file not found', [], 404);
+            return $this->error('errors.proposal_file_not_found', [], 404);
         }
 
         $name = basename($path);

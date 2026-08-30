@@ -12,6 +12,7 @@ import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { degreeLabel } from '../utils/degrees'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { department_id: '', degree_id: '', plan_name: '', approval_date: '' }
 
@@ -81,7 +82,7 @@ export default function EducationalPlans() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }

@@ -29,6 +29,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { buildDefenseFormHtml, openPrintWindow } from '../utils/officialForms'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { student_program_id: '', location_id: '', defense_date: '' }
 
@@ -162,7 +163,7 @@ export default function DefenseEvaluations() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -200,7 +201,7 @@ export default function DefenseEvaluations() {
       })
       setScores(s)
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setScoreBusy(false)
     }
@@ -212,7 +213,7 @@ export default function DefenseEvaluations() {
       const ok = openPrintWindow(buildDefenseFormHtml(res.data, t, document.documentElement.dir, formatDate))
       if (!ok) toast.error(t('forms.popupBlocked'))
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     }
   }
 
@@ -230,7 +231,7 @@ export default function DefenseEvaluations() {
       if (reqId !== detailReqRef.current) return
       setDetail(res.data)
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -250,7 +251,7 @@ export default function DefenseEvaluations() {
       if (reqId !== detailReqRef.current) return
       setDetail(res.data)
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -263,7 +264,7 @@ export default function DefenseEvaluations() {
       toast.success(t('crud.deleted'))
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     }
   }
 
@@ -294,7 +295,7 @@ export default function DefenseEvaluations() {
     const cat = criterionDraft.category.trim()
     if (!name) return
     if (cat && criteria.some((c) => c.category === cat)) {
-      toast.error('This category already exists — edit the existing one instead')
+      toast.error(t('errors.category_already_exists_edit_existing'))
       return
     }
     setCriterionBusy(true)
@@ -312,7 +313,7 @@ export default function DefenseEvaluations() {
       setCriterionDraft({ criterion_name: '', category: '', description: '', maximum_score: 10 })
       await loadCriteria()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setCriterionBusy(false)
     }
@@ -337,7 +338,7 @@ export default function DefenseEvaluations() {
       setEditingCriterion(null)
       await loadCriteria()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setCriterionBusy(false)
     }
@@ -352,7 +353,7 @@ export default function DefenseEvaluations() {
       setRemovingCriterion(null)
       await loadCriteria()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
       setRemovingCriterion(null)
     } finally {
       setRemoveBusy(false)
@@ -383,7 +384,7 @@ export default function DefenseEvaluations() {
       })
       await loadCriteria()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     }
   }
 
@@ -475,7 +476,7 @@ export default function DefenseEvaluations() {
         })
         await loadCriteria()
       } catch (err) {
-        toast.error(err.message)
+        toast.error(translateError(err, t))
       }
     }
 

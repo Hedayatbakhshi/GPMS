@@ -81,7 +81,7 @@ class UniversityController extends Controller
     public function destroy(Request $request, University $university): JsonResponse
     {
         if ($university->faculties()->exists()) {
-            return $this->error('University has faculties and cannot be deleted', [], 409);
+            return $this->error('errors.university_has_faculties_and_cannot_be_deleted', [], 409);
         }
 
         $university->delete();

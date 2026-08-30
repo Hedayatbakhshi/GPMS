@@ -150,7 +150,7 @@ class StudentController extends Controller
     public function show(Request $request, Student $student): JsonResponse
     {
         if (! $this->studentInScope($request->user(), $student)) {
-            return $this->error('Student outside your organizational scope', [], 403);
+            return $this->error('errors.student_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($student->load('studentPrograms'), 'Student retrieved');
@@ -164,7 +164,7 @@ class StudentController extends Controller
     public function update(Request $request, Student $student): JsonResponse
     {
         if (! $this->studentInScope($request->user(), $student)) {
-            return $this->error('Student outside your organizational scope', [], 403);
+            return $this->error('errors.student_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -238,11 +238,11 @@ class StudentController extends Controller
     public function destroy(Request $request, Student $student): JsonResponse
     {
         if (! $this->studentInScope($request->user(), $student)) {
-            return $this->error('Student outside your organizational scope', [], 403);
+            return $this->error('errors.student_outside_your_organizational_scope', [], 403);
         }
 
         if ($student->studentPrograms()->exists()) {
-            return $this->error('Student is enrolled in a program and cannot be deleted', [], 409);
+            return $this->error('errors.student_is_enrolled_in_a_program_and_cannot_be_deleted', [], 409);
         }
 
         $student->delete();

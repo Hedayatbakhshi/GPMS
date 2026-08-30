@@ -57,7 +57,7 @@ class CommitteeController extends Controller
         ]);
 
         if (! in_array($data['department_id'], OrgScopeService::allowedDepartmentIds($request->user()), true)) {
-            return $this->error('Department outside your organizational scope', [], 403);
+            return $this->error('errors.department_outside_your_organizational_scope', [], 403);
         }
 
         $committee = Committee::create([
@@ -86,7 +86,7 @@ class CommitteeController extends Controller
     public function show(Request $request, Committee $committee): JsonResponse
     {
         if (! $this->inScope($request->user(), $committee)) {
-            return $this->error('Committee outside your organizational scope', [], 403);
+            return $this->error('errors.committee_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success(
@@ -98,7 +98,7 @@ class CommitteeController extends Controller
     public function update(Request $request, Committee $committee): JsonResponse
     {
         if (! $this->inScope($request->user(), $committee)) {
-            return $this->error('Committee outside your organizational scope', [], 403);
+            return $this->error('errors.committee_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -110,7 +110,7 @@ class CommitteeController extends Controller
         ]);
 
         if (isset($data['department_id']) && ! in_array($data['department_id'], OrgScopeService::allowedDepartmentIds($request->user()), true)) {
-            return $this->error('Department outside your organizational scope', [], 403);
+            return $this->error('errors.department_outside_your_organizational_scope', [], 403);
         }
 
         $committee->update($data);
@@ -126,15 +126,15 @@ class CommitteeController extends Controller
     public function destroy(Request $request, Committee $committee): JsonResponse
     {
         if (! $this->inScope($request->user(), $committee)) {
-            return $this->error('Committee outside your organizational scope', [], 403);
+            return $this->error('errors.committee_outside_your_organizational_scope', [], 403);
         }
 
         if (CommitteeDecision::where('committee_id', $committee->committee_id)->exists()) {
-            return $this->error('Committee has issued decisions and cannot be deleted', [], 409);
+            return $this->error('errors.committee_has_issued_decisions_and_cannot_be_deleted', [], 409);
         }
 
         if ($committee->opinions()->exists()) {
-            return $this->error('Committee has recorded opinions and cannot be deleted', [], 409);
+            return $this->error('errors.committee_has_recorded_opinions_and_cannot_be_deleted', [], 409);
         }
 
         $committee->delete();
@@ -149,7 +149,7 @@ class CommitteeController extends Controller
     public function members(Request $request, Committee $committee): JsonResponse
     {
         if (! $this->inScope($request->user(), $committee)) {
-            return $this->error('Committee outside your organizational scope', [], 403);
+            return $this->error('errors.committee_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($committee->members()->with('supervisorTeacher')->get(), 'Committee members retrieved');
@@ -158,7 +158,7 @@ class CommitteeController extends Controller
     public function storeMember(Request $request, Committee $committee): JsonResponse
     {
         if (! $this->inScope($request->user(), $committee)) {
-            return $this->error('Committee outside your organizational scope', [], 403);
+            return $this->error('errors.committee_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -171,7 +171,7 @@ class CommitteeController extends Controller
             $member = $committee->members()->create($data);
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
-                return $this->error('This supervisor is already a member of the committee', [], 409);
+                return $this->error('errors.this_supervisor_is_already_a_member_of_the_committee', [], 409);
             }
             throw $e;
         }
@@ -184,18 +184,18 @@ class CommitteeController extends Controller
     public function destroyMember(Request $request, Committee $committee, CommitteeMember $committeeMember): JsonResponse
     {
         if (! $this->inScope($request->user(), $committee)) {
-            return $this->error('Committee outside your organizational scope', [], 403);
+            return $this->error('errors.committee_outside_your_organizational_scope', [], 403);
         }
 
         if ($committeeMember->committee_id !== $committee->committee_id) {
-            return $this->error('Member does not belong to this committee', [], 422);
+            return $this->error('errors.member_does_not_belong_to_this_committee', [], 422);
         }
 
         try {
             $committeeMember->delete();
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
-                return $this->error('Member has recorded opinions and cannot be removed', [], 409);
+                return $this->error('errors.member_has_recorded_opinions_and_cannot_be_removed', [], 409);
             }
             throw $e;
         }
@@ -210,7 +210,7 @@ class CommitteeController extends Controller
     public function opinions(Request $request, Committee $committee): JsonResponse
     {
         if (! $this->inScope($request->user(), $committee)) {
-            return $this->error('Committee outside your organizational scope', [], 403);
+            return $this->error('errors.committee_outside_your_organizational_scope', [], 403);
         }
 
         return $this->success($committee->opinions()->with('supervisorTeacher')->get(), 'Committee opinions retrieved');
@@ -219,7 +219,7 @@ class CommitteeController extends Controller
     public function storeOpinion(Request $request, Committee $committee): JsonResponse
     {
         if (! $this->inScope($request->user(), $committee)) {
-            return $this->error('Committee outside your organizational scope', [], 403);
+            return $this->error('errors.committee_outside_your_organizational_scope', [], 403);
         }
 
         $data = $request->validate([
@@ -233,14 +233,14 @@ class CommitteeController extends Controller
         // database enforces this too (composite FK to committee_members);
         // checking here returns a clean 422 instead of a constraint error.
         if (! $committee->members()->where('supervisor_teacher_id', $data['supervisor_teacher_id'])->exists()) {
-            return $this->error('Supervisor is not a member of this committee', [], 422);
+            return $this->error('errors.supervisor_is_not_a_member_of_this_committee', [], 422);
         }
 
         try {
             $opinion = $committee->opinions()->create($data);
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000' || $e->getCode() === '45000') {
-                return $this->error('Supervisor is not a member of this committee', [], 422);
+                return $this->error('errors.supervisor_is_not_a_member_of_this_committee', [], 422);
             }
             throw $e;
         }

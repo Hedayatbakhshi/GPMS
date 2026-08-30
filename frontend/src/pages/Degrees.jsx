@@ -12,6 +12,7 @@ import { degreeLabel } from '../utils/degrees'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { level: '', description: '' }
 
@@ -68,7 +69,7 @@ export default function Degrees() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -82,7 +83,7 @@ export default function Degrees() {
       toast.success(t('crud.deleted'))
       setDeleting(null)
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
       setDeleting(null)
     } finally {
       setDeleteBusy(false)

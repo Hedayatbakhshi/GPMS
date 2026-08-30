@@ -12,6 +12,7 @@ import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { buildProgressReportFormHtml, openPrintWindow } from '../utils/officialForms'
+import { translateError } from '../utils/translateError'
 
 const APPROVAL_STATUS = ['pending', 'approved', 'rejected']
 
@@ -84,7 +85,7 @@ export default function ProgressReports() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -96,7 +97,7 @@ export default function ProgressReports() {
       const ok = openPrintWindow(buildProgressReportFormHtml(res.data, t, document.documentElement.dir, formatDate))
       if (!ok) toast.error(t('forms.popupBlocked'))
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     }
   }
 

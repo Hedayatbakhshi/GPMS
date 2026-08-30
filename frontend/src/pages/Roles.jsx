@@ -12,6 +12,7 @@ import { bulkDelete } from '../utils/bulkActions'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { translateError } from '../utils/translateError'
 
 const EMPTY = { role_name: '', description: '' }
 
@@ -102,7 +103,7 @@ export default function Roles() {
       }
       // Permission toggles are applied live; nothing further to save.
     } catch (err) {
-      setFormError(err.message)
+      setFormError(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -116,7 +117,7 @@ export default function Roles() {
       toast.success(t('crud.deleted'))
       setDeleting(null)
     } catch (err) {
-      toast.error(err.message || t('crud.cannotDelete'))
+      toast.error(translateError(err, t) || t('crud.cannotDelete'))
       setDeleting(null)
     } finally {
       setDeleteBusy(false)
@@ -144,7 +145,7 @@ export default function Roles() {
       })
       await crud.reload()
     } catch (err) {
-      toast.error(err.message)
+      toast.error(translateError(err, t))
     } finally {
       setPermBusy(null)
     }
