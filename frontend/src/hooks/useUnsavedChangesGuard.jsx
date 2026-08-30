@@ -14,6 +14,11 @@ export function useDirtyModalForm(form, open) {
   const snapshotRef = useRef(form)
   const prevOpenRef = useRef(open)
 
+  // Detect the transition render (open just flipped true).
+  // On this render the snapshot is still stale (the effect hasn't run yet),
+  // so we must return false to avoid a false-positive dirty flag.
+  const isTransitioning = open && !prevOpenRef.current
+
   useEffect(() => {
     // Snapshot only on the open transition (false → true), not on edits.
     // Without this guard, every keystroke would update the snapshot and
@@ -24,10 +29,13 @@ export function useDirtyModalForm(form, open) {
     prevOpenRef.current = open
   }, [open, form])
 
+  // On the transition render the snapshot is stale — return false.
+  if (isTransitioning) return false
+  if (!open) return false
   // Compare every key in the current form against the snapshot taken when
   // the modal opened. Using Object.keys (not JSON.stringify) is safe here
   // because the form is a flat object of primitives / nulls.
-  return open && Object.keys(form).some((k) => form[k] !== snapshotRef.current[k])
+  return Object.keys(form).some((k) => form[k] !== snapshotRef.current[k])
 }
 
 /**
