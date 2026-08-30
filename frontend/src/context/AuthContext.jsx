@@ -98,8 +98,9 @@ export function AuthProvider({ children }) {
     try {
       if (token) await api('/auth/logout', { method: 'POST' })
     } catch {
-      clearSession()
+      // Ignore — session is cleared below regardless
     }
+    clearSession()
   }, [token, clearSession])
 
   const hasPermission = useCallback((perm) => permissions.includes(perm), [permissions])
