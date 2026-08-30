@@ -16,6 +16,7 @@ class SuggestedTopic extends Model
     protected $fillable = [
         'suggestion_form_id',
         'topic_name',
+        'thesis_topic_registration_id',
         'confirmation_status',
         'student_verification',
     ];
@@ -28,5 +29,10 @@ class SuggestedTopic extends Model
     public function studentProgram()
     {
         return $this->hasOne(StudentProgram::class, 'suggested_topic_id');
+    }
+
+    public function thesisTopicRegistration(): BelongsTo
+    {
+        return $this->belongsTo(ThesisTopicRegistration::class, 'thesis_topic_registration_id');
     }
 }

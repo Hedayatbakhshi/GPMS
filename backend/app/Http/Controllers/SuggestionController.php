@@ -7,6 +7,7 @@ use App\Models\StudentProgram;
 use App\Models\SuggestedSupervisorTeacher;
 use App\Models\SuggestedTopic;
 use App\Models\SuggestionForm;
+use App\Models\ThesisTopicRegistration;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\OrgScopeService;
@@ -74,6 +75,12 @@ class SuggestionController extends Controller
             throw $e;
         }
 
+        // Check if any topic is already registered as a thesis topic
+        $topicCheck = $this->checkTopicsAgainstRegistrations($data['topics'] ?? []);
+        if ($topicCheck !== null) {
+            return $this->error($topicCheck, [], 422);
+        }
+
         // Replace child records in a single transaction — delete-then-recreate
         // keeps the implementation simple; the UNIQUE constraint on the parent
         // prevents duplicate forms (caught above as a 409).
@@ -127,6 +134,10 @@ class SuggestionController extends Controller
         ]);
 
         if (array_key_exists('topics', $data)) {
+            $topicCheck = $this->checkTopicsAgainstRegistrations($data['topics'] ?? []);
+            if ($topicCheck !== null) {
+                return $this->error($topicCheck, [], 422);
+            }
             $this->replaceTopics($suggestionForm, $data['topics']);
         }
         if (array_key_exists('supervisors', $data)) {
@@ -159,6 +170,31 @@ class SuggestionController extends Controller
     }
 
     /**
+     * Check if any topic name is already registered as a thesis topic.
+     *
+     * @return string|null  Error message or null if all topics are unique.
+     */
+    private function checkTopicsAgainstRegistrations(array $topics): ?string
+    {
+        $topicNames = array_map(fn($t) => trim($t['topic_name']), $topics);
+        $topicNames = array_filter($topicNames);
+
+        if (empty($topicNames)) {
+            return null;
+        }
+
+        $takenTopics = ThesisTopicRegistration::whereIn('thesis_topic', $topicNames)
+            ->pluck('thesis_topic')
+            ->toArray();
+
+        if (!empty($takenTopics)) {
+            return 'errors.topicsAlreadyRegistered';
+        }
+
+        return null;
+    }
+
+    /**
      * Delete-and-recreate pattern for child records. Called on both create
      * and update so the frontend can send the full list each time.
      *
@@ -168,7 +204,12 @@ class SuggestionController extends Controller
     {
         $form->topics()->delete();
         foreach ($topics as $topic) {
-            $form->topics()->create(['topic_name' => $topic['topic_name']]);
+            // Auto-link to thesis topic registration if a match exists
+            $registration = ThesisTopicRegistration::where('thesis_topic', $topic['topic_name'])->first();
+            $form->topics()->create([
+                'topic_name'                    => $topic['topic_name'],
+                'thesis_topic_registration_id'   => $registration?->thesis_topic_registration_id,
+            ]);
         }
     }
 

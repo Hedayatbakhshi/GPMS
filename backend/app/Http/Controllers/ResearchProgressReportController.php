@@ -80,6 +80,7 @@ class ResearchProgressReportController extends Controller
             'studentProgram.degree',
             'studentProgram.supervisorTeacher',
             'studentProgram.educationalPlan',
+            'studentProgram.suggestedTopic',
         ]), 'Progress report retrieved');
     }
 

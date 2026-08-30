@@ -65,7 +65,9 @@ export default function ThesisTopicRegistrations() {
       }
       setModalOpen(false)
     } catch (err) {
-      setFormError(err.message)
+      const msg = err.message
+      const translated = msg?.startsWith('errors.') ? t(msg) : msg
+      setFormError(translated || msg)
     } finally {
       setSaving(false)
     }
@@ -79,7 +81,9 @@ export default function ThesisTopicRegistrations() {
       toast.success(t('crud.deleted'))
       setDeleting(null)
     } catch (err) {
-      toast.error(err.message || t('crud.cannotDelete'))
+      const msg = err.message
+      const translated = msg?.startsWith('errors.') ? t(msg) : msg
+      toast.error(translated || t('crud.cannotDelete'))
       setDeleting(null)
     } finally {
       setDeleteBusy(false)

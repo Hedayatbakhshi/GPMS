@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SuggestedTopic;
 use App\Models\ThesisTopicRegistration;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -29,6 +30,12 @@ class ThesisTopicRegistrationController extends Controller
             'thesis_topic' => ['required', 'string', 'max:300', 'unique:thesis_topics_registration,thesis_topic'],
             'remark'       => ['sometimes', 'in:approved,not_approved'],
         ]);
+
+        // Check if this topic is already in suggested_topics
+        $existingSuggestion = SuggestedTopic::where('topic_name', $data['thesis_topic'])->first();
+        if ($existingSuggestion) {
+            return $this->error('errors.topicAlreadySuggested', [], 422);
+        }
 
         $registration = ThesisTopicRegistration::create($data);
 
