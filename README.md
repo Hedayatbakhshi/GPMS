@@ -125,6 +125,26 @@ system-wide, manages universities and assigns University System Admins),
 `admin` / `admin123` (University Admin — scoped to one university) or
 `teacher01` / `123456` (Supervisor Teacher).
 
+## Authentication & Token Expiry
+
+API tokens (Laravel Sanctum) expire after a configurable period (default: 60
+minutes). Configure via `TOKEN_EXPIRY_MINUTES` in `backend/.env`.
+
+| Behaviour | Detail |
+| --- | --- |
+| **Token lifetime** | Set `TOKEN_EXPIRY_MINUTES` in `.env` (default 60 min) |
+| **Expiry check** | Server-side — backend rejects expired tokens with 401 |
+| **Inactivity logout** | Frontend auto-logs out after 20 min of no interaction |
+| **Session restore** | On page reload, `/auth/me` validates the token; 401 clears session |
+| **User notification** | Toast message shown when session expires |
+
+To change the expiry:
+
+```bash
+# In backend/.env
+TOKEN_EXPIRY_MINUTES=120    # 2 hours, or any value in minutes
+```
+
 The RBAC model separates system-level administration (Super Admin: create
 universities, manage roles/permissions, assign University System Admins) from
 university-scoped administration (University Admin / University System Admin:

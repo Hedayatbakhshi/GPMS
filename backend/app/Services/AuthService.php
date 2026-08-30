@@ -53,7 +53,9 @@ class AuthService
 
         ActivityLogger::log($user, 'auth.login', null, "User {$user->username} logged in");
 
-        return [$user, $user->createToken('gpms-api')->plainTextToken];
+        $expiresAt = now()->addMinutes((int) config('auth.token_expiry_minutes', 60));
+
+        return [$user, $user->createToken('gpms-api', ['*'], $expiresAt)->plainTextToken];
     }
 
     /**

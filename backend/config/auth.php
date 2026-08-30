@@ -6,6 +6,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | API Token Expiry
+    |--------------------------------------------------------------------------
+    |
+    | Number of minutes before an API token expires. After expiry the
+    | frontend must redirect to the login page. Set via TOKEN_EXPIRY_MINUTES
+    | env variable.
+    |
+    */
+
+    'token_expiry_minutes' => (int) env('TOKEN_EXPIRY_MINUTES', 60),
+
+    /*
+    |--------------------------------------------------------------------------
     | Authentication Defaults
     |--------------------------------------------------------------------------
     |
