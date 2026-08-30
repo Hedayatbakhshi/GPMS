@@ -11,11 +11,11 @@ createRoot(document.getElementById('root')).render(
     <StrictMode>
         <LanguageProvider>
             <ThemeProvider>
-                <AuthProvider>
-                    <ToastProvider>
+                <ToastProvider>
+                    <AuthProvider>
                         <App/>
-                    </ToastProvider>
-                </AuthProvider>
+                    </AuthProvider>
+                </ToastProvider>
             </ThemeProvider>
         </LanguageProvider>
     </StrictMode>,
