@@ -1038,6 +1038,7 @@ export const translations = {
     'activity.mod.educational-plan': 'Educational Plan',
     'activity.mod.document-approval': 'Document Approval',
     'activity.mod.participants': 'Participants',
+    'activity.mod.thesis-topic': 'Thesis Topic',
 
     // Action operations
     'activity.op.create': 'Create',
@@ -2157,6 +2158,7 @@ export const translations = {
     'activity.mod.educational-plan': 'برنامه آموزشی',
     'activity.mod.document-approval': 'تأیید سند',
     'activity.mod.participants': 'شرکت‌کنندگان',
+    'activity.mod.thesis-topic': 'موضوع تیزس',
 
     // Action operations
     'activity.op.create': 'ایجاد',
@@ -3269,6 +3271,7 @@ export const translations = {
     'activity.mod.educational-plan': 'د زده‌کړو پلان',
     'activity.mod.document-approval': 'د سند تایید',
     'activity.mod.participants': 'شریکونه',
+    'activity.mod.thesis-topic': 'د تیزس موضوع',
 
     // Action operations
     'activity.op.create': 'جوړول',
