@@ -793,6 +793,7 @@ export default function DefenseEvaluations() {
                               <td className="px-4 py-2.5 text-center">
                                 <input
                                   dir="ltr"
+                                  lang="en"
                                   type="number"
                                   min="0"
                                   max={maxSc}
@@ -834,6 +835,7 @@ export default function DefenseEvaluations() {
                                 <div className="flex items-center justify-center gap-1">
                                   <input
                                     dir="ltr"
+                                    lang="en"
                                     type="number"
                                     min="0"
                                     max="60"
