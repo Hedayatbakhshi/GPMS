@@ -64,7 +64,6 @@ const ROLE_CONFIG = {
             // Universities management is Super Admin only (see components/nav.js).
             {to: '/universities', label: 'nav.universities', perm: 'system.admin', icon: Building2},
             {to: '/students', label: 'nav.students', perm: 'student.view', icon: Users},
-            {to: '/reports', label: 'nav.reports', perm: 'report.view', icon: FileText},
             {to: '/users', label: 'nav.users', perm: 'user.view', icon: UserCheck},
         ],
     },
@@ -80,7 +79,6 @@ const ROLE_CONFIG = {
             {to: '/faculties', label: 'nav.faculties', perm: 'faculty.view', icon: Building2},
             {to: '/departments', label: 'nav.departments', perm: 'department.view', icon: School},
             {to: '/students', label: 'nav.students', perm: 'student.view', icon: Users},
-            {to: '/reports', label: 'nav.reports', perm: 'report.view', icon: FileText},
         ],
     },
     department: {
@@ -96,7 +94,6 @@ const ROLE_CONFIG = {
             {to: '/students', label: 'nav.students', perm: 'student.view', icon: Users},
             {to: '/proposals', label: 'nav.proposals', perm: 'proposal.view', icon: FileText},
             {to: '/defense-evaluations', label: 'nav.defenseEvaluations', perm: 'evaluation.view', icon: Award},
-            {to: '/reports', label: 'nav.reports', perm: 'report.view', icon: ListChecks},
         ],
     },
     teaching: {
@@ -112,7 +109,6 @@ const ROLE_CONFIG = {
             {to: '/student-programs', label: 'nav.studentPrograms', perm: 'student-program.view', icon: GraduationCap},
             {to: '/proposals', label: 'nav.proposals', perm: 'proposal.view', icon: FileText},
             {to: '/defense-evaluations', label: 'nav.defenseEvaluations', perm: 'evaluation.view', icon: Award},
-            {to: '/reports', label: 'nav.reports', perm: 'report.view', icon: ListChecks},
         ],
     },
     teacher: {
@@ -149,7 +145,7 @@ const ORG_LABELS = {
     department: 'dash.orgDepartments',
 }
 
-// Stat card definitions per key — all values come from /reports/dashboard,
+// Stat card definitions per key — all values come from /dashboard,
 // which is already scoped to the current user's organization.
 function buildCard(key, d, t, fmt) {
     // `to` makes the card click-through — it navigates to the entity's list
@@ -336,7 +332,7 @@ export default function Dashboard() {
         if (range.to) params.set('to', range.to)
         const qs = params.toString()
         const fetches = [
-            api(`/reports/dashboard${qs ? `?${qs}` : ''}`),
+            api(`/dashboard${qs ? `?${qs}` : ''}`),
             ...ORG_FETCHES.filter((f) => hasPermission(f.perm)).map((f) =>
                 api(f.path)
                     .then((res) => [f.key, res.data.total])

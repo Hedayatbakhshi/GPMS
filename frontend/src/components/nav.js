@@ -1,7 +1,6 @@
 import {
   Award,
   BadgeCheck,
-  BarChart3,
   BookMarked,
   BookOpen,
   Building2,
@@ -105,9 +104,5 @@ export const NAV_SECTIONS = [
       { to: '/permissions', label: 'nav.permissions', icon: Lock, perm: 'permission.view' },
       { to: '/activity-logs', label: 'nav.activityLogs', icon: ScrollText, perm: 'user.view' },
     ],
-  },
-  {
-    key: 'nav.sectionReports',
-    items: [{ to: '/reports', label: 'nav.reports', icon: BarChart3, perm: 'report.view' }],
   },
 ]

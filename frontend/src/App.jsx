@@ -30,7 +30,6 @@ const ReceivingDocuments = lazy(() => import('./pages/ReceivingDocuments'))
 const Participants = lazy(() => import('./pages/Participants'))
 const Libraries = lazy(() => import('./pages/Libraries'))
 const DocumentApprovals = lazy(() => import('./pages/DocumentApprovals'))
-const Reports = lazy(() => import('./pages/Reports'))
 const Degrees = lazy(() => import('./pages/Degrees'))
 const Classes = lazy(() => import('./pages/Classes'))
 const Semesters = lazy(() => import('./pages/Semesters'))
@@ -211,14 +210,6 @@ export default function App() {
               element={
                 <PermissionRoute perm="document.approve">
                   <DocumentApprovals />
-                </PermissionRoute>
-              }
-            />
-            <Route
-              path="/reports"
-              element={
-                <PermissionRoute perm="report.view">
-                  <Reports />
                 </PermissionRoute>
               }
             />

@@ -25,7 +25,6 @@ const ROUTE_TITLES = {
 // Browsers don't reserve these, so they can never conflict.
 const GO_KEYS = {
   d: '/dashboard',
-  r: '/reports',
   s: '/students',
   u: '/users',
   p: '/proposals',

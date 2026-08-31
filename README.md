@@ -158,7 +158,7 @@ A full graduate-program management suite: role-based auth (**Super Admin** +
 university-scoped admins with backend-enforced data isolation), organization
 (university → faculty → department), academic records (students, plans,
 classes, semesters, subjects, teachers), the research workflow (proposals,
-committees, reports, verification forms, defense evaluations), documents &
+committees, verification forms, defense evaluations), documents &
 libraries with authenticated file download, printable official report forms,
 CSV/print exports, server-side-sorted tables, an activity-log audit trail, and
 an approval bell.

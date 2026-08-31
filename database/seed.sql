@@ -130,7 +130,6 @@ INSERT IGNORE INTO permissions (permission_id, permission_name, description) VAL
   (97, 'checklist.view',             'View thesis checklists'),
   (98, 'checklist.create',           'Create thesis checklists'),
   (99, 'checklist.update',           'Update thesis checklists'),
-  (100, 'report.view',               'View and generate reports'),
   (101, 'dashboard.view',            'View role dashboard'),
   (102, 'university.manage-admin',   'Assign or change the University System Admin of a university (Super Admin only)'),
   (103, 'system.admin',              'System-level administration scope: access to every university (Super Admin only)'),
@@ -235,7 +234,7 @@ WHERE permission_name IN (
   'receiving-document.view','receiving-document.create','receiving-document.update',
   'library.view','librarian.view','document.approve',
   'checklist.view','checklist.create','checklist.update',
-  'report.view','dashboard.view'
+  'dashboard.view'
 );
 
 -- Department Admin: department-level operations
@@ -260,7 +259,7 @@ WHERE permission_name IN (
   'receiving-document.view','receiving-document.create','receiving-document.update',
   'library.view','librarian.view','document.approve',
   'checklist.view','checklist.create','checklist.update',
-  'report.view','dashboard.view'
+  'dashboard.view'
 );
 
 -- Teaching Administration: insert/update/view — NO delete (BR-048)
@@ -283,7 +282,7 @@ WHERE permission_name IN (
   'receiving-document.view','receiving-document.create','receiving-document.update',
   'library.view','librarian.view',
   'checklist.view','checklist.create','checklist.update',
-  'report.view','dashboard.view'
+  'dashboard.view'
 );
 
 -- Supervisor Teacher: assigned students & supervision workflow only
@@ -304,7 +303,7 @@ WHERE permission_name IN (
   'evaluation.view',
   'receiving-document.view',
   'checklist.view',
-  'report.view','dashboard.view',
+  'dashboard.view',
   'teacher.assigned-only'
 );
 

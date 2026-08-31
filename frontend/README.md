@@ -23,14 +23,14 @@ and all management, academic, research, defense, and document pages (29 pages).
   reduced-motion safe.
 - **i18n (NFR-034..036)** — English, Dari, and Pashto language files; runtime switcher;
   automatic RTL layout (`dir="rtl"`) for Dari/Pashto.
-- **Dashboard (Phase 3, FR-212)** — role-scoped statistics from `GET /reports/dashboard`
+- **Dashboard (Phase 3, FR-212)** — role-scoped statistics from `GET /dashboard`
   with stat cards and a program-status distribution bar.
 - **Management & academic pages (Phases 4–5)** — universities, faculties, departments,
   users, roles, permissions, students, student programs, educational plans, teachers,
   degrees, classes, semesters, subjects.
 - **Research pages (Phase 6)** — suggestion forms, proposals, progress reports, committees.
 - **Defense & document pages (Phase 7)** — verification forms, defense evaluations,
-  participants, receiving documents, libraries, approvals, thesis checklists, reports.
+  participants, receiving documents, libraries, approvals, thesis checklists.
 - **Permission gates** — pages render an access-denied state when the user lacks the
   required permission (SEC-012); the sidebar only shows permitted modules.
 

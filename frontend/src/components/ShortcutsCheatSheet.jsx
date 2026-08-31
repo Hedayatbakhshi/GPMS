@@ -32,7 +32,6 @@ export default function ShortcutsCheatSheet({ open, onClose }) {
     { keys: ['/'], desc: t('shortcuts.search') },
     { keys: ['⇧', 'T'], desc: t('shortcuts.theme') },
     { keys: ['g', 'd'], desc: t('shortcuts.dashboard') },
-    { keys: ['g', 'r'], desc: t('shortcuts.reports') },
     { keys: ['g', 's'], desc: t('shortcuts.students') },
     { keys: ['g', 'u'], desc: t('shortcuts.users') },
     { keys: ['g', 'p'], desc: t('shortcuts.proposals') },

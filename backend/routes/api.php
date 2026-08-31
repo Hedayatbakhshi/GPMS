@@ -10,6 +10,7 @@ use App\Http\Controllers\DefenseController;
 use App\Http\Controllers\DegreeController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DocumentLibraryApprovalController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EducationalPlanController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\LibraryController;
@@ -17,7 +18,6 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProposalController;
 use App\Http\Controllers\ReceivingDocumentController;
 use App\Http\Controllers\ReferenceDataController;
-use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResearchProgressReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SemesterController;
@@ -263,12 +263,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('activity-logs/actions', [ActivityLogController::class, 'actions'])->middleware('permission:user.view');
     Route::get('activity-logs', [ActivityLogController::class, 'index'])->middleware('permission:user.view');
 
-    // ---- 16. REPORTS API (FR-210..215) ----
-    Route::get('reports/students', [ReportController::class, 'students'])->middleware('permission:report.view');
-    Route::get('reports/graduates', [ReportController::class, 'graduates'])->middleware('permission:report.view');
-    Route::get('reports/defense', [ReportController::class, 'defense'])->middleware('permission:report.view');
-    Route::get('reports/documents', [ReportController::class, 'documents'])->middleware('permission:report.view');
-    Route::get('reports/dashboard', [ReportController::class, 'dashboard'])->middleware('permission:dashboard.view');
+    // ---- 16. DASHBOARD API (FR-212) ----
+    Route::get('dashboard', [DashboardController::class, 'dashboard'])->middleware('permission:dashboard.view');
 
     // ---- 17. ABOUT US TEAM (contact info editable by Super Admin) ----
     // GET is open to any signed-in user (the About page is not gated);
