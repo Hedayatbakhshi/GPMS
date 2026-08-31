@@ -993,19 +993,6 @@ export default function DefenseEvaluations() {
         <div className="space-y-5">
           <FormError message={manageError} />
 
-          {/* Thesis score component — part of the 100-point template */}
-          <div className="rounded-2xl border border-brand-200 bg-brand-50/50 px-4 py-3 dark:border-brand-900/60 dark:bg-brand-950/30">
-            <div className="flex items-center gap-2">
-              <Award className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-              <span className="text-sm font-semibold text-slate-700 dark:text-neutral-200">
-                {t('pages.defenseEvaluations.thesisScore')}
-              </span>
-              <span className="text-xs text-slate-500 dark:text-neutral-400">
-                {t('pages.defenseEvaluations.thesisScoreHint')}
-              </span>
-            </div>
-          </div>
-
           {/* Add criterion form */}
           <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
@@ -1060,6 +1047,19 @@ export default function DefenseEvaluations() {
             <span className={`text-lg font-bold tabular-nums ${maxTotal <= 40 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
               {formatNumber(maxTotal)} / 40
             </span>
+          </div>
+
+          {/* Thesis score component */}
+          <div className="rounded-2xl border border-brand-200 bg-brand-50/50 px-4 py-3 dark:border-brand-900/60 dark:bg-brand-950/30">
+            <div className="flex items-center gap-2">
+              <Award className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+              <span className="text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                {t('pages.defenseEvaluations.thesisScore')}
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-neutral-400 ms-6">
+              {t('pages.defenseEvaluations.thesisScoreHint')}
+            </p>
           </div>
 
           {/* Criteria list - grouped by category like form.html */}
