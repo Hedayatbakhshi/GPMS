@@ -1056,7 +1056,7 @@ export default function DefenseEvaluations() {
               <span className="text-sm font-semibold text-slate-700 dark:text-neutral-200">
                 {t('pages.defenseEvaluations.thesisScore')}
               </span>
-              <span className="text-xs text-slate-500 dark:text-neutral-400">
+              <span className="text-xs text-slate-600 dark:text-neutral-300">
                 {t('pages.defenseEvaluations.thesisScoreHint')}
               </span>
             </div>
