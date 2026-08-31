@@ -1180,17 +1180,17 @@ export default function DefenseEvaluations() {
           )}
 
           {/* Thesis score component — part of the 100-point template */}
-          <div className="flex items-center justify-between rounded-2xl border border-brand-200 bg-brand-50/50 px-4 py-3 dark:border-brand-900/60 dark:bg-brand-950/30">
+          <div className="rounded-2xl border border-brand-200 bg-brand-50/50 px-4 py-3 dark:border-brand-900/60 dark:bg-brand-950/30">
             <div className="flex items-center gap-2">
               <Award className="h-4 w-4 text-brand-600 dark:text-brand-400" />
               <span className="text-sm font-semibold text-slate-700 dark:text-neutral-200">
                 {t('pages.defenseEvaluations.thesisScore')}
               </span>
             </div>
+            <p className="mt-1.5 text-xs text-slate-400 dark:text-neutral-500 ms-6">
+              {t('pages.defenseEvaluations.thesisScoreHint')}
+            </p>
           </div>
-          <p className="text-xs text-slate-400 dark:text-neutral-500">
-            {t('pages.defenseEvaluations.thesisScoreHint')}
-          </p>
         </div>
       </Modal>
 
