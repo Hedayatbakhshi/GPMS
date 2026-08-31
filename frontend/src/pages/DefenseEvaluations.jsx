@@ -56,7 +56,7 @@ export default function DefenseEvaluations() {
   const [editing, setEditing] = useState(null)
   const [detail, setDetail] = useState(null)
   const [scores, setScores] = useState({})
-  const [thesisScores, setThesisScores] = useState([])
+  const [thesisScores, setThesisScores] = useState([''])
   const [modalOpen, setModalOpen] = useState(false)
 
   const dirty = useDirtyModalForm(form, modalOpen)
@@ -112,7 +112,7 @@ export default function DefenseEvaluations() {
     setDetail(null)
     setForm(EMPTY)
     setScores({})
-    setThesisScores([])
+    setThesisScores([''])
     setFormError(null)
     setModalOpen(true)
   }
@@ -127,7 +127,7 @@ export default function DefenseEvaluations() {
     })
     setDetail(null)
     setScores({})
-    setThesisScores([])
+    setThesisScores([''])
     setFormError(null)
     setModalOpen(true)
     try {
@@ -139,7 +139,8 @@ export default function DefenseEvaluations() {
         s[sc.criterion_id] = sc.score
       })
       setScores(s)
-      setThesisScores((res.data.thesis_scores ?? []).map((ts) => String(ts.score)))
+      const loaded = (res.data.thesis_scores ?? []).map((ts) => String(ts.score))
+      setThesisScores(loaded.length ? loaded : [''])
     } catch {
       if (reqId === detailReqRef.current) setDetail(null)
     }
@@ -214,7 +215,8 @@ export default function DefenseEvaluations() {
         s[sc.criterion_id] = sc.score
       })
       setScores(s)
-      setThesisScores((res.data.thesis_scores ?? []).map((ts) => String(ts.score)))
+      const loaded = (res.data.thesis_scores ?? []).map((ts) => String(ts.score))
+      setThesisScores(loaded.length ? loaded : [''])
     } catch (err) {
       toast.error(translateError(err, t))
     } finally {
@@ -810,16 +812,9 @@ export default function DefenseEvaluations() {
                         {/* ============ THESIS SCORE (0–60) ============ */}
                         <tr className="border-t-2 border-brand-500 bg-brand-50/50 dark:bg-neutral-800/40">
                           <td colSpan={5} className="px-4 py-2.5 text-center text-sm font-bold text-slate-700 dark:text-neutral-200">
-                            {t('pages.defenseEvaluations.thesisScore')} (0–60)
+                            {t('pages.defenseEvaluations.thesisScore')}
                           </td>
                         </tr>
-                        {thesisScores.length === 0 && (
-                          <tr>
-                            <td colSpan={5} className="px-4 py-3 text-center text-xs text-slate-400 dark:text-neutral-500">
-                              {t('pages.defenseEvaluations.thesisScoreHint')}
-                            </td>
-                          </tr>
-                        )}
                         {thesisScores.map((val, i) => {
                           const num = Number(val)
                           const outOfRange = val !== '' && (!Number.isFinite(num) || num < 0 || num > 60)
@@ -829,7 +824,7 @@ export default function DefenseEvaluations() {
                             <tr key={`thesis-${i}`} className="hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition-colors">
                               <td className="px-4 py-2.5 text-center text-slate-400 text-xs">{i + 1}</td>
                               <td colSpan={2} className="px-4 py-2.5 text-start text-sm font-medium text-slate-700 dark:text-neutral-200">
-                                {t('pages.defenseEvaluations.thesisScore')} #{i + 1}
+                                {t('pages.defenseEvaluations.thesisScore')}
                               </td>
                               <td className="px-4 py-2.5 text-center font-semibold tabular-nums text-slate-600 dark:text-neutral-300">
                                 60
@@ -849,32 +844,13 @@ export default function DefenseEvaluations() {
                                     onChange={(e) => setThesisScores((arr) => arr.map((v, j) => (j === i ? e.target.value : v)))}
                                     aria-label={t('pages.defenseEvaluations.thesisScore')}
                                   />
-                                  <button
-                                    type="button"
-                                    onClick={() => setThesisScores((arr) => arr.filter((_, j) => j !== i))}
-                                    className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-xl transition dark:hover:bg-rose-950/40"
-                                    aria-label={t('crud.delete')}
-                                    title={t('crud.delete')}
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                  </button>
+
                                 </div>
                               </td>
                             </tr>
                           )
                         })}
-                        <tr>
-                          <td colSpan={5} className="px-4 py-2">
-                            <button
-                              type="button"
-                              onClick={() => setThesisScores((arr) => [...arr, ''])}
-                              className="flex items-center gap-1.5 rounded-xl border border-dashed border-brand-300 bg-brand-50/50 px-3 py-1.5 text-xs font-semibold text-brand-600 transition hover:bg-brand-50 dark:border-brand-800 dark:bg-brand-950/30 dark:text-brand-300 dark:hover:bg-brand-950/50"
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                              {t('pages.defenseEvaluations.addThesisScore')}
-                            </button>
-                          </td>
-                        </tr>
+
                     </tbody>
                     <tfoot>
                       <tr className="bg-slate-50 dark:bg-neutral-800/50 font-bold border-t-2 border-brand-500">
