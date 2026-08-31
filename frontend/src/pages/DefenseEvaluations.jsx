@@ -1186,10 +1186,10 @@ export default function DefenseEvaluations() {
               <span className="text-sm font-semibold text-slate-700 dark:text-neutral-200">
                 {t('pages.defenseEvaluations.thesisScore')}
               </span>
+              <span className="text-xs text-slate-500 dark:text-neutral-400">
+                {t('pages.defenseEvaluations.thesisScoreHint')}
+              </span>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-neutral-400 ms-6">
-              {t('pages.defenseEvaluations.thesisScoreHint')}
-            </p>
           </div>
         </div>
       </Modal>
