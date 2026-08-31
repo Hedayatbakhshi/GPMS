@@ -409,7 +409,7 @@ export default function ThesisChecklists() {
               <option value="completed">{t('fields.statusApproved')}</option>
             </select>
             {canUpdate && (
-              <button onClick={openManage} className="btn-ghost">
+              <button onClick={openManage} className="btn-primary">
                 <ListChecks className="h-4 w-4" />
                 {t('pages.checklists.manageQuestions')}
               </button>
