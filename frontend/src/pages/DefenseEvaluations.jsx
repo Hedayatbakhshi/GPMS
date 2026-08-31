@@ -1184,12 +1184,9 @@ export default function DefenseEvaluations() {
             <div className="flex items-center gap-2">
               <Award className="h-4 w-4 text-brand-600 dark:text-brand-400" />
               <span className="text-sm font-semibold text-slate-700 dark:text-neutral-200">
-                {t('pages.defenseEvaluations.thesisScore')} (0–60)
+                {t('pages.defenseEvaluations.thesisScore')}
               </span>
             </div>
-            <span dir="ltr" className="text-sm font-bold tabular-nums text-slate-600 dark:text-neutral-300">
-              {THESIS_MAX} {t('fields.maximumScore')}
-            </span>
           </div>
           <p className="text-xs text-slate-400 dark:text-neutral-500">
             {t('pages.defenseEvaluations.thesisScoreHint')}
