@@ -16,6 +16,12 @@ use Illuminate\Support\Facades\DB;
 class EvaluationService
 {
     /**
+     * Maximum possible thesis score (student_thesis_score) — part of the
+     * 100-point evaluation (categories + thesis).
+     */
+    public const THESIS_MAX = 60;
+
+    /**
      * Performance grade thresholds (100-point scale, non-overlapping).
      * Stored as static config so callers can adjust if needed.
      */
@@ -46,16 +52,22 @@ class EvaluationService
 
     /**
      * Recompute total_score, max_score, and final_grade from the
-     * active criteria and existing scores.
+     * active criteria, existing scores, and thesis scores.
+     *
+     * total_score = criterion scores + thesis scores, capped at 100.
      */
     public static function recompute(DefenseEvaluation $evaluation): void
     {
-        $total = (float) $evaluation->scores()->sum('score');
+        $criteriaTotal = (float) $evaluation->scores()->sum('score');
+        $thesisTotal = (float) $evaluation->thesisScores()->sum('score');
 
-        // Max score = sum of maximum_score for all active criteria
-        $maxScore = (float) \App\Models\EvaluationCriterion::where('is_active', true)->sum('maximum_score');
+        // Combined total must never exceed 100.
+        $total = min($criteriaTotal + $thesisTotal, 100.0);
 
-        $percentage = $maxScore > 0 ? ($total / $maxScore) * 100 : 0;
+        // Max score = sum of maximum_score for all active criteria + thesis max.
+        $maxScore = (float) \App\Models\EvaluationCriterion::where('is_active', true)->sum('maximum_score') + self::THESIS_MAX;
+
+        $percentage = $maxScore > 0 ? min(($total / $maxScore) * 100, 100) : 0;
         $grade = self::calculateGrade($percentage);
 
         $evaluation->forceFill([

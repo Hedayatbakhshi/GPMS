@@ -56,6 +56,7 @@ export default function DefenseEvaluations() {
   const [editing, setEditing] = useState(null)
   const [detail, setDetail] = useState(null)
   const [scores, setScores] = useState({})
+  const [thesisScores, setThesisScores] = useState([])
   const [modalOpen, setModalOpen] = useState(false)
 
   const dirty = useDirtyModalForm(form, modalOpen)
@@ -110,6 +111,8 @@ export default function DefenseEvaluations() {
     setEditing(null)
     setDetail(null)
     setForm(EMPTY)
+    setScores({})
+    setThesisScores([])
     setFormError(null)
     setModalOpen(true)
   }
@@ -124,6 +127,7 @@ export default function DefenseEvaluations() {
     })
     setDetail(null)
     setScores({})
+    setThesisScores([])
     setFormError(null)
     setModalOpen(true)
     try {
@@ -135,6 +139,7 @@ export default function DefenseEvaluations() {
         s[sc.criterion_id] = sc.score
       })
       setScores(s)
+      setThesisScores((res.data.thesis_scores ?? []).map((ts) => String(ts.score)))
     } catch {
       if (reqId === detailReqRef.current) setDetail(null)
     }
@@ -169,7 +174,7 @@ export default function DefenseEvaluations() {
     }
   }
 
-  /** Save all scores as a batch. */
+  /** Save all scores as a batch (criteria + thesis scores). */
   async function saveScores() {
     if (!editing) return
     const reqId = detailReqRef.current
@@ -189,6 +194,15 @@ export default function DefenseEvaluations() {
         })
       }
 
+      const thesisEntries = thesisScores
+        .filter((v) => v !== '' && v != null && v !== undefined)
+        .map((value) => ({ score: Number(value) }))
+
+      await api(`/defense-evaluations/${editing.defense_evaluation_id}/thesis-scores`, {
+        method: 'POST',
+        body: { scores: thesisEntries },
+      })
+
       toast.success(t('crud.updated'))
       await crud.reload()
       if (reqId !== detailReqRef.current) return
@@ -200,6 +214,7 @@ export default function DefenseEvaluations() {
         s[sc.criterion_id] = sc.score
       })
       setScores(s)
+      setThesisScores((res.data.thesis_scores ?? []).map((ts) => String(ts.score)))
     } catch (err) {
       toast.error(translateError(err, t))
     } finally {
@@ -298,6 +313,10 @@ export default function DefenseEvaluations() {
       toast.error(t('errors.category_already_exists_edit_existing'))
       return
     }
+    if (maxTotal + (Number(criterionDraft.maximum_score) || 0) + THESIS_MAX > 100) {
+      toast.error(t('pages.defenseEvaluations.totalLimit'))
+      return
+    }
     setCriterionBusy(true)
     try {
       await api('/evaluation-criteria', {
@@ -322,6 +341,13 @@ export default function DefenseEvaluations() {
   async function saveCriterion(e) {
     e.preventDefault()
     if (!editingCriterion?.criterion_name?.trim()) return
+    const original = criteria.find((x) => x.criterion_id === editingCriterion.criterion_id)
+    const oldMax = Number(original?.maximum_score) || 0
+    const newMax = Number(editingCriterion.maximum_score) || 0
+    if (maxTotal - oldMax + newMax + THESIS_MAX > 100) {
+      toast.error(t('pages.defenseEvaluations.totalLimit'))
+      return
+    }
     setCriterionBusy(true)
     try {
       await api(`/evaluation-criteria/${editingCriterion.criterion_id}`, {
@@ -496,7 +522,10 @@ export default function DefenseEvaluations() {
     return groups
   })()
 
+  // Thesis score component: 0-60, combined with category max scores → 100.
+  const THESIS_MAX = 60
   const maxTotal = criteria.filter((c) => c.is_active).reduce((sum, c) => sum + (c.maximum_score || 0), 0)
+  const templateTotal = maxTotal + THESIS_MAX
 
   // Table columns
   const columns = [
@@ -527,7 +556,7 @@ export default function DefenseEvaluations() {
       key: 'total',
       header: t('fields.totalScore'),
       render: (row) => {
-        const max = row.max_score || maxTotal || 100
+        const max = row.max_score || templateTotal || 100
         return (
           <span dir="ltr" className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">
             {row.total_score != null ? `${formatNumber(row.total_score)} / ${formatNumber(max)}` : '—'}
@@ -569,18 +598,28 @@ export default function DefenseEvaluations() {
     },
   ]
 
-  // Live total for evaluation form
-  const liveTotal = Object.values(scores).reduce((sum, v) => {
+  // Live total for evaluation form (criteria scores + thesis scores, capped at 100)
+  const criteriaLiveTotal = Object.values(scores).reduce((sum, v) => {
     const n = Number(v)
     return sum + (Number.isFinite(n) ? n : 0)
   }, 0)
-  const hasAnyScore = Object.values(scores).some((v) => v !== '' && v != null)
+  const thesisLiveTotal = thesisScores.reduce((sum, v) => {
+    if (v === '' || v == null) return sum
+    const n = Number(v)
+    return sum + (Number.isFinite(n) ? n : 0)
+  }, 0)
+  const rawTotal = criteriaLiveTotal + thesisLiveTotal
+  const liveTotal = Math.min(rawTotal, 100)
+  const hasAnyScore =
+    Object.values(scores).some((v) => v !== '' && v != null) ||
+    thesisScores.some((v) => v !== '' && v != null)
   const totalFromDetail = hasAnyScore
     ? liveTotal
     : (detail?.total_score ?? editing?.total_score ?? null)
-  const evalMaxScore = detail?.max_score || editing?.max_score || maxTotal || 100
-  const livePercentage = evalMaxScore > 0 ? (liveTotal / evalMaxScore) * 100 : 0
+  const evalMaxScore = detail?.max_score || editing?.max_score || templateTotal || 100
+  const livePercentage = evalMaxScore > 0 ? Math.min((liveTotal / evalMaxScore) * 100, 100) : 0
   const grade = getGrade(livePercentage)
+  const exceedsHundred = rawTotal > 100
 
   return (
     <div>
@@ -767,6 +806,75 @@ export default function DefenseEvaluations() {
                             </tr>
                           )
                         })}
+
+                        {/* ============ THESIS SCORE (0–60) ============ */}
+                        <tr className="border-t-2 border-brand-500 bg-brand-50/50 dark:bg-neutral-800/40">
+                          <td colSpan={5} className="px-4 py-2.5 text-center text-sm font-bold text-slate-700 dark:text-neutral-200">
+                            {t('pages.defenseEvaluations.thesisScore')} (0–60)
+                          </td>
+                        </tr>
+                        {thesisScores.length === 0 && (
+                          <tr>
+                            <td colSpan={5} className="px-4 py-3 text-center text-xs text-slate-400 dark:text-neutral-500">
+                              {t('pages.defenseEvaluations.thesisScoreHint')}
+                            </td>
+                          </tr>
+                        )}
+                        {thesisScores.map((val, i) => {
+                          const num = Number(val)
+                          const outOfRange = val !== '' && (!Number.isFinite(num) || num < 0 || num > 60)
+                          const isDuplicate = val !== '' && thesisScores.filter((v) => v === val).length > 1
+                          const invalid = outOfRange || isDuplicate
+                          return (
+                            <tr key={`thesis-${i}`} className="hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition-colors">
+                              <td className="px-4 py-2.5 text-center text-slate-400 text-xs">{i + 1}</td>
+                              <td colSpan={2} className="px-4 py-2.5 text-start text-sm font-medium text-slate-700 dark:text-neutral-200">
+                                {t('pages.defenseEvaluations.thesisScore')} #{i + 1}
+                              </td>
+                              <td className="px-4 py-2.5 text-center font-semibold tabular-nums text-slate-600 dark:text-neutral-300">
+                                60
+                              </td>
+                              <td className="px-4 py-2.5 text-center">
+                                <div className="flex items-center justify-center gap-1">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="60"
+                                    step="1"
+                                    className={`w-20 px-2 py-1.5 border-2 rounded-lg text-center text-sm tabular-nums transition-colors
+                                      focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200
+                                      dark:bg-neutral-800 dark:text-white dark:border-neutral-600
+                                      ${invalid ? 'border-red-400 bg-red-50 dark:bg-red-950/30' : 'border-slate-200 dark:border-neutral-600'}`}
+                                    value={val}
+                                    onChange={(e) => setThesisScores((arr) => arr.map((v, j) => (j === i ? e.target.value : v)))}
+                                    aria-label={t('pages.defenseEvaluations.thesisScore')}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setThesisScores((arr) => arr.filter((_, j) => j !== i))}
+                                    className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-xl transition dark:hover:bg-rose-950/40"
+                                    aria-label={t('crud.delete')}
+                                    title={t('crud.delete')}
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          )
+                        })}
+                        <tr>
+                          <td colSpan={5} className="px-4 py-2">
+                            <button
+                              type="button"
+                              onClick={() => setThesisScores((arr) => [...arr, ''])}
+                              className="flex items-center gap-1.5 rounded-xl border border-dashed border-brand-300 bg-brand-50/50 px-3 py-1.5 text-xs font-semibold text-brand-600 transition hover:bg-brand-50 dark:border-brand-800 dark:bg-brand-950/30 dark:text-brand-300 dark:hover:bg-brand-950/50"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                              {t('pages.defenseEvaluations.addThesisScore')}
+                            </button>
+                          </td>
+                        </tr>
                     </tbody>
                     <tfoot>
                       <tr className="bg-slate-50 dark:bg-neutral-800/50 font-bold border-t-2 border-brand-500">
@@ -780,6 +888,13 @@ export default function DefenseEvaluations() {
                           {formatNumber(totalFromDetail ?? 0)}
                         </td>
                       </tr>
+                      {exceedsHundred && (
+                        <tr>
+                          <td colSpan={5} className="px-4 py-2 text-center text-xs font-semibold text-red-600 dark:text-red-400">
+                            {t('pages.defenseEvaluations.totalExceedsHundred')}
+                          </td>
+                        </tr>
+                      )}
                     </tfoot>
                   </table>
                 </div>
@@ -944,13 +1059,13 @@ export default function DefenseEvaluations() {
             </form>
           </div>
 
-          {/* Max total summary */}
+          {/* Max total summary (categories + thesis score) */}
           <div dir="ltr" className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 dark:bg-neutral-800/60">
             <span className="text-sm text-slate-500 dark:text-neutral-400">
-              {t('fields.totalScore')} (Active):
+              {t('fields.totalScore')} ({maxTotal} + {THESIS_MAX}):
             </span>
-            <span className={`text-lg font-bold tabular-nums ${maxTotal === 100 ? 'text-emerald-600 dark:text-emerald-400' : maxTotal > 100 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
-              {formatNumber(maxTotal)} / 100
+            <span className={`text-lg font-bold tabular-nums ${templateTotal === 100 ? 'text-emerald-600 dark:text-emerald-400' : templateTotal > 100 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
+              {formatNumber(templateTotal)} / 100
             </span>
           </div>
 
@@ -1083,6 +1198,22 @@ export default function DefenseEvaluations() {
               })}
             </div>
           )}
+
+          {/* Thesis score component — part of the 100-point template */}
+          <div className="flex items-center justify-between rounded-2xl border border-brand-200 bg-brand-50/50 px-4 py-3 dark:border-brand-900/60 dark:bg-brand-950/30">
+            <div className="flex items-center gap-2">
+              <Award className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+              <span className="text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                {t('pages.defenseEvaluations.thesisScore')} (0–60)
+              </span>
+            </div>
+            <span dir="ltr" className="text-sm font-bold tabular-nums text-slate-600 dark:text-neutral-300">
+              {THESIS_MAX} {t('fields.maximumScore')}
+            </span>
+          </div>
+          <p className="text-xs text-slate-400 dark:text-neutral-500">
+            {t('pages.defenseEvaluations.thesisScoreHint')}
+          </p>
         </div>
       </Modal>
 

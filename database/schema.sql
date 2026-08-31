@@ -35,6 +35,7 @@ DROP TABLE IF EXISTS document_library_approvals;
 DROP TABLE IF EXISTS librarians;
 DROP TABLE IF EXISTS libraries;
 DROP TABLE IF EXISTS receiving_documents;
+DROP TABLE IF EXISTS student_thesis_score;
 DROP TABLE IF EXISTS defense_evaluation_referees;
 DROP TABLE IF EXISTS evaluation_scores;
 DROP TABLE IF EXISTS evaluation_criteria;
@@ -700,6 +701,21 @@ CREATE TABLE evaluation_scores (
   CONSTRAINT chk_evaluation_score_positive CHECK (score >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='FR-151..FR-155 | one score per criterion (FR-154); capped in app layer (FR-155)';
+
+-- Thesis Defense Score (0–60, per evaluation, distinct values)
+CREATE TABLE student_thesis_score (
+  student_thesis_score_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  evaluation_id           INT UNSIGNED NOT NULL,
+  score                  DECIMAL(5,2) NOT NULL,
+  created_at             TIMESTAMP NULL DEFAULT NULL,
+  updated_at             TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (student_thesis_score_id),
+  UNIQUE KEY uq_student_thesis_score (evaluation_id, score),
+  CONSTRAINT fk_student_thesis_score_evaluation FOREIGN KEY (evaluation_id)
+    REFERENCES defense_evaluations (defense_evaluation_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT chk_student_thesis_score_range CHECK (score >= 0 AND score <= 60)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Thesis defense score (0-60); a score value can be recorded once per evaluation';
 
 -- Defense Evaluation Referees (FR-156..161)
 CREATE TABLE defense_evaluation_referees (

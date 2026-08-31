@@ -205,6 +205,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::put('defense-evaluations/{defenseEvaluation}', [DefenseController::class, 'update'])->middleware('permission:evaluation.update');
     Route::delete('defense-evaluations/{defenseEvaluation}', [DefenseController::class, 'destroy'])->middleware('permission:evaluation.delete');
     Route::post('defense-evaluations/{defenseEvaluation}/scores', [DefenseController::class, 'storeScore'])->middleware('permission:evaluation.update');
+    Route::post('defense-evaluations/{defenseEvaluation}/thesis-scores', [DefenseController::class, 'storeThesisScores'])->middleware('permission:evaluation.update');
     Route::post('defense-evaluations/{defenseEvaluation}/referees', [DefenseController::class, 'storeReferee'])->middleware('permission:evaluation.update');
     Route::post('defense-evaluations/{defenseEvaluation}/complete', [DefenseController::class, 'complete'])->middleware('permission:evaluation.approve');
     Route::get('participant-tables', [TableOfParticipantsController::class, 'index'])->middleware('permission:defense.view');

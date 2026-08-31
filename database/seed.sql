@@ -392,10 +392,10 @@ INSERT IGNORE INTO locations_of_presentation (location_id, location_name, issued
   (1, 'Main Hall — Faculty of Computer Science', '2026-01-01');
 
 INSERT IGNORE INTO evaluation_criteria (criterion_id, criterion_name, maximum_score, description) VALUES
-  (1, 'Research Content',         30.00, 'Originality, depth and quality of the research'),
-  (2, 'Thesis Structure',         20.00, 'Organization, formatting and academic writing'),
-  (3, 'Presentation Quality',     20.00, 'Clarity, delivery and use of visual aids'),
-  (4, 'Defense Answers',          30.00, 'Responses to committee questions');
+  (1, 'Research Content',         12.00, 'Originality, depth and quality of the research'),
+  (2, 'Thesis Structure',         8.00, 'Organization, formatting and academic writing'),
+  (3, 'Presentation Quality',     8.00, 'Clarity, delivery and use of visual aids'),
+  (4, 'Defense Answers',          12.00, 'Responses to committee questions');
 
 INSERT IGNORE INTO libraries (library_id, library_name, library_type, faculty_id, university_id) VALUES
   (1, 'Faculty of Computer Science Library', 'faculty', 1, NULL);

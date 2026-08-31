@@ -15,6 +15,7 @@ use App\Services\OrgScopeService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Defense evaluations (FR-141..161): the total score is computed
@@ -74,8 +75,8 @@ class DefenseController extends Controller
             return $this->error('errors.student_program_must_be_verified_before_defense_evaluation', [], 422);
         }
 
-        // Calculate max_score from active criteria
-        $maxScore = EvaluationCriterion::where('is_active', true)->sum('maximum_score');
+        // Calculate max_score from active criteria + thesis max (100-point scale)
+        $maxScore = EvaluationCriterion::where('is_active', true)->sum('maximum_score') + EvaluationService::THESIS_MAX;
 
         try {
             $evaluation = DefenseEvaluation::create(array_merge($data, [
@@ -100,7 +101,7 @@ class DefenseController extends Controller
         }
 
         return $this->success(
-            $defenseEvaluation->load(['studentProgram.student', 'location', 'scores.criterion', 'referees.referee.supervisorTeacher']),
+            $defenseEvaluation->load(['studentProgram.student', 'location', 'scores.criterion', 'thesisScores', 'referees.referee.supervisorTeacher']),
             'Defense evaluation retrieved'
         );
     }
@@ -204,6 +205,62 @@ class DefenseController extends Controller
             'max_score'   => $defenseEvaluation->max_score,
             'final_grade' => $defenseEvaluation->final_grade,
         ], 'Score recorded; evaluation recomputed');
+    }
+
+    /**
+     * POST /defense-evaluations/{id}/thesis-scores — submit thesis scores.
+     * Body: { scores: [{ score: 0-60 }, ...] }
+     *
+     * Each value is stored in student_thesis_score and must be unique per
+     * evaluation (composite unique constraint), so the same score can never
+     * be recorded twice. The combined total (criteria + thesis) is capped
+     * at 100.
+     */
+    public function storeThesisScores(Request $request, DefenseEvaluation $defenseEvaluation): JsonResponse
+    {
+        if (! $this->evaluationInScope($request->user(), $defenseEvaluation)) {
+            return $this->error('errors.defense_evaluation_outside_your_organizational_scope', [], 403);
+        }
+
+        $validated = $request->validate([
+            'scores'         => ['required', 'array'],
+            'scores.*.score' => ['required', 'numeric', 'min:0', 'max:60'],
+        ]);
+
+        $values = array_map(fn ($s) => (float) $s['score'], $validated['scores']);
+
+        // Each score value can be recorded at most once per evaluation.
+        if (count($values) !== count(array_unique($values))) {
+            return $this->error('errors.duplicate_thesis_score', [], 422);
+        }
+
+        try {
+            DB::transaction(function () use ($defenseEvaluation, $values) {
+                $defenseEvaluation->thesisScores()->delete();
+
+                foreach ($values as $value) {
+                    $defenseEvaluation->thesisScores()->create(['score' => $value]);
+                }
+
+                EvaluationService::recompute($defenseEvaluation);
+            });
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($e->getCode() === '23000') {
+                return $this->error('errors.duplicate_thesis_score', [], 422);
+            }
+            throw $e;
+        }
+
+        ActivityLogger::log($request->user(), 'defense-evaluation.thesis-score', "defense_evaluation:{$defenseEvaluation->defense_evaluation_id}", 'Thesis scores submitted');
+
+        $fresh = $defenseEvaluation->fresh();
+
+        return $this->success([
+            'total_score'  => $fresh->total_score,
+            'max_score'    => $fresh->max_score,
+            'final_grade'  => $fresh->final_grade,
+            'thesis_scores' => $fresh->thesisScores()->orderBy('score')->get(),
+        ], 'Thesis scores saved; evaluation recomputed');
     }
 
     /**

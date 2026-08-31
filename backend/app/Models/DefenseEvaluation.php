@@ -46,6 +46,11 @@ class DefenseEvaluation extends Model
         return $this->hasMany(EvaluationScore::class, 'defense_evaluation_id');
     }
 
+    public function thesisScores(): HasMany
+    {
+        return $this->hasMany(StudentThesisScore::class, 'evaluation_id');
+    }
+
     public function referees(): HasMany
     {
         return $this->hasMany(DefenseEvaluationReferee::class, 'defense_evaluation_id');
