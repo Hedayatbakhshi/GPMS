@@ -822,7 +822,7 @@ export default function DefenseEvaluations() {
                           const invalid = outOfRange || isDuplicate
                           return (
                             <tr key={`thesis-${i}`} className="hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition-colors">
-                              <td className="px-4 py-2.5 text-center text-slate-400 text-xs">{i + 1}</td>
+                              <td dir="ltr" className="px-4 py-2.5 text-center text-slate-400 text-xs tabular-nums">{i + 1}</td>
                               <td colSpan={2} className="px-4 py-2.5 text-start text-sm font-medium text-slate-700 dark:text-neutral-200">
                                 {t('pages.defenseEvaluations.thesisScore')}
                               </td>
