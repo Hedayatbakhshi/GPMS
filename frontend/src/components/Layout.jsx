@@ -186,7 +186,7 @@ export default function Layout() {
     <div className="isolate flex min-h-screen lg:gap-4 lg:p-4 print:gap-0 print:p-0">
       {/* Desktop left column: brand + sidebar, both collapse together. */}
       <div
-        className={`hidden shrink-0 flex-col gap-4 overflow-visible lg:flex print:hidden ${sidebarResizing ? '' : 'transition-[width] duration-[1500ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]'}`}
+        className="hidden shrink-0 flex-col gap-4 overflow-visible lg:flex print:hidden"
         style={{ width: sidebarOpen ? sidebarWidth : 0 }}
       >
         <Brand open={sidebarOpen} collapsed={sidebarWidth <= MIN_W + 1} entrance={shellEntrance} />

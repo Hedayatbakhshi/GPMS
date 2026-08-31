@@ -285,7 +285,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
         style={{ '--sidebar-w': `${width}px` }}
       >
         <aside
-            className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow fixed inset-y-0 start-0 z-50 flex w-72 flex-col overflow-hidden transition-transform duration-[1100ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:static lg:h-full lg:w-full lg:rounded-3xl ${
+            className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow fixed inset-y-0 start-0 z-50 flex w-72 flex-col overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:static lg:h-full lg:w-full lg:rounded-2xl ${
             handleOpen ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] rtl:translate-x-[calc(100%+2rem)]'
           }`}
         >
@@ -391,7 +391,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
           onPointerUp={onHandlePointerEnd}
           onPointerCancel={onHandlePointerCancel}
           onClick={onHandleClick}
-          className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm shadow-slate-900/5 transition-all duration-[1100ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
+          className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm shadow-slate-900/5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
             handleOpen
               ? 'translate-x-0'
               : '-translate-x-[calc(100%+2rem)] pointer-events-none opacity-0 invisible rtl:translate-x-[calc(100%+2rem)]'

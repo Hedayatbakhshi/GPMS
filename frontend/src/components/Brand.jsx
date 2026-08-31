@@ -16,7 +16,7 @@ export default function Brand({ open = true, collapsed = false, entrance = false
   // transition in Layout.jsx.
   return (
     <div
-      className={`${entrance ? 'brand-entrance' : ''} glass-edge glass-edge-glow aurora-hover relative z-50 flex h-16 w-full shrink-0 items-center gap-3 rounded-3xl px-5 transition-transform duration-[1100ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:sticky lg:top-4 print:hidden ${
+      className={`${entrance ? 'brand-entrance' : ''} glass-edge glass-edge-glow aurora-hover relative z-50 flex h-16 w-full shrink-0 items-center gap-3 rounded-2xl px-5 lg:sticky lg:top-4 print:hidden ${
         open ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] rtl:translate-x-[calc(100%+2rem)]'
       } ${
         collapsed ? 'justify-center px-0' : ''

@@ -84,7 +84,7 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
       <div
         ref={pillRef}
         dir="ltr"
-        className={`${alwaysExpanded ? 'flex' : 'hidden md:flex'} items-center gap-1 rounded-full p-1 ${alwaysExpanded ? 'bg-slate-100/60 dark:bg-neutral-800/60' : 'border border-slate-200/80 bg-white/70 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-none'} ${pillClassName}`}
+        className={`${alwaysExpanded ? 'flex' : 'hidden md:flex'} items-center gap-1 rounded-xl p-1 ${alwaysExpanded ? 'bg-slate-100/60 dark:bg-neutral-800/60' : 'border border-slate-200/80 bg-white/70 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-none'} ${pillClassName}`}
       >
         {/* Language icon — a quiet prefix that identifies the pill's purpose */}
         <Languages className="h-4 w-4 shrink-0 text-slate-400 dark:text-neutral-500" aria-hidden="true" />
