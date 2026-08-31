@@ -1187,7 +1187,7 @@ export default function DefenseEvaluations() {
                 {t('pages.defenseEvaluations.thesisScore')}
               </span>
             </div>
-            <p className="mt-1.5 text-xs text-slate-400 dark:text-neutral-500 ms-6">
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-neutral-400 ms-6">
               {t('pages.defenseEvaluations.thesisScoreHint')}
             </p>
           </div>
