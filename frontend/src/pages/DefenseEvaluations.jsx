@@ -1052,13 +1052,13 @@ export default function DefenseEvaluations() {
             </form>
           </div>
 
-          {/* Max total summary (categories + thesis score) */}
+          {/* Max total summary (categories only) */}
           <div dir="ltr" className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 dark:bg-neutral-800/60">
             <span className="text-sm text-slate-500 dark:text-neutral-400">
-              {t('fields.totalScore')} ({maxTotal} + {THESIS_MAX}):
+              {t('fields.totalScore')} ({t('fields.category')}):
             </span>
-            <span className={`text-lg font-bold tabular-nums ${templateTotal === 100 ? 'text-emerald-600 dark:text-emerald-400' : templateTotal > 100 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
-              {formatNumber(templateTotal)} / 100
+            <span className={`text-lg font-bold tabular-nums ${maxTotal <= 40 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+              {formatNumber(maxTotal)} / 40
             </span>
           </div>
 
