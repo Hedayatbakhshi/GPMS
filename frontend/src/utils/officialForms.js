@@ -160,7 +160,6 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     <table class="info">
       <tr><td class="k">${esc('ارائه کننده:')}</td><td>${esc(student.name ?? '—')}</td>
           <td class="k">${esc(t('fields.registrationNumber'))}</td><td>${esc(student.registration_number ?? '—')}</td></tr>
-      <tr><td class="k">${esc(t('fields.degree'))}</td><td colspan="3">${esc(degreeLabel(sp.degree, t))}</td></tr>
       <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
           <td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(fmtDate(evalData?.defense_date))}</td></tr>
       <tr><td class="k">${esc('عنوان پروژه')}</td><td colspan="3">${esc(sp.suggested_topic?.topic_name ?? sp.thesis_topic ?? '—')}</td></tr>
