@@ -135,14 +135,36 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
   }
   const grade = getGrade(percentage)
 
+  // نظریات section
+  const defenseDate = evalData?.defense_date ?? ''
+  let solarDay = '', solarMonth = '', solarYear = ''
+  if (defenseDate) {
+    const g = parseGregorian(defenseDate)
+    if (g) {
+      const p = toCalendarParts(g, 'shamsi')
+      solarDay = String(p.day).padStart(2, '0')
+      solarMonth = String(p.month).padStart(2, '0')
+      solarYear = String(p.year)
+    }
+  }
+  const thesisTotal = (evalData?.thesis_scores ?? []).reduce((sum, ts) => sum + (Number(ts.score) || 0), 0)
+  const criteriaTotal = (evalData?.scores ?? []).reduce((sum, sc) => sum + (Number(sc.score) || 0), 0)
+  const grandTotal = scoreSum
+  const opinionHtml = `
+    <div style="margin-top:24px;font-size:13px;line-height:2.2;color:#1e293b;direction:rtl;text-align:right">
+      <p style="margin:0"><span style="font-weight:700;font-size:14px">نظریات: </span>محترم ( ${esc(student.name ?? '—')} ) فرزند ( ${esc(student.father_name ?? '—')} ) محصل برنامه ${esc(degreeLabel(sp.degree, t))} بتاریخ ${esc(solarDay)} / ${esc(solarMonth)} / ${esc(solarYear)} هـ.ش جلسه دفاعیه تیزس شان تدویر یافت و در حضور داشت هیئت ژوری و کمیته فوق لیسانس و کمیته تحقیق پوهنځی علوم اسلامی موفقانه دفاع نموده و از دفاع تیزس شان ( ${esc(String(thesisTotal))} ) نمره و از ترتیب تیزس خود ( ${esc(String(criteriaTotal))} ) نمره که مجموع آن ( ${esc(String(grandTotal))} ) نمره میشود کسب نموده اند و به تقدیر ( ${esc(grade.text)} ) نایل آمده اند.</p>
+    </div>
+  `
+
   const body = `
     <table class="info">
       <tr><td class="k">${esc('ارائه کننده:')}</td><td>${esc(student.name ?? '—')}</td>
           <td class="k">${esc(t('fields.registrationNumber'))}</td><td>${esc(student.registration_number ?? '—')}</td></tr>
-      <tr><td class="k">${esc(t('fields.degree'))}</td><td>${esc(degreeLabel(sp.degree, t))}</td>
-          <td class="k">${esc(t('fields.department'))}</td><td>${esc(orgLine || '—')}</td></tr>
+      <tr><td class="k">${esc(t('fields.degree'))}</td><td colspan="3">${esc(degreeLabel(sp.degree, t))}</td></tr>
       <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
           <td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(fmtDate(evalData?.defense_date))}</td></tr>
+      <tr><td class="k">${esc('عنوان پروژه')}</td><td colspan="3">${esc(sp.suggested_topic?.topic_name ?? sp.thesis_topic ?? '—')}</td></tr>
+      <tr><td class="k">${esc('ارزیابی کننده ها')}</td><td colspan="3">${esc(referees.map((r) => r.referee?.supervisor_teacher?.name ?? r.referee?.name ?? '').filter(Boolean).join(', ') || '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.location'))}</td><td colspan="3">${esc(evalData?.location?.location_name ?? '—')}</td></tr>
     </table>
 
@@ -165,19 +187,13 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
       </tfoot>
     </table>
 
-    <div class="totalbar">
-      <div class="box"><div class="lbl">${esc(t('fields.totalScore'))}</div><div class="val">${scoreSum} / ${maxSum}</div></div>
-      <div class="box"><div class="lbl">${esc(t('fields.status'))}</div><div class="val">${esc(localizedStatus(evalData?.status ?? '—', t))}</div></div>
-      <div class="box"><div class="lbl">میزان توانایی</div><div class="val" style="color:${grade.color}">${grade.text}</div></div>
-    </div>
-
-    <div style="display:flex;gap:8px;margin:14px 0 8px;flex-wrap:wrap;align-items:center">
-      <span style="font-size:12px;font-weight:600;color:#475569;margin-right:4px">میزان توانایی:</span>
-      <span style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;${percentage >= 93 ? 'background:#111827;color:#fff' : 'background:#e5e7eb;color:#6b7280'}">بسیار خوب (100-93)</span>
-      <span style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;${percentage >= 80 && percentage < 93 ? 'background:#111827;color:#fff' : 'background:#e5e7eb;color:#6b7280'}">خوب (93-80)</span>
-      <span style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;${percentage >= 70 && percentage < 80 ? 'background:#111827;color:#fff' : 'background:#e5e7eb;color:#6b7280'}">متوسط (80-70)</span>
-      <span style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;${percentage >= 60 && percentage < 70 ? 'background:#111827;color:#fff' : 'background:#e5e7eb;color:#6b7280'}">ضعیف (70-60)</span>
-      <span style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;${percentage >= 50 && percentage < 60 ? 'background:#111827;color:#fff' : 'background:#e5e7eb;color:#6b7280'}">بسیار ضعیف (60-50)</span>
+    <div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap;align-items:center;justify-content:center">
+      <span style="font-size:11px;font-weight:600;color:#64748b">میزان توانایی:</span>
+      <span style="padding:3px 10px;border-radius:6px;font-size:10px;font-weight:600;background:#e5e7eb;color:#6b7280">۱. بسیار ضعیف</span>
+      <span style="padding:3px 10px;border-radius:6px;font-size:10px;font-weight:600;background:#e5e7eb;color:#6b7280">۲. ضعیف</span>
+      <span style="padding:3px 10px;border-radius:6px;font-size:10px;font-weight:600;background:#e5e7eb;color:#6b7280">۳. متوسط</span>
+      <span style="padding:3px 10px;border-radius:6px;font-size:10px;font-weight:600;background:#e5e7eb;color:#6b7280">۴. خوب</span>
+      <span style="padding:3px 10px;border-radius:6px;font-size:10px;font-weight:600;background:#e5e7eb;color:#6b7280">۵. بسیار خوب</span>
     </div>
 
     ${referees.length ? `
@@ -186,11 +202,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
       <tbody>${referees.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.referee?.supervisor_teacher?.name ?? r.referee?.name ?? '—')}</td><td></td></tr>`).join('')}</tbody>
     </table>` : ''}
 
-    <div class="sign">
-      <div class="col"><div class="line">${esc(t('fields.studentSignature'))}</div></div>
-      <div class="col"><div class="line">${esc(t('fields.supervisorSignature'))}</div></div>
-      <div class="col"><div class="line">${esc(t('fields.committeeSignature'))}</div></div>
-    </div>
+    ${opinionHtml}
   `
 
   const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
@@ -199,8 +211,8 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
 <style>
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
-  .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 16mm 18mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
-  h2.doctitle { text-align: right; font-size: 17px; margin: 14px 0 16px; padding-bottom: 8px; border-bottom: 3px solid #4f46e5; color: #0f172a; }
+  .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 4mm 14mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
+  h2.doctitle { text-align: right; font-size: 17px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 3px solid #4f46e5; color: #0f172a; }
   .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
   .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
   .info td.k { background: #f1f5f9; font-weight: 600; width: 26%; color: #334155; }
@@ -221,7 +233,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
 <div class="page">
   <h2 class="doctitle">${esc('ضمیمه شماره (۵) ارزیابی ارائه و دفاع تیزس / دیزرتیشن')}</h2>
   ${body}
-  <div class="foot"><span>${t('forms.generatedBy')} ${t('app.short')}</span><span>GPMS · ${t('forms.generatedOn')} ${new Date().toLocaleString()}</span></div>
+
 </div>
 </body></html>`
 }
