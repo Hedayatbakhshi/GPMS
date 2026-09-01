@@ -16,7 +16,6 @@ class SuggestionForm extends Model
         'student_program_id',
         'submission_date',
         'status',
-        'research_type',
     ];
 
     protected function casts(): array

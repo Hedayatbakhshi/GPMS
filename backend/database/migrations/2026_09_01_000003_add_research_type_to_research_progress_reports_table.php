@@ -8,14 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('suggestion_forms', function (Blueprint $table) {
-            $table->string('research_type')->nullable()->after('status');
+        Schema::table('research_progress_reports', function (Blueprint $table) {
+            $table->string('research_type')->nullable()->after('report_date');
         });
     }
 
     public function down(): void
     {
-        Schema::table('suggestion_forms', function (Blueprint $table) {
+        Schema::table('research_progress_reports', function (Blueprint $table) {
             $table->dropColumn('research_type');
         });
     }

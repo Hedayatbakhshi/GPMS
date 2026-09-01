@@ -13,7 +13,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBadge } from '../components/ui'
 
-const EMPTY = { student_program_id: '', submission_date: '', status: 'draft', research_type: '', topics: [{ topic_name: '' }], supervisors: [] }
+const EMPTY = { student_program_id: '', submission_date: '', status: 'draft', topics: [{ topic_name: '' }], supervisors: [] }
 
 export default function SuggestionForms() {
   const { t , formatDate } = useLanguage()
@@ -63,7 +63,6 @@ export default function SuggestionForms() {
       student_program_id: row.student_program_id,
       submission_date: row.submission_date ?? '',
       status: row.status,
-      research_type: row.research_type ?? '',
       topics: (row.topics ?? []).length ? row.topics.map((tp) => ({ topic_name: tp.topic_name })) : [{ topic_name: '' }],
       supervisors: (row.suggested_supervisors ?? row.suggestedSupervisors ?? []).map((s) => ({
         supervisor_teacher_id: s.supervisor_teacher_id,
@@ -87,7 +86,6 @@ export default function SuggestionForms() {
       student_program_id: Number(form.student_program_id),
       submission_date: form.submission_date || null,
       status: form.status,
-      research_type: form.research_type || null,
       topics,
     }
     // Backend store validation requires min:1 — omit the key when empty so
@@ -327,18 +325,6 @@ export default function SuggestionForms() {
               </select>
             </Field>
           </div>
-          <Field label={t('fields.researchType')}>
-            <select
-              className="input"
-              value={form.research_type}
-              onChange={(e) => setForm((f) => ({ ...f, research_type: e.target.value }))}
-            >
-              <option value="">{t('fields.selectOption')}</option>
-              <option value="بنیادی">{t('fields.researchType.bonyadi')}</option>
-              <option value="کاربردی">{t('fields.researchType.karborodi')}</option>
-              <option value="توسعه یی">{t('fields.researchType.toseeiyi')}</option>
-            </select>
-          </Field>
           <Field label={t('fields.submissionDate')}>
             <DateField
               value={form.submission_date}

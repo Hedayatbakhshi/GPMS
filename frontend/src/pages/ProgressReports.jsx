@@ -16,7 +16,7 @@ import { translateError } from '../utils/translateError'
 
 const APPROVAL_STATUS = ['pending', 'approved', 'rejected']
 
-const EMPTY = { student_program_id: '', report_date: '', supervisor_opinion: '', approval_status: 'pending', remarks: '' }
+const EMPTY = { student_program_id: '', report_date: '', research_type: '', supervisor_opinion: '', approval_status: 'pending', remarks: '' }
 
 export default function ProgressReports() {
   const { t, formatDate } = useLanguage()
@@ -54,6 +54,7 @@ export default function ProgressReports() {
     setForm({
       student_program_id: row.student_program_id,
       report_date: row.report_date ? String(row.report_date).slice(0, 10) : '',
+      research_type: row.research_type ?? '',
       supervisor_opinion: row.supervisor_opinion ?? '',
       approval_status: row.approval_status ?? 'pending',
       remarks: row.remarks ?? '',
@@ -69,6 +70,7 @@ export default function ProgressReports() {
     const payload = {
       student_program_id: Number(form.student_program_id),
       report_date: form.report_date,
+      research_type: form.research_type || null,
       supervisor_opinion: form.supervisor_opinion || null,
       remarks: form.remarks || null,
     }
@@ -266,6 +268,18 @@ export default function ProgressReports() {
               />
             </Field>
           </div>
+          <Field label={t('fields.researchType')}>
+            <select
+              className="input"
+              value={form.research_type}
+              onChange={(e) => setForm((f) => ({ ...f, research_type: e.target.value }))}
+            >
+              <option value="">{t('fields.selectOption')}</option>
+              <option value="بنیادی">{t('fields.researchType.bonyadi')}</option>
+              <option value="کاربردی">{t('fields.researchType.karborodi')}</option>
+              <option value="توسعه یی">{t('fields.researchType.toseeiyi')}</option>
+            </select>
+          </Field>
           <Field label={t('fields.supervisorOpinion')}>
             <textarea
               className="input min-h-20 resize-y"

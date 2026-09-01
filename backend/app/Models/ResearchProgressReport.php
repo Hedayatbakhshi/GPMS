@@ -14,6 +14,7 @@ class ResearchProgressReport extends Model
     protected $fillable = [
         'student_program_id',
         'report_date',
+        'research_type',
         'supervisor_opinion',
         'approval_status',
         'remarks',
