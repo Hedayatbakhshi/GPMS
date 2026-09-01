@@ -28,6 +28,22 @@ function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n))
 }
 
+// Shared tick sound played each time a wheel snaps to a new value. Created
+// lazily so browsers without audio / autoplay-blocked contexts don't break.
+let tickAudio
+function playTick() {
+  try {
+    if (!tickAudio) {
+      tickAudio = new Audio('/tick.wav')
+      tickAudio.preload = 'auto'
+    }
+    tickAudio.currentTime = 0
+    tickAudio.play()
+  } catch {
+    /* audio unavailable — ignore */
+  }
+}
+
 /**
  * One scrolling wheel column (iOS-style). Drag, mouse-wheel, or arrow keys;
  * on release it snaps to the nearest row with a springy transition and a
@@ -45,6 +61,7 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
     const clamped = clamp(next, 0, items.length - 1)
     if (clamped !== index) {
       onChange(clamped)
+      playTick()
     }
   }
 
@@ -57,6 +74,7 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
       lastY: e.clientY,
       lastT: performance.now(),
       active: true,
+      lastTickRow: index,
     }
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
@@ -77,6 +95,14 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
     d.lastT = now
     d.drag = e.clientY - d.startY
     setDrag(clamp(d.drag, -items.length * ROW_H, items.length * ROW_H))
+    // iPhone-style: tick each time the drag crosses a row boundary, so
+    // holding and dragging past numbers clicks as you pass them.
+    const tickRow = Math.floor(d.startIndex - d.drag / ROW_H)
+    const crossed = Math.abs(tickRow - d.lastTickRow)
+    for (let i = 0; i < crossed; i++) {
+      playTick()
+    }
+    d.lastTickRow = tickRow
   }
 
   const endDrag = () => {
