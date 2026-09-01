@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, CheckCircle2, ListChecks, Pencil, Plus, RotateCcw, Search, Trash2, XCircle } from 'lucide-react'
+import { Check, CheckCircle2, ChevronDown, ChevronUp, ListChecks, Pencil, Plus, RotateCcw, Search, Trash2, XCircle } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -42,6 +42,7 @@ export default function ThesisChecklists() {
 
   // Manage questions
   const [manageOpen, setManageOpen] = useState(false)
+  const [expandedCategories, setExpandedCategories] = useState(() => new Set())
   const [questionDraft, setQuestionDraft] = useState('')
   const [questionCategory, setQuestionCategory] = useState('')
   const [editingQuestion, setEditingQuestion] = useState(null)
@@ -194,6 +195,15 @@ export default function ThesisChecklists() {
     setQuestions(qRes.data ?? [])
     const cRes = await api('/checklist/categories')
     setCategories(cRes.data ?? [])
+  }
+
+  function toggleCategory(catKey) {
+    setExpandedCategories((prev) => {
+      const next = new Set(prev)
+      if (next.has(catKey)) next.delete(catKey)
+      else next.add(catKey)
+      return next
+    })
   }
 
   function openManage() {
@@ -605,111 +615,11 @@ export default function ThesisChecklists() {
         <div className="space-y-5">
           <FormError message={manageError} />
 
-          {/* Categories section */}
+          {/* Add question form */}
           <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
               <ListChecks className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-              {t('fields.category')}
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                addCategory()
-              }}
-              className="mb-3 flex flex-wrap items-center gap-2"
-            >
-              <input
-                className="input min-w-0 flex-1 py-2 text-sm"
-                placeholder={t('pages.checklists.addCategory')}
-                value={categoryDraft}
-                onChange={(e) => setCategoryDraft(e.target.value)}
-                aria-label={t('pages.checklists.addCategory')}
-              />
-              <button type="submit" disabled={categoryBusy || !categoryDraft.trim()} className="btn-primary py-2 text-sm">
-                <Plus className="h-4 w-4" />
-                {t('pages.checklists.addCategory')}
-              </button>
-            </form>
-
-            {categories.length === 0 ? (
-              <p className="text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
-            ) : (
-              <>
-              <div className="mb-1.5 grid grid-cols-12 gap-2 px-3 text-xs font-semibold text-slate-500 dark:text-neutral-400 rtl:grid-flow-dense">
-                <div className="col-span-8"></div>
-                <div className="col-span-4 text-end rtl:text-start">{t('fields.question')}</div>
-              </div>
-              <ul className="max-h-40 space-y-1.5 overflow-y-auto pe-1">
-                {categories.map((c) => {
-                  const isEditing = editingCategory?.category_id === c.category_id
-                  const count = questions.filter((q) => q.category?.category_id === c.category_id).length
-                  return (
-                    <li key={c.category_id} className="rounded-xl border border-slate-200 px-3 py-2 dark:border-neutral-700">
-                      {isEditing ? (
-                        <form onSubmit={saveCategory} className="flex items-center gap-2">
-                          <input
-                            className="input min-w-0 flex-1 py-1.5 text-sm"
-                            value={editingCategory.category_name}
-                            onChange={(e) => setEditingCategory((v) => ({ ...v, category_name: e.target.value }))}
-                            autoFocus
-                            aria-label={t('fields.category')}
-                          />
-                          <div className="flex flex-none items-center gap-1">
-                            <button type="submit" disabled={categoryBusy} className="btn-primary py-1.5 text-sm">
-                              <Check className="h-4 w-4" />
-                              {t('crud.save')}
-                            </button>
-                            <button type="button" onClick={() => setEditingCategory(null)} className="btn-ghost py-1.5 text-sm">
-                              {t('crud.cancel')}
-                            </button>
-                          </div>
-                        </form>
-                      ) : (
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{c.category_name}</p>
-                          <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 text-xs tabular-nums text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">
-                            {formatNumber(count)}
-                          </span>
-                          {(canUpdate || canDelete) && (
-                          <div className="flex shrink-0 items-center gap-1">
-                            {canUpdate && (
-                            <button
-                              onClick={() => setEditingCategory({ ...c })}
-                              className="btn-ghost p-1.5"
-                              aria-label={t('crud.edit')}
-                              title={t('crud.edit')}
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </button>
-                            )}
-                            {canDelete && (
-                            <button
-                              onClick={() => setRemovingCategory(c)}
-                              className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
-                              aria-label={t('crud.delete')}
-                              title={t('crud.delete')}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                            )}
-                          </div>
-                          )}
-                        </div>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-              </>
-            )}
-          </div>
-
-          {/* Questions section */}
-          <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
-              <ListChecks className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-              {t('pages.checklists.manageQuestions')}
+              {t('pages.checklists.addQuestion')}
             </div>
 
             <form
@@ -717,7 +627,7 @@ export default function ThesisChecklists() {
                 e.preventDefault()
                 addQuestion()
               }}
-              className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_14rem_auto]"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_14rem_auto]"
             >
               <input
                 className="input py-2 text-sm"
@@ -742,48 +652,128 @@ export default function ThesisChecklists() {
                 {t('pages.checklists.addQuestion')}
               </button>
             </form>
+          </div>
 
-            {questions.length === 0 ? (
-              <p className="text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
-            ) : (
-              (() => {
-                // Group questions under their category; uncategorized last.
-                const groups = []
-                const keyOf = (q) => q.category?.category_id ?? null
-                questions.forEach((q) => {
-                  const key = keyOf(q)
-                  let g = groups.find((x) => x.key === key)
-                  if (!g) {
-                    g = { key, name: q.category?.category_name ?? null, items: [] }
-                    groups.push(g)
-                  }
-                  g.items.push(q)
-                })
-                const uncategorized = groups.find((g) => g.key === null)
-                const ordered = [...groups.filter((g) => g.key !== null), ...(uncategorized ? [uncategorized] : [])]
+          {/* Category management + questions accordion */}
+          {(() => {
+            // Group questions under their category; uncategorized last.
+            const groups = []
+            const keyOf = (q) => q.category?.category_id ?? null
+            questions.forEach((q) => {
+              const key = keyOf(q)
+              let g = groups.find((x) => x.key === key)
+              if (!g) {
+                g = { key, name: q.category?.category_name ?? null, items: [] }
+                groups.push(g)
+              }
+              g.items.push(q)
+            })
+            const uncategorized = groups.find((g) => g.key === null)
+            const ordered = [...groups.filter((g) => g.key !== null), ...(uncategorized ? [uncategorized] : [])]
 
-                return (
-                  <div className="max-h-96 space-y-4 overflow-y-auto pe-1">
-                    {ordered.map((g) => (
-                      <div key={g.key ?? 'none'}>
-                        <div className="mb-1.5 flex items-center justify-between px-1">
-                          <p className={`text-xs font-bold uppercase tracking-wide ${g.key === null ? 'text-slate-400 dark:text-neutral-500' : 'text-brand-600 dark:text-brand-400'}`}>
-                            {g.name ?? t('pages.checklists.uncategorized')}
-                          </p>
-                          <span className="text-xs tabular-nums text-slate-400 dark:text-neutral-500">{formatNumber(g.items.length)}</span>
-                        </div>
-                        <ul className="space-y-1.5">
-                          {g.items.map((q) => {
+            // Also include empty categories
+            categories.forEach((c) => {
+              if (!ordered.find((g) => g.key === c.category_id)) {
+                ordered.unshift({ key: c.category_id, name: c.category_name, items: [] })
+              }
+            })
+
+            return (
+              <div className="max-h-[32rem] space-y-3 overflow-y-auto pe-1">
+                {/* Add category form */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    addCategory()
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <input
+                    className="input min-w-0 flex-1 py-2 text-sm"
+                    placeholder={t('pages.checklists.addCategory')}
+                    value={categoryDraft}
+                    onChange={(e) => setCategoryDraft(e.target.value)}
+                    aria-label={t('pages.checklists.addCategory')}
+                  />
+                  <button type="submit" disabled={categoryBusy || !categoryDraft.trim()} className="btn-primary py-2 text-sm">
+                    <Plus className="h-4 w-4" />
+                    {t('pages.checklists.addCategory')}
+                  </button>
+                </form>
+
+                {ordered.map((g) => {
+                  const catObj = categories.find((c) => c.category_id === g.key)
+                  const isEditingCat = editingCategory?.category_id === g.key
+                  const isExpanded = expandedCategories.has(g.key ?? '__none__')
+                  return (
+                    <div
+                      key={g.key ?? '__none__'}
+                      className="rounded-2xl border border-slate-200 overflow-hidden transition-all duration-200 dark:border-neutral-700"
+                    >
+                      {/* Category header */}
+                      <div className="w-full flex items-center gap-2 px-4 py-3 bg-slate-50 hover:bg-slate-100 dark:bg-neutral-800/60 dark:hover:bg-neutral-800 transition-colors text-start">
+                        <button type="button" onClick={() => toggleCategory(g.key ?? '__none__')} className="flex items-center gap-2 flex-1 text-start">
+                          {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400 shrink-0" /> : <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />}
+                          {isEditingCat ? (
+                            <form onSubmit={(e) => { e.preventDefault(); saveCategory(e) }} className="flex items-center gap-2 flex-1">
+                              <input
+                                className="input min-w-0 flex-1 py-1 text-sm"
+                                value={editingCategory.category_name}
+                                onChange={(e) => setEditingCategory((v) => ({ ...v, category_name: e.target.value }))}
+                                autoFocus
+                                aria-label={t('fields.category')}
+                              />
+                              <div className="flex flex-none items-center gap-1">
+                                <button type="submit" disabled={categoryBusy} className="btn-primary py-1 text-xs">
+                                  <Check className="h-3.5 w-3.5" />
+                                </button>
+                                <button type="button" onClick={() => setEditingCategory(null)} className="btn-ghost py-1 text-xs">
+                                  {t('crud.cancel')}
+                                </button>
+                              </div>
+                            </form>
+                          ) : (
+                            <span className="text-sm font-bold text-slate-800 dark:text-white">{g.name ?? t('pages.checklists.uncategorized')}</span>
+                          )}
+                        </button>
+                        <span className="text-xs font-semibold text-slate-500 dark:text-neutral-400 tabular-nums">
+                          {formatNumber(g.items.length)} {t('fields.question')}
+                        </span>
+                        {!isEditingCat && catObj && (canUpdate || canDelete) && (
+                          <div className="flex shrink-0 items-center gap-0.5">
+                            {canUpdate && (
+                            <button
+                              onClick={() => setEditingCategory({ ...catObj })}
+                              className="btn-ghost p-1"
+                              aria-label={t('crud.edit')}
+                              title={t('crud.edit')}
+                            >
+                              <Pencil className="h-3 w-3" />
+                            </button>
+                            )}
+                            {canDelete && (
+                            <button
+                              onClick={() => setRemovingCategory(catObj)}
+                              className="p-1 text-rose-500 hover:bg-rose-50 rounded-lg transition dark:hover:bg-rose-950/40"
+                              aria-label={t('crud.delete')}
+                              title={t('crud.delete')}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Questions rows */}
+                      {isExpanded && (
+                        <div className="divide-y divide-slate-100 dark:divide-neutral-700">
+                          {g.items.length === 0 ? (
+                            <p className="px-4 py-3 text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
+                          ) : g.items.map((q) => {
                             const isEditing = editingQuestion?.question_id === q.question_id
                             return (
-                              <li
-                                key={q.question_id}
-                                className={`rounded-xl border px-3 py-2 transition ${
-                                  isEditing
-                                    ? 'border-brand-300 bg-brand-50/50 dark:border-brand-700 dark:bg-brand-950/30'
-                                    : 'border-slate-200 hover:border-slate-300 dark:border-neutral-700 dark:hover:border-neutral-600'
-                                }`}
-                              >
+                              <div key={q.question_id} className="px-4 py-2.5 hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition-colors">
                                 {isEditing ? (
                                   <form onSubmit={saveQuestion} className="flex flex-wrap items-center gap-2">
                                     <select
@@ -810,11 +800,11 @@ export default function ThesisChecklists() {
                                       aria-label={t('pages.checklists.questionText')}
                                     />
                                     <div className="flex flex-none items-center gap-1">
-                                      <button type="submit" disabled={questionBusy} className="btn-primary py-1.5 text-sm">
-                                        <Check className="h-4 w-4" />
+                                      <button type="submit" disabled={questionBusy} className="btn-primary py-1.5 text-xs">
+                                        <Check className="h-3.5 w-3.5" />
                                         {t('crud.save')}
                                       </button>
-                                      <button type="button" onClick={() => setEditingQuestion(null)} className="btn-ghost py-1.5 text-sm">
+                                      <button type="button" onClick={() => setEditingQuestion(null)} className="btn-ghost py-1.5 text-xs">
                                         {t('crud.cancel')}
                                       </button>
                                     </div>
@@ -848,17 +838,17 @@ export default function ThesisChecklists() {
                                     )}
                                   </div>
                                 )}
-                              </li>
+                              </div>
                             )
                           })}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                )
-              })()
-            )}
-          </div>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )
+          })()}
         </div>
       </Modal>
 

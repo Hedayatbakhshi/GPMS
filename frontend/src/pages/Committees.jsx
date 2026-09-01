@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MessageSquare, Pencil, Plus, ShieldCheck, Trash2, UserPlus, X } from 'lucide-react'
+import { Pencil, Plus, ShieldCheck, Trash2, UserPlus, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -8,7 +8,6 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
-import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { degreeLabel } from '../utils/degrees'
@@ -17,7 +16,6 @@ import { translateError } from '../utils/translateError'
 
 const EMPTY = { committee_name: '', department_id: '', degree_id: '', academic_year: '', status: 'active' }
 const EMPTY_MEMBER = { supervisor_teacher_id: '', role: '', section: '' }
-const EMPTY_OPINION = { supervisor_teacher_id: '', opinion: '', recommendation: '', opinion_date: '' }
 
 function CommitteeStatusBadge({ status }) {
   const { t } = useLanguage()
@@ -37,7 +35,7 @@ function CommitteeStatusBadge({ status }) {
 }
 
 export default function Committees() {
-  const { t, formatDate } = useLanguage()
+  const { t } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -48,9 +46,8 @@ export default function Committees() {
   const [form, setForm] = useState(EMPTY)
   const [members, setMembers] = useState([]) // create-mode rows
   const [editing, setEditing] = useState(null)
-  const [detail, setDetail] = useState(null) // show() payload: members + opinions
+  const [detail, setDetail] = useState(null) // show() payload: members
   const [memberForm, setMemberForm] = useState(EMPTY_MEMBER)
-  const [opinionForm, setOpinionForm] = useState(EMPTY_OPINION)
   const [modalOpen, setModalOpen] = useState(false)
 
   // Guard against leaving the page with unsaved edits in the modal.
@@ -90,7 +87,6 @@ export default function Committees() {
     setMembers([])
     setDetail(null)
     setMemberForm(EMPTY_MEMBER)
-    setOpinionForm(EMPTY_OPINION)
     setFormError(null)
     setModalOpen(true)
   }
@@ -107,7 +103,6 @@ export default function Committees() {
     })
     setDetail(null)
     setMemberForm(EMPTY_MEMBER)
-    setOpinionForm(EMPTY_OPINION)
     setFormError(null)
     setModalOpen(true)
     try {
@@ -193,26 +188,6 @@ export default function Committees() {
       setNestedBusy(false)
     }
   }
-
-  // ---- opinions (FR-114) ----
-
-  async function addOpinion(e) {
-    e.preventDefault()
-    if (!editing || !opinionForm.supervisor_teacher_id) return
-    setNestedBusy(true)
-    try {
-      await api(`/committees/${editing.committee_id}/opinions`, { method: 'POST', body: opinionForm })
-      toast.success(t('crud.updated'))
-      setOpinionForm(EMPTY_OPINION)
-      await loadDetail(editing.committee_id)
-    } catch (err) {
-      toast.error(translateError(err, t))
-    } finally {
-      setNestedBusy(false)
-    }
-  }
-
-  const teacherName = (id) => teachers.find((x) => x.supervisor_teacher_id === id)?.name ?? `#${id}`
 
   const columns = [
     {
@@ -530,71 +505,6 @@ export default function Committees() {
                   >
                     <Plus className="h-4 w-4" />
                     {t('fields.addMember')}
-                  </button>
-                </div>
-              </div>
-
-              {/* Opinions */}
-              <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
-                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
-                  <MessageSquare className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-                  {t('fields.opinion')}
-                </div>
-                <ul className="space-y-2">
-                  {(detail?.opinions ?? []).length === 0 && <p className="text-xs text-slate-400 dark:text-neutral-500">—</p>}
-                  {(detail?.opinions ?? []).map((o) => (
-                    <li key={o.committee_opinion_id} className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm dark:bg-neutral-800/60">
-                      <p className="font-semibold text-slate-800 dark:text-neutral-100">{o.supervisor_teacher?.name ?? teacherName(o.supervisor_teacher_id)}</p>
-                      {o.opinion && <p className="mt-0.5 text-slate-600 dark:text-neutral-300">{o.opinion}</p>}
-                      {o.recommendation && (
-                        <p className="mt-0.5 text-xs text-slate-400 dark:text-neutral-500">
-                          {t('fields.recommendation')}: {o.recommendation}
-                        </p>
-                      )}
-                      {o.opinion_date && <p className="mt-0.5 text-xs text-slate-400 dark:text-neutral-500">{formatDate(o.opinion_date)}</p>}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  <select
-                    className="input py-2 text-sm"
-                    value={opinionForm.supervisor_teacher_id}
-                    onChange={(e) => setOpinionForm((f) => ({ ...f, supervisor_teacher_id: e.target.value }))}
-                    aria-label={t('fields.supervisorTeacher')}
-                  >
-                    <option value="">{t('fields.selectSupervisor')}</option>
-                    {teachers.map((x) => (
-                      <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
-                        {x.name}
-                      </option>
-                    ))}
-                  </select>
-                  <DateField
-                    className="py-2 text-sm"
-                    value={opinionForm.opinion_date}
-                    onChange={(v) => setOpinionForm((f) => ({ ...f, opinion_date: v }))}
-                    placeholder={t('fields.opinionDate')}
-                  />
-                  <input
-                    className="input py-2 text-sm sm:col-span-2"
-                    placeholder={t('fields.opinion')}
-                    value={opinionForm.opinion}
-                    onChange={(e) => setOpinionForm((f) => ({ ...f, opinion: e.target.value }))}
-                  />
-                  <input
-                    className="input py-2 text-sm sm:col-span-2"
-                    placeholder={t('fields.recommendation')}
-                    value={opinionForm.recommendation}
-                    onChange={(e) => setOpinionForm((f) => ({ ...f, recommendation: e.target.value }))}
-                  />
-                  <button
-                    type="button"
-                    onClick={addOpinion}
-                    disabled={nestedBusy || !opinionForm.supervisor_teacher_id}
-                    className="btn-primary justify-center py-2 text-sm sm:col-span-2"
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                    {nestedBusy ? t('crud.saving') : t('fields.addOpinion')}
                   </button>
                 </div>
               </div>
