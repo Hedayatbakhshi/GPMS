@@ -258,6 +258,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::delete('checklists/{thesisChecklist}', [ThesisChecklistController::class, 'destroy'])->middleware('permission:checklist.update');
     Route::get('checklists/{thesisChecklist}/answers', [ThesisChecklistController::class, 'answers'])->middleware('permission:checklist.view');
     Route::post('checklists/{thesisChecklist}/answers', [ThesisChecklistController::class, 'storeAnswer'])->middleware('permission:checklist.update');
+    Route::delete('checklists/{thesisChecklist}/answers', [ThesisChecklistController::class, 'destroyAnswer'])->middleware('permission:checklist.update');
     Route::get('constants', [ReferenceDataController::class, 'constants'])->middleware('permission:checklist.view');
 
     // ---- 15. AUDIT TRAIL API (SEC-035..038) ----

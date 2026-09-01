@@ -202,6 +202,12 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     </table>` : ''}
 
     ${opinionHtml}
+
+    <div class="sign">
+      <div class="col"><div class="line">${esc('ارزیابی کننده:')}</div></div>
+      <div class="col"><div class="line">${esc('ارزیابی کننده:')}</div></div>
+      <div class="col"><div class="line">${esc('منشی کمیته:')}</div></div>
+    </div>
   `
 
   const dir = langDir === 'rtl' ? 'rtl' : 'ltr'

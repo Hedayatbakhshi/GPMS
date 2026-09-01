@@ -152,6 +152,27 @@ class ThesisChecklistController extends Controller
         return $this->success(['id' => $answer->answer_id], 'Checklist answer recorded');
     }
 
+    public function destroyAnswer(Request $request, ThesisChecklist $thesisChecklist): JsonResponse
+    {
+        if (! $this->checklistInScope($request->user(), $thesisChecklist)) {
+            return $this->error('errors.checklist_outside_your_organizational_scope', [], 403);
+        }
+
+        $data = $request->validate([
+            'question_id' => ['required', 'integer', 'exists:checklist_questions,question_id'],
+        ]);
+
+        $deleted = $thesisChecklist->answers()
+            ->where('question_id', $data['question_id'])
+            ->delete();
+
+        if ($deleted) {
+            ActivityLogger::log($request->user(), 'checklist.answer.delete', "checklist:{$thesisChecklist->checklist_id}", "Removed answer for question #{$data['question_id']}");
+        }
+
+        return $this->success([], 'Checklist answer removed');
+    }
+
     // ---- reusable questions (FR-196..198) ----
 
     public function questions(): JsonResponse
@@ -203,9 +224,7 @@ class ThesisChecklistController extends Controller
 
     public function destroyQuestion(Request $request, ChecklistQuestion $checklistQuestion): JsonResponse
     {
-        if ($checklistQuestion->answers()->exists()) {
-            return $this->error('errors.question_has_recorded_answers_and_cannot_be_deleted', [], 409);
-        }
+        $checklistQuestion->answers()->delete();
 
         $checklistQuestion->delete();
 
