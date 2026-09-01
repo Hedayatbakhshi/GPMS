@@ -133,6 +133,14 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
 
   const shift = index * ROW_H - drag
 
+  // The row currently sitting in the center band. While dragging, this tracks
+  // the drag offset live so the number under the band lights up as it passes
+  // (iPhone-style); when not dragging it's simply the committed index, which
+  // wheel / arrow navigation updates immediately.
+  const aligned = dragging
+    ? clamp(Math.round(index - drag / ROW_H), 0, items.length - 1)
+    : index
+
   return (
     <div
       className={`relative ${width} touch-none select-none overflow-hidden outline-none`}
@@ -146,7 +154,7 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
       tabIndex={0}
       role="listbox"
       aria-label={ariaLabel}
-      aria-activedescendant={`${ariaLabel}-${index}`}
+      aria-activedescendant={`${ariaLabel}-${aligned}`}
     >
       {/* Selected-row highlight band (behind the list) */}
       <div
@@ -165,9 +173,9 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
             key={`${ariaLabel}-${i}`}
             id={`${ariaLabel}-${i}`}
             role="option"
-            aria-selected={i === index}
+            aria-selected={i === aligned}
             className={`flex h-10 w-full items-center justify-center text-sm tabular-nums transition-colors ${
-              i === index ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-400 dark:text-neutral-500'
+              i === aligned ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-400 dark:text-neutral-500'
             }`}
           >
             {item}
