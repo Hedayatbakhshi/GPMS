@@ -74,7 +74,7 @@ function shell({ title, subtitle, university, langDir, body, generatedBy, footer
   table.data th { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 8px 10px; text-align: start; font-size: 12px; }
   table.data td { border: 1px solid #cbd5e1; padding: 7px 10px; }
   table.data tr:nth-child(even) td { background: #f8fafc; }
-  .totalbar { display: flex; gap: 12px; margin: 14px 0 4px; }
+  .totalbar { display: flex; gap: 12px; margin: 14px 0 4px; direction: ltr; }
   .totalbar .box { flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; text-align: center; background: #f8fafc; }
   .totalbar .box .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: #64748b; }
   .totalbar .box .val { font-size: 18px; font-weight: 800; color: #0f172a; }
@@ -137,7 +137,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
 
   const body = `
     <table class="info">
-      <tr><td class="k">${esc(t('fields.student'))}</td><td>${esc(student.name ?? '—')}</td>
+      <tr><td class="k">${esc('ارائه کننده:')}</td><td>${esc(student.name ?? '—')}</td>
           <td class="k">${esc(t('fields.registrationNumber'))}</td><td>${esc(student.registration_number ?? '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.degree'))}</td><td>${esc(degreeLabel(sp.degree, t))}</td>
           <td class="k">${esc(t('fields.department'))}</td><td>${esc(orgLine || '—')}</td></tr>
@@ -148,7 +148,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
 
     <table class="data">
       <thead><tr><th style="width:5%">#</th><th>${esc(t('fields.category'))}</th><th>${esc(t('pages.defenseEvaluations.criterionText'))}</th>
-        <th style="width:14%">${esc(t('fields.maximumScore'))}</th><th style="width:14%">${esc(t('fields.score'))}</th></tr></thead>
+        <th style="width:14%">${esc(t('fields.maximumScore'))}</th><th style="width:14%">${esc('میزان توانایی')}</th></tr></thead>
       <tbody>
         ${scores
           .map(
@@ -193,16 +193,37 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     </div>
   `
 
-  return shell({
-    title: t('forms.defense.title'),
-    subtitle: t('forms.defense.subtitle'),
-    university: uni,
-    langDir,
-    body,
-    generatedBy: `${t('forms.generatedBy')} ${t('app.short')}`,
-    footerNote: t('forms.generatedOn') + ' ' + new Date().toLocaleString(),
-    letterheadSub: t('forms.letterheadSub'),
-  })
+  const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
+  return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
+<title>${esc(t('forms.defense.title'))}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
+  .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 16mm 18mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
+  h2.doctitle { text-align: right; font-size: 17px; margin: 14px 0 16px; padding-bottom: 8px; border-bottom: 3px solid #4f46e5; color: #0f172a; }
+  .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
+  .info td.k { background: #f1f5f9; font-weight: 600; width: 26%; color: #334155; }
+  table.data { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.5px; }
+  table.data th { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 8px 10px; text-align: start; font-size: 12px; }
+  table.data td { border: 1px solid #cbd5e1; padding: 7px 10px; }
+  table.data tr:nth-child(even) td { background: #f8fafc; }
+  .totalbar { display: flex; gap: 12px; margin: 14px 0 4px; direction: ltr; }
+  .totalbar .box { flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; text-align: center; background: #f8fafc; }
+  .totalbar .box .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: #64748b; }
+  .totalbar .box .val { font-size: 18px; font-weight: 800; color: #0f172a; }
+  .sign { display: flex; justify-content: space-between; gap: 20px; margin-top: 42px; }
+  .sign .col { flex: 1; text-align: center; font-size: 12px; color: #475569; }
+  .sign .line { border-top: 1px solid #94a3b8; margin-top: 52px; padding-top: 6px; }
+  .foot { margin-top: 26px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #94a3b8; display: flex; justify-content: space-between; }
+  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 10mm 12mm; } }
+</style></head><body>
+<div class="page">
+  <h2 class="doctitle">${esc('ضمیمه شماره (۵) ارزیابی ارائه و دفاع تیزس / دیزرتیشن')}</h2>
+  ${body}
+  <div class="foot"><span>${t('forms.generatedBy')} ${t('app.short')}</span><span>GPMS · ${t('forms.generatedOn')} ${new Date().toLocaleString()}</span></div>
+</div>
+</body></html>`
 }
 
 /**

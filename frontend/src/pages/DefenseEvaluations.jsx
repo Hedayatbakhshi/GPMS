@@ -811,6 +811,19 @@ export default function DefenseEvaluations() {
                           )
                         })}
 
+                        {/* ============ CATEGORY TOTAL ============ */}
+                        <tr className="bg-blue-50/50 dark:bg-blue-950/20">
+                          <td colSpan={3} className="px-4 py-2.5 text-start text-sm font-bold text-blue-700 dark:text-blue-300">
+                            {t('pages.defenseEvaluations.criteriaTotal')}
+                          </td>
+                          <td className="px-4 py-2.5 text-center font-semibold tabular-nums text-blue-600 dark:text-blue-400">
+                            {maxTotal} / 40
+                          </td>
+                          <td dir="ltr" className="px-4 py-2.5 text-center text-base font-bold text-blue-600 dark:text-blue-400 tabular-nums">
+                            {formatNumber(criteriaLiveTotal)}
+                          </td>
+                        </tr>
+
                         {/* ============ THESIS SCORE (0–60) ============ */}
                         <tr className="border-t-2 border-brand-500 bg-brand-50/50 dark:bg-neutral-800/40">
                           <td colSpan={5} className="px-4 py-2.5 text-center text-sm font-bold text-slate-700 dark:text-neutral-200">
@@ -858,8 +871,7 @@ export default function DefenseEvaluations() {
                     </tbody>
                     <tfoot>
                       <tr className="bg-slate-50 dark:bg-neutral-800/50 font-bold border-t-2 border-brand-500">
-                        <td colSpan={3} className="px-4 py-3 text-start text-slate-700 dark:text-neutral-200">
-                          مجموع:
+                        <td colSpan={3} className="px-4 py-3 text-start text-slate-700 dark:text-neutral-200">                           {t('pages.defenseEvaluations.grandTotal')}
                         </td>
                         <td className="px-4 py-3 text-center tabular-nums text-slate-600 dark:text-neutral-300">
                           {evalMaxScore}
@@ -1185,10 +1197,22 @@ export default function DefenseEvaluations() {
                           )
                         })}
                       </div>
-                    )}
+                    )}                    </div>
+                  )
+                })}
+              {/* Category total summary */}
+              {Object.keys(groupedCriteria).length > 0 && (
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/60">
+                  <div dir="ltr" className="flex items-center justify-between">
+                    <span className="text-lg font-bold tabular-nums text-blue-600 dark:text-blue-400">
+                      {formatNumber(maxTotal)} / 40
+                    </span>
+                    <span className="text-sm font-bold text-slate-700 dark:text-neutral-200">
+                      {t('pages.defenseEvaluations.criteriaTotalAll')}
+                    </span>
                   </div>
-                )
-              })}
+                </div>
+              )}
             </div>
           )}
 
