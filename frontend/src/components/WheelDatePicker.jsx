@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, X } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
@@ -207,6 +207,25 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
 
   const [selected, setSelected] = useState(() => parseGregorian(value) ?? { year: new Date().getFullYear(), month: 1, day: 1 })
 
+  // Sliding segmented-control thumb: measure the active segment and glide the
+  // pill to it whenever the calendar preference (or window size) changes.
+  const segRefs = useRef({})
+  const [thumb, setThumb] = useState(null)
+  const measureThumb = useCallback(() => {
+    const el = segRefs.current[pref]
+    if (!el?.parentElement) return
+    const r = el.getBoundingClientRect()
+    const pr = el.parentElement.getBoundingClientRect()
+    setThumb({ left: r.left - pr.left, width: r.width })
+  }, [pref])
+  useLayoutEffect(() => {
+    measureThumb()
+  }, [measureThumb, open])
+  useEffect(() => {
+    window.addEventListener('resize', measureThumb)
+    return () => window.removeEventListener('resize', measureThumb)
+  }, [measureThumb])
+
   // Sync wheels to `value` each time the picker opens.
   useEffect(() => {
     if (!open) return
@@ -300,12 +319,23 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
           </button>
         </div>
 
-        {/* Calendar toggle — auto by language, or force Gregorian / Shamsi / Qamari */}
+        {/* Calendar toggle — auto by language, or force Gregorian / Shamsi /
+            Qamari. A horizontal segmented control (iOS-style): segments share
+            the row width equally and the selected pill glides between them. */}
         <div
           role="group"
           aria-label={t('calendar.label')}
-          className="mt-3 flex items-center justify-center gap-0.5 rounded-full border border-slate-200 bg-slate-50 p-0.5 dark:border-neutral-700 dark:bg-neutral-800/60"
+          className="relative mt-3 grid grid-cols-4 items-center gap-0.5 rounded-full border border-violet-300/40 bg-violet-100 p-0.5 dark:border-violet-800 dark:bg-violet-950"
         >
+          {/* Sliding selected pill */}
+          <div
+            className="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 rounded-full bg-violet-400 shadow-sm transition-all duration-300 ease-out dark:bg-violet-500"
+            style={{
+              left: thumb?.left,
+              width: thumb?.width,
+              opacity: thumb ? 1 : 0,
+            }}
+          />
           {[
             { key: 'auto', label: t('calendar.auto') },
             { key: 'gregorian', label: t('calendar.gregorian') },
@@ -315,11 +345,14 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
             <button
               key={c.key}
               type="button"
+              ref={(el) => {
+                segRefs.current[c.key] = el
+              }}
               onClick={() => changeCalendar(c.key)}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+              className={`relative z-10 min-w-0 truncate px-1 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors ${
                 pref === c.key
-                  ? 'bg-white text-brand-700 shadow-sm dark:bg-neutral-700 dark:text-brand-300'
-                  : 'text-slate-500 hover:text-slate-700 dark:text-neutral-400 dark:hover:text-neutral-200'
+                  ? 'text-white dark:text-white'
+                  : 'text-violet-700 hover:text-violet-900 dark:text-violet-300 dark:hover:text-violet-100'
               }`}
             >
               {c.label}
