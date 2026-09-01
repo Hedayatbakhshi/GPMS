@@ -52,6 +52,7 @@ class SuggestionController extends Controller
             'student_program_id'       => ['required', 'integer', 'exists:student_programs,student_program_id'],
             'submission_date'          => ['nullable', 'date'],
             'status'                   => ['sometimes', 'in:draft,submitted,under_review,approved,rejected'],
+            'research_type'            => ['nullable', 'string', 'max:255'],
             'topics'                   => ['nullable', 'array', 'min:1'],
             'topics.*.topic_name'      => ['required', 'string', 'min:3', 'max:500'],
             'supervisors'              => ['nullable', 'array', 'min:1'],
@@ -67,6 +68,7 @@ class SuggestionController extends Controller
                 'student_program_id' => $data['student_program_id'],
                 'submission_date'    => $data['submission_date'] ?? null,
                 'status'             => $data['status'] ?? 'draft',
+                'research_type'      => $data['research_type'] ?? null,
             ]);
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
@@ -113,6 +115,7 @@ class SuggestionController extends Controller
         $data = $request->validate([
             'submission_date'          => ['sometimes', 'nullable', 'date'],
             'status'                   => ['sometimes', 'in:draft,submitted,under_review,approved,rejected'],
+            'research_type'            => ['sometimes', 'nullable', 'string', 'max:255'],
             'topics'                   => ['sometimes', 'array'],
             'topics.*.topic_name'      => ['required', 'string', 'min:3', 'max:500'],
             'supervisors'              => ['sometimes', 'array'],
@@ -131,6 +134,7 @@ class SuggestionController extends Controller
         $suggestionForm->update([
             'submission_date' => $data['submission_date'] ?? $suggestionForm->submission_date,
             'status'          => $data['status'] ?? $suggestionForm->status,
+            'research_type'   => $data['research_type'] ?? $suggestionForm->research_type,
         ]);
 
         if (array_key_exists('topics', $data)) {
