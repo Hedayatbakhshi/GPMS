@@ -34,7 +34,7 @@ function NavList({ items, showLabels, onClose, t, dir, startIdx = 0, entrance = 
             to={to}
             onClick={() => { if (window.innerWidth < 1024) onClose() }}
             className={({ isActive }) =>
-              `group relative z-0 flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+              `group relative z-0 flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                 !showLabels ? 'lg:justify-center lg:px-0' : ''
               } ${
                 isActive
