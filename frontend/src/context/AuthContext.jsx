@@ -1,6 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { useLanguage } from './LanguageContext'
-import { useToast } from './ToastContext'
 import { api, UNAUTHORIZED_EVENT } from '../api/client'
 import useInactivityLogout from '../hooks/useInactivityLogout'
 
@@ -65,18 +63,14 @@ export function AuthProvider({ children }) {
       .finally(() => setInitializing(false))
   }, [token, clearSession])
 
-  const toast = useToast()
-  const { t } = useLanguage()
-
   // Any 401 from the API clears the session (SEC-044).
   useEffect(() => {
     function handleUnauthorized() {
-      toast.error(t('errors.session_expired'))
       clearSession()
     }
     window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized)
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized)
-  }, [clearSession, toast])
+  }, [clearSession])
 
   const login = useCallback(async (username, password) => {
     const res = await api('/auth/login', { method: 'POST', body: { username, password } })
