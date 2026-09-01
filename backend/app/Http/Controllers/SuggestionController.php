@@ -204,11 +204,8 @@ class SuggestionController extends Controller
     {
         $form->topics()->delete();
         foreach ($topics as $topic) {
-            // Auto-link to thesis topic registration if a match exists
-            $registration = ThesisTopicRegistration::where('thesis_topic', $topic['topic_name'])->first();
             $form->topics()->create([
-                'topic_name'                    => $topic['topic_name'],
-                'thesis_topic_registration_id'   => $registration?->thesis_topic_registration_id,
+                'topic_name' => $topic['topic_name'],
             ]);
         }
     }
