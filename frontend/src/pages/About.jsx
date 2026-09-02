@@ -161,11 +161,11 @@ export default function About() {
             key={member.nameKey}
             className="glass-edge about-card relative z-0 rounded-3xl border border-slate-200 bg-white/30 p-6 shadow-md shadow-slate-900/5 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/30"
           >
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col items-center gap-3 text-center">
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-lg font-bold text-white shadow-md shadow-brand-600/30">
                 {member.initials}
               </span>
-              <div className="min-w-0">
+              <div>
                 <p className="text-base font-bold text-slate-900 dark:text-white">{t(member.nameKey)}</p>
                 <span className="badge mt-1 bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
                   {t(member.roleKey)}
