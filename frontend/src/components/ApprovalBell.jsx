@@ -158,7 +158,7 @@ export default function ApprovalBell({ open, onToggle, onClose, refreshMs = REFR
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto">
+          <div tabIndex={0} onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }} className="max-h-80 overflow-y-auto outline-none">
             {empty && (
               <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
                 <Inbox className="h-6 w-6 text-slate-300 dark:text-neutral-600" />

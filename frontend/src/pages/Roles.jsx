@@ -306,7 +306,7 @@ export default function Roles() {
                 </div>
               )}
               {permsState === 'ready' && (
-                <div className="grid max-h-64 gap-1 overflow-y-auto pe-1 sm:grid-cols-2">
+                <div tabIndex={0} onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }} className="grid max-h-64 gap-1 overflow-y-auto pe-1 sm:grid-cols-2 outline-none">
                   {allPermissions.map((p) => (
                     <label
                       key={p.permission_id}

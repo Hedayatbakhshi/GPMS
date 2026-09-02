@@ -283,7 +283,9 @@ export default function DataTable({
       )}
 
       <div
-        className={`overflow-x-auto ${sticky ? 'max-h-[70vh] overflow-y-auto print:max-h-none print:overflow-visible' : ''}`}
+        tabIndex={0}
+        onKeyDown={(e) => { if (sticky && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }}
+        className={`overflow-x-auto ${sticky ? 'max-h-[70vh] overflow-y-auto print:max-h-none print:overflow-visible outline-none' : ''}`}
       >
         <table className="w-full min-w-[560px] text-center text-sm">
           <thead

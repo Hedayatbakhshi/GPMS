@@ -65,7 +65,7 @@ export default function ShortcutsCheatSheet({ open, onClose }) {
           </button>
         </div>
 
-        <ul className="max-h-[60vh] overflow-y-auto p-3">
+        <ul tabIndex={0} onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }} className="max-h-[60vh] overflow-y-auto p-3 outline-none">
           {rows.map((row) => (
             <li
               key={row.desc}

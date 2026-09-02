@@ -102,7 +102,9 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
         </div>
 
         <div
-          className="flex-1 min-h-0 overflow-y-auto px-5 py-5"
+          tabIndex={0}
+          onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }}
+          className="flex-1 min-h-0 overflow-y-auto px-5 py-5 outline-none"
           onMouseMove={(e) => {
             const el = e.currentTarget
             const rect = el.getBoundingClientRect()

@@ -325,11 +325,11 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
         <div
           role="group"
           aria-label={t('calendar.label')}
-          className="relative mt-3 grid grid-cols-4 items-center gap-0.5 rounded-full border border-violet-300/40 bg-violet-100 p-0.5 dark:border-violet-800 dark:bg-violet-950"
+          className="relative mt-3 grid grid-cols-4 items-center gap-0.5 rounded-full border border-brand-200/60 bg-brand-50 p-0.5 dark:border-brand-800 dark:bg-brand-950"
         >
           {/* Sliding selected pill */}
           <div
-            className="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 rounded-full bg-violet-400 shadow-sm transition-all duration-300 ease-out dark:bg-violet-500"
+            className="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 rounded-full bg-brand-600 shadow-sm transition-all duration-300 ease-out dark:bg-brand-500"
             style={{
               left: thumb?.left,
               width: thumb?.width,
@@ -352,7 +352,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
               className={`relative z-10 min-w-0 truncate px-1 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors ${
                 pref === c.key
                   ? 'text-white dark:text-white'
-                  : 'text-violet-700 hover:text-violet-900 dark:text-violet-300 dark:hover:text-violet-100'
+                  : 'text-brand-700 hover:text-brand-900 dark:text-brand-300 dark:hover:text-brand-100'
               }`}
             >
               {c.label}
