@@ -293,15 +293,15 @@ export default function ThesisChecklists() {
   }
 
   // Pointer-based drag reorder for the Manage Questions panel.
+  // The dragged item is inserted at the pointer's position: top half of a
+  // row drops it above that row, bottom half drops it below it.
   function startCatDrag(e, key, el) {
     if (e.button !== 0) return
     e.preventDefault()
     const catKey = String(key)
     setDraggingCat(catKey)
     catDragRef.current = {
-      startY: e.clientY,
       order: catGroupedBase.map((g) => String(g.key ?? '__none__')),
-      lastTarget: null,
     }
     setCatOrder([...catDragRef.current.order])
 
@@ -310,30 +310,22 @@ export default function ThesisChecklists() {
       if (!drag) return
       const container = el.closest('[data-cat-list]')
       if (!container) return
-      const kids = [...container.children].filter((k) => k.dataset.catKey)
+      const kids = [...container.children].filter((k) => k.dataset.catKey && k.dataset.catKey !== catKey)
       const pointerY = ev.clientY
-      let newTarget = null
+      // Index in the order-without-dragged list where the item should land.
+      let insertIdx = kids.length
       for (let i = 0; i < kids.length; i++) {
-        const kid = kids[i]
-        if (kid.dataset.catKey === catKey) continue
-        const r = kid.getBoundingClientRect()
+        const r = kids[i].getBoundingClientRect()
         if (pointerY < r.top + r.height / 2) {
-          newTarget = kid.dataset.catKey
+          insertIdx = i
           break
         }
       }
-      if (newTarget && newTarget !== drag.lastTarget) {
-        const p = drag.order.indexOf(catKey)
-        const t = drag.order.indexOf(newTarget)
-        if (p >= 0 && t >= 0 && p !== t) {
-          const next = [...drag.order] // swap
-          ;[next[p], next[t]] = [next[t], next[p]]
-          drag.order = next
-          drag.lastTarget = newTarget
-          setCatOrder(next)
-        }
-      } else if (!newTarget) {
-        drag.lastTarget = null
+      const next = drag.order.filter((k) => k !== catKey)
+      next.splice(insertIdx, 0, catKey)
+      if (next.join('|') !== drag.order.join('|')) {
+        drag.order = next
+        setCatOrder(next)
       }
     }
 
