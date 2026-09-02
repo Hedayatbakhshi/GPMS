@@ -24,7 +24,6 @@ use App\Http\Controllers\SemesterController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentProgramController;
 use App\Http\Controllers\SubjectController;
-use App\Http\Controllers\ThesisTopicRegistrationController;
 use App\Http\Controllers\SuggestionController;
 use App\Http\Controllers\SupervisorTeacherController;
 use App\Http\Controllers\TableOfParticipantsController;
@@ -185,7 +184,6 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('proposals/{proposal}/download/{type}', [ProposalController::class, 'download'])->middleware('permission:proposal.view');
     Route::get('proposals/{proposal}/share/{type}', [ProposalController::class, 'share'])->middleware('permission:proposal.view');
     Route::put('proposals/{proposal}', [ProposalController::class, 'update'])->middleware('permission:proposal.update');
-    Route::apiResource('thesis-topic-registrations', ThesisTopicRegistrationController::class)->middleware('permission:thesis-topic-registration');
     Route::get('progress-reports', [ResearchProgressReportController::class, 'index'])->middleware('permission:progress-report.view');
     Route::post('progress-reports', [ResearchProgressReportController::class, 'store'])->middleware('permission:progress-report.create');
     Route::get('progress-reports/{researchProgressReport}', [ResearchProgressReportController::class, 'show'])->middleware('permission:progress-report.view');

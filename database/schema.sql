@@ -50,7 +50,6 @@ DROP TABLE IF EXISTS committee_decisions;
 DROP TABLE IF EXISTS committee_opinions;
 DROP TABLE IF EXISTS committee_members;
 DROP TABLE IF EXISTS committees;
-DROP TABLE IF EXISTS thesis_topics_registration;
 DROP TABLE IF EXISTS suggested_supervisor_teachers;
 DROP TABLE IF EXISTS suggested_topics;
 DROP TABLE IF EXISTS suggestion_forms;
@@ -1014,18 +1013,6 @@ BEGIN
 END$$
 
 DELIMITER ;
-
--- Thesis Topics Registration (new)
-CREATE TABLE thesis_topics_registration (
-  thesis_topic_registration_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  thesis_topic                 VARCHAR(300) NOT NULL,
-  remark                       ENUM('approved','not_approved') NOT NULL DEFAULT 'not_approved',
-  created_at                   TIMESTAMP NULL DEFAULT NULL,
-  updated_at                   TIMESTAMP NULL DEFAULT NULL,
-  PRIMARY KEY (thesis_topic_registration_id),
-  UNIQUE KEY uq_ttr_thesis_topic (thesis_topic)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Thesis topic registration — topic title + approval remark';
 
 -- About Us team members — contact info editable by the Super Admin
 -- (the About page keeps member names/roles in frontend translations; only

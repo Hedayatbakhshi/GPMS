@@ -34,7 +34,6 @@ const Degrees = lazy(() => import('./pages/Degrees'))
 const Classes = lazy(() => import('./pages/Classes'))
 const Semesters = lazy(() => import('./pages/Semesters'))
 const Subjects = lazy(() => import('./pages/Subjects'))
-const ThesisTopicRegistrations = lazy(() => import('./pages/ThesisTopicRegistrations'))
 const Committees = lazy(() => import('./pages/Committees'))
 const About = lazy(() => import('./pages/About'))
 const NotFound = lazy(() => import('./pages/NotFound'))
@@ -173,7 +172,7 @@ export default function App() {
                   <DefenseEvaluations />
                 </PermissionRoute>
               }
-            />              <Route path="/thesis-topic-registrations" element={<PermissionRoute perm="thesis-topic-registration.view"><ThesisTopicRegistrations /></PermissionRoute>} />
+            />
               <Route path="/checklists"
               element={
                 <PermissionRoute perm="checklist.view">

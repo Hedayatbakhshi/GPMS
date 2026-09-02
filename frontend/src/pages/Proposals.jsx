@@ -31,7 +31,6 @@ export default function Proposals() {
   // only support text search (no dropdown filters).
   const crud = useCrud('/proposals')
   const [programs, setPrograms] = useState([])
-  const [topics, setTopics] = useState([])
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -98,9 +97,6 @@ export default function Proposals() {
 
   useEffect(() => {
     api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
-    // Proposal titles must come from the registered thesis topics
-    // (Thesis Topic Registrations page).
-    api('/thesis-topic-registrations?per_page=500').then((res) => setTopics(res.data.data ?? [])).catch(() => {})
   }, [])
 
   function openCreate() {
@@ -383,22 +379,13 @@ export default function Proposals() {
             </Field>
           )}
           <Field label={t('fields.title')} required>
-            <select
+            <input
+              type="text"
               className="input"
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
               required
-            >
-              <option value="">{t('fields.selectOption')}</option>
-              {(topics.some((tp) => tp.thesis_topic === form.title) || !form.title
-                ? topics
-                : [{ thesis_topic_registration_id: 'current', thesis_topic: form.title }, ...topics]
-              ).map((tp) => (
-                <option key={tp.thesis_topic_registration_id} value={tp.thesis_topic}>
-                  {tp.thesis_topic}
-                </option>
-              ))}
-            </select>
+            />
           </Field>
           {!editing && (
             <div className="grid gap-4 sm:grid-cols-2">
