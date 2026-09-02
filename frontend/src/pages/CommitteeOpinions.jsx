@@ -26,7 +26,7 @@ const EMPTY = {
 }
 
 export default function CommitteeOpinions() {
-  const { t } = useLanguage()
+  const { t, formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -194,13 +194,33 @@ export default function CommitteeOpinions() {
     {
       key: 'decision_date',
       header: t('fields.decisionDate'),
-      render: (row) => row.decision_date ?? '—',
+      render: (row) => formatDate(row.decision_date) ?? '—',
+    },
+    {
+      key: 'actions',
+      header: t('crud.actions'),
+      className: 'w-28 text-end',
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          {canUpdate && (
+            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
+              <Pencil className="h-4 w-4" />
+            </button>
+          )}
+          {canDelete && (
+            <button
+              onClick={() => setDeleting(row)}
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+              aria-label={t('crud.delete')}
+              title={t('crud.delete')}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      ),
     },
   ]
-
-  const actions = []
-  if (canUpdate) actions.push({ icon: Pencil, label: t('crud.edit'), onClick: openEdit })
-  if (canDelete) actions.push({ icon: Trash2, label: t('crud.delete'), onClick: setDeleting, variant: 'danger' })
 
   return (
     <>
@@ -221,7 +241,6 @@ export default function CommitteeOpinions() {
         meta={crud.meta}
         onPageChange={crud.goToPage}
         loading={crud.loading}
-        actions={actions}
       />
 
       <Modal
