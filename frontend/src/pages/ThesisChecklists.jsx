@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, CheckCircle2, ChevronDown, ChevronUp, ListChecks, Pencil, Plus, RotateCcw, Search, Trash2, XCircle } from 'lucide-react'
+import { Check, CheckCircle2, ChevronDown, ChevronUp, ListChecks, Pencil, Plus, Printer, RotateCcw, Search, Trash2, XCircle } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -15,6 +15,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import { buildChecklistTemplateHtml, openPrintWindow } from '../utils/officialForms'
 
 const EMPTY = { student_program_id: '', graduation_year: '', create_date: '' }
 
@@ -385,9 +386,43 @@ export default function ThesisChecklists() {
     {
       key: 'actions',
       header: t('crud.actions'),
-      className: 'w-28 text-end',
+      className: 'w-32 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
+          <button
+            onClick={async () => {
+              const sp = row.student_program ?? {}
+              const st = sp.student ?? {}
+              const dept = sp.department ?? {}
+              const fac = dept.faculty ?? {}
+              const uni = fac.university ?? {}
+              // Fetch this checklist's answers from the API
+              let answers = {}
+              try {
+                const res = await api(`/checklists/${row.checklist_id}`)
+                ;(res.data.answers ?? []).forEach((x) => {
+                  answers[x.question_id] = x.answer
+                })
+              } catch { /* use empty answers */ }
+              const html = buildChecklistTemplateHtml({
+                studentData: {
+                  name: st.name ?? '',
+                  father_name: st.father_name ?? '',
+                  department: dept.department_name ?? '',
+                  faculty: fac.faculty_name ?? '',
+                  university: uni.university_name ?? '',
+                  graduation_year: row.graduation_year ?? '',
+                },
+                categories,
+                questions,
+                answers,
+              })
+              openPrintWindow(html)
+            }}
+            className="btn-ghost p-2" aria-label={t('crud.print')} title={t('crud.print')}
+          >
+            <Printer className="h-4 w-4" />
+          </button>
           {canUpdate && (
             <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
               <Pencil className="h-4 w-4" />

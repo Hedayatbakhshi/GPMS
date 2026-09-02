@@ -391,6 +391,100 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
 }
 
 /**
+ * Thesis/dissertation checklist template in Dari.
+ * Generates a printable A4 page with header fields, category sections pulled
+ * from the system, each question as a row, and pre-filled yes/no checkboxes
+ * based on the student's existing answers.
+ *
+ * opts.studentData: { name, father_name, department, faculty, university, graduation_year }
+ * opts.categories:  [{ category_id, category_name }]
+ * opts.questions:   [{ question_id, question_text, category: { category_id, category_name } }]
+ * opts.answers:     { [question_id]: 'yes' | 'no' }
+ */
+export function buildChecklistTemplateHtml(opts) {
+  const s = opts.studentData ?? {}
+  const categories = opts.categories ?? []
+  const questions = opts.questions ?? []
+  const answers = opts.answers ?? {}
+
+  const infoTable = `
+    <table class="info">
+      <tr>
+        <td class="k">اسم و تخلص محقق</td><td style="width:30%">${esc(s.name ?? '')}</td>
+        <td class="k">ولد</td><td style="width:30%">${esc(s.father_name ?? '')}</td>
+      </tr>
+      <tr>
+        <td class="k">دیپارتمنت</td><td>${esc(s.department ?? '')}</td>
+        <td class="k">پوهنحی</td><td>${esc(s.faculty ?? '')}</td>
+      </tr>
+      <tr>
+        <td class="k">سال فراغت</td><td>${esc(s.graduation_year ?? '')}</td>
+        <td class="k">پوهنتون</td><td>${esc(s.university ?? '')}</td>
+      </tr>
+    </table>
+  `
+
+  // Group questions by category
+  const grouped = []
+  categories.forEach((cat) => {
+    const items = questions.filter((q) => q.category?.category_id === cat.category_id)
+    grouped.push({ category: cat.category_name, items })
+  })
+  // Include uncategorized questions
+  const uncategorized = questions.filter((q) => !q.category?.category_id)
+  if (uncategorized.length > 0) {
+    grouped.push({ category: 'بدون بخش', items: uncategorized })
+  }
+
+  let rowNum = 0
+  const sectionHtml = grouped.map((group) => {
+    const rows = group.items.map((q) => {
+      rowNum++
+      const ans = answers[q.question_id]
+      const yesChecked = ans === 'yes' ? '☑' : '☐'
+      const noChecked = ans === 'no' ? '☑' : '☐'
+      return `<tr><td style="text-align:center;width:6%">${rowNum}</td><td style="width:68%">${esc(q.question_text)}</td><td style="text-align:center;width:13%">${yesChecked}</td><td style="text-align:center;width:13%">${noChecked}</td></tr>`
+    }).join('')
+    return `
+      <h3 class="section-title">${esc(group.category)}</h3>
+      <table class="data">
+        <thead><tr>
+          <th style="width:6%">شماره</th>
+          <th style="width:68%">معیارهای ارزیابی</th>
+          <th style="width:13%">بلی</th>
+          <th style="width:13%">نخیر</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `
+  }).join('')
+
+  return `<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<title>چک لیست تیزس/دیزرتیشن</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
+  .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 12mm 14mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
+  h2.doctitle { text-align: center; font-size: 15px; margin: 0 0 14px; color: #0f172a; font-weight: 700; }
+  .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12px; }
+  .info td.k { background: #f1f5f9; font-weight: 600; width: 17%; color: #334155; text-align: right; }
+  .section-title { text-align: center; font-size: 13px; font-weight: 700; color: #1e293b; margin: 16px 0 6px; padding: 6px 0; background: #f1f5f9; border-radius: 4px; }
+  table.data { width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 11.5px; }
+  table.data th { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 6px 8px; text-align: center; font-size: 11px; }
+  table.data td { border: 1px solid #cbd5e1; padding: 5px 8px; }
+  table.data tr:nth-child(even) td { background: #f8fafc; }
+  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 8mm 10mm; } }
+</style></head><body>
+<div class="page">
+  <h2 class="doctitle">ضمیمه شماره ( &nbsp; &nbsp; ): چک لیست تیزس/دیزرتیشن ماستری و دکتورا</h2>
+  ${infoTable}
+  ${sectionHtml}
+</div>
+</body></html>`
+}
+
+/**
  * Open a print window with the given HTML and trigger the print dialog.
  * The 400ms delay lets the browser finish rendering the iframe before
  * the print dialog opens (otherwise it may print a blank page on slow

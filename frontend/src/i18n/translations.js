@@ -450,6 +450,7 @@ export const translations = {
     'crud.records': 'records',
     'crud.exportCsv': 'Export CSV',
     'crud.exportPdf': 'Print / PDF',
+    'crud.print': 'Print',
 
     'fields.name': 'Name',
     'fields.address': 'Address',
@@ -1564,10 +1565,11 @@ export const translations = {
     'crud.deletedMany': '{count} حذف شد',
     'crud.deleteFailedMany': '{failed} حذف نشد',
     'crud.records': 'رکورد',
-    'crud.exportCsv': 'خروجی CSV',
-    'crud.exportPdf': 'چاپ / PDF',
+    'crud.exportCsv': 'خروجی CSV',    'crud.exportPdf': 'چاپ / PDF',
+    'crud.print': 'چاپ',
 
     'fields.name': 'اسم',
+
     'fields.address': 'آدرس',
     'fields.status': 'وضعیت',
     'fields.active': 'فعال',
@@ -2689,10 +2691,11 @@ export const translations = {
     'crud.deletedMany': '{count} ړنګ شول',
     'crud.deleteFailedMany': '{failed} نشو ړنګ کړل',
     'crud.records': 'ریکارډونه',
-    'crud.exportCsv': 'CSV صادرول',
-    'crud.exportPdf': 'چاپ / PDF',
+    'crud.exportCsv': 'CSV صادرول',    'crud.exportPdf': 'چاپ / PDF',
+    'crud.print': 'چاپ',
 
     'fields.name': 'اسم',
+
     'fields.address': 'پته',
     'fields.status': 'حالت',
     'fields.active': 'فعال',
