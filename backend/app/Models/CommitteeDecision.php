@@ -19,7 +19,6 @@ class CommitteeDecision extends Model
         'decision_date',
         'remarks',
         'chairman_verification',
-        'verification',
     ];
 
     protected function casts(): array

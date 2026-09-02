@@ -22,7 +22,6 @@ const EMPTY = {
   decision_date: '',
   remarks: '',
   chairman_verification: '',
-  verification: '',
 }
 
 export default function CommitteeOpinions() {
@@ -86,7 +85,6 @@ export default function CommitteeOpinions() {
       decision_date: row.decision_date ?? '',
       remarks: row.remarks ?? '',
       chairman_verification: row.chairman_verification ?? '',
-      verification: row.verification ?? '',
     })
     setFormError(null)
     setModalOpen(true)
@@ -105,7 +103,6 @@ export default function CommitteeOpinions() {
         decision_date: form.decision_date || null,
         remarks: form.remarks || null,
         chairman_verification: form.chairman_verification || null,
-        verification: form.verification || null,
       }
       if (editing) {
         await api(`/committee-decisions/${editing.committee_decision_id}`, { method: 'PUT', body: payload })
@@ -179,16 +176,6 @@ export default function CommitteeOpinions() {
           ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
           : 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'
         }`}>{verificationLabel(row.chairman_verification)}</span>
-      ),
-    },
-    {
-      key: 'verification',
-      header: t('fields.verification'),
-      render: (row) => (
-        <span className={`badge ${row.verification === 'VERIFIED'
-          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-          : 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'
-        }`}>{verificationLabel(row.verification)}</span>
       ),
     },
     {
@@ -335,18 +322,6 @@ export default function CommitteeOpinions() {
                 className="input"
                 value={form.chairman_verification}
                 onChange={(e) => setForm((f) => ({ ...f, chairman_verification: e.target.value }))}
-              >
-                <option value="">{t('fields.selectOption')}</option>
-                <option value="VERIFIED">{t('fields.verified') || 'VERIFIED'}</option>
-                <option value="NOT_VERIFIED">{t('fields.notVerified') || 'NOT_VERIFIED'}</option>
-              </select>
-            </Field>
-
-            <Field label={t('fields.verification')}>
-              <select
-                className="input"
-                value={form.verification}
-                onChange={(e) => setForm((f) => ({ ...f, verification: e.target.value }))}
               >
                 <option value="">{t('fields.selectOption')}</option>
                 <option value="VERIFIED">{t('fields.verified') || 'VERIFIED'}</option>

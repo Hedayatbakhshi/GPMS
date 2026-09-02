@@ -531,7 +531,6 @@ CREATE TABLE committee_decisions (
   decision_date             DATE NULL,
   remarks                   TEXT NULL,
   chairman_verification     ENUM('VERIFIED','NOT_VERIFIED') NULL,
-  verification              ENUM('VERIFIED','NOT_VERIFIED') NULL,
   created_at                TIMESTAMP NULL DEFAULT NULL,
   updated_at                TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (committee_decision_id),

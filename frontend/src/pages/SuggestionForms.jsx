@@ -422,7 +422,9 @@ export default function SuggestionForms() {
             </div>
           </div>
 
-          {editing && (
+          {/* Topics/supervisors are locked only once the committee decision
+              has been verified by the chairman (chairman_verification). */}
+          {editing?.committee_decision?.chairman_verification === 'VERIFIED' && (
             <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
               {t('pages.suggestionForms.blockedAfterDecision')}
             </p>

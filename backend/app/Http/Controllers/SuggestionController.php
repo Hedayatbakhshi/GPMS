@@ -30,7 +30,7 @@ class SuggestionController extends Controller
             ->whereHas('studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['studentProgram.student', 'studentProgram.department', 'topics', 'suggestedSupervisors']);
+            ->with(['studentProgram.student', 'studentProgram.department', 'topics', 'suggestedSupervisors', 'committeeDecision']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -112,13 +112,29 @@ class SuggestionController extends Controller
             'supervisors.*.supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
         ]);
 
-        // Replacing topics/supervisors after a decision would break the
-        // committee's approved references (the composite FKs RESTRICT it).
-        // Return a clean 409 instead of letting a database constraint error
-        // bubble up — gives the frontend a translatable message.
-        $changesProposals = array_key_exists('topics', $data) || array_key_exists('supervisors', $data);
-        if ($changesProposals && CommitteeDecision::where('suggestion_form_id', $suggestionForm->suggestion_form_id)->exists()) {
-            return $this->error('errors.topics_and_supervisors_cannot_be_changed_after_a_committee_decision', [], 409);
+        // The committee's approval freezes the form's suggestions only once
+        // the chairman has verified the decision (chairman_verification =
+        // VERIFIED). Before that the decision is tentative, so replacing the
+        // form's topics/supervisors must release any approvals referencing
+        // rows being replaced (the composite FKs would otherwise RESTRICT the
+        // delete-and-recreate). Return a clean 409 instead of letting a
+        // database constraint error bubble up once the decision is verified.
+        $decision = CommitteeDecision::where('suggestion_form_id', $suggestionForm->suggestion_form_id)->first();
+        if ($decision !== null && $decision->chairman_verification === 'VERIFIED') {
+            if (array_key_exists('topics', $data) || array_key_exists('supervisors', $data)) {
+                return $this->error('errors.topics_and_supervisors_cannot_be_changed_after_a_committee_decision', [], 409);
+            }
+        } elseif ($decision !== null) {
+            $release = [];
+            if (array_key_exists('topics', $data) && $decision->approved_topic_id !== null) {
+                $release['approved_topic_id'] = null;
+            }
+            if (array_key_exists('supervisors', $data) && $decision->approved_supervisor_id !== null) {
+                $release['approved_supervisor_id'] = null;
+            }
+            if ($release !== []) {
+                $decision->update($release);
+            }
         }
 
         $suggestionForm->update([

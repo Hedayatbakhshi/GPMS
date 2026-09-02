@@ -47,7 +47,6 @@ class CommitteeDecisionController extends Controller
             'decision_date'          => ['nullable', 'date'],
             'remarks'                => ['nullable', 'string'],
             'chairman_verification'  => ['nullable', 'in:VERIFIED,NOT_VERIFIED'],
-            'verification'           => ['nullable', 'in:VERIFIED,NOT_VERIFIED'],
         ]);
 
         $suggestionForm = SuggestionForm::with('studentProgram')->findOrFail($data['suggestion_form_id']);
@@ -123,7 +122,6 @@ class CommitteeDecisionController extends Controller
             'decision_date'          => ['nullable', 'date'],
             'remarks'                => ['nullable', 'string'],
             'chairman_verification'  => ['nullable', 'in:VERIFIED,NOT_VERIFIED'],
-            'verification'           => ['nullable', 'in:VERIFIED,NOT_VERIFIED'],
         ]);
 
         $committeeDecision->update($data);
