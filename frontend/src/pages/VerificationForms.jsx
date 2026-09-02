@@ -15,7 +15,7 @@ import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components
 import { buildVerificationFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
 
-const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '' }
+const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '', status: 'pending' }
 
 export default function VerificationForms() {
   const { t , formatDate } = useLanguage()
@@ -68,6 +68,7 @@ export default function VerificationForms() {
       verification_date: row.verification_date ? String(row.verification_date).slice(0, 10) : '',
       defense_date: row.defense_date ? String(row.defense_date).slice(0, 10) : '',
       remarks: row.remarks ?? '',
+      status: row.status ?? 'pending',
     })
     setFormError(null)
     setModalOpen(true)
@@ -82,10 +83,11 @@ export default function VerificationForms() {
       verification_date: form.verification_date || null,
       defense_date: form.defense_date || null,
       remarks: form.remarks || null,
+      status: form.status,
     }
     try {
       if (editing) {
-        await crud.update(editing.verification_form_id, { ...payload, status: editing.status })
+        await crud.update(editing.verification_form_id, payload)
         toast.success(t('crud.updated'))
       } else {
         await crud.create(payload)
@@ -94,21 +96,6 @@ export default function VerificationForms() {
       setModalOpen(false)
     } catch (err) {
       setFormError(translateError(err, t))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  async function setStatus(status) {
-    if (!editing) return
-    setSaving(true)
-    try {
-      await crud.update(editing.verification_form_id, { status })
-      toast.success(t('crud.updated'))
-      setEditing((prev) => (prev ? { ...prev, status } : prev))
-      await crud.reload()
-    } catch (err) {
-      toast.error(translateError(err, t))
     } finally {
       setSaving(false)
     }
@@ -341,7 +328,7 @@ export default function VerificationForms() {
               />
             </Field>
             <Field label={t('fields.status')}>
-              <select className="input" value={editing?.status ?? 'pending'} onChange={(e) => setStatus(e.target.value)}>
+              <select className="input" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}>
                 <option value="pending">{t('fields.statusPending')}</option>
                 <option value="verified">{t('fields.statusVerified')}</option>
                 <option value="rejected">{t('fields.statusRejected')}</option>

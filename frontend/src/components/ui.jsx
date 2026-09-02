@@ -67,6 +67,7 @@ const STATUS_KEY = {
   under_review: 'fields.statusUnderReview',
   pending: 'fields.statusPending',
   approved: 'fields.statusApproved',
+  verified: 'fields.statusVerified',
   rejected: 'fields.statusRejected',
   confirmed: 'fields.statusConfirmed',
   not_confirmed: 'fields.statusNotConfirmed',
