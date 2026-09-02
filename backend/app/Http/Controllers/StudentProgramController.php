@@ -146,7 +146,9 @@ class StudentProgramController extends Controller
             'department_id'         => ['required', 'integer', 'exists:departments,department_id'],
             'degree_id'             => ['required', 'integer', 'exists:degrees,degree_id'],
             'educational_plan_id'   => ['required', 'integer', 'exists:educational_plans,educational_plan_id'],
-            'supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
+            // The supervisor is set from the committee decision's approval —
+            // a program exists before that, so the field is not required here.
+            'supervisor_teacher_id' => ['nullable', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
             'decision_id'           => ['nullable', 'integer', 'exists:committee_decisions,committee_decision_id'],
             'suggested_topic_id'    => ['nullable', 'integer', 'exists:suggested_topics,suggested_topic_id'],
             'academic_status'       => ['sometimes', 'in:active,suspended,graduated,withdrawn'],

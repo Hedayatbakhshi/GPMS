@@ -282,8 +282,16 @@ class DatabaseInvariantTest extends BaseTestCase
         ], ['Authorization' => "Bearer $token"])->assertStatus(201)->json('data.id');
 
         try {
-            // Recording a decision links the student program to it (1–1), so
-            // the approved topic/supervisor are reachable from the program.
+            // A program has no supervisor before the committee approves one
+            // (the picker was removed) — clear it so the mirror is provably
+            // written by the decision, not pre-existing data.
+            $this->putJson('/api/student-programs/'.$program->student_program_id, [
+                'supervisor_teacher_id' => null,
+            ], ['Authorization' => "Bearer $token"])->assertOk();
+
+            // Recording a decision links the student program to it (1–1) and
+            // mirrors the approved topic + supervisor, so the program exposes
+            // the committee-approved values without a manual picker.
             $decision = $this->postJson('/api/committee-decisions', [
                 'suggestion_form_id'      => $form,
                 'committee_id'            => $committee,
@@ -295,6 +303,8 @@ class DatabaseInvariantTest extends BaseTestCase
             $this->assertDatabaseHas('student_programs', [
                 'student_program_id' => $program->student_program_id,
                 'decision_id'        => $decision,
+                'suggested_topic_id' => $formData['topics'][0]['suggested_topic_id'],
+                'supervisor_teacher_id' => 1,
             ]);
 
             // A proposal created without an explicit decision inherits the
@@ -309,12 +319,15 @@ class DatabaseInvariantTest extends BaseTestCase
                 'decision_id'     => $decision,
             ]);
 
-            // Deleting the decision releases both references (RESTRICT FKs).
+            // Deleting the decision releases both references (SET NULL FKs)
+            // and clears the program's topic + supervisor mirrors.
             $this->deleteJson('/api/committee-decisions/'.$decision, [], ['Authorization' => "Bearer $token"])->assertOk();
 
             $this->assertDatabaseHas('student_programs', [
-                'student_program_id' => $program->student_program_id,
-                'decision_id'        => null,
+                'student_program_id'     => $program->student_program_id,
+                'decision_id'            => null,
+                'suggested_topic_id'     => null,
+                'supervisor_teacher_id'  => null,
             ]);
             $this->assertDatabaseHas('proposals', [
                 'proposal_id' => $proposal,

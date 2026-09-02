@@ -385,7 +385,8 @@ CREATE TABLE student_programs (
   department_id         INT UNSIGNED NOT NULL,
   degree_id             INT UNSIGNED NOT NULL,
   educational_plan_id   INT UNSIGNED NOT NULL,
-  supervisor_teacher_id INT UNSIGNED NOT NULL,
+  supervisor_teacher_id INT UNSIGNED NULL,
+  suggested_topic_id    INT UNSIGNED NULL,
   decision_id           INT UNSIGNED NULL,
   academic_status       ENUM('active','suspended','graduated','withdrawn') NOT NULL DEFAULT 'active',
   start_date            DATE NULL,
@@ -410,7 +411,9 @@ CREATE TABLE student_programs (
   CONSTRAINT fk_sp_supervisor FOREIGN KEY (supervisor_teacher_id)
     REFERENCES supervisor_teachers (supervisor_teacher_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_sp_decision FOREIGN KEY (decision_id)
-    REFERENCES committee_decisions (committee_decision_id) ON DELETE SET NULL ON UPDATE CASCADE
+    REFERENCES committee_decisions (committee_decision_id) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT fk_sp_suggested_topic FOREIGN KEY (suggested_topic_id)
+    REFERENCES suggested_topics (suggested_topic_id) ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='FR-091..FR-099 | central hub for all workflow documents (BR-011)';
 

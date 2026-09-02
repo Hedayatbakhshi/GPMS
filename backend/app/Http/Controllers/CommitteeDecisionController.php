@@ -98,11 +98,18 @@ class CommitteeDecisionController extends Controller
             ]);
         }
 
-        // Link the student program to the decision (1–1). The decision holds
-        // the approved topic/supervisor ids, so this makes them reachable
-        // from the program — and from proposals — through joins.
+        // Link the student program to the decision (1–1) and mirror the
+        // decision's approved topic and supervisor onto the program. The
+        // program's Suggested Topic and Supervisor Teacher are the
+        // committee-approved ones — not hand-picked values.
+        $approvedTeacherId = $decision->approvedSupervisor?->supervisor_teacher_id;
+
         \App\Models\StudentProgram::whereKey($suggestionForm->student_program_id)
-            ->update(['decision_id' => $decision->committee_decision_id]);
+            ->update([
+                'decision_id'           => $decision->committee_decision_id,
+                'suggested_topic_id'    => $decision->approved_topic_id,
+                'supervisor_teacher_id' => $approvedTeacherId,
+            ]);
 
         ActivityLogger::log($request->user(), 'committee.decision', "committee_decision:{$decision->committee_decision_id}", 'Recorded committee decision');
 
@@ -164,6 +171,21 @@ class CommitteeDecisionController extends Controller
             }
         }
 
+        // The program's Suggested Topic and Supervisor Teacher mirror the
+        // decision's approvals; re-approving (or clearing) either one keeps
+        // the mirrors in sync.
+        $linkedProgramSync = [];
+        if (array_key_exists('approved_topic_id', $data)) {
+            $linkedProgramSync['suggested_topic_id'] = $committeeDecision->approved_topic_id;
+        }
+        if (array_key_exists('approved_supervisor_id', $data)) {
+            $linkedProgramSync['supervisor_teacher_id'] = $committeeDecision->approvedSupervisor?->supervisor_teacher_id;
+        }
+        if ($linkedProgramSync !== []) {
+            \App\Models\StudentProgram::where('decision_id', $committeeDecision->committee_decision_id)
+                ->update($linkedProgramSync);
+        }
+
         ActivityLogger::log($request->user(), 'committee.decision.update', "committee_decision:{$committeeDecision->committee_decision_id}", 'Updated committee decision');
 
         return $this->success(['id' => $committeeDecision->committee_decision_id], 'Committee decision updated');
@@ -175,7 +197,28 @@ class CommitteeDecisionController extends Controller
             return $this->error('errors.decision_outside_your_organizational_scope', [], 403);
         }
 
+        $linkedProgram = \App\Models\StudentProgram::where('decision_id', $committeeDecision->committee_decision_id)->first();
+        $approvedTopicId = $committeeDecision->approved_topic_id;
+        $approvedTeacherId = $committeeDecision->approvedSupervisor?->supervisor_teacher_id;
+
+        // decision_id is released by the FK (SET NULL); the topic and
+        // supervisor mirrors are cleared too so the program doesn't keep
+        // committee approvals whose decision is gone.
         $committeeDecision->delete();
+
+        if ($linkedProgram !== null) {
+            $clearMirrors = [];
+            if ($approvedTopicId !== null) {
+                $clearMirrors['suggested_topic_id'] = null;
+            }
+            if ($approvedTeacherId !== null) {
+                $clearMirrors['supervisor_teacher_id'] = null;
+            }
+            if ($clearMirrors !== []) {
+                \App\Models\StudentProgram::whereKey($linkedProgram->student_program_id)
+                    ->update($clearMirrors);
+            }
+        }
 
         ActivityLogger::log($request->user(), 'committee.decision.delete', "committee_decision:{$committeeDecision->committee_decision_id}", 'Deleted committee decision');
 

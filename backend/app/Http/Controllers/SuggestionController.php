@@ -134,6 +134,19 @@ class SuggestionController extends Controller
             }
             if ($release !== []) {
                 $decision->update($release);
+
+                // The program mirrors the decision's approvals; once the
+                // approval is released the mirrored topic/supervisor is
+                // stale and must be cleared with it.
+                $programSync = [];
+                if (isset($release['approved_topic_id'])) {
+                    $programSync['suggested_topic_id'] = null;
+                }
+                if (isset($release['approved_supervisor_id'])) {
+                    $programSync['supervisor_teacher_id'] = null;
+                }
+                \App\Models\StudentProgram::where('decision_id', $decision->committee_decision_id)
+                    ->update($programSync);
             }
         }
 

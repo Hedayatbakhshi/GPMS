@@ -38,8 +38,6 @@ const EMPTY = {
   department_id: '',
   degree_id: '',
   educational_plan_id: '',
-  supervisor_teacher_id: '',
-  suggested_topic_id: '',
   academic_status: 'active',
   start_date: '',
   enrollment_date: '',
@@ -57,8 +55,6 @@ export default function StudentPrograms() {
   const [departments, setDepartments] = useState([])
   const [degrees, setDegrees] = useState([])
   const [plans, setPlans] = useState([])
-  const [teachers, setTeachers] = useState([])
-  const [topics, setTopics] = useState([])
 
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
@@ -80,38 +76,27 @@ export default function StudentPrograms() {
     api('/students?per_page=500').then((res) => setStudents(res.data.data ?? [])).catch(() => {})
     api('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
     api('/degrees?per_page=500').then((res) => setDegrees(res.data.data ?? [])).catch(() => {})
-    api('/suggested-topics').then((res) => setTopics(res.data.data ?? res.data ?? [])).catch(() => {})
   }, [])
 
-  // Plans and teachers are department-scoped: both live under a single
-  // department, so when the user changes the department dropdown, we fetch
-  // the filtered lists in parallel and reset the dependent dropdowns.
+  // Educational plans are department-scoped: when the user changes the
+  // department dropdown we fetch the filtered plans and reset the plan.
   const departmentId = form.department_id
   useEffect(() => {
     if (!departmentId) {
       setPlans([])
-      setTeachers([])
       return
     }
-    // Fire both requests in parallel — no need to await since each list
-    // is independent; a failure on one doesn't block the other.
     api(`/educational-plans?per_page=500&department_id=${departmentId}`)
       .then((res) => setPlans(res.data.data ?? []))
-      .catch(() => {})
-    api(`/supervisor-teachers?per_page=500&department_id=${departmentId}`)
-      .then((res) => setTeachers(res.data.data ?? []))
       .catch(() => {})
   }, [departmentId])
 
   // Keep dependent fields in sync when the department changes on edit.
-  // Plans and supervisors are scoped to a department, so switching the
-  // department must clear both dependent dropdowns to avoid stale refs.
   function setField(key, value) {
     setForm((f) => {
       const next = { ...f, [key]: value }
       if (key === 'department_id' && value !== f.department_id) {
         next.educational_plan_id = ''
-        next.supervisor_teacher_id = ''
       }
       return next
     })
@@ -131,8 +116,6 @@ export default function StudentPrograms() {
       department_id: row.department_id,
       degree_id: row.degree_id,
       educational_plan_id: row.educational_plan_id,
-      supervisor_teacher_id: row.supervisor_teacher_id,
-      suggested_topic_id: row.suggested_topic_id ?? '',
       academic_status: row.academic_status,
       start_date: row.start_date ?? '',
       enrollment_date: row.enrollment_date ?? '',
@@ -153,8 +136,6 @@ export default function StudentPrograms() {
       department_id: Number(form.department_id),
       degree_id: Number(form.degree_id),
       educational_plan_id: Number(form.educational_plan_id),
-      supervisor_teacher_id: Number(form.supervisor_teacher_id),
-      suggested_topic_id: form.suggested_topic_id ? Number(form.suggested_topic_id) : null,
       start_date: form.start_date || null,
       enrollment_date: form.enrollment_date || null,
       graduation_year: form.graduation_year ? Number(form.graduation_year) : null,
@@ -386,35 +367,6 @@ export default function StudentPrograms() {
                 {plans.map((p) => (
                   <option key={p.educational_plan_id} value={p.educational_plan_id}>
                     {p.plan_name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label={t('fields.supervisorTeacher')} required>
-              <select
-                className="input"
-                value={form.supervisor_teacher_id}
-                onChange={(e) => setField('supervisor_teacher_id', e.target.value)}
-                required
-              >
-                <option value="">{t('fields.selectSupervisor')}</option>
-                {teachers.map((x) => (
-                  <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label={t('fields.suggestedTopic')}>
-              <select
-                className="input"
-                value={form.suggested_topic_id}
-                onChange={(e) => setField('suggested_topic_id', e.target.value)}
-              >
-                <option value="">—</option>
-                {topics.map((tp) => (
-                  <option key={tp.suggested_topic_id} value={tp.suggested_topic_id}>
-                    {tp.topic_name}
                   </option>
                 ))}
               </select>
