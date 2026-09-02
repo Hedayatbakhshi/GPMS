@@ -451,6 +451,7 @@ export const translations = {
     'crud.exportCsv': 'Export CSV',
     'crud.exportPdf': 'Print / PDF',
     'crud.print': 'Print',
+    'crud.dragToReorder': 'Drag to reorder',
 
     'fields.name': 'Name',
     'fields.address': 'Address',
@@ -1567,6 +1568,7 @@ export const translations = {
     'crud.records': 'رکورد',
     'crud.exportCsv': 'خروجی CSV',    'crud.exportPdf': 'چاپ / PDF',
     'crud.print': 'چاپ',
+    'crud.dragToReorder': 'کشیدن برای مرتب‌سازی مجدد',
 
     'fields.name': 'اسم',
 
@@ -2693,6 +2695,7 @@ export const translations = {
     'crud.records': 'ریکارډونه',
     'crud.exportCsv': 'CSV صادرول',    'crud.exportPdf': 'چاپ / PDF',
     'crud.print': 'چاپ',
+    'crud.dragToReorder': 'د بیا ترتیبولو لپاره کش کړئ',
 
     'fields.name': 'اسم',
 

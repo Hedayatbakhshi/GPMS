@@ -15,6 +15,7 @@ class ChecklistCategory extends Model
 
     protected $fillable = [
         'category_name',
+        'sort_order',
     ];
 
     public function questions(): HasMany

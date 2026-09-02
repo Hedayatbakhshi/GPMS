@@ -455,13 +455,18 @@ export function buildChecklistTemplateHtml(opts) {
 
   const sectionHtml = `
     <table class="data">
-      <thead><tr>
-        <th style="width:6%">شماره</th>
-        <th style="width:68%">معیارهای ارزیابی</th>
-        <th style="width:13%">بلی</th>
-        <th style="width:13%">نخیر</th>
-      </tr></thead>
-      <tbody>${rows}</tbody>
+      <tbody>
+        <tr class="hdr-row">
+          <td rowspan="2" style="width:6%;vertical-align:middle">شماره</td>
+          <td rowspan="2" style="width:68%;vertical-align:middle">معیارهای ارزیابی</td>
+          <td colspan="2" style="width:26%">مشاهدات</td>
+        </tr>
+        <tr class="hdr-row">
+          <td style="width:13%">بلی</td>
+          <td style="width:13%">نخیر</td>
+        </tr>
+        ${rows}
+      </tbody>
     </table>
   `
 
@@ -475,15 +480,17 @@ export function buildChecklistTemplateHtml(opts) {
   .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
   .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12px; }
   .info td.k { background: #f1f5f9; font-weight: 600; width: 17%; color: #334155; text-align: right; }
-  table.data { width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 11.5px; }
+  table.data { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0 0 8px; font-size: 11.5px; }
+  table.data tr { break-inside: avoid; }
   table.data th { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 6px 8px; text-align: center; font-size: 11px; }
   table.data td { border: 1px solid #cbd5e1; padding: 5px 8px; }
   table.data tr:nth-child(even) td { background: #f8fafc; }
+  table.data tr.hdr-row td { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; padding: 6px 8px; text-align: center; font-size: 11px; font-weight: 700; }
   table.data tr.cat-row td { background: #f1f5f9; font-weight: 700; text-align: center; color: #1e293b; padding: 6px 8px; }
   @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 8mm 10mm; } }
 </style></head><body>
 <div class="page">
-  <h2 class="doctitle">ضمیمه شماره ( &nbsp; &nbsp; ): چک لیست تیزس/دیزرتیشن ماستری و دکتورا</h2>
+  <h2 class="doctitle">ضمیمه شماره (7): چک لیست تیزس/دیزرتیشن ماستری و دکتورا</h2>
   ${infoTable}
   ${sectionHtml}
 </div>

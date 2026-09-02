@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Check, CheckCircle2, ChevronDown, ChevronUp, ListChecks, Pencil, Plus, Printer, RotateCcw, Search, Trash2, XCircle } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Check, CheckCircle2, ChevronDown, ChevronUp, GripVertical, ListChecks, Pencil, Plus, Printer, RotateCcw, Search, Trash2, XCircle } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -62,6 +62,9 @@ export default function ThesisChecklists() {
   const [removingCategory, setRemovingCategory] = useState(null)
   const [categoryBusy, setCategoryBusy] = useState(false)
   const [removeCatBusy, setRemoveCatBusy] = useState(false)
+  const [catOrder, setCatOrder] = useState(null)
+  const [draggingCat, setDraggingCat] = useState(null)
+  const catDragRef = useRef(null)
 
   const canCreate = hasPermission('checklist.create')
   const canUpdate = hasPermission('checklist.update')
@@ -275,6 +278,85 @@ export default function ThesisChecklists() {
     } finally {
       setRemoveCatBusy(false)
     }
+  }
+
+  const catGroupedBase = [
+    ...categories.map((c) => ({
+      key: c.category_id,
+      name: c.category_name,
+      items: questions.filter((q) => q.category?.category_id === c.category_id),
+    })),
+  ]
+  const uncatItems = questions.filter((q) => !q.category?.category_id)
+  if (uncatItems.length > 0) {
+    catGroupedBase.push({ key: null, name: t('pages.checklists.uncategorized'), items: uncatItems })
+  }
+
+  // Pointer-based drag reorder for the Manage Questions panel.
+  function startCatDrag(e, key, el) {
+    if (e.button !== 0) return
+    e.preventDefault()
+    const catKey = String(key)
+    setDraggingCat(catKey)
+    catDragRef.current = {
+      startY: e.clientY,
+      order: catGroupedBase.map((g) => String(g.key ?? '__none__')),
+      lastTarget: null,
+    }
+    setCatOrder([...catDragRef.current.order])
+
+    const onMove = (ev) => {
+      const drag = catDragRef.current
+      if (!drag) return
+      const container = el.closest('[data-cat-list]')
+      if (!container) return
+      const kids = [...container.children].filter((k) => k.dataset.catKey)
+      const pointerY = ev.clientY
+      let newTarget = null
+      for (let i = 0; i < kids.length; i++) {
+        const kid = kids[i]
+        if (kid.dataset.catKey === catKey) continue
+        const r = kid.getBoundingClientRect()
+        if (pointerY < r.top + r.height / 2) {
+          newTarget = kid.dataset.catKey
+          break
+        }
+      }
+      if (newTarget && newTarget !== drag.lastTarget) {
+        const p = drag.order.indexOf(catKey)
+        const t = drag.order.indexOf(newTarget)
+        if (p >= 0 && t >= 0 && p !== t) {
+          const next = [...drag.order] // swap
+          ;[next[p], next[t]] = [next[t], next[p]]
+          drag.order = next
+          drag.lastTarget = newTarget
+          setCatOrder(next)
+        }
+      } else if (!newTarget) {
+        drag.lastTarget = null
+      }
+    }
+
+    const onUp = async () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      const drag = catDragRef.current
+      catDragRef.current = null
+      setDraggingCat(null)
+      setCatOrder(null)
+      if (!drag) return
+      const order = drag.order.filter((k) => k !== '__none__').map(Number)
+      if (!order.length) return
+      try {
+        await api('/checklist/categories/reorder', { method: 'PUT', body: { order } })
+        await loadManageData()
+      } catch (err) {
+        toast.error(translateError(err, t))
+      }
+    }
+
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
   }
 
   async function addQuestion() {
@@ -695,27 +777,11 @@ export default function ThesisChecklists() {
 
           {/* Category management + questions accordion */}
           {(() => {
-            // Group questions under their category; uncategorized last.
-            const groups = []
-            const keyOf = (q) => q.category?.category_id ?? null
-            questions.forEach((q) => {
-              const key = keyOf(q)
-              let g = groups.find((x) => x.key === key)
-              if (!g) {
-                g = { key, name: q.category?.category_name ?? null, items: [] }
-                groups.push(g)
-              }
-              g.items.push(q)
-            })
-            const uncategorized = groups.find((g) => g.key === null)
-            const ordered = [...groups.filter((g) => g.key !== null), ...(uncategorized ? [uncategorized] : [])]
-
-            // Also include empty categories
-            categories.forEach((c) => {
-              if (!ordered.find((g) => g.key === c.category_id)) {
-                ordered.unshift({ key: c.category_id, name: c.category_name, items: [] })
-              }
-            })
+            const ordered = catOrder
+              ? catOrder
+                  .map((k) => catGroupedBase.find((g) => String(g.key ?? '__none__') === k))
+                  .filter(Boolean)
+              : catGroupedBase
 
             return (
               <div ref={edgeScroll2.ref} onMouseMove={edgeScroll2.onMouseMove} onMouseLeave={edgeScroll2.onMouseLeave} tabIndex={0} onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }} className="max-h-[32rem] space-y-3 overflow-y-auto px-1 outline-none">
@@ -740,17 +806,34 @@ export default function ThesisChecklists() {
                   </button>
                 </form>
 
+                <div data-cat-list className="space-y-3">
                 {ordered.map((g) => {
                   const catObj = categories.find((c) => c.category_id === g.key)
                   const isEditingCat = editingCategory?.category_id === g.key
                   const isExpanded = expandedCategories.has(g.key ?? '__none__')
+                  const catKey = String(g.key ?? '__none__')
+                  const isDragging = draggingCat === catKey
                   return (
                     <div
-                      key={g.key ?? '__none__'}
-                      className="rounded-lg border border-slate-200 overflow-hidden transition-all duration-200 dark:border-neutral-700"
+                      key={catKey}
+                      data-cat-key={catKey}
+                      className={`rounded-lg border overflow-hidden transition-all duration-200 ${
+                        isDragging ? 'border-brand-400 shadow-lg shadow-brand-500/10 opacity-60 scale-[0.98]' : 'border-slate-200 dark:border-neutral-700'
+                      }`}
                     >
                       {/* Category header */}
                       <div className="w-full flex items-center gap-2 px-4 py-3 bg-slate-50 hover:bg-slate-100 dark:bg-neutral-800/60 dark:hover:bg-neutral-800 transition-colors text-start">
+                        {catObj && (
+                          <button
+                            type="button"
+                            onPointerDown={(e) => startCatDrag(e, g.key, e.currentTarget.closest('[data-cat-key]'))}
+                            className="cursor-grab active:cursor-grabbing touch-none p-0.5 text-slate-300 hover:text-slate-500 dark:text-neutral-600 dark:hover:text-neutral-400 transition-colors"
+                            aria-label={t('crud.dragToReorder')}
+                            title={t('crud.dragToReorder')}
+                          >
+                            <GripVertical className="h-4 w-4" />
+                          </button>
+                        )}
                         <button type="button" onClick={() => toggleCategory(g.key ?? '__none__')} className="flex items-center gap-2 flex-1 text-start">
                           {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400 shrink-0" /> : <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />}
                           {isEditingCat ? (
@@ -886,6 +969,7 @@ export default function ThesisChecklists() {
                     </div>
                   )
                 })}
+                </div>
               </div>
             )
           })()}

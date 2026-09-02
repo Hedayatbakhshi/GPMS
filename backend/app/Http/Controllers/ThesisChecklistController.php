@@ -235,7 +235,10 @@ class ThesisChecklistController extends Controller
 
     public function categories(): JsonResponse
     {
-        return $this->success(ChecklistCategory::orderBy('category_name')->get(), 'Checklist categories retrieved');
+        return $this->success(
+            ChecklistCategory::orderBy('sort_order')->orderBy('category_id')->get(),
+            'Checklist categories retrieved'
+        );
     }
 
     public function storeCategory(Request $request): JsonResponse
@@ -244,7 +247,12 @@ class ThesisChecklistController extends Controller
             'category_name' => ['required', 'string', 'min:2', 'max:255'],
         ]);
 
-        $category = ChecklistCategory::create($data);
+        $maxSortOrder = ChecklistCategory::max('sort_order') ?? 0;
+
+        $category = ChecklistCategory::create([
+            'category_name' => $data['category_name'],
+            'sort_order'    => $maxSortOrder + 1,
+        ]);
 
         return $this->success(['id' => $category->category_id], 'Category created', 201);
     }
@@ -269,6 +277,24 @@ class ThesisChecklistController extends Controller
         $checklistCategory->delete();
 
         return $this->success([], 'Category deleted');
+    }
+
+    /**
+     * PUT /checklist/categories/reorder — reorder categories.
+     * Expects: { order: [category_id, category_id, ...] }
+     */
+    public function reorderCategories(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'order'   => ['required', 'array'],
+            'order.*' => ['required', 'integer', 'exists:checklist_categories,category_id'],
+        ]);
+
+        foreach ($data['order'] as $index => $categoryId) {
+            ChecklistCategory::where('category_id', $categoryId)->update(['sort_order' => $index + 1]);
+        }
+
+        return $this->success([], 'Categories reordered');
     }
 
     private function programInScope(User $user, int $studentProgramId): bool
