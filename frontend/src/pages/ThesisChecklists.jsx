@@ -718,7 +718,7 @@ export default function ThesisChecklists() {
             })
 
             return (
-              <div ref={edgeScroll2.ref} onMouseMove={edgeScroll2.onMouseMove} onMouseLeave={edgeScroll2.onMouseLeave} className="max-h-[32rem] space-y-3 overflow-y-auto pe-1">
+              <div ref={edgeScroll2.ref} onMouseMove={edgeScroll2.onMouseMove} onMouseLeave={edgeScroll2.onMouseLeave} tabIndex={0} onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }} className="max-h-[32rem] space-y-3 overflow-y-auto pe-1 outline-none">
                 {/* Add category form */}
                 <form
                   onSubmit={(e) => {
@@ -809,14 +809,15 @@ export default function ThesisChecklists() {
                         <div className="divide-y divide-slate-100 dark:divide-neutral-700">
                           {g.items.length === 0 ? (
                             <p className="px-4 py-3 text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
-                          ) : g.items.map((q) => {
+                          ) : g.items.map((q, qi) => {
                             const isEditing = editingQuestion?.question_id === q.question_id
                             return (
-                              <div key={q.question_id} className="px-4 py-2.5 hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition-colors">
+                              <div key={q.question_id} className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition-colors">
+                                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-bold text-slate-500 dark:bg-neutral-700 dark:text-neutral-400">{qi + 1}</span>
                                 {isEditing ? (
-                                  <form onSubmit={saveQuestion} className="flex flex-wrap items-center gap-2">
+                                  <form onSubmit={saveQuestion} className="grid grid-cols-1 gap-2 sm:grid-cols-[12rem_1fr_auto]">
                                     <select
-                                      className="input w-auto min-w-36 flex-none py-1.5 text-sm"
+                                      className="input py-2 text-sm"
                                       value={editingQuestion.category_id ?? ''}
                                       onChange={(e) =>
                                         setEditingQuestion((v) => ({
@@ -832,18 +833,18 @@ export default function ThesisChecklists() {
                                       ))}
                                     </select>
                                     <input
-                                      className="input min-w-0 flex-1 py-1.5 text-sm"
+                                      className="input min-w-0 py-2 text-sm"
                                       value={editingQuestion.question_text}
                                       onChange={(e) => setEditingQuestion((v) => ({ ...v, question_text: e.target.value }))}
                                       autoFocus
                                       aria-label={t('pages.checklists.questionText')}
                                     />
-                                    <div className="flex flex-none items-center gap-1">
-                                      <button type="submit" disabled={questionBusy} className="btn-primary py-1.5 text-xs">
+                                    <div className="flex items-center gap-1">
+                                      <button type="submit" disabled={questionBusy} className="btn-primary py-2 text-sm">
                                         <Check className="h-3.5 w-3.5" />
                                         {t('crud.save')}
                                       </button>
-                                      <button type="button" onClick={() => setEditingQuestion(null)} className="btn-ghost py-1.5 text-xs">
+                                      <button type="button" onClick={() => setEditingQuestion(null)} className="btn-ghost py-2 text-sm">
                                         {t('crud.cancel')}
                                       </button>
                                     </div>

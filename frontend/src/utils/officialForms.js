@@ -424,11 +424,13 @@ export function buildChecklistTemplateHtml(opts) {
     </table>
   `
 
-  // Group questions by category
+  // Group questions by category — only include categories that have questions
   const grouped = []
   categories.forEach((cat) => {
     const items = questions.filter((q) => q.category?.category_id === cat.category_id)
-    grouped.push({ category: cat.category_name, items })
+    if (items.length > 0) {
+      grouped.push({ category: cat.category_name, items })
+    }
   })
   // Include uncategorized questions
   const uncategorized = questions.filter((q) => !q.category?.category_id)
@@ -436,13 +438,13 @@ export function buildChecklistTemplateHtml(opts) {
     grouped.push({ category: 'بدون بخش', items: uncategorized })
   }
 
-  let rowNum = 0
   const sectionHtml = grouped.map((group) => {
+    let rowNum = 0
     const rows = group.items.map((q) => {
       rowNum++
       const ans = answers[q.question_id]
-      const yesChecked = ans === 'yes' ? '☑' : '☐'
-      const noChecked = ans === 'no' ? '☑' : '☐'
+      const yesChecked = ans === 'yes' ? '<span style="font-size:18px">☑</span>' : '<span style="font-size:18px">☐</span>'
+      const noChecked = ans === 'no' ? '<span style="font-size:18px">☑</span>' : '<span style="font-size:18px">☐</span>'
       return `<tr><td style="text-align:center;width:6%">${rowNum}</td><td style="width:68%">${esc(q.question_text)}</td><td style="text-align:center;width:13%">${yesChecked}</td><td style="text-align:center;width:13%">${noChecked}</td></tr>`
     }).join('')
     return `
