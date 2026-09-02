@@ -13,6 +13,10 @@ return [
     | frontend must redirect to the login page. Set via TOKEN_EXPIRY_MINUTES
     | env variable.
     |
+    | Expiry slides forward on every authenticated request (ExtendTokenExpiry
+    | middleware): active sessions stay alive indefinitely, only sessions
+    | idle longer than this window expire.
+    |
     */
 
     'token_expiry_minutes' => (int) env('TOKEN_EXPIRY_MINUTES', 60),

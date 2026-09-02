@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'permission' => \App\Http\Middleware\CheckPermission::class,
             'scope'      => \App\Http\Middleware\CheckOrganizationScope::class,
+            'auth.extend' => \App\Http\Middleware\ExtendTokenExpiry::class,
         ]);
 
         // Localize API responses from the caller's Accept-Language header.

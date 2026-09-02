@@ -197,4 +197,32 @@ class AuthTest extends BaseTestCase
         $this->getJson('/api/universities')->assertStatus(401);
         $this->getJson('/api/auth/me')->assertStatus(401);
     }
+
+    /**
+     * SEC-044: an active session must not expire at the fixed TTL — the
+     * expiry window slides forward on every authenticated request.
+     */
+    public function test_active_token_expiry_slides_forward(): void
+    {
+        $login = $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk();
+
+        $token = $login->json('data.token');
+        $accessToken = User::where('username', 'admin')->firstOrFail()->tokens()->latest('id')->first();
+        $this->assertNotNull($accessToken);
+
+        // Simulate a session close to expiry (5 minutes left).
+        $accessToken->forceFill(['expires_at' => now()->addMinutes(5)])->save();
+
+        // An authenticated call renews the window…
+        $this->withToken($token)->getJson('/api/auth/me')->assertOk();
+
+        $accessToken->refresh();
+        $this->assertTrue(
+            $accessToken->expires_at->greaterThan(now()->addMinutes(30)),
+            'Token expiry was not extended by the request'
+        );
+    }
 }

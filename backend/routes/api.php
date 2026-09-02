@@ -70,8 +70,8 @@ Route::post('/seed-demo-users', function () {
         'accounts' => $accounts,
     ]);
 })->middleware('throttle:5,1');
-Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum')->name('auth.logout');
-Route::get('/auth/me', [AuthController::class, 'me'])->middleware('auth:sanctum')->name('auth.me');
+Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware(['auth:sanctum', 'auth.extend'])->name('auth.logout');
+Route::get('/auth/me', [AuthController::class, 'me'])->middleware(['auth:sanctum', 'auth.extend'])->name('auth.me');
 
 // Public, signature-gated file download used by WhatsApp/native share links.
 // The HMAC signature + expiry in the URL authorize access without a login.
@@ -90,7 +90,7 @@ Route::get('/share/proposals/{proposal}/{type}', [ProposalController::class, 'sh
  * PUT/PATCH→update, DELETE→delete. Exact permission strings are also
  * accepted for fine-grained control.
  */
-Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+Route::middleware(['auth:sanctum', 'auth.extend', 'throttle:api'])->group(function () {
 
     // ---- 5. USER MANAGEMENT API ----
     Route::get('users', [UserController::class, 'index'])->middleware('permission:user.view');
