@@ -13,6 +13,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { degreeLabel } from '../utils/degrees'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import YearField from '../components/YearField'
 
 const EMPTY = { committee_name: '', department_id: '', degree_id: '', academic_year: '', status: 'active' }
 const EMPTY_MEMBER = { supervisor_teacher_id: '', role: '', section: '' }
@@ -329,11 +330,13 @@ export default function Committees() {
               />
             </Field>
             <Field label={t('fields.academicYear')}>
-              <input
-                className="input"
-                placeholder="2026"
+              <YearField
                 value={form.academic_year}
-                onChange={(e) => setForm((f) => ({ ...f, academic_year: e.target.value }))}
+                onChange={(val) => setForm((f) => ({ ...f, academic_year: val }))}
+                min={1990}
+                max={2100}
+                label={t('fields.year')}
+                westernDigits
               />
             </Field>
             <Field label={t('fields.department')} required>

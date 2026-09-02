@@ -14,6 +14,22 @@ function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n))
 }
 
+// Shared tick sound played each time a wheel snaps to a new value. Created
+// lazily so browsers without audio / autoplay-blocked contexts don't break.
+let tickAudio
+function playTick() {
+  try {
+    if (!tickAudio) {
+      tickAudio = new Audio('/tick.wav')
+      tickAudio.preload = 'auto'
+    }
+    tickAudio.currentTime = 0
+    tickAudio.play()
+  } catch {
+    /* audio unavailable — ignore */
+  }
+}
+
 function YearColumn({ items, index, onChange, ariaLabel }) {
   const dragRef = useRef(null)
   const [drag, setDrag] = useState(0)
@@ -22,13 +38,17 @@ function YearColumn({ items, index, onChange, ariaLabel }) {
 
   const moveTo = (next) => {
     const clamped = clamp(next, 0, items.length - 1)
-    if (clamped !== index) onChange(clamped)
+    if (clamped !== index) {
+      onChange(clamped)
+      playTick()
+    }
   }
 
   const onPointerDown = (e) => {
     dragRef.current = {
       startY: e.clientY, startIndex: index, drag: 0, velocity: 0,
       lastY: e.clientY, lastT: performance.now(), active: true,
+      lastTickRow: index,
     }
     try { e.currentTarget.setPointerCapture(e.pointerId) } catch {}
     setDragging(true)
@@ -45,6 +65,13 @@ function YearColumn({ items, index, onChange, ariaLabel }) {
     d.lastT = now
     d.drag = e.clientY - d.startY
     setDrag(clamp(d.drag, -items.length * ROW_H, items.length * ROW_H))
+    // iPhone-style: tick each time the drag crosses a row boundary
+    const tickRow = Math.floor(d.startIndex - d.drag / ROW_H)
+    const crossed = Math.abs(tickRow - d.lastTickRow)
+    for (let i = 0; i < crossed; i++) {
+      playTick()
+    }
+    d.lastTickRow = tickRow
   }
 
   // End of touch/mouse drag: compute momentum-based "glide" offset from
@@ -116,7 +143,7 @@ function YearColumn({ items, index, onChange, ariaLabel }) {
  * and lets the user pick the year in the active calendar (auto by language
  * + toggle), converting on confirm. No month or day — just the year.
  */
-export default function YearField({ value, onChange, min = 1990, max = 2100, placeholder, required, calendar }) {
+export default function YearField({ value, onChange, min = 1990, max = 2100, placeholder, required, calendar, label, westernDigits }) {
   const { t, lang, calendar: ctxCalendar, setCalendar, effectiveCalendar } = useLanguage()
 
   // Raw preference: an explicit prop wins, otherwise the app-level one.
@@ -168,7 +195,7 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, idx, effective])
 
-  const digits = (n) => toLocalDigits(n, lang)
+  const digits = westernDigits ? String : (n) => toLocalDigits(n, lang)
 
   // On confirm: convert the selected calendar year back to Gregorian
   // before storing — the backend always expects 'YYYY' in Gregorian.
@@ -177,7 +204,8 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
     setOpen(false)
   }
 
-  const display = calValue ? digits(calValue) : (placeholder ?? t('fields.graduationYear'))
+  const yearLabel = label || t('fields.graduationYear')
+  const display = calValue ? digits(calValue) : (placeholder ?? yearLabel)
 
   if (!open) {
     return (
@@ -222,7 +250,7 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
             <button onClick={() => setOpen(false)} aria-label={t('dash.periodPickerCancel')} className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800">
               <X className="h-5 w-5" />
             </button>
-            <h3 className="text-sm font-semibold text-slate-800 dark:text-neutral-200">{t('fields.graduationYear')}</h3>
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-neutral-200">{yearLabel}</h3>
             <button onClick={done} aria-label={t('dash.periodPickerDone')} className="rounded-xl p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50">
               <Check className="h-5 w-5" />
             </button>
@@ -256,7 +284,7 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
           </div>
 
           <div className="mt-3 flex justify-center text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500">
-            <span className="w-24 text-center">{t('dash.periodPickerYear')}</span>
+            <span className="w-24 text-center">{yearLabel}</span>
           </div>
 
           <div className="mt-1 flex items-stretch justify-center">

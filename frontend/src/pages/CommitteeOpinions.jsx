@@ -224,12 +224,11 @@ export default function CommitteeOpinions() {
         actions={actions}
       />
 
-      {dirtyCloseDialog}
-
       <Modal
         open={modalOpen}
         onClose={requestClose}
         title={editing ? t('pages.committeeOpinions.edit') : t('pages.committeeOpinions.add')}
+        wide
         footer={
           <>
             <button className="btn btn-secondary" onClick={requestClose}>{t('crud.cancel')}</button>
@@ -242,98 +241,100 @@ export default function CommitteeOpinions() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
 
-          <Field label={t('fields.suggestionForm')} required>
-            <select
-              className="input"
-              value={form.suggestion_form_id}
-              onChange={(e) => setForm((f) => ({ ...f, suggestion_form_id: e.target.value }))}
-              required
-            >
-              <option value="">{t('fields.selectOption')}</option>
-              {suggestionForms.map((sf) => (
-                <option key={sf.suggestion_form_id} value={sf.suggestion_form_id}>
-                  {sf.student_program?.student?.name ?? sf.suggestion_form_id}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('fields.suggestionForm')} required>
+              <select
+                className="input"
+                value={form.suggestion_form_id}
+                onChange={(e) => setForm((f) => ({ ...f, suggestion_form_id: e.target.value }))}
+                required
+              >
+                <option value="">{t('fields.selectOption')}</option>
+                {suggestionForms.map((sf) => (
+                  <option key={sf.suggestion_form_id} value={sf.suggestion_form_id}>
+                    {sf.student_program?.student?.name ?? sf.suggestion_form_id}
+                  </option>
+                ))}
+              </select>
+            </Field>
 
-          <Field label={t('fields.committee')} required>
-            <select
-              className="input"
-              value={form.committee_id}
-              onChange={(e) => setForm((f) => ({ ...f, committee_id: e.target.value }))}
-              required
-            >
-              <option value="">{t('fields.selectOption')}</option>
-              {committees.map((c) => (
-                <option key={c.committee_id} value={c.committee_id}>
-                  {c.committee_name}
-                </option>
-              ))}
-            </select>
-          </Field>
+            <Field label={t('fields.committee')} required>
+              <select
+                className="input"
+                value={form.committee_id}
+                onChange={(e) => setForm((f) => ({ ...f, committee_id: e.target.value }))}
+                required
+              >
+                <option value="">{t('fields.selectOption')}</option>
+                {committees.map((c) => (
+                  <option key={c.committee_id} value={c.committee_id}>
+                    {c.committee_name}
+                  </option>
+                ))}
+              </select>
+            </Field>
 
-          <Field label={t('fields.topic')}>
-            <select
-              className="input"
-              value={form.approved_topic_id}
-              onChange={(e) => setForm((f) => ({ ...f, approved_topic_id: e.target.value }))}
-            >
-              <option value="">{t('fields.selectOption')}</option>
-              {topics.map((t) => (
-                <option key={t.suggested_topic_id} value={t.suggested_topic_id}>
-                  {t.topic_name}
-                </option>
-              ))}
-            </select>
-          </Field>
+            <Field label={t('fields.topic')}>
+              <select
+                className="input"
+                value={form.approved_topic_id}
+                onChange={(e) => setForm((f) => ({ ...f, approved_topic_id: e.target.value }))}
+              >
+                <option value="">{t('fields.selectOption')}</option>
+                {topics.map((t) => (
+                  <option key={t.suggested_topic_id} value={t.suggested_topic_id}>
+                    {t.topic_name}
+                  </option>
+                ))}
+              </select>
+            </Field>
 
-          <Field label={t('fields.supervisorTeacher')}>
-            <select
-              className="input"
-              value={form.approved_supervisor_id}
-              onChange={(e) => setForm((f) => ({ ...f, approved_supervisor_id: e.target.value }))}
-            >
-              <option value="">{t('fields.selectOption')}</option>
-              {supervisors.map((s) => (
-                <option key={s.suggested_supervisor_id} value={s.suggested_supervisor_id}>
-                  {s.supervisor_teacher?.name ?? s.suggested_supervisor_id}
-                </option>
-              ))}
-            </select>
-          </Field>
+            <Field label={t('fields.supervisorTeacher')}>
+              <select
+                className="input"
+                value={form.approved_supervisor_id}
+                onChange={(e) => setForm((f) => ({ ...f, approved_supervisor_id: e.target.value }))}
+              >
+                <option value="">{t('fields.selectOption')}</option>
+                {supervisors.map((s) => (
+                  <option key={s.suggested_supervisor_id} value={s.suggested_supervisor_id}>
+                    {s.supervisor_teacher?.name ?? s.suggested_supervisor_id}
+                  </option>
+                ))}
+              </select>
+            </Field>
 
-          <Field label={t('fields.decisionDate')}>
-            <DateField
-              value={form.decision_date}
-              onChange={(val) => setForm((f) => ({ ...f, decision_date: val }))}
-            />
-          </Field>
+            <Field label={t('fields.decisionDate')}>
+              <DateField
+                value={form.decision_date}
+                onChange={(val) => setForm((f) => ({ ...f, decision_date: val }))}
+              />
+            </Field>
 
-          <Field label={t('fields.chairmanVerification')}>
-            <select
-              className="input"
-              value={form.chairman_verification}
-              onChange={(e) => setForm((f) => ({ ...f, chairman_verification: e.target.value }))}
-            >
-              <option value="">{t('fields.selectOption')}</option>
-              <option value="VERIFIED">{t('fields.verified') || 'VERIFIED'}</option>
-              <option value="NOT_VERIFIED">{t('fields.notVerified') || 'NOT_VERIFIED'}</option>
-            </select>
-          </Field>
+            <Field label={t('fields.chairmanVerification')}>
+              <select
+                className="input"
+                value={form.chairman_verification}
+                onChange={(e) => setForm((f) => ({ ...f, chairman_verification: e.target.value }))}
+              >
+                <option value="">{t('fields.selectOption')}</option>
+                <option value="VERIFIED">{t('fields.verified') || 'VERIFIED'}</option>
+                <option value="NOT_VERIFIED">{t('fields.notVerified') || 'NOT_VERIFIED'}</option>
+              </select>
+            </Field>
 
-          <Field label={t('fields.verification')}>
-            <select
-              className="input"
-              value={form.verification}
-              onChange={(e) => setForm((f) => ({ ...f, verification: e.target.value }))}
-            >
-              <option value="">{t('fields.selectOption')}</option>
-              <option value="VERIFIED">{t('fields.verified') || 'VERIFIED'}</option>
-              <option value="NOT_VERIFIED">{t('fields.notVerified') || 'NOT_VERIFIED'}</option>
-            </select>
-          </Field>
+            <Field label={t('fields.verification')}>
+              <select
+                className="input"
+                value={form.verification}
+                onChange={(e) => setForm((f) => ({ ...f, verification: e.target.value }))}
+              >
+                <option value="">{t('fields.selectOption')}</option>
+                <option value="VERIFIED">{t('fields.verified') || 'VERIFIED'}</option>
+                <option value="NOT_VERIFIED">{t('fields.notVerified') || 'NOT_VERIFIED'}</option>
+              </select>
+            </Field>
+          </div>
 
           <Field label={t('fields.remarks')}>
             <textarea
@@ -345,6 +346,8 @@ export default function CommitteeOpinions() {
           </Field>
         </form>
       </Modal>
+
+      {dirtyCloseDialog}
 
       <ConfirmDialog
         open={!!deleting}
