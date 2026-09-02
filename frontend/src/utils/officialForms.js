@@ -438,28 +438,32 @@ export function buildChecklistTemplateHtml(opts) {
     grouped.push({ category: 'بدون بخش', items: uncategorized })
   }
 
-  const sectionHtml = grouped.map((group) => {
-    let rowNum = 0
-    const rows = group.items.map((q) => {
+  // Render one continuous table so the column headers (شماره / معیارهای
+  // ارزیابی / بلی / نخیر) appear only once — not repeated for every section.
+  let rowNum = 0
+  const rows = grouped.map((group) => {
+    const catRow = `<tr class="cat-row"><td colspan="4">${esc(group.category)}</td></tr>`
+    const itemRows = group.items.map((q) => {
       rowNum++
       const ans = answers[q.question_id]
       const yesChecked = ans === 'yes' ? '<span style="font-size:18px">☑</span>' : '<span style="font-size:18px">☐</span>'
       const noChecked = ans === 'no' ? '<span style="font-size:18px">☑</span>' : '<span style="font-size:18px">☐</span>'
       return `<tr><td style="text-align:center;width:6%">${rowNum}</td><td style="width:68%">${esc(q.question_text)}</td><td style="text-align:center;width:13%">${yesChecked}</td><td style="text-align:center;width:13%">${noChecked}</td></tr>`
     }).join('')
-    return `
-      <h3 class="section-title">${esc(group.category)}</h3>
-      <table class="data">
-        <thead><tr>
-          <th style="width:6%">شماره</th>
-          <th style="width:68%">معیارهای ارزیابی</th>
-          <th style="width:13%">بلی</th>
-          <th style="width:13%">نخیر</th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    `
+    return catRow + itemRows
   }).join('')
+
+  const sectionHtml = `
+    <table class="data">
+      <thead><tr>
+        <th style="width:6%">شماره</th>
+        <th style="width:68%">معیارهای ارزیابی</th>
+        <th style="width:13%">بلی</th>
+        <th style="width:13%">نخیر</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `
 
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8">
 <title>چک لیست تیزس/دیزرتیشن</title>
@@ -471,11 +475,11 @@ export function buildChecklistTemplateHtml(opts) {
   .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
   .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12px; }
   .info td.k { background: #f1f5f9; font-weight: 600; width: 17%; color: #334155; text-align: right; }
-  .section-title { text-align: center; font-size: 13px; font-weight: 700; color: #1e293b; margin: 16px 0 6px; padding: 6px 0; background: #f1f5f9; border-radius: 4px; }
   table.data { width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 11.5px; }
   table.data th { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 6px 8px; text-align: center; font-size: 11px; }
   table.data td { border: 1px solid #cbd5e1; padding: 5px 8px; }
   table.data tr:nth-child(even) td { background: #f8fafc; }
+  table.data tr.cat-row td { background: #f1f5f9; font-weight: 700; text-align: center; color: #1e293b; padding: 6px 8px; }
   @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 8mm 10mm; } }
 </style></head><body>
 <div class="page">
