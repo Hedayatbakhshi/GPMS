@@ -217,8 +217,8 @@ export default function CommitteeOpinions() {
 
       <DataTable
         columns={columns}
-        data={crud.data}
-        pagination={crud.pagination}
+        rows={crud.rows}
+        meta={crud.meta}
         onPageChange={crud.goToPage}
         loading={crud.loading}
         actions={actions}
