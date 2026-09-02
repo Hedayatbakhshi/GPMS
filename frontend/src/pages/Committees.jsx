@@ -195,7 +195,7 @@ export default function Committees() {
       header: t('fields.committeeName'),
       render: (row) => (
         <div className="flex items-center justify-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <ShieldCheck className="h-4.5 w-4.5" />
           </span>
           <div>
@@ -239,7 +239,7 @@ export default function Committees() {
           {canDelete && (
             <button
               onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
               aria-label={t('crud.delete')}
               title={t('crud.delete')}
             >
@@ -422,7 +422,7 @@ export default function Committees() {
                       <button
                         type="button"
                         onClick={() => setMembers((prev) => prev.filter((_, j) => j !== i))}
-                        className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
+                        className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
                         aria-label={t('crud.delete')}
                       >
                         <X className="h-4 w-4" />

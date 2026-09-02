@@ -335,7 +335,7 @@ export default function Students() {
       header: t('fields.name'),
       render: (row) => (
         <div className="relative flex items-center justify-center py-1">
-          <span className="absolute start-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 overflow-hidden">
+          <span className="absolute start-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 overflow-hidden">
             {row.photo_path ? (
               <img src={`/storage/${row.photo_path}`} alt="" className="h-full w-full object-cover" />
             ) : (
@@ -376,7 +376,7 @@ export default function Students() {
           {canDelete && (
             <button
               onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
               aria-label={t('crud.delete')}
               title={t('crud.delete')}
             >
@@ -455,7 +455,7 @@ export default function Students() {
               onChange={(file) => update('photo', file)}
             />
             {editing && (
-              <div className="rounded-xl bg-slate-50 px-4 py-2 dark:bg-neutral-800/60">
+              <div className="rounded-lg bg-slate-50 px-4 py-2 dark:bg-neutral-800/60">
                 <span className="text-xs text-slate-500 dark:text-neutral-400">{t('fields.registrationNumber')}: </span>
                 <span dir="ltr" className="text-sm font-bold text-slate-800 dark:text-white">{editing.registration_number}</span>
               </div>

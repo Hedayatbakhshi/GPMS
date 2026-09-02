@@ -88,7 +88,7 @@ export default function Semesters() {
       key: 'number',
       header: t('fields.semesterNumber'),
       render: (row) => (
-        <span className="inline-flex h-9 items-center justify-center rounded-xl bg-brand-50 px-2.5 text-sm font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
+        <span className="inline-flex h-9 items-center justify-center rounded-lg bg-brand-50 px-2.5 text-sm font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
           {row.semester_number === 1
             ? t('fields.firstSemester')
             : row.semester_number === 2
@@ -186,7 +186,7 @@ export default function Semesters() {
           </Field>
           {Boolean(form.class_id) && (
             <>
-              <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
+              <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
                 {classYear === 2 ? t('fields.secondYear') : t('fields.firstYear')}
               </p>
               <Field label={t('fields.semesterNumber')} required>
@@ -199,7 +199,7 @@ export default function Semesters() {
                         type="button"
                         onClick={() => setForm((f) => ({ ...f, semester_number: opt.value }))}
                         aria-pressed={active}
-                        className={`flex-1 cursor-pointer rounded-xl border px-3 py-2 text-sm font-medium transition ${
+                        className={`flex-1 cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium transition ${
                           active
                             ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
                             : 'border-slate-200 bg-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-600 dark:hover:text-neutral-200'

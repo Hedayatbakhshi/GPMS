@@ -557,7 +557,7 @@ export default function Dashboard() {
                                             className="dashboard-card-entrance dash-card-hover relative flex min-w-40 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/60"
                                         >
                       <span
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm dark:bg-neutral-700 dark:text-brand-300">
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 shadow-sm dark:bg-neutral-700 dark:text-brand-300">
                         <Icon className="h-4.5 w-4.5"/>
                       </span>
                                             <div>

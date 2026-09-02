@@ -191,7 +191,7 @@ export default function Login() {
           <p className="mt-0.5 mb-6 text-sm text-slate-500 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
 
           {error && (
-            <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+            <div className="mb-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -235,7 +235,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 rounded-xl p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-neutral-800 dark:hover:text-brand-400"
+                  className="absolute end-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-neutral-800 dark:hover:text-brand-400"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
@@ -291,7 +291,7 @@ export default function Login() {
                 key={acc.username}
                 onClick={() => fillDemo(acc.username, acc.password)}
                 title={`${acc.username} / ${acc.password}`}
-                className="group flex w-full items-start gap-3 rounded-xl border border-slate-200/80 bg-white/60 px-3.5 py-3 text-start transition hover:border-brand-300 hover:bg-white hover:shadow-md hover:shadow-brand-600/10 dark:border-white/10 dark:bg-white/5 dark:hover:border-brand-700 dark:hover:bg-white/10"
+                className="group flex w-full items-start gap-3 rounded-lg border border-slate-200/80 bg-white/60 px-3.5 py-3 text-start transition hover:border-brand-300 hover:bg-white hover:shadow-md hover:shadow-brand-600/10 dark:border-white/10 dark:bg-white/5 dark:hover:border-brand-700 dark:hover:bg-white/10"
               >
                 <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white text-xs font-bold ${acc.iconBg}`}>\n                  {acc.icon}
                 </span>

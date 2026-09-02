@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
+import { useEdgeAutoScroll } from '../hooks/useEdgeAutoScroll'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -30,6 +31,9 @@ export default function ThesisChecklists() {
   const [editing, setEditing] = useState(null)
   const [answers, setAnswers] = useState({})
   const [modalOpen, setModalOpen] = useState(false)
+
+  const edgeScroll1 = useEdgeAutoScroll({ edgeSize: 60, maxSpeed: 8, easing: 0.16 })
+  const edgeScroll2 = useEdgeAutoScroll({ edgeSize: 60, maxSpeed: 8, easing: 0.16 })
 
   // Guard against leaving the page with unsaved edits in the modal.
   const dirty = useDirtyModalForm(form, modalOpen)
@@ -336,7 +340,7 @@ export default function ThesisChecklists() {
         const s = row.student_program?.student
         return (
           <div className="flex items-center justify-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <ListChecks className="h-4.5 w-4.5" />
             </span>
             <div>
@@ -392,7 +396,7 @@ export default function ThesisChecklists() {
           {canDelete && (
             <button
               onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
+              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
               aria-label={t('crud.delete')}
               title={t('crud.delete')}
             >
@@ -508,7 +512,7 @@ export default function ThesisChecklists() {
 
           {editing && (
             <>
-              <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+              <div className="rounded-lg border border-slate-200 p-4 dark:border-neutral-700">
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                     <ListChecks className="h-4 w-4 text-brand-600 dark:text-brand-400" />
@@ -518,7 +522,7 @@ export default function ThesisChecklists() {
                     {answeredCount}/{questions.length}
                   </span>
                 </div>
-                <div className="max-h-72 space-y-3 overflow-y-auto pe-1">
+                <div ref={edgeScroll1.ref} onMouseMove={edgeScroll1.onMouseMove} onMouseLeave={edgeScroll1.onMouseLeave} className="max-h-72 space-y-3 overflow-y-auto pe-1">
                   {(() => {
                     const grouped = []
                     questions.forEach((q) => {
@@ -533,21 +537,21 @@ export default function ThesisChecklists() {
                     return grouped.map((g, gi) => (
                       <div key={gi}>
                         {g.category && (
-                          <p className="mb-1.5 px-1 text-xs font-semibold text-slate-400 dark:text-neutral-500 rtl:text-end">{g.category}</p>
+                          <p className="mb-1.5 px-1 text-center text-base font-bold text-black dark:text-white">{g.category}</p>
                         )}
                         <div className="space-y-1.5">
                           {g.items.map((q) => (
                             <div
                               key={q.question_id}
-                              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-neutral-700"
+                              className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 dark:border-neutral-700"
                             >
-                              <p className="text-sm text-slate-700 dark:text-neutral-200">{q.question_text}</p>
+                              <p className="text-base text-slate-700 dark:text-neutral-200">{q.question_text}</p>
                               <div className="flex shrink-0 items-center gap-1">
                                 <button
                                   type="button"
                                   onClick={() => setAnswer(q.question_id, 'yes')}
                                   disabled={answerBusy}
-                                  className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition ${
+                                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                                     answers[q.question_id] === 'yes'
                                       ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
                                       : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-neutral-800'
@@ -560,7 +564,7 @@ export default function ThesisChecklists() {
                                   type="button"
                                   onClick={() => setAnswer(q.question_id, 'no')}
                                   disabled={answerBusy}
-                                  className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-semibold transition ${
+                                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                                     answers[q.question_id] === 'no'
                                       ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400'
                                       : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-neutral-800'
@@ -584,7 +588,7 @@ export default function ThesisChecklists() {
                   type="button"
                   onClick={() => setChecklistStatus('draft')}
                   disabled={saving}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 dark:hover:bg-neutral-800"
                 >
                   <RotateCcw className="h-4 w-4" />
                   {saving ? t('crud.saving') : t('pages.checklists.markAsDraft')}
@@ -594,7 +598,7 @@ export default function ThesisChecklists() {
                   type="button"
                   onClick={() => setChecklistStatus('completed')}
                   disabled={saving}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950/80"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950/80"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   {saving ? t('crud.saving') : t('fields.complete')}
@@ -616,7 +620,7 @@ export default function ThesisChecklists() {
           <FormError message={manageError} />
 
           {/* Add question form */}
-          <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+          <div className="rounded-lg border border-slate-200 p-4 dark:border-neutral-700">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
               <ListChecks className="h-4 w-4 text-brand-600 dark:text-brand-400" />
               {t('pages.checklists.addQuestion')}
@@ -679,7 +683,7 @@ export default function ThesisChecklists() {
             })
 
             return (
-              <div className="max-h-[32rem] space-y-3 overflow-y-auto pe-1">
+              <div ref={edgeScroll2.ref} onMouseMove={edgeScroll2.onMouseMove} onMouseLeave={edgeScroll2.onMouseLeave} className="max-h-[32rem] space-y-3 overflow-y-auto pe-1">
                 {/* Add category form */}
                 <form
                   onSubmit={(e) => {
@@ -708,7 +712,7 @@ export default function ThesisChecklists() {
                   return (
                     <div
                       key={g.key ?? '__none__'}
-                      className="rounded-2xl border border-slate-200 overflow-hidden transition-all duration-200 dark:border-neutral-700"
+                      className="rounded-lg border border-slate-200 overflow-hidden transition-all duration-200 dark:border-neutral-700"
                     >
                       {/* Category header */}
                       <div className="w-full flex items-center gap-2 px-4 py-3 bg-slate-50 hover:bg-slate-100 dark:bg-neutral-800/60 dark:hover:bg-neutral-800 transition-colors text-start">
@@ -733,7 +737,7 @@ export default function ThesisChecklists() {
                               </div>
                             </form>
                           ) : (
-                            <span className="text-sm font-bold text-slate-800 dark:text-white">{g.name ?? t('pages.checklists.uncategorized')}</span>
+                            <span className="flex-1 text-center text-sm font-bold text-slate-800 dark:text-white">{g.name ?? t('pages.checklists.uncategorized')}</span>
                           )}
                         </button>
                         <span className="text-xs font-semibold text-slate-500 dark:text-neutral-400 tabular-nums">
@@ -827,7 +831,7 @@ export default function ThesisChecklists() {
                                       {canDelete && (
                                       <button
                                         onClick={() => setRemovingQuestion(q)}
-                                        className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-xl dark:hover:bg-rose-950/40"
+                                        className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
                                         aria-label={t('crud.delete')}
                                         title={t('crud.delete')}
                                       >

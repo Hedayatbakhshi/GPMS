@@ -185,7 +185,7 @@ export default function About() {
                     href={href}
                     target={row.external ? '_blank' : undefined}
                     rel={row.external ? 'noopener noreferrer' : undefined}
-                    className="group about-contact relative z-0 -mx-2 flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors"
+                    className="group about-contact relative z-0 -mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">
                       <Icon className="h-4 w-4" />

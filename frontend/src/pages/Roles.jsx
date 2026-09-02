@@ -166,7 +166,7 @@ export default function Roles() {
       className: 'text-start',
       render: (row) => (
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <ShieldCheck className="h-4.5 w-4.5" />
           </span>
           <div className="min-w-0">
@@ -201,7 +201,7 @@ export default function Roles() {
           {canDelete && (
             <button
               onClick={() => setDeleting(row)}
-              className="flex items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-semibold text-rose-500 transition hover:bg-rose-50 dark:hover:bg-rose-950/40"
+              className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-rose-500 transition hover:bg-rose-50 dark:hover:bg-rose-950/40"
               aria-label={t('crud.delete')}
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -300,7 +300,7 @@ export default function Roles() {
                 <p className="py-6 text-center text-sm text-slate-400 dark:text-neutral-500">{t('common.loading')}</p>
               )}
               {permsState === 'error' && (
-                <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+                <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{t('common.error')}</span>
                 </div>
@@ -310,7 +310,7 @@ export default function Roles() {
                   {allPermissions.map((p) => (
                     <label
                       key={p.permission_id}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-sm transition ${
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition ${
                         checkedPerms.has(p.permission_id)
                           ? 'border-brand-300 bg-brand-50 dark:border-brand-800 dark:bg-brand-950/40'
                           : 'border-slate-200 hover:bg-slate-50 dark:border-neutral-700 dark:hover:bg-neutral-800/50'

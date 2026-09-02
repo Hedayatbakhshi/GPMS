@@ -197,7 +197,7 @@ export default function Proposals() {
         const s = row.student_program?.student
         return (
           <div className="relative flex items-center justify-center py-1">
-            <span className="absolute start-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+            <span className="absolute start-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <FileText className="h-4.5 w-4.5" />
             </span>
             <div className="min-w-0 px-14 text-center">
@@ -421,7 +421,7 @@ export default function Proposals() {
             </div>
           )}
           {editing && (
-            <div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
+            <div className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
               {rowLabel(editing)}
             </div>
           )}
@@ -442,7 +442,7 @@ export default function Proposals() {
             {t('common.loading')}
           </div>
         ) : preview?.type === 'pdf' && preview.url ? (
-          <iframe src={preview.url} title={preview.name} className="h-[70vh] w-full rounded-xl border border-slate-200 bg-white dark:border-neutral-700" />
+          <iframe src={preview.url} title={preview.name} className="h-[70vh] w-full rounded-lg border border-slate-200 bg-white dark:border-neutral-700" />
         ) : preview?.type === 'word' ? (
           <div className="flex flex-col items-center gap-4 py-12 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-3xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
@@ -477,7 +477,7 @@ export default function Proposals() {
         }
       >
         <form onSubmit={handleVersionUpload} className="space-y-4">
-          <FormError message={versionError} />              <p className="flex items-start gap-2 rounded-xl bg-brand-50 px-3.5 py-2.5 text-sm text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
+          <FormError message={versionError} />              <p className="flex items-start gap-2 rounded-lg bg-brand-50 px-3.5 py-2.5 text-sm text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
             <Upload className="mt-0.5 h-4 w-4 shrink-0" />
             {t('pages.proposals.replaceHint')}
           </p>

@@ -538,7 +538,7 @@ export default function DefenseEvaluations() {
         const s = row.student_program?.student
         return (
           <div className="flex items-center justify-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <Award className="h-4.5 w-4.5" />
             </span>
             <div>
@@ -735,7 +735,7 @@ export default function DefenseEvaluations() {
           </div>
 
           {!editing && (
-            <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
+            <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
               {t('pages.defenseEvaluations.verifyFirst')}
             </p>
           )}
@@ -1052,7 +1052,7 @@ export default function DefenseEvaluations() {
           </div>
 
           {/* Max total summary (categories only) */}
-          <div dir="ltr" className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 dark:bg-neutral-800/60">
+          <div dir="ltr" className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-2.5 dark:bg-neutral-800/60">
             <span className="text-sm text-slate-500 dark:text-neutral-400">
               {t('fields.totalScore')} ({t('fields.category')}):
             </span>
@@ -1184,7 +1184,7 @@ export default function DefenseEvaluations() {
                                     </button>
                                     <button
                                       onClick={() => setRemovingCriterion(c)}
-                                      className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-xl transition dark:hover:bg-rose-950/40"
+                                      className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition dark:hover:bg-rose-950/40"
                                       aria-label={t('crud.delete')}
                                       title={t('crud.delete')}
                                     >
