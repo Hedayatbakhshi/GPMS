@@ -262,6 +262,72 @@ class DatabaseInvariantTest extends BaseTestCase
         }
     }
 
+    public function test_decision_links_program_and_is_inherited_by_proposals(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $program = $this->makeProgram();
+
+        $form = $this->postJson('/api/suggestion-forms', [
+            'student_program_id' => $program->student_program_id,
+            'topics'             => [['topic_name' => 'Original Topic']],
+            'supervisors'        => [['supervisor_teacher_id' => 1]],
+        ], ['Authorization' => "Bearer $token"])->assertStatus(201)->json('data.id');
+
+        $formData = $this->getJson('/api/suggestion-forms/'.$form, ['Authorization' => "Bearer $token"])->json('data');
+
+        $committee = $this->postJson('/api/committees', [
+            'committee_name' => 'Link Committee '.now()->timestamp,
+            'department_id'  => 1,
+            'degree_id'      => 1,
+        ], ['Authorization' => "Bearer $token"])->assertStatus(201)->json('data.id');
+
+        try {
+            // Recording a decision links the student program to it (1–1), so
+            // the approved topic/supervisor are reachable from the program.
+            $decision = $this->postJson('/api/committee-decisions', [
+                'suggestion_form_id'      => $form,
+                'committee_id'            => $committee,
+                'approved_topic_id'       => $formData['topics'][0]['suggested_topic_id'],
+                'approved_supervisor_id'  => $formData['suggested_supervisors'][0]['suggested_supervisor_id'],
+                'chairman_verification'   => 'VERIFIED',
+            ], ['Authorization' => "Bearer $token"])->assertStatus(201)->json('data.id');
+
+            $this->assertDatabaseHas('student_programs', [
+                'student_program_id' => $program->student_program_id,
+                'decision_id'        => $decision,
+            ]);
+
+            // A proposal created without an explicit decision inherits the
+            // program's decision so its approved topic is joinable.
+            $proposal = $this->postJson('/api/proposals', [
+                'student_program_id' => $program->student_program_id,
+                'title'              => 'Proposal of Decision '.now()->timestamp,
+            ], ['Authorization' => "Bearer $token"])->assertStatus(201)->json('data.id');
+
+            $this->assertDatabaseHas('proposals', [
+                'proposal_id'     => $proposal,
+                'decision_id'     => $decision,
+            ]);
+
+            // Deleting the decision releases both references (RESTRICT FKs).
+            $this->deleteJson('/api/committee-decisions/'.$decision, [], ['Authorization' => "Bearer $token"])->assertOk();
+
+            $this->assertDatabaseHas('student_programs', [
+                'student_program_id' => $program->student_program_id,
+                'decision_id'        => null,
+            ]);
+            $this->assertDatabaseHas('proposals', [
+                'proposal_id' => $proposal,
+                'decision_id' => null,
+            ]);
+        } finally {
+            \App\Models\Proposal::where('student_program_id', $program->student_program_id)->delete();
+            Committee::where('committee_id', $committee)->delete();
+            \App\Models\SuggestionForm::where('suggestion_form_id', $form)->delete();
+            $program->delete();
+        }
+    }
+
     public function test_user_organization_row_must_have_single_level(): void
     {
         $user = User::create([

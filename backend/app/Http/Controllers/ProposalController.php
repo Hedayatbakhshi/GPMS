@@ -66,9 +66,14 @@ class ProposalController extends Controller
 
         $files = $this->storeFiles($request, 1);
 
+        // A proposal is normally linked to the committee decision behind its
+        // program (the decision holds the approved topic). Allow an explicit
+        // decision_id, otherwise inherit the program's current one.
+        $decisionId = $data['decision_id'] ?? StudentProgram::whereKey($data['student_program_id'])->value('decision_id');
+
         $proposal = Proposal::create([
             'student_program_id' => $data['student_program_id'],
-            'decision_id'        => $data['decision_id'] ?? null,
+            'decision_id'        => $decisionId,
             'title'              => $data['title'],
             'pdf_path'           => $files['pdf'],
             'word_path'          => $files['word'],

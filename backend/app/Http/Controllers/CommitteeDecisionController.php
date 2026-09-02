@@ -98,6 +98,12 @@ class CommitteeDecisionController extends Controller
             ]);
         }
 
+        // Link the student program to the decision (1–1). The decision holds
+        // the approved topic/supervisor ids, so this makes them reachable
+        // from the program — and from proposals — through joins.
+        \App\Models\StudentProgram::whereKey($suggestionForm->student_program_id)
+            ->update(['decision_id' => $decision->committee_decision_id]);
+
         ActivityLogger::log($request->user(), 'committee.decision', "committee_decision:{$decision->committee_decision_id}", 'Recorded committee decision');
 
         return $this->success(['id' => $decision->committee_decision_id], 'Committee decision recorded', 201);
@@ -131,6 +137,8 @@ class CommitteeDecisionController extends Controller
             'chairman_verification'  => ['nullable', 'in:VERIFIED,NOT_VERIFIED'],
         ]);
 
+        $previousSuggestionFormId = $committeeDecision->suggestion_form_id;
+
         $committeeDecision->update($data);
 
         // Keep the suggestion form's status in sync with the chairman's
@@ -139,6 +147,21 @@ class CommitteeDecisionController extends Controller
             \App\Models\SuggestionForm::whereKey($committeeDecision->suggestion_form_id)->update([
                 'status' => $data['chairman_verification'] === 'VERIFIED' ? 'approved' : 'rejected',
             ]);
+        }
+
+        // If the decision is moved to another suggestion form, re-point the
+        // student-program link: release a program that previously referenced
+        // this decision, then link the new form's program.
+        if (array_key_exists('suggestion_form_id', $data)
+            && (int) $data['suggestion_form_id'] !== (int) $previousSuggestionFormId) {
+            \App\Models\StudentProgram::where('decision_id', $committeeDecision->committee_decision_id)
+                ->update(['decision_id' => null]);
+
+            $newSuggestionForm = \App\Models\SuggestionForm::find($data['suggestion_form_id']);
+            if ($newSuggestionForm !== null) {
+                \App\Models\StudentProgram::whereKey($newSuggestionForm->student_program_id)
+                    ->update(['decision_id' => $committeeDecision->committee_decision_id]);
+            }
         }
 
         ActivityLogger::log($request->user(), 'committee.decision.update', "committee_decision:{$committeeDecision->committee_decision_id}", 'Updated committee decision');

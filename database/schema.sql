@@ -410,7 +410,7 @@ CREATE TABLE student_programs (
   CONSTRAINT fk_sp_supervisor FOREIGN KEY (supervisor_teacher_id)
     REFERENCES supervisor_teachers (supervisor_teacher_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_sp_decision FOREIGN KEY (decision_id)
-    REFERENCES committee_decisions (committee_decision_id) ON DELETE RESTRICT ON UPDATE CASCADE
+    REFERENCES committee_decisions (committee_decision_id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='FR-091..FR-099 | central hub for all workflow documents (BR-011)';
 
@@ -570,7 +570,7 @@ CREATE TABLE proposals (
   CONSTRAINT fk_proposals_program FOREIGN KEY (student_program_id)
     REFERENCES student_programs (student_program_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_proposals_decision FOREIGN KEY (decision_id)
-    REFERENCES committee_decisions (committee_decision_id) ON DELETE RESTRICT ON UPDATE CASCADE
+    REFERENCES committee_decisions (committee_decision_id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='FR-117..FR-121 | only file paths stored; versioned replacement (FR-121)';
 
