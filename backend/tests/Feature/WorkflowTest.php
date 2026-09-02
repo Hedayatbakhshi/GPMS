@@ -105,13 +105,15 @@ class WorkflowTest extends BaseTestCase
             'opinion'               => 'Topic is feasible',
         ], $token)->assertStatus(201);
 
-        // 4. Committee decision approving topic + supervisor (FR-115..116)
+        // 4. Committee decision approving topic + supervisor (FR-115..116);
+        // the chairman's verification is what moves the form to approved.
         $this->apiPost('/api/committee-decisions', [
-            'suggestion_form_id'     => $form,
-            'committee_id'           => $committee,
-            'approved_topic_id'      => $formData['topics'][0]['suggested_topic_id'],
-            'approved_supervisor_id' => $formData['suggested_supervisors'][0]['suggested_supervisor_id'],
-            'remarks'                => 'Approved',
+            'suggestion_form_id'      => $form,
+            'committee_id'            => $committee,
+            'approved_topic_id'       => $formData['topics'][0]['suggested_topic_id'],
+            'approved_supervisor_id'  => $formData['suggested_supervisors'][0]['suggested_supervisor_id'],
+            'chairman_verification'   => 'VERIFIED',
+            'remarks'                 => 'Approved',
         ], $token)->assertStatus(201);
 
         $this->apiGet('/api/suggestion-forms/'.$form, $token)

@@ -15,6 +15,15 @@ import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBa
 
 const EMPTY = { student_program_id: '', submission_date: '', status: 'draft', topics: [{ topic_name: '' }], supervisors: [] }
 
+// Statuses that can still be moved through by hand. Once a committee decision
+// exists the form's approved/rejected state is driven by the decision's
+// chairman verification (تأیید رئیس in Committee Opinions), not this dropdown.
+const MANUAL_STATUS_OPTIONS = [
+  ['draft', 'fields.statusDraft'],
+  ['submitted', 'fields.statusSubmitted'],
+  ['under_review', 'fields.statusUnderReview'],
+]
+
 export default function SuggestionForms() {
   const { t , formatDate } = useLanguage()
   const { hasPermission } = useAuth()
@@ -312,17 +321,29 @@ export default function SuggestionForms() {
               </select>
             </Field>
             <Field label={t('fields.status')}>
-              <select
-                className="input"
-                value={form.status}
-                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-              >
-                {WORKFLOW_STATUS_OPTIONS.map(([val, key]) => (
-                  <option key={val} value={val}>
-                    {t(key)}
-                  </option>
-                ))}
-              </select>
+              {editing?.committee_decision ? (
+                // Once the committee has a decision the final state comes from
+                // its chairman verification (Committee Opinions) — read-only here.
+                <select className="input" value={form.status} disabled aria-label={t('fields.status')}>
+                  {WORKFLOW_STATUS_OPTIONS.map(([val, key]) => (
+                    <option key={val} value={val}>
+                      {t(key)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <select
+                  className="input"
+                  value={form.status}
+                  onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+                >
+                  {MANUAL_STATUS_OPTIONS.map(([val, key]) => (
+                    <option key={val} value={val}>
+                      {t(key)}
+                    </option>
+                  ))}
+                </select>
+              )}
             </Field>
           </div>
           <Field label={t('fields.submissionDate')}>

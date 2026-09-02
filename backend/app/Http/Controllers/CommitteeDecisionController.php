@@ -88,8 +88,15 @@ class CommitteeDecisionController extends Controller
             throw $e;
         }
 
-        // The approved suggestion form moves to the approved state (FR-115).
-        $suggestionForm->update(['status' => 'approved']);
+        // The chairman's verification is the single source for the form's
+        // final state: VERIFIED approves it, NOT_VERIFIED rejects it. A
+        // decision recorded without a verification leaves the form's own
+        // status flow (draft/submitted/under_review) untouched.
+        if (isset($data['chairman_verification'])) {
+            $suggestionForm->update([
+                'status' => $data['chairman_verification'] === 'VERIFIED' ? 'approved' : 'rejected',
+            ]);
+        }
 
         ActivityLogger::log($request->user(), 'committee.decision', "committee_decision:{$decision->committee_decision_id}", 'Recorded committee decision');
 
@@ -125,6 +132,14 @@ class CommitteeDecisionController extends Controller
         ]);
 
         $committeeDecision->update($data);
+
+        // Keep the suggestion form's status in sync with the chairman's
+        // verification whenever it is (re)set on the decision.
+        if (array_key_exists('chairman_verification', $data) && $data['chairman_verification'] !== null) {
+            \App\Models\SuggestionForm::whereKey($committeeDecision->suggestion_form_id)->update([
+                'status' => $data['chairman_verification'] === 'VERIFIED' ? 'approved' : 'rejected',
+            ]);
+        }
 
         ActivityLogger::log($request->user(), 'committee.decision.update', "committee_decision:{$committeeDecision->committee_decision_id}", 'Updated committee decision');
 

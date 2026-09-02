@@ -195,6 +195,73 @@ class DatabaseInvariantTest extends BaseTestCase
         }
     }
 
+    public function test_suggestion_status_follows_chairman_verification(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $program = $this->makeProgram();
+
+        $form = $this->postJson('/api/suggestion-forms', [
+            'student_program_id' => $program->student_program_id,
+            'topics'             => [['topic_name' => 'Original Topic']],
+            'supervisors'        => [['supervisor_teacher_id' => 1]],
+        ], ['Authorization' => "Bearer $token"])->assertStatus(201)->json('data.id');
+
+        // The form is moved along by hand before the committee gets involved.
+        $this->putJson('/api/suggestion-forms/'.$form, [
+            'status' => 'submitted',
+        ], ['Authorization' => "Bearer $token"])->assertOk();
+
+        $formData = $this->getJson('/api/suggestion-forms/'.$form, ['Authorization' => "Bearer $token"])->json('data');
+
+        $committee = $this->postJson('/api/committees', [
+            'committee_name' => 'Status Committee '.now()->timestamp,
+            'department_id'  => 1,
+            'degree_id'      => 1,
+        ], ['Authorization' => "Bearer $token"])->assertStatus(201)->json('data.id');
+
+        try {
+            // Recording a decision without a chairman verification does NOT
+            // approve the form — its own status flow continues.
+            $decision = $this->postJson('/api/committee-decisions', [
+                'suggestion_form_id'     => $form,
+                'committee_id'           => $committee,
+                'approved_topic_id'      => $formData['topics'][0]['suggested_topic_id'],
+                'approved_supervisor_id' => $formData['suggested_supervisors'][0]['suggested_supervisor_id'],
+            ], ['Authorization' => "Bearer $token"])->assertStatus(201)->json('data.id');
+
+            $this->getJson('/api/suggestion-forms/'.$form, ['Authorization' => "Bearer $token"])
+                ->assertJsonPath('data.status', 'submitted');
+
+            // Chairman verification is the single source of the final state.
+            $this->putJson('/api/committee-decisions/'.$decision, [
+                'chairman_verification' => 'VERIFIED',
+            ], ['Authorization' => "Bearer $token"])->assertOk();
+
+            $this->getJson('/api/suggestion-forms/'.$form, ['Authorization' => "Bearer $token"])
+                ->assertJsonPath('data.status', 'approved');
+
+            $this->putJson('/api/committee-decisions/'.$decision, [
+                'chairman_verification' => 'NOT_VERIFIED',
+            ], ['Authorization' => "Bearer $token"])->assertOk();
+
+            $this->getJson('/api/suggestion-forms/'.$form, ['Authorization' => "Bearer $token"])
+                ->assertJsonPath('data.status', 'rejected');
+
+            // Clearing the verification leaves the last synced state as-is.
+            $this->putJson('/api/committee-decisions/'.$decision, [
+                'chairman_verification' => null,
+            ], ['Authorization' => "Bearer $token"])->assertOk();
+
+            $this->getJson('/api/suggestion-forms/'.$form, ['Authorization' => "Bearer $token"])
+                ->assertJsonPath('data.status', 'rejected');
+        } finally {
+            CommitteeDecision::where('suggestion_form_id', $form)->delete();
+            Committee::where('committee_id', $committee)->delete();
+            \App\Models\SuggestionForm::where('suggestion_form_id', $form)->delete();
+            $program->delete();
+        }
+    }
+
     public function test_user_organization_row_must_have_single_level(): void
     {
         $user = User::create([
