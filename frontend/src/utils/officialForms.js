@@ -281,13 +281,11 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate) 
     <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">محترم ( ${esc(studentName)} ) فرزند ( ${esc(fatherName)} ) محصل/ سکالر دیپارتمنت ( ${esc(dept)} ) پروژه تحقیقی تیزس / دیزیرتیشن خود را تحت عنوان ( ${esc(thesisTopic)} )</p>
     <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">براساس منابع علمی و معتبر تحت رهنمایی بنده تهیه و تکمیل نموده است و پس از بررسی و ارزیابی های که روی اثر مزبور صورت گرفت از جانب من مورد تأیید است.</p>
     <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl;text-align:center;font-weight:600">با احترام</p>
-    <div style="display:flex;justify-content:center;direction:rtl;margin-top:40px;gap:60px">
+    <div style="display:flex;justify-content:center;direction:rtl;gap:60px">
       <div style="text-align:center">
-        <div style="min-height:50px"></div>
         <div style="font-size:12px;color:#475569">اسم استاد رهنما ( ${esc(supervisor)} )</div>
       </div>
       <div style="text-align:center">
-        <div style="min-height:50px"></div>
         <div style="font-size:12px;color:#475569">امضاء (&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</div>
       </div>
     </div>
