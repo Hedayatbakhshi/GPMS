@@ -34,7 +34,8 @@ export function AuthProvider({ children }) {
     setPermissions([])
   }, [])
 
-  // Auto-logout after 30 minutes of inactivity (silent, no warning).
+  // Auto-logout after 20 minutes of inactivity (silent, no warning). The
+  // heartbeat is shared across tabs — see useInactivityLogout.
   useInactivityLogout(Boolean(token), clearSession)
 
   // Restore the session on page reload via /auth/me (FR-008).
