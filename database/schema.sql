@@ -386,6 +386,7 @@ CREATE TABLE student_programs (
   degree_id             INT UNSIGNED NOT NULL,
   educational_plan_id   INT UNSIGNED NOT NULL,
   supervisor_teacher_id INT UNSIGNED NOT NULL,
+  decision_id           INT UNSIGNED NULL,
   academic_status       ENUM('active','suspended','graduated','withdrawn') NOT NULL DEFAULT 'active',
   start_date            DATE NULL,
   enrollment_date       DATE NULL,
@@ -407,7 +408,9 @@ CREATE TABLE student_programs (
   CONSTRAINT fk_sp_plan FOREIGN KEY (educational_plan_id)
     REFERENCES educational_plans (educational_plan_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_sp_supervisor FOREIGN KEY (supervisor_teacher_id)
-    REFERENCES supervisor_teachers (supervisor_teacher_id) ON DELETE RESTRICT ON UPDATE CASCADE
+    REFERENCES supervisor_teachers (supervisor_teacher_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_sp_decision FOREIGN KEY (decision_id)
+    REFERENCES committee_decisions (committee_decision_id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='FR-091..FR-099 | central hub for all workflow documents (BR-011)';
 
@@ -527,10 +530,13 @@ CREATE TABLE committee_decisions (
   approved_supervisor_id    INT UNSIGNED NULL,
   decision_date             DATE NULL,
   remarks                   TEXT NULL,
+  chairman_verification     ENUM('VERIFIED','NOT_VERIFIED') NULL,
+  verification              ENUM('VERIFIED','NOT_VERIFIED') NULL,
   created_at                TIMESTAMP NULL DEFAULT NULL,
   updated_at                TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (committee_decision_id),
   UNIQUE KEY uq_committee_decision_form (suggestion_form_id),
+  UNIQUE KEY uq_committee_decision_topic (approved_topic_id),
   KEY idx_committee_decisions_committee (committee_id),
   CONSTRAINT fk_committee_decision_form FOREIGN KEY (suggestion_form_id)
     REFERENCES suggestion_forms (suggestion_form_id) ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -550,6 +556,7 @@ CREATE TABLE committee_decisions (
 CREATE TABLE proposals (
   proposal_id       INT UNSIGNED NOT NULL AUTO_INCREMENT,
   student_program_id INT UNSIGNED NOT NULL,
+  decision_id        INT UNSIGNED NULL,
   title             VARCHAR(500) NOT NULL,
   pdf_path          VARCHAR(500) NULL,
   word_path         VARCHAR(500) NULL,
@@ -562,7 +569,9 @@ CREATE TABLE proposals (
   KEY idx_proposals_program (student_program_id),
   KEY idx_proposals_submission (submission_date),
   CONSTRAINT fk_proposals_program FOREIGN KEY (student_program_id)
-    REFERENCES student_programs (student_program_id) ON DELETE RESTRICT ON UPDATE CASCADE
+    REFERENCES student_programs (student_program_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_proposals_decision FOREIGN KEY (decision_id)
+    REFERENCES committee_decisions (committee_decision_id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='FR-117..FR-121 | only file paths stored; versioned replacement (FR-121)';
 

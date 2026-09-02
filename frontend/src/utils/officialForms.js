@@ -258,6 +258,8 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate) 
   const supervisor = sp.supervisor_teacher?.name ?? ''
   const defenseDate = form?.defense_date ?? ''
   const referees = form?.referees ?? []
+  const degreeLevel = sp.degree?.level ?? ''
+  const degreeLabel = degreeLevel === 'phd' ? 'دکتورا' : 'ماستری'
 
   // Convert Gregorian defense date to Solar Hijri (هـ.ش) and Lunar Hijri (هـ.ق)
   function fmtHijri(dateStr, calendar) {
@@ -297,7 +299,7 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate) 
       <tr><td class="k">3</td><td class="k">اسم ( ${esc(referees[2]?.supervisor_teacher?.name ?? referees[2]?.name ?? '')} )</td><td><div style="min-height:30px"></div><div style="border-top:1px solid #94a3b8;padding-top:4px;font-size:11px;color:#475569;text-align:center">امضاء</div></td></tr>
     </table>
     <br/>
-    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">به این ترتیب تیزس/ دیزیرتیشن دوره فوق لسانس ( ماســتری/ دکتوری ) محترم ( ${esc(studentName)} ) فرزند ( ${esc(fatherName)} ) تأیید است.</p>
+    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">به این ترتیب تیزس/ دیزیرتیشن دوره فوق لسانس ( ${esc(degreeLabel)} ) محترم ( ${esc(studentName)} ) فرزند ( ${esc(fatherName)} ) تأیید است.</p>
     <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">تاریخ و شماره ثبت پروژه تیزس/ دیزیرتیشن<span style="display:inline-block;width:24px"></span>${esc(solarDate)}</p>
   `
 
@@ -440,9 +442,9 @@ export function buildChecklistTemplateHtml(opts) {
 
   // Render one continuous table so the column headers (شماره / معیارهای
   // ارزیابی / بلی / نخیر) appear only once — not repeated for every section.
-  let rowNum = 0
   const rows = grouped.map((group) => {
     const catRow = `<tr class="cat-row"><td colspan="4">${esc(group.category)}</td></tr>`
+    let rowNum = 0
     const itemRows = group.items.map((q) => {
       rowNum++
       const ans = answers[q.question_id]

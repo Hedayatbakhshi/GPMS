@@ -158,7 +158,7 @@ class SuggestionController extends Controller
         return $this->success([], 'Suggestion form deleted');
     }
 
-
+    /**
      * Delete-and-recreate pattern for child records. Called on both create
      * and update so the frontend can send the full list each time.
      *

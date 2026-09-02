@@ -31,7 +31,7 @@ class ProposalController extends Controller
             ->whereHas('studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['studentProgram.student']);
+            ->with(['studentProgram.student', 'committeeDecision.approvedTopic', 'committeeDecision.approvedSupervisor.supervisorTeacher']);
 
         if ($request->filled('student_program_id')) {
             $query->where('student_program_id', $request->integer('student_program_id'));
@@ -53,6 +53,7 @@ class ProposalController extends Controller
     {
         $data = $request->validate([
             'student_program_id' => ['required', 'integer', 'exists:student_programs,student_program_id'],
+            'decision_id'        => ['nullable', 'integer', 'exists:committee_decisions,committee_decision_id'],
             'title'              => ['required', 'string', 'min:3', 'max:500', 'unique:proposals,title'],
             'pdf'                => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
             'word'               => ['nullable', 'file', 'mimes:doc,docx', 'max:20480'],
@@ -67,6 +68,7 @@ class ProposalController extends Controller
 
         $proposal = Proposal::create([
             'student_program_id' => $data['student_program_id'],
+            'decision_id'        => $data['decision_id'] ?? null,
             'title'              => $data['title'],
             'pdf_path'           => $files['pdf'],
             'word_path'          => $files['word'],
@@ -139,7 +141,7 @@ class ProposalController extends Controller
             return $this->error('errors.proposal_outside_your_organizational_scope', [], 403);
         }
 
-        return $this->success($proposal->load('studentProgram.student'), 'Proposal retrieved');
+        return $this->success($proposal->load(['studentProgram.student', 'committeeDecision.approvedTopic', 'committeeDecision.approvedSupervisor.supervisorTeacher']), 'Proposal retrieved');
     }
 
     public function update(Request $request, Proposal $proposal): JsonResponse

@@ -74,6 +74,7 @@ export const NAV_SECTIONS = [
     items: [
       { to: '/suggestion-forms', label: 'nav.suggestionForms', icon: Lightbulb, perm: 'suggestion.view' },
       { to: '/committees', label: 'nav.committees', icon: ShieldCheck, perm: 'committee.view' },
+      { to: '/committee-opinions', label: 'nav.committeeOpinions', icon: CalendarDays, perm: 'committee.view' },
       { to: '/proposals', label: 'nav.proposals', icon: FileText, perm: 'proposal.view' },
       { to: '/progress-reports', label: 'nav.progressReports', icon: TrendingUp, perm: 'progress-report.view' },
     ],

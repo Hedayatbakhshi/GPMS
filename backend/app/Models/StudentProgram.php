@@ -21,6 +21,7 @@ class StudentProgram extends Model
         'degree_id',
         'educational_plan_id',
         'supervisor_teacher_id',
+        'decision_id',
         'suggested_topic_id',
         'academic_status',
         'start_date',
@@ -65,5 +66,10 @@ class StudentProgram extends Model
     public function suggestedTopic(): BelongsTo
     {
         return $this->belongsTo(SuggestedTopic::class, 'suggested_topic_id');
+    }
+
+    public function committeeDecision(): BelongsTo
+    {
+        return $this->belongsTo(CommitteeDecision::class, 'decision_id');
     }
 }

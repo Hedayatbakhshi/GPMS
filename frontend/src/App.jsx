@@ -35,6 +35,7 @@ const Classes = lazy(() => import('./pages/Classes'))
 const Semesters = lazy(() => import('./pages/Semesters'))
 const Subjects = lazy(() => import('./pages/Subjects'))
 const Committees = lazy(() => import('./pages/Committees'))
+const CommitteeOpinions = lazy(() => import('./pages/CommitteeOpinions'))
 const About = lazy(() => import('./pages/About'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
@@ -138,6 +139,14 @@ export default function App() {
               element={
                 <PermissionRoute perm="suggestion.view">
                   <SuggestionForms />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/committee-opinions"
+              element={
+                <PermissionRoute perm="committee.view">
+                  <CommitteeOpinions />
                 </PermissionRoute>
               }
             />

@@ -175,8 +175,11 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::delete('committees/{committee}/members/{committeeMember}', [CommitteeController::class, 'destroyMember'])->middleware('permission:committee.update');
     Route::get('committees/{committee}/opinions', [CommitteeController::class, 'opinions'])->middleware('permission:committee.view');
     Route::post('committees/{committee}/opinions', [CommitteeController::class, 'storeOpinion'])->middleware('permission:committee.update');
+    Route::get('committee-decisions', [CommitteeDecisionController::class, 'index'])->middleware('permission:committee.view');
     Route::post('committee-decisions', [CommitteeDecisionController::class, 'store'])->middleware('permission:committee.update');
     Route::get('committee-decisions/{committeeDecision}', [CommitteeDecisionController::class, 'show'])->middleware('permission:committee.view');
+    Route::put('committee-decisions/{committeeDecision}', [CommitteeDecisionController::class, 'update'])->middleware('permission:committee.update');
+    Route::delete('committee-decisions/{committeeDecision}', [CommitteeDecisionController::class, 'destroy'])->middleware('permission:committee.update');
     Route::get('proposals', [ProposalController::class, 'index'])->middleware('permission:proposal.view');
     Route::post('proposals', [ProposalController::class, 'store'])->middleware('permission:proposal.create');
     Route::post('proposals/upload', [ProposalController::class, 'upload'])->middleware('permission:proposal.create');

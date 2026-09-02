@@ -13,6 +13,7 @@ class Proposal extends Model
 
     protected $fillable = [
         'student_program_id',
+        'decision_id',
         'title',
         'pdf_path',
         'word_path',
@@ -30,5 +31,10 @@ class Proposal extends Model
     public function studentProgram(): BelongsTo
     {
         return $this->belongsTo(StudentProgram::class, 'student_program_id');
+    }
+
+    public function committeeDecision(): BelongsTo
+    {
+        return $this->belongsTo(CommitteeDecision::class, 'decision_id');
     }
 }

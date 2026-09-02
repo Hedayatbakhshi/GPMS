@@ -18,6 +18,8 @@ class CommitteeDecision extends Model
         'approved_supervisor_id',
         'decision_date',
         'remarks',
+        'chairman_verification',
+        'verification',
     ];
 
     protected function casts(): array
@@ -25,6 +27,16 @@ class CommitteeDecision extends Model
         return [
             'decision_date' => 'date',
         ];
+    }
+
+    public function studentProgram(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(StudentProgram::class, 'decision_id');
+    }
+
+    public function proposal(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Proposal::class, 'decision_id');
     }
 
     public function suggestionForm(): BelongsTo
