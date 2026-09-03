@@ -329,22 +329,18 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate) 
 export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDate) {
   const sp = report?.student_program ?? {}
   const student = sp.student ?? {}
-  const uni = sp.department?.faculty?.university?.university_name ?? 'University'
-  const orgLine = [sp.department?.department_name, sp.department?.faculty?.faculty_name]
-    .filter(Boolean)
-    .join(' — ')
 
   const body = `
-    <h3 style="text-align:center;font-size:14px;color:#0f172a;margin:0 0 6px;font-weight:700">${esc(t('forms.progressReport.appendix1Title'))}</h3>
+    <h3 style="text-align:right;font-size:14px;color:#0f172a;margin:0 0 6px;font-weight:700">${esc(t('forms.progressReport.appendix1Title'))}</h3>
     <p style="text-align:center;font-size:12px;color:#475569;margin:0 0 18px;line-height:1.6">${esc(t('forms.progressReport.appendix1Desc'))}</p>
-    <h3 style="text-align:center;font-size:14px;color:#0f172a;margin:12px 0 6px;font-weight:700">${esc(t('forms.progressReport.subtitle'))}</h3>
+    <h3 style="text-align:right;font-size:14px;color:#0f172a;margin:12px 0 6px;font-weight:700">${esc(t('forms.progressReport.subtitle'))}</h3>
     <table class="info">
       <tr><td colspan="4" style="text-align:center;font-weight:700;font-size:13px;background:#f1f5f9;padding:10px 8px">${esc(t('forms.progressReport.tableHeader'))}</td></tr>
       <tr><td class="k">${esc(t('fields.student'))}</td><td>${esc(student.name ?? '—')}</td>
           <td class="k">${esc(t('fields.fatherName'))}</td><td>${esc(student.father_name ?? '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.class'))}</td><td>${esc(sp.class?.class_name ?? sp.section ?? '—')}</td>
           <td class="k">${esc(t('fields.semester'))}</td><td>${esc(sp.educational_plan?.plan_name ?? '—')}</td></tr>
-      <tr><td class="k">${esc(t('fields.program'))}</td><td>${esc(orgLine || '—')}</td>
+      <tr><td class="k">${esc(t('fields.program'))}</td><td>${esc(degreeLabel(sp.degree, t))}</td>
           <td class="k">${esc(t('fields.department'))}</td><td>${esc(sp.department?.department_name ?? '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
           <td class="k">${esc(t('fields.thesisTopic'))}</td><td>${esc(sp.suggested_topic?.topic_name ?? sp.thesis_topic ?? report?.thesis_topic ?? '—')}</td></tr>
