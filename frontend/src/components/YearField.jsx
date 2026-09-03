@@ -242,7 +242,9 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
       </div>
 
       {/* Scrollable overlay — same clipping fix as WheelDatePicker. */}
-      <div className="fixed inset-0 z-[70] overflow-y-auto">
+      {/* onMouseMove stops here so the Modal's edge auto-scroll beneath the
+          picker never receives events while the wheel is open. */}
+      <div className="fixed inset-0 z-[70] overflow-y-auto" onMouseMove={(e) => e.stopPropagation()}>
         <div className="fixed inset-0 bg-black/25 backdrop-blur-[2px] dark:bg-black/30" onClick={() => setOpen(false)} aria-hidden="true" />
         <div className="relative flex min-h-full items-end justify-center p-3 sm:items-center sm:p-6">
         <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white/70 p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900/85">

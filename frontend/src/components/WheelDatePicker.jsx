@@ -297,7 +297,9 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
   return createPortal(
     // Scrollable overlay: on short windows the whole panel scrolls into
     // view instead of being edge-clipped by flex centering.
-    <div className="fixed inset-0 z-[70] overflow-y-auto">
+    // onMouseMove stops here so the Modal's edge auto-scroll beneath the
+    // picker never receives events while the date wheel is open.
+    <div className="fixed inset-0 z-[70] overflow-y-auto" onMouseMove={(e) => e.stopPropagation()}>
       <div className="fixed inset-0 bg-black/25 backdrop-blur-[2px] dark:bg-black/30" onClick={onClose} aria-hidden="true" />
       <div className="relative flex min-h-full items-end justify-center p-3 sm:items-center sm:p-6">
       <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white/85 p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-800/90">
