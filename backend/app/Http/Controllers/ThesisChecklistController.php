@@ -29,7 +29,7 @@ class ThesisChecklistController extends Controller
             ->whereHas('studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['studentProgram.student', 'answers.question']);
+            ->with(['studentProgram.student', 'studentProgram.department.faculty.university', 'answers.question']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -77,7 +77,7 @@ class ThesisChecklistController extends Controller
         }
 
         return $this->success(
-            $thesisChecklist->load(['studentProgram.student', 'answers.question.category']),
+            $thesisChecklist->load(['studentProgram.student', 'studentProgram.department.faculty.university', 'answers.question.category']),
             'Thesis checklist retrieved'
         );
     }
