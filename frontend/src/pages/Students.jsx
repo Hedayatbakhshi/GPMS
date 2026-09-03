@@ -357,8 +357,8 @@ export default function Students() {
       key: 'contact',
       header: t('fields.contactInformation'),
       render: (row) => (
-        <span className="text-sm text-slate-500 dark:text-neutral-400">
-          {row.email || row.contact_information || '—'}
+        <span dir="ltr" className="inline-block max-w-full truncate text-center text-sm text-slate-500 dark:text-neutral-400">
+          {[row.email, row.contact_information].filter(Boolean).join(' - ') || '—'}
         </span>
       ),
     },
