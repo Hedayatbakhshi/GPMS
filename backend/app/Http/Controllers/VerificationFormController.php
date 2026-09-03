@@ -29,7 +29,7 @@ class VerificationFormController extends Controller
             ->whereHas('studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['studentProgram.student', 'studentProgram.degree', 'studentProgram.department', 'studentProgram.supervisorTeacher', 'referees.supervisorTeacher']);
+            ->with(['studentProgram.student', 'studentProgram.degree', 'studentProgram.department', 'studentProgram.supervisorTeacher', 'studentProgram.suggestedTopic', 'referees.supervisorTeacher']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -75,7 +75,7 @@ class VerificationFormController extends Controller
         }
 
         return $this->success(
-            $verificationForm->load(['studentProgram.student', 'studentProgram.department', 'studentProgram.degree', 'studentProgram.supervisorTeacher', 'referees.supervisorTeacher']),
+            $verificationForm->load(['studentProgram.student', 'studentProgram.department', 'studentProgram.degree', 'studentProgram.supervisorTeacher', 'studentProgram.suggestedTopic', 'referees.supervisorTeacher']),
             'Verification form retrieved'
         );
     }

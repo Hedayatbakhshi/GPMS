@@ -159,6 +159,10 @@ export default function VerificationForms() {
   const refereeIds = new Set((editing?.referees ?? []).map((r) => r.supervisor_teacher_id))
   const availableTeachers = teachers.filter((x) => !refereeIds.has(x.supervisor_teacher_id))
 
+  // موضوع پیشنهادی comes from the student program (FK) — shown read-only.
+  const selectedProgram = programs.find((p) => String(p.student_program_id) === String(form.student_program_id))
+  const selectedTopic = selectedProgram?.suggested_topic?.topic_name ?? ''
+
   const columns = [
     {
       key: 'student',
@@ -177,6 +181,15 @@ export default function VerificationForms() {
           </div>
         )
       },
+    },
+    {
+      key: 'topic',
+      header: t('fields.topic'),
+      render: (row) => (
+        <span className="block max-w-xs text-sm text-slate-600 dark:text-neutral-300">
+          {row.student_program?.suggested_topic?.topic_name ?? '—'}
+        </span>
+      ),
     },
     {
       key: 'referees',
@@ -335,6 +348,15 @@ export default function VerificationForms() {
               </select>
             </Field>
           </div>
+          <Field label={t('fields.suggestedTopic')}>
+            <input
+              className="input"
+              value={selectedTopic}
+              placeholder={t('fields.topic')}
+              disabled
+              aria-readonly
+            />
+          </Field>
           <Field label={t('fields.remarks')}>
             <textarea
               className="input min-h-20 resize-y"

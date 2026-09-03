@@ -254,7 +254,9 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate) 
   const studentName = student.name ?? ''
   const fatherName = student.father_name ?? ''
   const dept = sp.department?.department_name ?? ''
-  const thesisTopic = sp.thesis_topic ?? ''
+  // The thesis title comes from the program's suggested topic (FK) — this
+  // fills the (عنوان …) placeholders in the printed text.
+  const thesisTopic = sp.suggested_topic?.topic_name ?? ''
   const supervisor = sp.supervisor_teacher?.name ?? ''
   const defenseDate = form?.defense_date ?? ''
   const referees = form?.referees ?? []
