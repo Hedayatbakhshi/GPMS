@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { ThemeProvider, useTheme } from '../context/ThemeContext'
 
 /** Probe that hands the toggle a short watchdog (50ms) so the hang-recovery
- *  test stays fast with real timers. Production always uses 5000ms. */
+ *  test stays fast with real timers. Production always uses 3000ms. */
 function WatchdogProbe() {
   const { theme, toggle } = useTheme()
   return (

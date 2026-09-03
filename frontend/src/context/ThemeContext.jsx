@@ -7,12 +7,12 @@ import { flushSync } from 'react-dom'
 // would stay on <html> forever, freezing EVERY transition via the
 // `.view-transitioning *` rule. This watchdog force-skips the transition
 // so the cleanup ALWAYS runs. `toggle` accepts an override (tests use a
-// short one); production always uses the 5000ms default. Must stay well
-// above the disc-reveal animation (1500ms) PLUS the snapshot-capture time
+// short one); production always uses the 3000ms default. Must stay well
+// above the disc-reveal animation (900ms) PLUS the snapshot-capture time
 // on heavy pages, so it only fires on genuine hangs — never mid-animation.
 // A tight watchdog can otherwise cut the reveal short on slow pages (slow
-// capture + 2800ms reveal exceeds it), which reads as jank.
-export const VIEW_TRANSITION_WATCHDOG_MS = 5000
+// capture + reveal), which reads as jank.
+export const VIEW_TRANSITION_WATCHDOG_MS = 3000
 
 const ThemeContext = createContext(null)
 

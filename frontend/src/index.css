@@ -253,11 +253,13 @@ input:-webkit-autofill:focus {
   z-index: 1;
 }
 
-/* Forward (light → dark): the new theme grows from the button */
+/* Forward (light → dark): the new theme grows from the button.
+   900ms balances the original 1500ms (sluggish) against 600ms (too fast) —
+   still a readable disc, no perceptible lag. */
 ::view-transition-new(root) {
   mix-blend-mode: normal;
   clip-path: var(--vt-disc-start);
-  animation: vt-disc-reveal 1500ms ease-in-out forwards;
+  animation: vt-disc-reveal 900ms ease-in-out forwards;
   z-index: 10;
 }
 
@@ -270,7 +272,7 @@ input:-webkit-autofill:focus {
 
 .view-transition-reverse::view-transition-old(root) {
   clip-path: var(--vt-disc-start);
-  animation: vt-disc-reveal 1500ms ease-in-out forwards;
+  animation: vt-disc-reveal 900ms ease-in-out forwards;
   z-index: 10;
 }
 
