@@ -342,7 +342,7 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
       <tr><td colspan="4" style="text-align:center;font-weight:700;font-size:13px;background:#f1f5f9;padding:10px 8px">${esc(t('forms.progressReport.tableHeader'))}</td></tr>
       <tr><td class="k">${esc(t('fields.student'))}</td><td>${esc(student.name ?? '—')}</td>
           <td class="k">${esc(t('fields.fatherName'))}</td><td>${esc(student.father_name ?? '—')}</td></tr>
-      <tr><td class="k">${esc(t('fields.class'))}</td><td>${esc(sp.section ?? '—')}</td>
+      <tr><td class="k">${esc(t('fields.class'))}</td><td>${esc(sp.class?.class_name ?? sp.section ?? '—')}</td>
           <td class="k">${esc(t('fields.semester'))}</td><td>${esc(sp.educational_plan?.plan_name ?? '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.program'))}</td><td>${esc(orgLine || '—')}</td>
           <td class="k">${esc(t('fields.department'))}</td><td>${esc(sp.department?.department_name ?? '—')}</td></tr>
