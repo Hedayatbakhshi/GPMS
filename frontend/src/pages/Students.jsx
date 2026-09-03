@@ -499,10 +499,10 @@ export default function Students() {
             if (section === 'personalEn') return (
               <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label={t('fields.nameEnglish')}><input className="input" value={form.name_english} onChange={(e) => update('name_english', e.target.value)} /></Field>
-                  <Field label={t('fields.lastNameEnglish')}><input className="input" value={form.last_name_english} onChange={(e) => update('last_name_english', e.target.value)} /></Field>
-                  <Field label={t('fields.fatherNameEnglish')}><input className="input" value={form.father_name_english} onChange={(e) => update('father_name_english', e.target.value)} /></Field>
-                  <Field label={t('fields.grandfatherNameEnglish')}><input className="input" value={form.grandfather_name_english} onChange={(e) => update('grandfather_name_english', e.target.value)} /></Field>
+                  <Field label={t('fields.nameEnglish')}><input className="input" dir="ltr" value={form.name_english} onChange={(e) => update('name_english', e.target.value)} /></Field>
+                  <Field label={t('fields.lastNameEnglish')}><input className="input" dir="ltr" value={form.last_name_english} onChange={(e) => update('last_name_english', e.target.value)} /></Field>
+                  <Field label={t('fields.fatherNameEnglish')}><input className="input" dir="ltr" value={form.father_name_english} onChange={(e) => update('father_name_english', e.target.value)} /></Field>
+                  <Field label={t('fields.grandfatherNameEnglish')}><input className="input" dir="ltr" value={form.grandfather_name_english} onChange={(e) => update('grandfather_name_english', e.target.value)} /></Field>
                   <Field label={t('fields.email')}><input type="email" className="input" dir="ltr" value={form.email} onChange={(e) => update('email', e.target.value)} /></Field>
                   <Field label={t('fields.contactInformation')}><input className="input" dir="ltr" value={form.contact_information} onChange={(e) => update('contact_information', e.target.value)} /></Field>
                 </div>
@@ -514,15 +514,34 @@ export default function Students() {
                   <Field label={t('pages.students.dateOfBirthShamsi')}><DateField value={form.date_of_birth} onChange={(v) => update('date_of_birth', v)} /></Field>
                   <Field label={t('pages.students.dateOfBirthGregorian')}><DateField value={form.date_of_birth} onChange={(v) => update('date_of_birth', v)} calendar="gregorian" /></Field>
                   <Field label={t('fields.birthplaceDari')}><input className="input" value={form.birthplace_dari} onChange={(e) => update('birthplace_dari', e.target.value)} /></Field>
-                  <Field label={t('fields.birthplaceEnglish')}><input className="input" value={form.birthplace_english} onChange={(e) => update('birthplace_english', e.target.value)} /></Field>
+                  <Field label={t('fields.birthplaceEnglish')}><input className="input" dir="ltr" value={form.birthplace_english} onChange={(e) => update('birthplace_english', e.target.value)} /></Field>
                   <Field label={t('fields.provinceDari')}>
-                    <select className="input" value={form.province_dari} onChange={(e) => update('province_dari', e.target.value)}>
+                    <select
+                      className="input"
+                      value={form.province_dari}
+                      onChange={(e) => {
+                        const value = e.target.value
+                        const idx = AFGHANISTAN_PROVINCES_DARI.indexOf(value)
+                        update('province_dari', value)
+                        update('province_english', idx >= 0 ? AFGHANISTAN_PROVINCES_ENGLISH[idx] : '')
+                      }}
+                    >
                       <option value="">—</option>
                       {AFGHANISTAN_PROVINCES_DARI.map((p) => <option key={p} value={p}>{p}</option>)}
                     </select>
                   </Field>
                   <Field label={t('fields.provinceEnglish')}>
-                    <select className="input" value={form.province_english} onChange={(e) => update('province_english', e.target.value)}>
+                    <select
+                      className="input"
+                      dir="ltr"
+                      value={form.province_english}
+                      onChange={(e) => {
+                        const value = e.target.value
+                        const idx = AFGHANISTAN_PROVINCES_ENGLISH.indexOf(value)
+                        update('province_english', value)
+                        update('province_dari', idx >= 0 ? AFGHANISTAN_PROVINCES_DARI[idx] : '')
+                      }}
+                    >
                       <option value="">—</option>
                       {AFGHANISTAN_PROVINCES_ENGLISH.map((p) => <option key={p} value={p}>{p}</option>)}
                     </select>
