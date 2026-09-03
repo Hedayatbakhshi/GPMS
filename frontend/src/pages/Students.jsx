@@ -297,6 +297,10 @@ export default function Students() {
     // Photo
     if (form.photo instanceof File) {
       fd.append('photo', form.photo)
+    } else if (editing && editing.photo_path && !form.photo_path) {
+      // The existing photo was removed in the modal (no new file picked)
+      // — tell the backend to delete it instead of silently keeping it.
+      fd.append('remove_photo', '1')
     }
 
     try {
@@ -472,7 +476,12 @@ export default function Students() {
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
             <PhotoUpload
               value={form.photo || form.photo_path}
-              onChange={(file) => update('photo', file)}
+              onChange={(file) => {
+                update('photo', file)
+                // Removing the photo also clears the stored path so the
+                // save knows the old file should be deleted.
+                if (!file) update('photo_path', '')
+              }}
             />
             {editing && (
               <div className="rounded-lg bg-slate-50 px-4 py-2 dark:bg-neutral-800/60">

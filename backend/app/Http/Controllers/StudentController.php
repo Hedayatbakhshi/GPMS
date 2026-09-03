@@ -230,6 +230,11 @@ class StudentController extends Controller
             $file = $request->file('photo');
             $filename = 'student_' . $student->student_id . '_' . time() . '.' . $file->getClientOriginalExtension();
             $data['photo_path'] = $file->storeAs('students', $filename, 'public');
+        } elseif ($request->boolean('remove_photo') && $student->photo_path) {
+            // Explicit removal from the edit form: delete the stored file
+            // and clear the path so the photo does not come back.
+            Storage::disk('public')->delete($student->photo_path);
+            $data['photo_path'] = null;
         }
         unset($data['photo']);
 

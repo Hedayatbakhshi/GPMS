@@ -115,8 +115,14 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
   }
 
   let grid = STUDENT_FORM_TABLE
+  // Remove the static «عکس» header — the photo cell shows either the photo
+  // (scaled to fit the designated area) or the «محل عکس» placeholder when
+  // the student has no uploaded photo, decided below.
+  grid = grid.replace(/<div class="ph-label">[^<]*<\/div>/, '')
   grid = grid.replace(/%%PHOTO%%/g, () => {
-    if (!s.photo_path) return '&nbsp;'
+    if (!s.photo_path) {
+      return '<div class="ph-empty">محل عکس</div>'
+    }
     // Absolute URL: the form opens in its own tab (about:blank), so a
     // relative "/storage/..." path would not resolve in some browsers.
     const base = typeof window !== 'undefined' && window.location ? window.location.origin : ''
@@ -202,9 +208,12 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
   table.sf-grid td .fval { display: inline-block; max-width: 100%; }
   table.sf-grid td.pad, table.sf-grid td.empty { }
   table.sf-grid td.photo { padding: 0.6mm; }
-  .ph-label { font-weight: 700; font-size: 10pt; margin-bottom: 0.5mm; }
-  .ph-slot { min-height: 24mm; display: flex; align-items: center; justify-content: center; }
-  .sf-photo { width: 22mm; height: 30mm; object-fit: cover; }
+  .ph-slot { height: 33mm; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  /* Fixed box = the photo cell itself: every photo prints at exactly the
+     same scale, whatever the source resolution (a 7680×4320 image is
+     scaled down, a tiny thumbnail scaled up — always filling the slot). */
+  .sf-photo { width: 100%; height: 100%; object-fit: cover; }
+  .ph-empty { font-weight: 700; font-size: 11pt; color: #000; font-family: 'B Nazanin', 'IranNaskh', 'Noto Naskh Arabic', Tahoma, sans-serif; }
 
   /* ---- note + signature strip under the table ---- */
   .doc-note { font-size: 10pt; margin: 1.5mm 0 0; line-height: 1.5; }
