@@ -14,6 +14,14 @@ export default defineConfig({
         target: process.env.VITE_API_PROXY || 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
+      // Uploaded files (student photos, etc.) are stored on the backend's
+      // public disk — Laravel serves them under /storage. Without this
+      // proxy the dev server returns the SPA fallback (HTML) instead of the
+      // file, so every image shows blank/broken.
+      '/storage': {
+        target: process.env.VITE_API_PROXY || 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
     },
   },
 })

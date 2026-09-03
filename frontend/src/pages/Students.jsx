@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, Camera, ChevronDown, ChevronUp, GripVertical, Pencil, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
+import { AlertTriangle, Camera, ChevronDown, ChevronUp, GripVertical, Pencil, Plus, Printer, Search, Trash2, UserRound, X } from 'lucide-react'
 import { api, apiUpload } from '../api/client'
+import { openPrintWindow } from '../utils/officialForms'
+import { buildStudentInfoFormHtml } from '../utils/studentFormPrint'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -314,6 +316,18 @@ export default function Students() {
     }
   }
 
+  // Print the official جدول شهرت (student information form) for this
+  // student — a pure view of the existing record, no new fields.
+  async function printStudentForm(row) {
+    try {
+      const res = await api(`/students/${row.student_id}`)
+      const ok = openPrintWindow(buildStudentInfoFormHtml(res.data, t, document.documentElement.dir))
+      if (!ok) toast.error(t('forms.popupBlocked'))
+    } catch (err) {
+      toast.error(translateError(err, t))
+    }
+  }
+
   async function handleDelete() {
     if (!deleting) return
     setDeleteBusy(true)
@@ -336,12 +350,8 @@ export default function Students() {
       className: 'text-center',
       render: (row) => (
         <div className="relative flex items-center justify-center py-1">
-          <span className="absolute start-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 overflow-hidden">
-            {row.photo_path ? (
-              <img src={`/storage/${row.photo_path}`} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <UserRound className="h-4.5 w-4.5" />
-            )}
+          <span className="absolute start-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+            <UserRound className="h-4.5 w-4.5" />
           </span>
           <div className="min-w-0 px-14 text-center">
             <p className="truncate font-semibold text-slate-900 dark:text-white">{row.name}</p>
@@ -370,6 +380,14 @@ export default function Students() {
       className: 'w-28 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
+          <button
+            onClick={() => printStudentForm(row)}
+            className="btn-ghost p-2"
+            aria-label={t('crud.print')}
+            title={t('crud.print')}
+          >
+            <Printer className="h-4 w-4" />
+          </button>
           {canUpdate && (
             <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
               <Pencil className="h-4 w-4" />

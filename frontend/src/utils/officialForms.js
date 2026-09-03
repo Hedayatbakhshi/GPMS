@@ -496,18 +496,59 @@ export function buildChecklistTemplateHtml(opts) {
 }
 
 /**
- * Open a print window with the given HTML and trigger the print dialog.
- * The 400ms delay lets the browser finish rendering the iframe before
- * the print dialog opens (otherwise it may print a blank page on slow
- * machines or large documents).
+ * Open the printable document in its own browser TAB (like a "print / save
+ * as PDF" page on regular sites) and trigger the print dialog.
+ *
+ * The 400ms delay lets the browser finish rendering before the print
+ * dialog opens (otherwise it may print a blank page on slow machines).
+ * Only ONE print tab is ever created: if a previous one is still open it
+ * is reused (content replaced, refocused) instead of opening another, so
+ * double-clicks or repeated calls can't stack tabs.
  */
+let lastPrintWindow = null
+
+/**
+ * Wait for any images (photos, logos, signatures) to finish loading before
+ * opening the print dialog — otherwise the printout can capture the image
+ * areas still blank even though the tab shows them a moment later.
+ */
+function printWhenReady(w) {
+  const pending = Array.from(w.document.images || []).filter((img) => !img.complete)
+  if (pending.length === 0) return w.print()
+  let fired = false
+  const finish = () => {
+    if (fired) return
+    fired = true
+    w.print()
+  }
+  pending.forEach((img) => {
+    img.addEventListener('load', finish)
+    img.addEventListener('error', finish)
+  })
+  // Safety net: never leave the dialog unopened if an image hangs.
+  setTimeout(finish, 3000)
+}
+
 export function openPrintWindow(html) {
-  const w = window.open('', '_blank', 'width=920,height=780')
+  // No window features → the browser opens a regular tab, not a popup.
+  let w = lastPrintWindow && !lastPrintWindow.closed ? lastPrintWindow : window.open('', '_blank')
   if (!w) return false
+  lastPrintWindow = w
   w.document.open()
   w.document.write(html)
   w.document.close()
+  // Declare an empty favicon so the browser never uses a document image
+  // (e.g. a student photo) as the tab icon.
+  const head = w.document.head
+  if (head && !head.querySelector('link[rel="icon"]')) {
+    const link = head.ownerDocument.createElement('link')
+    link.rel = 'icon'
+    link.href = 'data:,'
+    head.appendChild(link)
+  }
   w.focus()
-  setTimeout(() => w.print(), 400)
+  if (w._printTimer) clearTimeout(w._printTimer)
+  // Let the browser render first, then wait for images before printing.
+  w._printTimer = setTimeout(() => printWhenReady(w), 400)
   return true
 }

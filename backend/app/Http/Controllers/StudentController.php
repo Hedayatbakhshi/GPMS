@@ -153,7 +153,15 @@ class StudentController extends Controller
             return $this->error('errors.student_outside_your_organizational_scope', [], 403);
         }
 
-        return $this->success($student->load('studentPrograms'), 'Student retrieved');
+        // Include the program's org chain so the printable student form can
+        // render university/faculty/department, degree and thesis data from
+        // real records (no duplicate fields).
+        return $this->success($student->load([
+            'studentPrograms.department.faculty.university',
+            'studentPrograms.degree',
+            'studentPrograms.supervisorTeacher',
+            'studentPrograms.suggestedTopic',
+        ]), 'Student retrieved');
     }
 
     /**
