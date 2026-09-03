@@ -16,6 +16,13 @@ import { Field, FormError, PageHeader } from '../components/ui'
 import { degreeLabel } from '../utils/degrees'
 import { translateError } from '../utils/translateError'
 
+const SEMESTER_ORDINAL_KEYS = {
+  1: 'fields.firstSemester',
+  2: 'fields.secondSemester',
+  3: 'fields.thirdSemester',
+  4: 'fields.fourthSemester',
+}
+
 const STATUS_COLORS = {
   active: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
   graduated: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400',
@@ -249,6 +256,19 @@ export default function StudentPrograms() {
       render: (row) => (
         <span className="text-sm text-slate-600 dark:text-neutral-300">{row.class?.class_name ?? '—'}</span>
       ),
+    },
+    {
+      key: 'semester',
+      header: t('fields.semester'),
+      render: (row) => {
+        const n = row.semester?.semester_number
+        if (!n) return <span className="text-sm text-slate-400 dark:text-neutral-500">—</span>
+        return (
+          <span className="inline-flex h-8 items-center justify-center rounded-lg bg-brand-50 px-2.5 text-xs font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
+            {t(SEMESTER_ORDINAL_KEYS[n] ?? n)}
+          </span>
+        )
+      },
     },
     {
       key: 'supervisor',
