@@ -38,6 +38,7 @@ const EMPTY = {
   department_id: '',
   degree_id: '',
   educational_plan_id: '',
+  class_id: '',
   academic_status: 'active',
   start_date: '',
   enrollment_date: '',
@@ -55,6 +56,7 @@ export default function StudentPrograms() {
   const [departments, setDepartments] = useState([])
   const [degrees, setDegrees] = useState([])
   const [plans, setPlans] = useState([])
+  const [classes, setClasses] = useState([])
 
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
@@ -91,12 +93,29 @@ export default function StudentPrograms() {
       .catch(() => {})
   }, [departmentId])
 
+  // Classes belong to the chosen plan — صنف options follow the plan the
+  // same way the plan follows the department.
+  const educationalPlanId = form.educational_plan_id
+  useEffect(() => {
+    if (!educationalPlanId) {
+      setClasses([])
+      return
+    }
+    api(`/classes?per_page=500&educational_plan_id=${educationalPlanId}`)
+      .then((res) => setClasses(res.data.data ?? []))
+      .catch(() => {})
+  }, [educationalPlanId])
+
   // Keep dependent fields in sync when the department changes on edit.
   function setField(key, value) {
     setForm((f) => {
       const next = { ...f, [key]: value }
       if (key === 'department_id' && value !== f.department_id) {
         next.educational_plan_id = ''
+        next.class_id = ''
+      }
+      if (key === 'educational_plan_id' && value !== f.educational_plan_id) {
+        next.class_id = ''
       }
       return next
     })
@@ -116,6 +135,7 @@ export default function StudentPrograms() {
       department_id: row.department_id,
       degree_id: row.degree_id,
       educational_plan_id: row.educational_plan_id,
+      class_id: row.class_id ?? '',
       academic_status: row.academic_status,
       start_date: row.start_date ?? '',
       enrollment_date: row.enrollment_date ?? '',
@@ -136,6 +156,7 @@ export default function StudentPrograms() {
       department_id: Number(form.department_id),
       degree_id: Number(form.degree_id),
       educational_plan_id: Number(form.educational_plan_id),
+      class_id: form.class_id ? Number(form.class_id) : null,
       start_date: form.start_date || null,
       enrollment_date: form.enrollment_date || null,
       graduation_year: form.graduation_year ? Number(form.graduation_year) : null,
@@ -199,6 +220,13 @@ export default function StudentPrograms() {
           <p className="text-sm font-medium text-slate-700 dark:text-neutral-200">{degreeLabel(row.degree, t)}</p>
           <p className="text-xs text-slate-400 dark:text-neutral-500">{row.department?.department_name}</p>
         </div>
+      ),
+    },
+    {
+      key: 'class',
+      header: t('fields.class'),
+      render: (row) => (
+        <span className="text-sm text-slate-600 dark:text-neutral-300">{row.class?.class_name ?? '—'}</span>
       ),
     },
     {
@@ -367,6 +395,23 @@ export default function StudentPrograms() {
                 {plans.map((p) => (
                   <option key={p.educational_plan_id} value={p.educational_plan_id}>
                     {p.plan_name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.class')}>
+              <select
+                className="input"
+                value={form.class_id}
+                onChange={(e) => setField('class_id', e.target.value)}
+                disabled={!form.educational_plan_id}
+              >
+                <option value="">
+                  {form.educational_plan_id ? t('fields.selectClass') : t('fields.selectPlanFirst')}
+                </option>
+                {classes.map((c) => (
+                  <option key={c.class_id} value={c.class_id}>
+                    {c.class_name}
                   </option>
                 ))}
               </select>
