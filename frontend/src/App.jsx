@@ -24,6 +24,7 @@ const SuggestionForms = lazy(() => import('./pages/SuggestionForms'))
 const Proposals = lazy(() => import('./pages/Proposals'))
 const ProgressReports = lazy(() => import('./pages/ProgressReports'))
 const VerificationForms = lazy(() => import('./pages/VerificationForms'))
+const CommitmentForms = lazy(() => import('./pages/CommitmentForms'))
 const DefenseEvaluations = lazy(() => import('./pages/DefenseEvaluations'))
 const ThesisChecklists = lazy(() => import('./pages/ThesisChecklists'))
 const ReceivingDocuments = lazy(() => import('./pages/ReceivingDocuments'))
@@ -171,6 +172,14 @@ export default function App() {
               element={
                 <PermissionRoute perm="verification.view">
                   <VerificationForms />
+                </PermissionRoute>
+              }
+            />
+            <Route
+              path="/commitment-forms"
+              element={
+                <PermissionRoute perm="commitment.view">
+                  <CommitmentForms />
                 </PermissionRoute>
               }
             />

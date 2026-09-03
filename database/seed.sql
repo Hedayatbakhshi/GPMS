@@ -129,7 +129,10 @@ INSERT IGNORE INTO permissions (permission_id, permission_name, description) VAL
   (101, 'dashboard.view',            'View role dashboard'),
   (102, 'university.manage-admin',   'Assign or change the University System Admin of a university (Super Admin only)'),
   (103, 'system.admin',              'System-level administration scope: access to every university (Super Admin only)'),
-  (104, 'teacher.assigned-only',     'SEC-019 scope: Supervisor Teachers access only their assigned Student Programs');
+  (104, 'teacher.assigned-only',     'SEC-019 scope: Supervisor Teachers access only their assigned Student Programs'),
+  (142, 'commitment.view',           'View declarations of commitment (تعهد نامه)'),
+  (143, 'commitment.create',         'Create declarations of commitment (تعهد نامه)'),
+  (144, 'commitment.update',         'Update declarations of commitment (تعهد نامه)');
 
 -- ---------------------------------------------------------------------
 -- ROLE → PERMISSION MAPPING
@@ -223,6 +226,7 @@ WHERE permission_name IN (
   'proposal.view','proposal.create','proposal.update','proposal.approve',
   'progress-report.view','progress-report.create','progress-report.update','progress-report.approve',
   'verification.view','verification.create','verification.update','verification.approve',
+  'commitment.view','commitment.create','commitment.update',
   'defense.view','defense.create','defense.update',
   'evaluation.view','evaluation.create','evaluation.update','evaluation.approve','evaluation.delete',
   'criterion.view','criterion.create','criterion.update',
@@ -248,6 +252,7 @@ WHERE permission_name IN (
   'proposal.view','proposal.create','proposal.update','proposal.approve',
   'progress-report.view','progress-report.create','progress-report.update',
   'verification.view','verification.create','verification.update','verification.approve',
+  'commitment.view','commitment.create','commitment.update',
   'defense.view','defense.create','defense.update',
   'evaluation.view','evaluation.create','evaluation.update',
   'criterion.view',
@@ -271,6 +276,7 @@ WHERE permission_name IN (
   'proposal.view','proposal.create','proposal.update',
   'progress-report.view','progress-report.create','progress-report.update',
   'verification.view','verification.create','verification.update',
+  'commitment.view','commitment.create','commitment.update',
   'defense.view','defense.create','defense.update',
   'evaluation.view','evaluation.create','evaluation.update',
   'criterion.view',
@@ -294,6 +300,7 @@ WHERE permission_name IN (
   'proposal.view','proposal.approve',
   'progress-report.view','progress-report.create','progress-report.approve',
   'verification.view',
+  'commitment.view',
   'defense.view',
   'evaluation.view',
   'receiving-document.view',

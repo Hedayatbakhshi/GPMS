@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarDays,
   ClipboardList,
+  FileSignature,
   FileText,
   GraduationCap,
   Inbox,
@@ -83,6 +84,7 @@ export const NAV_SECTIONS = [
     key: 'nav.sectionDefense',
     items: [
       { to: '/verification-forms', label: 'nav.verificationForms', icon: BadgeCheck, perm: 'verification.view' },
+      { to: '/commitment-forms', label: 'nav.commitmentForms', icon: FileSignature, perm: 'commitment.view' },
       { to: '/defense-evaluations', label: 'nav.defenseEvaluations', icon: Award, perm: 'evaluation.view' },
       { to: '/participants', label: 'nav.participants', icon: UserCheck, perm: 'defense.view' },
     ],

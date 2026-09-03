@@ -42,6 +42,7 @@ DROP TABLE IF EXISTS evaluation_criteria;
 DROP TABLE IF EXISTS defense_evaluations;
 DROP TABLE IF EXISTS defense_participants;
 DROP TABLE IF EXISTS table_of_participants;
+DROP TABLE IF EXISTS commitment_forms;
 DROP TABLE IF EXISTS defense_referees;
 DROP TABLE IF EXISTS verification_forms;
 DROP TABLE IF EXISTS research_progress_reports;
@@ -615,6 +616,24 @@ CREATE TABLE verification_forms (
     REFERENCES student_programs (student_program_id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='FR-129..FR-135 | only verified programs may proceed (FR-135)';
+
+-- Declaration of Commitment / تعهد نامه (one per student program)
+CREATE TABLE commitment_forms (
+  commitment_form_id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  student_program_id   INT UNSIGNED NOT NULL,
+  father_name          VARCHAR(150) NULL,
+  job_title            VARCHAR(255) NULL,
+  workplace            VARCHAR(255) NULL,
+  ministry             VARCHAR(255) NULL,
+  verified             TINYINT(1) NOT NULL DEFAULT 0,
+  created_at           TIMESTAMP NULL DEFAULT NULL,
+  updated_at           TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (commitment_form_id),
+  UNIQUE KEY uq_commitment_program (student_program_id),
+  CONSTRAINT fk_commitment_program FOREIGN KEY (student_program_id)
+    REFERENCES student_programs (student_program_id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Declaration of Commitment (تعهد نامه) per student program';
 
 -- Defense Referees (FR-136..140 / Dictionary #39)
 CREATE TABLE defense_referees (
