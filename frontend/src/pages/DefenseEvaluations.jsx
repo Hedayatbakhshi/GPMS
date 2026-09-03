@@ -66,7 +66,6 @@ export default function DefenseEvaluations() {
   })
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
-  const [scoreBusy, setScoreBusy] = useState(false)
   const detailReqRef = useRef(0)
 
   const canCreate = hasPermission('evaluation.create')
@@ -148,6 +147,33 @@ export default function DefenseEvaluations() {
     }
   }
 
+  /** Persist the criteria + thesis score batch for the evaluation being edited. */
+  async function persistScores() {
+    if (!editing) return
+    const entries = Object.entries(scores)
+      .filter(([, v]) => v !== '' && v != null && v !== undefined)
+      .map(([criterionId, value]) => ({
+        criterion_id: Number(criterionId),
+        score: Number(value),
+      }))
+
+    if (entries.length > 0) {
+      await api(`/defense-evaluations/${editing.defense_evaluation_id}/scores`, {
+        method: 'POST',
+        body: { scores: entries },
+      })
+    }
+
+    const thesisEntries = thesisScores
+      .filter((v) => v !== '' && v != null && v !== undefined)
+      .map((value) => ({ score: Number(value) }))
+
+    await api(`/defense-evaluations/${editing.defense_evaluation_id}/thesis-scores`, {
+      method: 'POST',
+      body: { scores: thesisEntries },
+    })
+  }
+
   async function handleSave(e) {
     e.preventDefault()
     setSaving(true)
@@ -164,65 +190,20 @@ export default function DefenseEvaluations() {
           defense_date: payload.defense_date,
           status: editing.status,
         })
+        // The single Save also persists criteria + thesis scores — the scores
+        // panel previously carried its own (redundant) Save button.
+        await persistScores()
         toast.success(t('crud.updated'))
       } else {
         await crud.create(payload)
         toast.success(t('crud.created'))
       }
+      await crud.reload()
       setModalOpen(false)
     } catch (err) {
       setFormError(translateError(err, t))
     } finally {
       setSaving(false)
-    }
-  }
-
-  /** Save all scores as a batch (criteria + thesis scores). */
-  async function saveScores() {
-    if (!editing) return
-    const reqId = detailReqRef.current
-    setScoreBusy(true)
-    try {
-      const entries = Object.entries(scores)
-        .filter(([, v]) => v !== '' && v != null && v !== undefined)
-        .map(([criterionId, value]) => ({
-          criterion_id: Number(criterionId),
-          score: Number(value),
-        }))
-
-      if (entries.length > 0) {
-        await api(`/defense-evaluations/${editing.defense_evaluation_id}/scores`, {
-          method: 'POST',
-          body: { scores: entries },
-        })
-      }
-
-      const thesisEntries = thesisScores
-        .filter((v) => v !== '' && v != null && v !== undefined)
-        .map((value) => ({ score: Number(value) }))
-
-      await api(`/defense-evaluations/${editing.defense_evaluation_id}/thesis-scores`, {
-        method: 'POST',
-        body: { scores: thesisEntries },
-      })
-
-      toast.success(t('crud.updated'))
-      await crud.reload()
-      if (reqId !== detailReqRef.current) return
-      const res = await api(`/defense-evaluations/${editing.defense_evaluation_id}`)
-      if (reqId !== detailReqRef.current) return
-      setDetail(res.data)
-      const s = {}
-      ;(res.data.scores ?? []).forEach((sc) => {
-        s[sc.criterion_id] = sc.score
-      })
-      setScores(s)
-      const loaded = (res.data.thesis_scores ?? []).map((ts) => String(ts.score))
-      setThesisScores(loaded.length ? loaded : [''])
-    } catch (err) {
-      toast.error(translateError(err, t))
-    } finally {
-      setScoreBusy(false)
     }
   }
 
@@ -965,17 +946,6 @@ export default function DefenseEvaluations() {
                   </div>
                 </div>
 
-                {/* Save scores button */}
-                <div className="px-4 py-3 border-t border-slate-200 dark:border-neutral-700">
-                  <button
-                    type="button"
-                    onClick={saveScores}
-                    disabled={scoreBusy}
-                    className="btn-primary w-full justify-center"
-                  >
-                    {scoreBusy ? t('crud.saving') : t('crud.save')}
-                  </button>
-                </div>
               </div>
 
               {/* Referees */}
