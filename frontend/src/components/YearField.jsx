@@ -64,13 +64,20 @@ function YearColumn({ items, index, onChange, ariaLabel }) {
     d.lastY = e.clientY
     d.lastT = now
     d.drag = e.clientY - d.startY
-    setDrag(clamp(d.drag, -items.length * ROW_H, items.length * ROW_H))
+    // Bound the drag by the actual content: the centred value may travel at
+    // most half a row past the first/last row, so an end row can never be
+    // dragged far out of the wheel and left dangling — the release simply
+    // snaps it back to the end. The centred row is startIndex - drag/ROW_H;
+    // its range [-0.5, items.length - 0.5] maps to the drag interval below.
+    setDrag(clamp(d.drag, ROW_H * (d.startIndex - items.length + 0.5), ROW_H * (d.startIndex + 0.5)))
     // iPhone-style: tick each time a number crosses into the selected
     // band. The centered number is startIndex - drag/ROW_H rounded, so a
     // tick only fires after a number travels half a row into the band —
     // jiggling within the same selected row stays silent (floor() here
-    // would tick on the very first pixel of drag).
-    const tickRow = Math.round(d.startIndex - d.drag / ROW_H)
+    // would tick on the very first pixel of drag). Clamping to the list
+    // keeps the end silent: dragging past the first/last number into the
+    // empty overscroll area no longer ticks.
+    const tickRow = clamp(Math.round(d.startIndex - d.drag / ROW_H), 0, items.length - 1)
     const crossed = Math.abs(tickRow - d.lastTickRow)
     for (let i = 0; i < crossed; i++) {
       playTick()
