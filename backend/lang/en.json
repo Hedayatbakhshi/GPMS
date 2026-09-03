@@ -61,7 +61,7 @@
     "Referee already attached to this evaluation": "Referee already attached to this evaluation",
     "Referee belongs to a different student program": "Referee belongs to a different student program",
     "Referee does not belong to this verification form": "Referee does not belong to this verification form",
-    "Registration number is required when registering a master\\": "Registration number is required when registering a master\\",
+    "Registration number is required when registering a master's student": "Registration number is required when registering a master's student",
     "Role is currently assigned to users and cannot be deleted": "Role is currently assigned to users and cannot be deleted",
     "Score cannot exceed maximum of {$criterion->maximum_score}": "Score cannot exceed maximum of {$criterion->maximum_score}",
     "Semester outside your organizational scope": "Semester outside your organizational scope",
