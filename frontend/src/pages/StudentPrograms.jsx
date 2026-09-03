@@ -39,6 +39,7 @@ const EMPTY = {
   degree_id: '',
   educational_plan_id: '',
   class_id: '',
+  semester_id: '',
   academic_status: 'active',
   start_date: '',
   enrollment_date: '',
@@ -57,6 +58,7 @@ export default function StudentPrograms() {
   const [degrees, setDegrees] = useState([])
   const [plans, setPlans] = useState([])
   const [classes, setClasses] = useState([])
+  const [semesters, setSemesters] = useState([])
 
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
@@ -106,6 +108,18 @@ export default function StudentPrograms() {
       .catch(() => {})
   }, [educationalPlanId])
 
+  // Semesters belong to the chosen class — سمستر options follow صنف.
+  const classId = form.class_id
+  useEffect(() => {
+    if (!classId) {
+      setSemesters([])
+      return
+    }
+    api(`/semesters?per_page=500&class_id=${classId}`)
+      .then((res) => setSemesters(res.data.data ?? []))
+      .catch(() => {})
+  }, [classId])
+
   // Keep dependent fields in sync when the department changes on edit.
   function setField(key, value) {
     setForm((f) => {
@@ -113,9 +127,14 @@ export default function StudentPrograms() {
       if (key === 'department_id' && value !== f.department_id) {
         next.educational_plan_id = ''
         next.class_id = ''
+        next.semester_id = ''
       }
       if (key === 'educational_plan_id' && value !== f.educational_plan_id) {
         next.class_id = ''
+        next.semester_id = ''
+      }
+      if (key === 'class_id' && value !== f.class_id) {
+        next.semester_id = ''
       }
       return next
     })
@@ -136,6 +155,7 @@ export default function StudentPrograms() {
       degree_id: row.degree_id,
       educational_plan_id: row.educational_plan_id,
       class_id: row.class_id ?? '',
+      semester_id: row.semester_id ?? '',
       academic_status: row.academic_status,
       start_date: row.start_date ?? '',
       enrollment_date: row.enrollment_date ?? '',
@@ -157,6 +177,7 @@ export default function StudentPrograms() {
       degree_id: Number(form.degree_id),
       educational_plan_id: Number(form.educational_plan_id),
       class_id: form.class_id ? Number(form.class_id) : null,
+      semester_id: form.semester_id ? Number(form.semester_id) : null,
       start_date: form.start_date || null,
       enrollment_date: form.enrollment_date || null,
       graduation_year: form.graduation_year ? Number(form.graduation_year) : null,
@@ -412,6 +433,23 @@ export default function StudentPrograms() {
                 {classes.map((c) => (
                   <option key={c.class_id} value={c.class_id}>
                     {c.class_name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('fields.semester')}>
+              <select
+                className="input"
+                value={form.semester_id}
+                onChange={(e) => setField('semester_id', e.target.value)}
+                disabled={!form.class_id}
+              >
+                <option value="">
+                  {form.class_id ? t('fields.selectSemester') : t('fields.selectClassFirst')}
+                </option>
+                {semesters.map((s) => (
+                  <option key={s.semester_id} value={s.semester_id}>
+                    {t('fields.semester')} {s.semester_number}
                   </option>
                 ))}
               </select>

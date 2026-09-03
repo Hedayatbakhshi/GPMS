@@ -30,7 +30,7 @@ class StudentProgramController extends Controller
     {
         $query = StudentProgram::query();
         OrgScopeService::scopeStudentProgramQuery($query, $request->user());
-        $query->with(['student', 'department', 'degree', 'educationalPlan', 'class', 'supervisorTeacher', 'suggestedTopic', 'committeeDecision.approvedTopic', 'committeeDecision.approvedSupervisor.supervisorTeacher']);
+        $query->with(['student', 'department', 'degree', 'educationalPlan', 'class', 'semester', 'supervisorTeacher', 'suggestedTopic', 'committeeDecision.approvedTopic', 'committeeDecision.approvedSupervisor.supervisorTeacher']);
 
         if ($request->filled('academic_status')) {
             $query->where('academic_status', $request->input('academic_status'));
@@ -74,7 +74,7 @@ class StudentProgramController extends Controller
         }
 
         return $this->success(
-            $studentProgram->load(['student', 'department', 'degree', 'educationalPlan', 'class', 'supervisorTeacher', 'suggestedTopic', 'committeeDecision.approvedTopic', 'committeeDecision.approvedSupervisor.supervisorTeacher']),
+            $studentProgram->load(['student', 'department', 'degree', 'educationalPlan', 'class', 'semester', 'supervisorTeacher', 'suggestedTopic', 'committeeDecision.approvedTopic', 'committeeDecision.approvedSupervisor.supervisorTeacher']),
             'Student program retrieved'
         );
     }
@@ -149,6 +149,8 @@ class StudentProgramController extends Controller
             // The class is the صنف within the chosen plan (1st/2nd year). It is
             // optional so an enrollment can be saved before classes are set up.
             'class_id'              => ['nullable', 'integer', 'exists:classes,class_id'],
+            // The semester within that class (1-2 for year 1, 3-4 for year 2).
+            'semester_id'           => ['nullable', 'integer', 'exists:semesters,semester_id'],
             // The supervisor is set from the committee decision's approval —
             // a program exists before that, so the field is not required here.
             'supervisor_teacher_id' => ['nullable', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],

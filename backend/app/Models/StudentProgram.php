@@ -21,6 +21,7 @@ class StudentProgram extends Model
         'degree_id',
         'educational_plan_id',
         'class_id',
+        'semester_id',
         'supervisor_teacher_id',
         'decision_id',
         'suggested_topic_id',
@@ -62,6 +63,11 @@ class StudentProgram extends Model
     public function class(): BelongsTo
     {
         return $this->belongsTo(AcademicClass::class, 'class_id');
+    }
+
+    public function semester(): BelongsTo
+    {
+        return $this->belongsTo(Semester::class, 'semester_id');
     }
 
     public function supervisorTeacher(): BelongsTo
