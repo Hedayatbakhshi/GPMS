@@ -15,6 +15,11 @@ import { translateError } from '../utils/translateError'
 
 const EMPTY = { student_program_id: '', title: '', pdf: null, word: null, submission_date: '' }
 
+// The proposal's topic comes from the committee-approved topic on the
+// student program's committee decision (decision_id FK). Only programs
+// whose topic is already approved may submit a proposal (decision first).
+const approvedTopicOf = (p) => p?.committeeDecision?.approvedTopic?.topic_name ?? ''
+
 function fileLabel(path) {
   if (!path) return null
   const parts = String(path).split('/')
@@ -31,6 +36,9 @@ export default function Proposals() {
   // only support text search (no dropdown filters).
   const crud = useCrud('/proposals')
   const [programs, setPrograms] = useState([])
+  // A proposal is always created for a program whose topic has been approved
+  // by the committee, so eligible programs always have a topic to show.
+  const eligiblePrograms = programs.filter((p) => approvedTopicOf(p))
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -104,6 +112,17 @@ export default function Proposals() {
     setForm(EMPTY)
     setFormError(null)
     setModalOpen(true)
+  }
+
+  // Pick the committee-approved topic for the chosen program (read-only in
+  // the form — the topic is decided by the committee, not typed here).
+  function handleProgramChange(value) {
+    const program = programs.find((p) => String(p.student_program_id) === String(value))
+    setForm((f) => ({
+      ...f,
+      student_program_id: value,
+      title: program ? approvedTopicOf(program) : '',
+    }))
   }
 
   function openEdit(row) {
@@ -206,7 +225,7 @@ export default function Proposals() {
     },
     {
       key: 'title',
-      header: t('fields.title'),
+      header: t('fields.topic'),
       render: (row) => (
         <span className="block max-w-xs truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{row.title}</span>
       ),
@@ -366,11 +385,11 @@ export default function Proposals() {
               <select
                 className="input"
                 value={form.student_program_id}
-                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
+                onChange={(e) => handleProgramChange(e.target.value)}
                 required
               >
                 <option value="">{t('fields.selectStudentProgram')}</option>
-                {programs.map((p) => (
+                {eligiblePrograms.map((p) => (
                   <option key={p.student_program_id} value={p.student_program_id}>
                     {p.student?.name} — {p.student?.registration_number}
                   </option>
@@ -378,13 +397,13 @@ export default function Proposals() {
               </select>
             </Field>
           )}
-          <Field label={t('fields.title')} required>
+          <Field label={t('fields.topic')} required>
             <input
               type="text"
-              className="input"
+              className="input cursor-not-allowed bg-slate-50 text-slate-500 dark:bg-neutral-800/40 dark:text-neutral-400"
               value={form.title}
-              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              required
+              readOnly
+              tabIndex={-1}
             />
           </Field>
           {!editing && (
