@@ -1172,11 +1172,11 @@ export default function DefenseEvaluations() {
                     {isExpanded && (
                       <div className="divide-y divide-slate-100 dark:divide-neutral-700">
                         {/* Table header */}
-                        <div className="grid grid-cols-11 gap-2 px-4 py-2 bg-slate-50/50 dark:bg-neutral-800/30 text-xs font-semibold text-slate-500 dark:text-neutral-400">
+                        <div className="grid grid-cols-11 gap-x-4 px-4 py-2 bg-slate-50/50 dark:bg-neutral-800/30 text-xs font-semibold text-slate-500 dark:text-neutral-400">
                           <div className="col-span-1"></div>
-                          <div className="col-span-4">{t('pages.defenseEvaluations.criterionText')}</div>
+                          <div className="col-span-5 ps-1">{t('pages.defenseEvaluations.criterionText')}</div>
                           <div className="col-span-2 text-center">{t('fields.maximumScore')}</div>
-                          <div className="col-span-4 text-end">{t('crud.actions')}</div>
+                          <div className="col-span-3 text-end">{t('crud.actions')}</div>
                         </div>
 
                         {items.map((c, idx) => {
@@ -1184,7 +1184,7 @@ export default function DefenseEvaluations() {
                           return (
                             <div key={c.criterion_id} className="px-4 py-2.5 hover:bg-slate-50/70 dark:hover:bg-neutral-800/40 transition-colors">
                               {isEditing ? (
-                                <form onSubmit={saveCriterion} className="grid grid-cols-11 items-center gap-2">
+                                <form onSubmit={saveCriterion} className="grid grid-cols-11 items-center gap-x-4 gap-y-1.5 px-1 py-1">
                                   <div className="col-span-1"></div>
                                   <input
                                     className="col-span-5 input py-1.5 text-sm"
@@ -1212,7 +1212,7 @@ export default function DefenseEvaluations() {
                                   </div>
                                 </form>
                               ) : (
-                                <div className="grid grid-cols-11 items-center gap-2">
+                                <div className="grid grid-cols-11 items-center gap-x-4 gap-y-1.5 px-1 py-1">
                                   <div className="col-span-1 flex flex-col items-center gap-0.5">
                                     <button
                                       onClick={() => moveCriterion(c.criterion_id, 'up')}
@@ -1231,7 +1231,7 @@ export default function DefenseEvaluations() {
                                       <ChevronDown className="h-3 w-3" />
                                     </button>
                                   </div>
-                                  <div className="col-span-4">
+                                  <div className="col-span-5 ps-1">
                                     <p className="text-sm font-medium text-slate-700 dark:text-neutral-200">
                                       {c.criterion_name}
                                     </p>
@@ -1239,7 +1239,7 @@ export default function DefenseEvaluations() {
                                   <div className="col-span-2 text-center text-sm font-semibold tabular-nums text-slate-600 dark:text-neutral-300">
                                     {c.maximum_score}
                                   </div>
-                                  <div className="col-span-4 flex items-center justify-end gap-1">
+                                  <div className="col-span-3 flex items-center justify-end gap-1">
                                     <button
                                       onClick={() => setEditingCriterion({ ...c })}
                                       className="btn-ghost p-1.5"
