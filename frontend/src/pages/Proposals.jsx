@@ -20,6 +20,10 @@ const EMPTY = { student_program_id: '', title: '', pdf: null, word: null, submis
 // whose topic is already approved may submit a proposal (decision first).
 const approvedTopicOf = (p) => p?.committeeDecision?.approvedTopic?.topic_name ?? ''
 
+// For proposal rows the topic also comes from the decision join; the stored
+// title is only a fallback for legacy rows created before decisions existed.
+const proposalTopicOf = (row) => row?.committeeDecision?.approvedTopic?.topic_name ?? row?.title ?? ''
+
 function fileLabel(path) {
   if (!path) return null
   const parts = String(path).split('/')
@@ -127,7 +131,7 @@ export default function Proposals() {
 
   function openEdit(row) {
     setEditing(row)
-    setForm({ student_program_id: row.student_program_id, title: row.title, pdf: null, word: null, submission_date: row.submission_date ?? '' })
+    setForm({ student_program_id: row.student_program_id, title: proposalTopicOf(row), pdf: null, word: null, submission_date: row.submission_date ?? '' })
     setFormError(null)
     setModalOpen(true)
   }
@@ -227,7 +231,7 @@ export default function Proposals() {
       key: 'title',
       header: t('fields.topic'),
       render: (row) => (
-        <span className="block max-w-xs truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{row.title}</span>
+        <span className="block max-w-xs truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{proposalTopicOf(row)}</span>
       ),
     },
     {
