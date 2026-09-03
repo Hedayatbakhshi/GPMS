@@ -42,6 +42,7 @@ DROP TABLE IF EXISTS evaluation_criteria;
 DROP TABLE IF EXISTS defense_evaluations;
 DROP TABLE IF EXISTS defense_participants;
 DROP TABLE IF EXISTS table_of_participants;
+DROP TABLE IF EXISTS commitment_documents;
 DROP TABLE IF EXISTS commitment_forms;
 DROP TABLE IF EXISTS defense_referees;
 DROP TABLE IF EXISTS verification_forms;
@@ -634,6 +635,23 @@ CREATE TABLE commitment_forms (
     REFERENCES student_programs (student_program_id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Declaration of Commitment (تعهد نامه) per student program';
+
+-- Commitment document template (تعهد نامه print conditions — editable by admins)
+CREATE TABLE commitment_documents (
+  commitment_document_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  title          TEXT NULL,
+  clauses        JSON NULL,
+  ending         TEXT NULL,
+  sig_line_1     TEXT NULL,
+  sig_line_2     TEXT NULL,
+  sig_date       TEXT NULL,
+  note_title     TEXT NULL,
+  note_body      TEXT NULL,
+  created_at     TIMESTAMP NULL DEFAULT NULL,
+  updated_at     TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (commitment_document_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Editable template for the تعهد نامه print document';
 
 -- Defense Referees (FR-136..140 / Dictionary #39)
 CREATE TABLE defense_referees (

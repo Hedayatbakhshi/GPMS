@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BadgeCheck, Pencil, Plus, Printer, Search, Trash2 } from 'lucide-react'
+import { BadgeCheck, Pencil, Plus, Printer, Search, Settings2, Trash2, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -12,7 +12,7 @@ import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { openPrintWindow } from '../utils/officialForms'
-import { buildCommitmentFormHtml } from '../utils/commitmentFormPrint'
+import { buildCommitmentFormHtml, commitmentDocumentDefaults } from '../utils/commitmentFormPrint'
 import { translateError } from '../utils/translateError'
 
 const EMPTY = { student_program_id: '', father_name: '', job_title: '', workplace: '', ministry: '', verified: false }
@@ -37,12 +37,86 @@ export default function CommitmentForms() {
 
   const canCreate = hasPermission('commitment.create')
   const canUpdate = hasPermission('commitment.update')
+  const canManage = hasPermission('commitment.manage')
+
+  // Manage Commitments — the editable تعهد نامه print document template.
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsForm, setSettingsForm] = useState(commitmentDocumentDefaults())
+  const [settingsSaving, setSettingsSaving] = useState(false)
+  const [settingsError, setSettingsError] = useState(null)
 
   useEffect(() => {
     api('/student-programs?per_page=500')
       .then((res) => setPrograms(res.data.data ?? []))
       .catch(() => {})
   }, [])
+
+  async function openSettings() {
+    setSettingsError(null)
+    setSettingsForm(commitmentDocumentDefaults())
+    setSettingsOpen(true)
+    try {
+      const res = await api('/commitment-documents')
+      const saved = res.data ?? {}
+      if (saved && typeof saved === 'object' && Object.keys(saved).length) {
+        // Merge the saved row over the defaults, but never let a null DB
+        // field wipe out the default text (e.g. clauses: null).
+        setSettingsForm((prev) => {
+          const merged = { ...prev, ...saved }
+          if (!Array.isArray(merged.clauses) || merged.clauses.length === 0) merged.clauses = prev.clauses
+          for (const key of ['title', 'ending', 'sig_line_1', 'sig_line_2', 'sig_date', 'note_title', 'note_body']) {
+            if (merged[key] == null || String(merged[key]).trim() === '') merged[key] = prev[key]
+          }
+          return merged
+        })
+      }
+    } catch {
+      // defaults stay — editing is still possible
+    }
+  }
+
+  function setClause(index, value) {
+    setSettingsForm((f) => {
+      const clauses = [...f.clauses]
+      clauses[index] = value
+      return { ...f, clauses }
+    })
+  }
+
+  function addClause() {
+    setSettingsForm((f) => ({ ...f, clauses: [...(f.clauses ?? []), ''] }))
+  }
+
+  function removeClause(index) {
+    setSettingsForm((f) => ({ ...f, clauses: (f.clauses ?? []).filter((_, i) => i !== index) }))
+  }
+
+  async function saveSettings(e) {
+    e.preventDefault()
+    setSettingsSaving(true)
+    setSettingsError(null)
+    try {
+      await api('/commitment-documents', {
+        method: 'PUT',
+        body: JSON.stringify({
+          title: settingsForm.title?.trim() || null,
+          clauses: (settingsForm.clauses ?? []).filter((c) => (c ?? '').trim() !== ''),
+          ending: settingsForm.ending?.trim() || null,
+          sig_line_1: settingsForm.sig_line_1?.trim() || null,
+          sig_line_2: settingsForm.sig_line_2?.trim() || null,
+          sig_date: settingsForm.sig_date?.trim() || null,
+          note_title: settingsForm.note_title?.trim() || null,
+          note_body: settingsForm.note_body?.trim() || null,
+        }),
+      })
+      toast.success(t('crud.updated'))
+      setSettingsOpen(false)
+    } catch (err) {
+      setSettingsError(translateError(err, t))
+    } finally {
+      setSettingsSaving(false)
+    }
+  }
 
   // The pledge details are read-only and always come from the linked student
   // record — the form filler only picks the student program.
@@ -122,8 +196,11 @@ export default function CommitmentForms() {
   // Print the official تعهد نامه document for this record.
   async function printForm(row) {
     try {
-      const res = await api(`/commitment-forms/${row.commitment_form_id}`)
-      const ok = openPrintWindow(buildCommitmentFormHtml(res.data, t, document.documentElement.dir))
+      const [res, doc] = await Promise.all([
+        api(`/commitment-forms/${row.commitment_form_id}`),
+        api('/commitment-documents').catch(() => ({ data: null })),
+      ])
+      const ok = openPrintWindow(buildCommitmentFormHtml(res.data, doc?.data, t, document.documentElement.dir))
       if (!ok) toast.error(t('forms.popupBlocked'))
     } catch (err) {
       toast.error(translateError(err, t))
@@ -245,6 +322,12 @@ export default function CommitmentForms() {
               <option value="1">{t('pages.commitmentForms.verified')}</option>
               <option value="0">{t('pages.commitmentForms.notVerified')}</option>
             </select>
+            {canManage && (
+              <button onClick={openSettings} className="btn-ghost">
+                <Settings2 className="h-4 w-4" />
+                {t('pages.commitmentForms.manage')}
+              </button>
+            )}
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -338,6 +421,66 @@ export default function CommitmentForms() {
           <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
             {t('pages.commitmentForms.snapshotHint')}
           </p>
+        </form>
+      </Modal>
+
+      <Modal
+        open={settingsOpen}
+        onClose={() => !settingsSaving && setSettingsOpen(false)}
+        title={t('pages.commitmentForms.manageTitle')}
+        wide
+        footer={
+          <>
+            <button onClick={() => setSettingsOpen(false)} disabled={settingsSaving} className="btn-ghost">
+              {t('crud.cancel')}
+            </button>
+            <button onClick={saveSettings} disabled={settingsSaving} className="btn-primary">
+              {settingsSaving ? t('crud.saving') : t('crud.save')}
+            </button>
+          </>
+        }
+      >
+        <form onSubmit={saveSettings} className="space-y-4">
+          <FormError message={settingsError} />
+          <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
+            {t('pages.commitmentForms.manageHint')}
+          </p>
+          <Field label={t('pages.commitmentForms.documentTitle')}>
+            <input
+              className="input"
+              value={settingsForm.title ?? ''}
+              onChange={(e) => setSettingsForm((f) => ({ ...f, title: e.target.value }))}
+            />
+          </Field>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-700 dark:text-neutral-200">
+                {t('pages.commitmentForms.conditions')}
+              </span>
+              <button type="button" onClick={addClause} disabled={!Array.isArray(settingsForm.clauses)} className="btn-ghost p-1.5" aria-label={t('pages.commitmentForms.addCondition')}>
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+            {(settingsForm.clauses ?? []).map((clause, i) => (
+              <div key={i} className="flex items-start gap-2">
+                <textarea
+                  className="input min-h-16 flex-1"
+                  rows={2}
+                  value={clause ?? ''}
+                  onChange={(e) => setClause(i, e.target.value)}
+                  placeholder={`${t('pages.commitmentForms.condition')} ${i + 1}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => removeClause(i)}
+                  className="btn-ghost p-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                  aria-label={t('pages.commitmentForms.removeCondition')}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
+          </div>
         </form>
       </Modal>
 

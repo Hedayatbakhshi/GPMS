@@ -132,7 +132,8 @@ INSERT IGNORE INTO permissions (permission_id, permission_name, description) VAL
   (104, 'teacher.assigned-only',     'SEC-019 scope: Supervisor Teachers access only their assigned Student Programs'),
   (142, 'commitment.view',           'View declarations of commitment (تعهد نامه)'),
   (143, 'commitment.create',         'Create declarations of commitment (تعهد نامه)'),
-  (144, 'commitment.update',         'Update declarations of commitment (تعهد نامه)');
+  (144, 'commitment.update',         'Update declarations of commitment (تعهد نامه)'),
+  (145, 'commitment.manage',         'Manage the تعهد نامه print document template');
 
 -- ---------------------------------------------------------------------
 -- ROLE → PERMISSION MAPPING
@@ -226,7 +227,7 @@ WHERE permission_name IN (
   'proposal.view','proposal.create','proposal.update','proposal.approve',
   'progress-report.view','progress-report.create','progress-report.update','progress-report.approve',
   'verification.view','verification.create','verification.update','verification.approve',
-  'commitment.view','commitment.create','commitment.update',
+  'commitment.view','commitment.create','commitment.update','commitment.manage',
   'defense.view','defense.create','defense.update',
   'evaluation.view','evaluation.create','evaluation.update','evaluation.approve','evaluation.delete',
   'criterion.view','criterion.create','criterion.update',
@@ -252,7 +253,7 @@ WHERE permission_name IN (
   'proposal.view','proposal.create','proposal.update','proposal.approve',
   'progress-report.view','progress-report.create','progress-report.update',
   'verification.view','verification.create','verification.update','verification.approve',
-  'commitment.view','commitment.create','commitment.update',
+  'commitment.view','commitment.create','commitment.update','commitment.manage',
   'defense.view','defense.create','defense.update',
   'evaluation.view','evaluation.create','evaluation.update',
   'criterion.view',
@@ -276,7 +277,7 @@ WHERE permission_name IN (
   'proposal.view','proposal.create','proposal.update',
   'progress-report.view','progress-report.create','progress-report.update',
   'verification.view','verification.create','verification.update',
-  'commitment.view','commitment.create','commitment.update',
+  'commitment.view','commitment.create','commitment.update','commitment.manage',
   'defense.view','defense.create','defense.update',
   'evaluation.view','evaluation.create','evaluation.update',
   'criterion.view',

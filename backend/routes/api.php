@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CommitteeController;
 use App\Http\Controllers\CommitteeDecisionController;
+use App\Http\Controllers\CommitmentDocumentController;
 use App\Http\Controllers\CommitmentFormController;
 use App\Http\Controllers\DefenseController;
 use App\Http\Controllers\DegreeController;
@@ -206,6 +207,8 @@ Route::middleware(['auth:sanctum', 'auth.extend', 'throttle:api'])->group(functi
     Route::get('commitment-forms/{commitmentForm}', [CommitmentFormController::class, 'show'])->middleware('permission:commitment.view');
     Route::put('commitment-forms/{commitmentForm}', [CommitmentFormController::class, 'update'])->middleware('permission:commitment.update');
     Route::delete('commitment-forms/{commitmentForm}', [CommitmentFormController::class, 'destroy'])->middleware('permission:commitment.update');
+    Route::get('commitment-documents', [CommitmentDocumentController::class, 'show'])->middleware('permission:commitment.view');
+    Route::put('commitment-documents', [CommitmentDocumentController::class, 'update'])->middleware('permission:commitment.manage');
     Route::post('verification-forms/{verificationForm}/referees', [VerificationFormController::class, 'storeReferee'])->middleware('permission:verification.update');
     Route::delete('verification-forms/{verificationForm}/referees/{defenseReferee}', [VerificationFormController::class, 'destroyReferee'])->middleware('permission:verification.update');
     Route::get('defense-evaluations', [DefenseController::class, 'index'])->middleware('permission:evaluation.view');

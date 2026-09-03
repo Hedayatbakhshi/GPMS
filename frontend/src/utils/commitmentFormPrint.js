@@ -34,10 +34,32 @@ function fillBlanks(line, values) {
 }
 
 /**
+ * The pledge text blocks that can be customized via «Manage Commitments».
+ * Indexes of STUDENT_FORM_PARAGRAPHS (docx defaults): [2] title,
+ * [3..11] clauses, [12] «در پایان!», [13] sig line 1, [14] sig line 2,
+ * [15] signature/date line, [16] note title, [17] note body.
+ */
+export function commitmentDocumentDefaults() {
+  const d = STUDENT_FORM_PARAGRAPHS.slice(2)
+  return {
+    title: d[0] ?? '',
+    clauses: d.slice(1, 10),
+    ending: d[10] ?? '',
+    sig_line_1: d[11] ?? '',
+    sig_line_2: d[12] ?? '',
+    sig_date: d[13] ?? '',
+    note_title: d[14] ?? '',
+    note_body: d[15] ?? '',
+  }
+}
+
+/**
  * form: payload from GET /commitment-forms/{id} — attributes plus
  * student_program eager-loaded with student / degree / department.
+ * settings: optional row from GET /commitment-documents — the editable
+ * document template; any empty field falls back to the docx default text.
  */
-export function buildCommitmentFormHtml(form, _t, langDir) {
+export function buildCommitmentFormHtml(form, settings, _t, langDir) {
   const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
   const f = form ?? {}
   const sp = f.student_program ?? {}
@@ -45,30 +67,19 @@ export function buildCommitmentFormHtml(form, _t, langDir) {
   const degree = sp.degree ?? null
   const levelWord = degree?.level === 'phd' ? 'دوکتورا' : degree?.level === 'masters' ? 'ماستری' : ''
   const degreeName = degree?.degree_name ?? ''
-  const university =
-    sp.department?.faculty?.university?.university_name || sp.department?.faculty?.university_name || 'پوهنتون تعلیم و تربیه کابل'
-
-  // Pledge paragraphs from the Word template: [2] title, [3..11] clauses,
-  // [12] «در پایان!», [13..15] signature lines, [16..17] note.
-  const pledge = STUDENT_FORM_PARAGRAPHS.slice(2)
-  const title = pledge[0]
-  const clauses = pledge.slice(1, 10)
-  const ending = pledge[10] // «در پایان!»
-  const sigLine1 = fillBlanks(pledge[11] ?? '', [student.name || student.name_dari, f.father_name, f.job_title])
-  const sigLine2 = fillBlanks(pledge[12] ?? '', [f.workplace, f.ministry, degreeName || levelWord])
-  const sigDate = pledge[13] ?? '' // «امضأ محصل و تاریخ (...)»
-  const noteTitle = pledge[14] ?? '' // «یاداشت:»
-  const noteBody = pledge[15] ?? '' // «یک کاپی اسناد دیپلوم…»
-
-  const letterhead = `
-    <div class="lh">
-      <div class="lh-center">
-        <div class="lh-line lh-2">وزارت تحصیلات عالی</div>
-        <div class="lh-line lh-3">${esc(university)}</div>
-        <div class="lh-line lh-4">معاونیت امور علمی</div>
-        <div class="lh-line lh-5">آمریت تحصیلات فوق‌لیسانس</div>
-      </div>
-    </div>`
+  const s = settings && typeof settings === 'object' ? settings : {}
+  const def = commitmentDocumentDefaults()
+  // Only the title and conditions are editable via «Manage Commitments»;
+  // the closing line, signature lines and note are always the hardcoded
+  // docx defaults and only appear in the printed document.
+  const title = s.title && String(s.title).trim() ? s.title : def.title
+  const clauses = Array.isArray(s.clauses) && s.clauses.length ? s.clauses.filter((c) => c != null) : def.clauses
+  const ending = def.ending
+  const sigLine1 = fillBlanks(def.sig_line_1, [student.name || student.name_dari, f.father_name, f.job_title])
+  const sigLine2 = fillBlanks(def.sig_line_2, [f.workplace, f.ministry, degreeName || levelWord])
+  const sigDate = def.sig_date
+  const noteTitle = def.note_title
+  const noteBody = def.note_body
 
   const clauseHtml = clauses
     .map((c) => `<p class="pledge-clause">${esc(c)}</p>`)
@@ -76,7 +87,6 @@ export function buildCommitmentFormHtml(form, _t, langDir) {
 
   const body = `
     <div class="doc">
-      ${letterhead}
       <div class="doc-title">${esc(title)}</div>
       ${clauseHtml}
       <p class="pledge-end">${esc(ending)}</p>
@@ -96,15 +106,6 @@ export function buildCommitmentFormHtml(form, _t, langDir) {
          font-family: 'B Nazanin', 'IranNaskh', 'Noto Naskh Arabic', 'Noto Sans Arabic', Tahoma, 'Segoe UI', sans-serif; }
   .doc { width: 210mm; min-height: 297mm; margin: 8mm auto; background: #fff;
          padding: 12mm 22mm 10mm; box-shadow: 0 0 6mm rgba(15, 23, 42, 0.25); }
-
-  /* ---- letterhead (same style as the other official forms) ---- */
-  .lh { margin-bottom: 4mm; }
-  .lh-center { text-align: center; }
-  .lh-line { line-height: 1.3; }
-  .lh-2 { font-size: 11pt; font-weight: 700; }
-  .lh-3 { font-size: 10.5pt; }
-  .lh-4 { font-size: 10pt; }
-  .lh-5 { font-size: 10pt; font-weight: 700; }
 
   .doc-title { text-align: center; font-size: 12.5pt; font-weight: 700;
                margin: 2mm 0 4mm; line-height: 1.5; }
