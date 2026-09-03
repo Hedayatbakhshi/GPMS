@@ -15,12 +15,23 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import { gregorianYearToCalendar } from '../utils/calendars'
 import { buildChecklistTemplateHtml, openPrintWindow } from '../utils/officialForms'
 
 const EMPTY = { student_program_id: '', graduation_year: '', create_date: '' }
 
+// سال فراغت on the printed checklist carries the calendar's suffix
+// (میلادی / ه ش / ه ق), matching the calendar the year was chosen in.
+const CAL_YEAR_SUFFIX = { gregorian: 'میلادی', shamsi: 'ه ش', qamari: 'ه ق' }
+
+function graduationYearForPrint(value, calendar) {
+  const gy = Number(value)
+  if (!gy) return ''
+  return `${gregorianYearToCalendar(gy, calendar)} ${CAL_YEAR_SUFFIX[calendar] ?? 'میلادی'}`
+}
+
 export default function ThesisChecklists() {
-  const { t, formatNumber } = useLanguage()
+  const { t, formatNumber, effectiveCalendar } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -480,12 +491,12 @@ export default function ThesisChecklists() {
               } catch { /* use empty answers */ }
               const html = buildChecklistTemplateHtml({
                 studentData: {
-                  name: st.name ?? '',
+                  name: [st.name, st.last_name].filter(Boolean).join(' '),
                   father_name: st.father_name ?? '',
                   department: dept.department_name ?? '',
                   faculty: fac.faculty_name ?? '',
                   university: uni.university_name ?? '',
-                  graduation_year: row.graduation_year ?? '',
+                  graduation_year: graduationYearForPrint(row.graduation_year, effectiveCalendar),
                 },
                 categories,
                 questions,
