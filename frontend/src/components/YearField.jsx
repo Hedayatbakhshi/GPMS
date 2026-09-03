@@ -65,8 +65,12 @@ function YearColumn({ items, index, onChange, ariaLabel }) {
     d.lastT = now
     d.drag = e.clientY - d.startY
     setDrag(clamp(d.drag, -items.length * ROW_H, items.length * ROW_H))
-    // iPhone-style: tick each time the drag crosses a row boundary
-    const tickRow = Math.floor(d.startIndex - d.drag / ROW_H)
+    // iPhone-style: tick each time a number crosses into the selected
+    // band. The centered number is startIndex - drag/ROW_H rounded, so a
+    // tick only fires after a number travels half a row into the band —
+    // jiggling within the same selected row stays silent (floor() here
+    // would tick on the very first pixel of drag).
+    const tickRow = Math.round(d.startIndex - d.drag / ROW_H)
     const crossed = Math.abs(tickRow - d.lastTickRow)
     for (let i = 0; i < crossed; i++) {
       playTick()
