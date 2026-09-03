@@ -219,6 +219,7 @@ Route::middleware(['auth:sanctum', 'auth.extend', 'throttle:api'])->group(functi
     Route::get('evaluation-criteria', [ReferenceDataController::class, 'criteria'])->middleware('permission:evaluation.view');
     Route::get('evaluation-criteria/active', [ReferenceDataController::class, 'activeCriteria'])->middleware('permission:evaluation.view');
     Route::put('evaluation-criteria/reorder', [ReferenceDataController::class, 'reorder'])->middleware('permission:criterion.update');
+    Route::put('evaluation-criteria/category', [ReferenceDataController::class, 'renameCategory'])->middleware('permission:criterion.update');
     Route::post('evaluation-criteria', [ReferenceDataController::class, 'storeCriterion'])->middleware('permission:criterion.update');
     Route::put('evaluation-criteria/{evaluationCriterion}', [ReferenceDataController::class, 'updateCriterion'])->middleware('permission:criterion.update');
     Route::delete('evaluation-criteria/{evaluationCriterion}', [ReferenceDataController::class, 'destroyCriterion'])->middleware('permission:criterion.update');

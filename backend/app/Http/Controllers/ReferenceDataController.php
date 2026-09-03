@@ -118,6 +118,45 @@ class ReferenceDataController extends Controller
     }
 
     /**
+     * PUT /evaluation-criteria/category — rename a category across all its criteria.
+     * Expects: { old_name: string, new_name: string }
+     */
+    public function renameCategory(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'old_name' => ['required', 'string', 'min:1', 'max:255'],
+            'new_name' => ['required', 'string', 'min:1', 'max:255'],
+        ]);
+
+        $oldName = $data['old_name'];
+        $newName = $data['new_name'];
+
+        if (trim($oldName) === '—' || trim($oldName) === '') {
+            return $this->error('errors.this_category_already_exists', [], 422);
+        }
+
+        if (trim($newName) === '') {
+            return $this->error('errors.this_category_already_exists', [], 422);
+        }
+
+        $affected = EvaluationCriterion::where('category', $oldName);
+        if (!$affected->exists()) {
+            return $this->error('errors.this_category_already_exists', [], 422);
+        }
+
+        // Renaming to a name that another (different) category already uses would merge them
+        if ($newName !== $oldName && EvaluationCriterion::where('category', $newName)->exists()) {
+            return $this->error('errors.this_category_already_exists', [], 422);
+        }
+
+        $count = $affected->update(['category' => $newName]);
+
+        ActivityLogger::log($request->user(), 'criterion.update', "category:{$oldName}", "Renamed evaluation criterion category to {$newName}");
+
+        return $this->success(['count' => $count, 'max_total' => $this->getMaxTotal()], 'Evaluation criterion updated');
+    }
+
+    /**
      * PUT /evaluation-criteria/reorder — reorder criteria.
      * Expects: { order: [criterion_id, criterion_id, ...] }
      */

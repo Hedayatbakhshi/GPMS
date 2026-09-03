@@ -84,6 +84,8 @@ export default function DefenseEvaluations() {
   const [criterionBusy, setCriterionBusy] = useState(false)
   const [removeBusy, setRemoveBusy] = useState(false)
   const [expandedCategories, setExpandedCategories] = useState(new Set())
+  const [editingCategory, setEditingCategory] = useState(null) // category name being renamed
+  const [categoryDraft, setCategoryDraft] = useState('')
   const [catOrder, setCatOrder] = useState(null)
   const [draggingCat, setDraggingCat] = useState(null)
   const [dragY, setDragY] = useState(0)
@@ -290,6 +292,7 @@ export default function DefenseEvaluations() {
   function openManage() {
     setCriterionDraft({ criterion_name: '', category: '', description: '', maximum_score: 10 })
     setEditingCriterion(null)
+    setEditingCategory(null)
     setRemovingCriterion(null)
     setManageError(null)
     setManageOpen(true)
@@ -364,6 +367,34 @@ export default function DefenseEvaluations() {
       })
       toast.success(t('crud.updated'))
       setEditingCriterion(null)
+      await loadCriteria()
+    } catch (err) {
+      toast.error(translateError(err, t))
+    } finally {
+      setCriterionBusy(false)
+    }
+  }
+
+  async function saveCategoryName(e) {
+    e.preventDefault()
+    const newName = categoryDraft.trim()
+    if (!editingCategory || !newName) return
+    if (newName === editingCategory) {
+      setEditingCategory(null)
+      return
+    }
+    if (criteria.some((c) => c.category === newName)) {
+      toast.error(t('errors.this_category_already_exists'))
+      return
+    }
+    setCriterionBusy(true)
+    try {
+      await api('/evaluation-criteria/category', {
+        method: 'PUT',
+        body: { old_name: editingCategory, new_name: newName },
+      })
+      toast.success(t('crud.updated'))
+      setEditingCategory(null)
       await loadCriteria()
     } catch (err) {
       toast.error(translateError(err, t))
@@ -1093,10 +1124,45 @@ export default function DefenseEvaluations() {
                       className="w-full flex items-center gap-2 px-4 py-3 bg-slate-50 hover:bg-slate-100 dark:bg-neutral-800/60 dark:hover:bg-neutral-800 transition-colors text-start cursor-grab active:cursor-grabbing select-none"
                     >
                       <GripVertical className="h-4 w-4 text-slate-300 dark:text-neutral-600 shrink-0" />
-                      <button type="button" onClick={() => toggleCategory(cat)} className="flex items-center gap-2 flex-1 text-start">
-                        {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400 shrink-0" /> : <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />}
-                        <span className="text-sm font-bold text-slate-800 dark:text-white">{cat}</span>
-                      </button>
+                      {editingCategory === cat ? (
+                        <form onSubmit={saveCategoryName} className="flex items-center gap-1.5 flex-1 min-w-0">
+                          <input
+                            className="input py-1 text-sm min-w-0"
+                            value={categoryDraft}
+                            onChange={(e) => setCategoryDraft(e.target.value)}
+                            onClick={(e) => e.stopPropagation()}
+                            onPointerDown={(e) => e.stopPropagation()}
+                            autoFocus
+                            aria-label={t('fields.category')}
+                          />
+                          <button type="submit" disabled={criterionBusy || !categoryDraft.trim()} className="btn-primary px-2.5 py-1 text-xs" aria-label={t('crud.save')} title={t('crud.save')}>
+                            <Check className="h-3.5 w-3.5" />
+                          </button>
+                          <button type="button" onClick={() => setEditingCategory(null)} className="btn-ghost px-2 py-1 text-xs" aria-label={t('crud.cancel')} title={t('crud.cancel')}>
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </form>
+                      ) : (
+                        <button type="button" onClick={() => toggleCategory(cat)} className="flex items-center gap-2 flex-1 text-start">
+                          {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400 shrink-0" /> : <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />}
+                          <span className="text-sm font-bold text-slate-800 dark:text-white">{cat}</span>
+                        </button>
+                      )}
+                      {canManageCriteria && cat !== '—' && editingCategory !== cat && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setCategoryDraft(cat)
+                            setEditingCategory(cat)
+                          }}
+                          className="btn-ghost p-1.5"
+                          aria-label={t('crud.edit')}
+                          title={t('crud.edit')}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                       <span className="text-xs font-semibold text-slate-500 dark:text-neutral-400 tabular-nums">
                         {formatNumber(catTotal)} {t('fields.maximumScore')}
                       </span>
