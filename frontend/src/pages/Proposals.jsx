@@ -18,11 +18,12 @@ const EMPTY = { student_program_id: '', title: '', pdf: null, word: null, submis
 // The proposal's topic comes from the committee-approved topic on the
 // student program's committee decision (decision_id FK). Only programs
 // whose topic is already approved may submit a proposal (decision first).
-const approvedTopicOf = (p) => p?.committeeDecision?.approvedTopic?.topic_name ?? ''
+// API relations serialize in snake_case (committee_decision → approved_topic).
+const approvedTopicOf = (p) => p?.committee_decision?.approved_topic?.topic_name ?? ''
 
 // For proposal rows the topic also comes from the decision join; the stored
 // title is only a fallback for legacy rows created before decisions existed.
-const proposalTopicOf = (row) => row?.committeeDecision?.approvedTopic?.topic_name ?? row?.title ?? ''
+const proposalTopicOf = (row) => row?.committee_decision?.approved_topic?.topic_name ?? row?.title ?? ''
 
 function fileLabel(path) {
   if (!path) return null
