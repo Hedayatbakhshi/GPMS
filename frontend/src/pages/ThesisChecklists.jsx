@@ -553,7 +553,7 @@ export default function ThesisChecklists() {
             >
               <option value="">{t('fields.status')}</option>
               <option value="draft">{t('fields.statusDraft')}</option>
-              <option value="completed">{t('fields.statusApproved')}</option>
+              <option value="completed">{t('fields.statusCompleted')}</option>
             </select>
             {canUpdate && (
               <button onClick={openManage} className="btn-primary">
