@@ -232,6 +232,7 @@ export default function StudentPrograms() {
     {
       key: 'student',
       header: t('fields.student'),
+      className: 'text-center',
       render: (row) => {
         const s = row.student
         return (
@@ -250,6 +251,7 @@ export default function StudentPrograms() {
     {
       key: 'program',
       header: t('fields.degree'),
+      className: 'text-center',
       render: (row) => (
         <div>
           <p className="text-sm font-medium text-slate-700 dark:text-neutral-200">{degreeLabel(row.degree, t)}</p>
@@ -260,6 +262,7 @@ export default function StudentPrograms() {
     {
       key: 'class',
       header: t('fields.class'),
+      className: 'text-center',
       render: (row) => (
         <span className="text-sm text-slate-600 dark:text-neutral-300">{row.class?.class_name ?? '—'}</span>
       ),
@@ -267,6 +270,7 @@ export default function StudentPrograms() {
     {
       key: 'semester',
       header: t('fields.semester'),
+      className: 'text-center',
       render: (row) => {
         const n = row.semester?.semester_number
         if (!n) return <span className="text-sm text-slate-400 dark:text-neutral-500">—</span>
@@ -280,16 +284,19 @@ export default function StudentPrograms() {
     {
       key: 'supervisor',
       header: t('fields.supervisorTeacher'),
+      className: 'text-center',
       render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.supervisor_teacher?.name ?? '—'}</span>,
     },
     {
       key: 'suggested_topic',
       header: t('fields.suggestedTopic'),
+      className: 'text-center',
       render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.suggested_topic?.topic_name ?? '—'}</span>,
     },
     {
       key: 'status',
       header: t('fields.academicStatus'),
+      className: 'text-center',
       render: (row) => <AcademicStatusBadge status={row.academic_status} />,
     },
     {

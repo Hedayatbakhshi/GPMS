@@ -142,6 +142,7 @@ export default function CommitteeOpinions() {
     {
       key: 'suggestion_form',
       header: t('fields.suggestionForm'),
+      className: 'text-center',
       render: (row) => {
         const sp = row.suggestion_form?.student_program
         const student = sp?.student
@@ -156,21 +157,25 @@ export default function CommitteeOpinions() {
     {
       key: 'committee',
       header: t('fields.committee'),
+      className: 'text-center',
       render: (row) => row.committee?.committee_name ?? '—',
     },
     {
       key: 'approved_topic',
       header: t('fields.topic'),
+      className: 'text-center',
       render: (row) => row.approved_topic?.topic_name ?? '—',
     },
     {
       key: 'approved_supervisor',
       header: t('fields.supervisorTeacher'),
+      className: 'text-center',
       render: (row) => row.approved_supervisor?.supervisor_teacher?.name ?? '—',
     },
     {
       key: 'chairman_verification',
       header: t('fields.chairmanVerification'),
+      className: 'text-center',
       render: (row) => (
         <span className={`badge ${row.chairman_verification === 'VERIFIED'
           ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
@@ -181,6 +186,7 @@ export default function CommitteeOpinions() {
     {
       key: 'decision_date',
       header: t('fields.decisionDate'),
+      className: 'text-center',
       render: (row) => formatDate(row.decision_date) ?? '—',
     },
     {

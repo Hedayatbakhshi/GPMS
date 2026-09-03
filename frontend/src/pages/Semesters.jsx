@@ -77,6 +77,7 @@ export default function Semesters() {
     {
       key: 'class',
       header: t('fields.class'),
+      className: 'text-center',
       render: (row) => (
         <span className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-neutral-300">
           <Users className="h-3.5 w-3.5 text-slate-400" />
@@ -87,6 +88,7 @@ export default function Semesters() {
     {
       key: 'number',
       header: t('fields.semesterNumber'),
+      className: 'text-center',
       render: (row) => (
         <span className="inline-flex h-9 items-center justify-center rounded-lg bg-brand-50 px-2.5 text-sm font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
           {row.semester_number === 1
@@ -104,6 +106,7 @@ export default function Semesters() {
     {
       key: 'plan',
       header: t('fields.educationalPlan'),
+      className: 'text-center',
       render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.class?.educational_plan?.plan_name ?? '—'}</span>,
     },
   ]

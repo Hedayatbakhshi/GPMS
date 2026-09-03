@@ -167,6 +167,7 @@ export default function VerificationForms() {
     {
       key: 'student',
       header: t('fields.student'),
+      className: 'text-center',
       render: (row) => {
         const s = row.student_program?.student
         return (
@@ -185,6 +186,7 @@ export default function VerificationForms() {
     {
       key: 'topic',
       header: t('fields.topic'),
+      className: 'text-center',
       render: (row) => (
         <span className="block max-w-xs text-sm text-slate-600 dark:text-neutral-300">
           {row.student_program?.suggested_topic?.topic_name ?? '—'}
@@ -194,6 +196,7 @@ export default function VerificationForms() {
     {
       key: 'referees',
       header: t('fields.referees'),
+      className: 'text-center',
       render: (row) => (
         <div className="flex flex-wrap justify-center gap-1">
           {(row.referees ?? []).length === 0 ? (
@@ -212,11 +215,13 @@ export default function VerificationForms() {
     {
       key: 'status',
       header: t('fields.status'),
+      className: 'text-center',
       render: (row) => <WorkflowStatusBadge status={row.status} />,
     },
     {
       key: 'defense_date',
       header: t('fields.defenseDate'),
+      className: 'text-center',
       render: (row) => (
         <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.defense_date)}</span>
       ),

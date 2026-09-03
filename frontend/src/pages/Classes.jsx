@@ -77,6 +77,7 @@ export default function Classes() {
     {
       key: 'name',
       header: t('fields.className'),
+      className: 'text-center',
       render: (row) => (
         <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
@@ -89,6 +90,7 @@ export default function Classes() {
     {
       key: 'year',
       header: t('fields.year'),
+      className: 'text-center',
       render: (row) => (
         <span className="badge bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
           {Number(row.year) === 2 ? t('fields.secondYear') : t('fields.firstYear')}
@@ -98,6 +100,7 @@ export default function Classes() {
     {
       key: 'plan',
       header: t('fields.educationalPlan'),
+      className: 'text-center',
       render: (row) => (
         <span className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-neutral-300">
           <BookOpen className="h-3.5 w-3.5 text-slate-400" />

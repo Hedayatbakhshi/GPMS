@@ -94,6 +94,7 @@ export default function Degrees() {
     {
       key: 'name',
       header: t('fields.degree'),
+      className: 'text-center',
       render: (row) => (
         <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
@@ -106,6 +107,7 @@ export default function Degrees() {
     {
       key: 'description',
       header: t('fields.description'),
+      className: 'text-center',
       render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.description || '—'}</span>,
     },
     {

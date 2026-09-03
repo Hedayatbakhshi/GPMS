@@ -333,6 +333,7 @@ export default function Students() {
     {
       key: 'name',
       header: t('fields.name'),
+      className: 'text-center',
       render: (row) => (
         <div className="relative flex items-center justify-center py-1">
           <span className="absolute start-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 overflow-hidden">
@@ -356,6 +357,7 @@ export default function Students() {
     {
       key: 'contact',
       header: t('fields.contactInformation'),
+      className: 'text-center',
       render: (row) => (
         <span dir="ltr" className="inline-block max-w-full truncate text-center text-sm text-slate-500 dark:text-neutral-400">
           {[row.email, row.contact_information].filter(Boolean).join(' - ') || '—'}

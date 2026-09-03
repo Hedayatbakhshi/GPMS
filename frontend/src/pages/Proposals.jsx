@@ -213,6 +213,7 @@ export default function Proposals() {
     {
       key: 'student',
       header: t('fields.student'),
+      className: 'text-center',
       render: (row) => {
         const s = row.student_program?.student
         return (
@@ -231,6 +232,7 @@ export default function Proposals() {
     {
       key: 'title',
       header: t('fields.topic'),
+      className: 'text-center',
       render: (row) => (
         <span className="block max-w-xs truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{proposalTopicOf(row)}</span>
       ),
@@ -296,6 +298,7 @@ export default function Proposals() {
     {
       key: 'date',
       header: t('fields.submissionDate'),
+      className: 'text-center',
       render: (row) => (
         <span className="text-xs text-slate-500 dark:text-neutral-400">
           {formatDate(row.submission_date)}

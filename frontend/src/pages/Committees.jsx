@@ -194,6 +194,7 @@ export default function Committees() {
     {
       key: 'name',
       header: t('fields.committeeName'),
+      className: 'text-center',
       render: (row) => (
         <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
@@ -209,6 +210,7 @@ export default function Committees() {
     {
       key: 'org',
       header: t('fields.department'),
+      className: 'text-center',
       render: (row) => (
         <span className="text-sm text-slate-600 dark:text-neutral-300">
           {row.department?.department_name ?? '—'}
@@ -219,11 +221,13 @@ export default function Committees() {
     {
       key: 'members',
       header: t('fields.members'),
+      className: 'text-center',
       render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{(row.members ?? []).length}</span>,
     },
     {
       key: 'status',
       header: t('fields.status'),
+      className: 'text-center',
       render: (row) => <CommitteeStatusBadge status={row.status} />,
     },
     {

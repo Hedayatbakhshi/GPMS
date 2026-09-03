@@ -195,6 +195,7 @@ export default function Libraries() {
     {
       key: 'name',
       header: t('fields.libraryName'),
+      className: 'text-center',
       render: (row) => (
         <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
@@ -212,6 +213,7 @@ export default function Libraries() {
     {
       key: 'type',
       header: t('fields.libraryType'),
+      className: 'text-center',
       render: (row) => (
         <span
           className={`badge ${
@@ -227,6 +229,7 @@ export default function Libraries() {
     {
       key: 'librarians',
       header: t('fields.librarians'),
+      className: 'text-center',
       render: (row) => <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">{row.librarians_count ?? 0}</span>,
     },
     {

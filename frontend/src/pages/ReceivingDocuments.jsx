@@ -71,6 +71,10 @@ export default function ReceivingDocuments() {
     setModalOpen(true)
   }
 
+  // موضوع پیشنهادی comes from the student program (FK) — shown read-only.
+  const selectedProgram = programs.find((p) => String(p.student_program_id) === String(form.student_program_id))
+  const selectedTopic = selectedProgram?.suggested_topic?.topic_name ?? ''
+
   async function handleSave(e) {
     e.preventDefault()
     setSaving(true)
@@ -107,6 +111,7 @@ export default function ReceivingDocuments() {
     {
       key: 'student',
       header: t('fields.student'),
+      className: 'text-center',
       render: (row) => {
         const s = row.student_program?.student
         return (
@@ -123,13 +128,25 @@ export default function ReceivingDocuments() {
       },
     },
     {
+      key: 'topic',
+      header: t('fields.topic'),
+      className: 'text-center',
+      render: (row) => (
+        <span className="block max-w-xs text-sm text-slate-600 dark:text-neutral-300">
+          {row.student_program?.suggested_topic?.topic_name ?? '—'}
+        </span>
+      ),
+    },
+    {
       key: 'teacher',
       header: t('fields.supervisorTeacher'),
+      className: 'text-center',
       render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.teacher?.name ?? '—'}</span>,
     },
     {
       key: 'file',
       header: t('fields.file'),
+      className: 'text-center',
       render: (row) =>
         row.file_path ? (
           <button
@@ -149,6 +166,7 @@ export default function ReceivingDocuments() {
     {
       key: 'date',
       header: t('fields.receivedDate'),
+      className: 'text-center',
       render: (row) => (
         <span className="text-xs text-slate-500 dark:text-neutral-400">
           {formatDate(row.received_date)}
@@ -274,6 +292,9 @@ export default function ReceivingDocuments() {
               </Field>
             )}
           </div>
+          <Field label={t('fields.suggestedTopic')}>
+            <input className="input" value={selectedTopic} disabled aria-readonly />
+          </Field>
           <Field label={t('fields.remarks')}>
             <textarea
               className="input min-h-20 resize-y"

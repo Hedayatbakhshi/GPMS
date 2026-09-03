@@ -142,6 +142,7 @@ export default function SuggestionForms() {
     {
       key: 'student',
       header: t('fields.student'),
+      className: 'text-center',
       render: (row) => {
         const sp = row.student_program
         return (
@@ -160,6 +161,7 @@ export default function SuggestionForms() {
     {
       key: 'topics',
       header: t('fields.topics'),
+      className: 'text-center',
       render: (row) => (
         <div className="flex max-w-xs flex-wrap justify-center gap-1">
           {(row.topics ?? []).length === 0 ? (
@@ -180,6 +182,7 @@ export default function SuggestionForms() {
     {
       key: 'supervisors',
       header: t('fields.suggestedSupervisors'),
+      className: 'text-center',
       render: (row) => {
         const list = row.suggested_supervisors ?? row.suggestedSupervisors ?? []
         return (
@@ -200,11 +203,13 @@ export default function SuggestionForms() {
     {
       key: 'status',
       header: t('fields.status'),
+      className: 'text-center',
       render: (row) => <WorkflowStatusBadge status={row.status} />,
     },
     {
       key: 'date',
       header: t('fields.submissionDate'),
+      className: 'text-center',
       render: (row) => (
         <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.submission_date)}</span>
       ),

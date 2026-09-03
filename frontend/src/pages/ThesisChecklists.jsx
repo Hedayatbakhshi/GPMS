@@ -422,6 +422,7 @@ export default function ThesisChecklists() {
     {
       key: 'student',
       header: t('fields.student'),
+      className: 'text-center',
       render: (row) => {
         const s = row.student_program?.student
         return (
@@ -440,11 +441,12 @@ export default function ThesisChecklists() {
     {
       key: 'progress',
       header: t('fields.answer'),
+      className: 'text-center',
       render: (row) => {
         const total = questions.length
         const done = (row.answers ?? []).length
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center gap-2">
             <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-800">
               <div
                 className="h-full rounded-full bg-brand-500 transition-all"
@@ -461,11 +463,13 @@ export default function ThesisChecklists() {
     {
       key: 'year',
       header: t('fields.graduationYear'),
+      className: 'text-center',
       render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.graduation_year ?? '—'}</span>,
     },
     {
       key: 'status',
       header: t('fields.status'),
+      className: 'text-center',
       render: (row) => <WorkflowStatusBadge status={row.status} />,
     },
     {

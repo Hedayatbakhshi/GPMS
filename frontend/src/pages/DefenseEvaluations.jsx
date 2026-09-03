@@ -174,6 +174,10 @@ export default function DefenseEvaluations() {
     })
   }
 
+  // موضوع پیشنهادی comes from the student program (FK) — shown read-only.
+  const selectedProgram = programs.find((p) => String(p.student_program_id) === String(form.student_program_id))
+  const selectedTopic = selectedProgram?.suggested_topic?.topic_name ?? ''
+
   async function handleSave(e) {
     e.preventDefault()
     setSaving(true)
@@ -546,6 +550,7 @@ export default function DefenseEvaluations() {
     {
       key: 'student',
       header: t('fields.student'),
+      className: 'text-center',
       render: (row) => {
         const s = row.student_program?.student
         return (
@@ -562,13 +567,25 @@ export default function DefenseEvaluations() {
       },
     },
     {
+      key: 'topic',
+      header: t('fields.topic'),
+      className: 'text-center',
+      render: (row) => (
+        <span className="block max-w-xs text-sm text-slate-600 dark:text-neutral-300">
+          {row.student_program?.suggested_topic?.topic_name ?? '—'}
+        </span>
+      ),
+    },
+    {
       key: 'location',
       header: t('fields.location'),
+      className: 'text-center',
       render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.location?.location_name ?? '—'}</span>,
     },
     {
       key: 'total',
       header: t('fields.totalScore'),
+      className: 'text-center',
       render: (row) => {
         const max = row.max_score || templateTotal || 100
         return (
@@ -581,6 +598,7 @@ export default function DefenseEvaluations() {
     {
       key: 'status',
       header: t('fields.status'),
+      className: 'text-center',
       render: (row) => <WorkflowStatusBadge status={row.status} />,
     },
     {
@@ -745,6 +763,10 @@ export default function DefenseEvaluations() {
               />
             </Field>
           </div>
+
+          <Field label={t('fields.suggestedTopic')}>
+            <input className="input" value={selectedTopic} disabled aria-readonly />
+          </Field>
 
           {!editing && (
             <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">

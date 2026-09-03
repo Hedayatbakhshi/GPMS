@@ -120,6 +120,7 @@ export default function Subjects() {
     {
       key: 'code',
       header: t('fields.subjectCode'),
+      className: 'text-center',
       render: (row) => (
         <span className="inline-flex items-center gap-1">
           <span className="badge bg-slate-100 font-mono text-xs text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
@@ -132,29 +133,34 @@ export default function Subjects() {
     {
       key: 'name',
       header: t('fields.subjectName'),
-      className: 'text-center',
       render: (row) => (
-        <div className="flex items-center justify-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
-            <BookMarked className="h-4.5 w-4.5" />
-          </span>
-          <div>
-            <p className="font-semibold text-slate-900 dark:text-white">{row.subject_name}</p>
-            <p className="text-xs text-slate-400 dark:text-neutral-500">
-              {t('fields.semester')} {row.semester?.semester_number} · {row.semester?.class?.class_name ?? ''}
-            </p>
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center justify-items-center">
+          <div />
+          <div className="flex items-center gap-1">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+              <BookMarked className="h-4.5 w-4.5" />
+            </span>
+            <div>
+              <p className="font-semibold text-slate-900 dark:text-white">{row.subject_name}</p>
+              <p className="text-xs text-slate-400 dark:text-neutral-500">
+                {t('fields.semester')} {row.semester?.semester_number} · {row.semester?.class?.class_name ?? ''}
+              </p>
+            </div>
           </div>
+          <div />
         </div>
       ),
     },
     {
       key: 'type',
       header: t('fields.subjectType'),
+      className: 'text-center',
       render: (row) => <span className="badge bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">{typeLabel(row.subject_type)}</span>,
     },
     {
       key: 'credits',
       header: t('fields.creditHours'),
+      className: 'text-center',
       render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">{row.credit_hours ?? '—'}</span>,
     },
     {

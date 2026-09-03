@@ -97,6 +97,7 @@ export default function Departments() {
     {
       key: 'name',
       header: t('fields.departmentName'),
+      className: 'text-center',
       render: (row) => (
         <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
@@ -109,9 +110,10 @@ export default function Departments() {
     {
       key: 'faculty',
       header: t('fields.faculty'),
+      className: 'text-center',
       render: (row) => <span className="text-slate-500 dark:text-neutral-400">{row.faculty?.faculty_name ?? '—'}</span>,
     },
-    { key: 'status', header: t('fields.status'), render: (row) => <StatusBadge status={row.status} /> },
+    { key: 'status', header: t('fields.status'), className: 'text-center', render: (row) => <StatusBadge status={row.status} /> },
     {
       key: 'actions',
       header: t('crud.actions'),

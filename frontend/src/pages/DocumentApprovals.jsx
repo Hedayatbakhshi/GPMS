@@ -122,6 +122,7 @@ export default function DocumentApprovals() {
     {
       key: 'student',
       header: t('fields.student'),
+      className: 'text-center',
       render: (row) => {
         const s = row.receiving_document?.student_program?.student
         return (
@@ -138,23 +139,37 @@ export default function DocumentApprovals() {
       },
     },
     {
+      key: 'topic',
+      header: t('fields.topic'),
+      className: 'text-center',
+      render: (row) => (
+        <span className="block max-w-xs text-sm text-slate-600 dark:text-neutral-300">
+          {row.receiving_document?.student_program?.suggested_topic?.topic_name ?? '—'}
+        </span>
+      ),
+    },
+    {
       key: 'library',
       header: t('fields.library'),
+      className: 'text-center',
       render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.library?.library_name ?? '—'}</span>,
     },
     {
       key: 'librarian',
       header: t('fields.librarian'),
+      className: 'text-center',
       render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.librarian?.librarian_name ?? '—'}</span>,
     },
     {
       key: 'status',
       header: t('fields.status'),
+      className: 'text-center',
       render: (row) => <WorkflowStatusBadge status={row.status} />,
     },
     {
       key: 'approval_date',
       header: t('fields.approvalDate'),
+      className: 'text-center',
       render: (row) => (
         <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.approval_date)}</span>
       ),

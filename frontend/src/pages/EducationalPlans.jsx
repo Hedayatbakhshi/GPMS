@@ -92,6 +92,7 @@ export default function EducationalPlans() {
     {
       key: 'plan',
       header: t('fields.planName'),
+      className: 'text-center',
       render: (row) => (
         <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
@@ -111,11 +112,13 @@ export default function EducationalPlans() {
     {
       key: 'department',
       header: t('fields.department'),
+      className: 'text-center',
       render: (row) => <span className="text-slate-500 dark:text-neutral-400">{row.department?.department_name ?? '—'}</span>,
     },
     {
       key: 'degree',
       header: t('fields.degree'),
+      className: 'text-center',
       render: (row) => <span className="text-slate-500 dark:text-neutral-400">{degreeLabel(row.degree, t)}</span>,
     },
     {

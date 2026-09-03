@@ -172,6 +172,7 @@ export default function Participants() {
     {
       key: 'student',
       header: t('fields.student'),
+      className: 'text-center',
       render: (row) => {
         const s = row.student_program?.student
         return (
@@ -188,8 +189,19 @@ export default function Participants() {
       },
     },
     {
+      key: 'topic',
+      header: t('fields.topic'),
+      className: 'text-center',
+      render: (row) => (
+        <span className="block max-w-xs text-sm text-slate-600 dark:text-neutral-300">
+          {row.student_program?.suggested_topic?.topic_name ?? '—'}
+        </span>
+      ),
+    },
+    {
       key: 'count',
       header: t('fields.participants'),
+      className: 'text-center',
       render: (row) => (
         <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
           {(row.participants ?? []).length}

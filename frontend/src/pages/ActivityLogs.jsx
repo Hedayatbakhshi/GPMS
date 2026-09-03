@@ -160,6 +160,7 @@ export default function ActivityLogs() {
     {
       key: 'logged_at',
       header: t('fields.loggedAt'),
+      className: 'text-center',
       render: (row) => <TimeCell value={row.logged_at} />,
       sortable: true,
       sortValue: (row) => row.logged_at ?? '',
@@ -167,6 +168,7 @@ export default function ActivityLogs() {
     {
       key: 'user',
       header: t('fields.user'),
+      className: 'text-center',
       render: (row) =>
         row.user ? (
           <div className="flex items-center gap-2.5">
@@ -184,6 +186,7 @@ export default function ActivityLogs() {
     {
       key: 'action',
       header: t('fields.action'),
+      className: 'text-center',
       render: (row) => <ActionBadge action={row.action} />,
       sortable: true,
       sortValue: (row) => row.action ?? '',
@@ -191,6 +194,7 @@ export default function ActivityLogs() {
     {
       key: 'affected_record',
       header: t('fields.affectedRecord'),
+      className: 'text-center',
       render: (row) => (
         <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
           {row.affected_record ?? '—'}
@@ -202,6 +206,7 @@ export default function ActivityLogs() {
     {
       key: 'ip_address',
       header: t('fields.ipAddress'),
+      className: 'text-center',
       render: (row) => (
         <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
           {row.ip_address ?? '—'}
@@ -213,6 +218,7 @@ export default function ActivityLogs() {
     {
       key: 'description',
       header: t('fields.description'),
+      className: 'text-center',
       render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{translateDescription(row.action, row.description, t)}</span>,
     },
   ]

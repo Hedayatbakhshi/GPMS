@@ -179,6 +179,7 @@ export default function Roles() {
     {
       key: 'permissions',
       header: t('fields.permissions'),
+      className: 'text-center',
       render: (row) => (
         <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
           <KeyRound className="h-3 w-3" />

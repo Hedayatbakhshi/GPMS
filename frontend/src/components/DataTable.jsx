@@ -287,7 +287,7 @@ export default function DataTable({
         onKeyDown={(e) => { if (sticky && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }}
         className={`overflow-x-auto ${sticky ? 'max-h-[70vh] overflow-y-auto print:max-h-none print:overflow-visible outline-none' : ''}`}
       >
-        <table className="w-full min-w-[560px] text-center text-sm">
+        <table className="w-full min-w-[560px] text-sm">
           <thead
             className={
               sticky
@@ -295,9 +295,9 @@ export default function DataTable({
                 : ''
             }
           >
-            <tr className="border-b border-slate-200 bg-[#EEF2FF] text-center dark:border-neutral-800 dark:bg-neutral-800/50">
+            <tr className="border-b border-slate-200 bg-[#EEF2FF] dark:border-neutral-800 dark:bg-neutral-800/50">
               {selectable && (
-                <th className={`${thClass} w-10`}>
+                <th className={`${thClass} w-10 text-center`}>
                   <input
                     ref={selectAllRef}
                     type="checkbox"
@@ -369,7 +369,7 @@ export default function DataTable({
                     }`}
                   >
                     {selectable && (
-                      <td className={`${tdClass} w-10 align-middle`}>
+                      <td className={`${tdClass} w-10 align-middle text-center`}>
                         <input
                           type="checkbox"
                           checked={selected.has(key)}

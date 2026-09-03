@@ -284,6 +284,7 @@ export default function Users() {
     {
       key: 'user',
       header: t('fields.username'),
+      className: 'text-center',
       render: (row) => (
         <div className="flex items-center justify-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
@@ -302,6 +303,7 @@ export default function Users() {
     {
       key: 'roles',
       header: t('fields.roles'),
+      className: 'text-center',
       render: (row) => (
         <div className="flex flex-wrap gap-1">
           {(row.roles ?? []).length === 0 ? (
@@ -322,6 +324,7 @@ export default function Users() {
     {
       key: 'organization',
       header: t('fields.organization'),
+      className: 'text-center',
       render: (row) => {
         const org = row.organizations?.[0]
         if (!org) return <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
@@ -333,6 +336,7 @@ export default function Users() {
     {
       key: 'status',
       header: t('fields.status'),
+      className: 'text-center',
       render: (row) => <StatusBadge status={row.status} />,
     },
     {
