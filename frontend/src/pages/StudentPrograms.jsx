@@ -30,12 +30,19 @@ const STATUS_COLORS = {
   withdrawn: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400',
 }
 const DOT_COLORS = { active: 'bg-emerald-500', graduated: 'bg-sky-500', suspended: 'bg-amber-500', withdrawn: 'bg-rose-500' }
+const STATUS_TEXT_KEYS = {
+  active: 'fields.active',
+  graduated: 'fields.graduated',
+  suspended: 'fields.suspended',
+  withdrawn: 'fields.withdrawn',
+}
 
 export function AcademicStatusBadge({ status }) {
+  const { t } = useLanguage()
   return (
     <span className={`badge ${STATUS_COLORS[status] ?? 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${DOT_COLORS[status] ?? 'bg-slate-400'}`} />
-      {status}
+      {t(STATUS_TEXT_KEYS[status] ?? status)}
     </span>
   )
 }
