@@ -28,7 +28,7 @@ class TableOfParticipantsController extends Controller
             ->whereHas('studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['studentProgram.student', 'participants']);
+            ->with(['studentProgram.student', 'studentProgram.suggestedTopic', 'participants']);
 
         if ($request->filled('student_program_id')) {
             $query->where('student_program_id', $request->integer('student_program_id'));
@@ -63,7 +63,7 @@ class TableOfParticipantsController extends Controller
             return $this->error('errors.participant_table_outside_your_organizational_scope', [], 403);
         }
 
-        return $this->success($tableOfParticipants->load(['studentProgram.student', 'participants']), 'Participant table retrieved');
+        return $this->success(            $tableOfParticipants->load(['studentProgram.student', 'studentProgram.suggestedTopic', 'participants']), 'Participant table retrieved');
     }
 
     // ---- participants (FR-203..209) ----

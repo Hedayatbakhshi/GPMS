@@ -28,7 +28,7 @@ class DocumentLibraryApprovalController extends Controller
             ->whereHas('receivingDocument.studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['receivingDocument.studentProgram.student', 'library', 'librarian']);
+            ->with(['receivingDocument.studentProgram.student', 'receivingDocument.studentProgram.suggestedTopic', 'library', 'librarian']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -83,7 +83,7 @@ class DocumentLibraryApprovalController extends Controller
         }
 
         return $this->success(
-            $documentLibraryApproval->load(['receivingDocument.studentProgram.student', 'library', 'librarian']),
+            $documentLibraryApproval->load(['receivingDocument.studentProgram.student', 'receivingDocument.studentProgram.suggestedTopic', 'library', 'librarian']),
             'Document approval retrieved'
         );
     }

@@ -34,7 +34,7 @@ class DefenseController extends Controller
             ->whereHas('studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['studentProgram.student', 'location']);
+            ->with(['studentProgram.student', 'studentProgram.suggestedTopic', 'location']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -101,7 +101,7 @@ class DefenseController extends Controller
         }
 
         return $this->success(
-            $defenseEvaluation->load(['studentProgram.student', 'location', 'scores.criterion', 'thesisScores', 'referees.referee.supervisorTeacher']),
+            $defenseEvaluation->load(['studentProgram.student', 'studentProgram.suggestedTopic', 'location', 'scores.criterion', 'thesisScores', 'referees.referee.supervisorTeacher']),
             'Defense evaluation retrieved'
         );
     }
