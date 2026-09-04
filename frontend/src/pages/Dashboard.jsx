@@ -17,7 +17,7 @@ import {
     UserCheck,
     Users,
 } from 'lucide-react'
-import {api} from '../api/client'
+import {api, SESSION_CLEAR_EVENT} from '../api/client'
 import {useAuth} from '../context/AuthContext'
 import {useLanguage} from '../context/LanguageContext'
 import StatCard from '../components/StatCard'
@@ -646,4 +646,12 @@ export default function Dashboard() {
             )}
         </div>
     )
+}
+
+// Dashboard stats are user-scoped — clear the cache when the session ends so
+// a different account signing in never sees the previous user's numbers.
+if (typeof window !== 'undefined') {
+    window.addEventListener(SESSION_CLEAR_EVENT, () => {
+        _dashCache.clear()
+    })
 }

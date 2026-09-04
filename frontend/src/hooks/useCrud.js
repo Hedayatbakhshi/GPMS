@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from '../api/client'
+import { api, SESSION_CLEAR_EVENT } from '../api/client'
 
 /**
  * Stale-while-revalidate cache for paginated API responses, keyed by full
@@ -285,4 +285,14 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
     removeMany,
     reload: load,
   }
+}
+
+// The data cache and remembered views are user-scoped — clear them when the
+// session ends so a different account signing in never sees the previous
+// user's rows or query state.
+if (typeof window !== 'undefined') {
+  window.addEventListener(SESSION_CLEAR_EVENT, () => {
+    _cache.clear()
+    _viewState.clear()
+  })
 }

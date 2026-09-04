@@ -8,6 +8,9 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
 export const UNAUTHORIZED_EVENT = 'gpms:unauthorized'
+// Dispatched whenever the session ends (logout, expiry, 401) so module-level
+// in-memory caches can drop entries that belong to the signed-out user.
+export const SESSION_CLEAR_EVENT = 'gpms:session-cleared'
 
 async function request(path, { method = 'GET', body, headers = {}, isForm = false, _retries = 2 } = {}) {
   const token = localStorage.getItem('gpms_token')
@@ -140,6 +143,15 @@ export function apiOptions(path) {
     })
   _optionInflight.set(path, fetchPromise)
   return fetchPromise
+}
+
+// Option lists are user-scoped — clear them when the session ends so a
+// different account signing in never sees the previous user's data.
+if (typeof window !== 'undefined') {
+  window.addEventListener(SESSION_CLEAR_EVENT, () => {
+    _optionCache.clear()
+    _optionInflight.clear()
+  })
 }
 
 /**

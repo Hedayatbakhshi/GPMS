@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { api, UNAUTHORIZED_EVENT } from '../api/client'
+import { api, SESSION_CLEAR_EVENT, UNAUTHORIZED_EVENT } from '../api/client'
 import useInactivityLogout from '../hooks/useInactivityLogout'
 
 const AuthContext = createContext(null)
@@ -32,6 +32,10 @@ export function AuthProvider({ children }) {
     setUser(null)
     setRoles([])
     setPermissions([])
+    // Tell the in-memory caches (useCrud data/view state, option lists,
+    // dashboard stats) to drop entries belonging to the signed-out user so a
+    // different account never sees stale data.
+    window.dispatchEvent(new CustomEvent(SESSION_CLEAR_EVENT))
   }, [])
 
   // Auto-logout after 20 minutes of inactivity (silent, no warning). The
