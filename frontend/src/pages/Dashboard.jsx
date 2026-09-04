@@ -1,5 +1,4 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {Link} from 'react-router-dom'
 import {
     Award,
     BadgeCheck,
@@ -10,7 +9,6 @@ import {
     GraduationCap,
     Inbox,
     Landmark,
-    Lightbulb,
     ListChecks,
     School,
     TrendingUp,
@@ -59,13 +57,6 @@ const ROLE_CONFIG = {
             'graduated',
             'active',
         ],
-        org: ['university', 'faculty', 'department'],
-        links: [
-            // Universities management is Super Admin only (see components/nav.js).
-            {to: '/universities', label: 'nav.universities', perm: 'system.admin', icon: Building2},
-            {to: '/students', label: 'nav.students', perm: 'student.view', icon: Users},
-            {to: '/users', label: 'nav.users', perm: 'user.view', icon: UserCheck},
-        ],
     },
     faculty: {
         icon: Building2,
@@ -74,12 +65,6 @@ const ROLE_CONFIG = {
         descKey: 'dash.roles.faculty.desc',
         scopeKey: 'dash.roles.faculty.scope',
         cards: ['programs', 'students', 'supervisors', 'defenses', 'progressPending', 'documents'],
-        org: ['faculty', 'department'],
-        links: [
-            {to: '/faculties', label: 'nav.faculties', perm: 'faculty.view', icon: Building2},
-            {to: '/departments', label: 'nav.departments', perm: 'department.view', icon: School},
-            {to: '/students', label: 'nav.students', perm: 'student.view', icon: Users},
-        ],
     },
     department: {
         icon: School,
@@ -88,13 +73,6 @@ const ROLE_CONFIG = {
         descKey: 'dash.roles.department.desc',
         scopeKey: 'dash.roles.department.scope',
         cards: ['programs', 'students', 'proposals', 'defenses', 'progressPending', 'checklists'],
-        org: ['department'],
-        links: [
-            {to: '/departments', label: 'nav.departments', perm: 'department.view', icon: School},
-            {to: '/students', label: 'nav.students', perm: 'student.view', icon: Users},
-            {to: '/proposals', label: 'nav.proposals', perm: 'proposal.view', icon: FileText},
-            {to: '/defense-evaluations', label: 'nav.defenseEvaluations', perm: 'evaluation.view', icon: Award},
-        ],
     },
     teaching: {
         icon: ClipboardList,
@@ -103,13 +81,6 @@ const ROLE_CONFIG = {
         descKey: 'dash.roles.teaching.desc',
         scopeKey: 'dash.roles.teaching.scope',
         cards: ['students', 'programs', 'proposals', 'progressPending', 'defensesPending', 'checklists'],
-        org: ['department'],
-        links: [
-            {to: '/students', label: 'nav.students', perm: 'student.view', icon: Users},
-            {to: '/student-programs', label: 'nav.studentPrograms', perm: 'student-program.view', icon: GraduationCap},
-            {to: '/proposals', label: 'nav.proposals', perm: 'proposal.view', icon: FileText},
-            {to: '/defense-evaluations', label: 'nav.defenseEvaluations', perm: 'evaluation.view', icon: Award},
-        ],
     },
     teacher: {
         icon: GraduationCap,
@@ -118,34 +89,10 @@ const ROLE_CONFIG = {
         descKey: 'dash.roles.teacher.desc',
         scopeKey: 'dash.roles.teacher.scope',
         cards: ['programsActive', 'students', 'suggestions', 'progressPending', 'defensesCompleted'],
-        org: [],
-        links: [
-            {to: '/suggestion-forms', label: 'nav.suggestionForms', perm: 'suggestion.view', icon: Lightbulb},
-            {to: '/proposals', label: 'nav.proposals', perm: 'proposal.view', icon: FileText},
-            {to: '/progress-reports', label: 'nav.progressReports', perm: 'progress-report.view', icon: TrendingUp},
-            {to: '/defense-evaluations', label: 'nav.defenseEvaluations', perm: 'evaluation.view', icon: Award},
-            {to: '/committees', label: 'nav.committees', perm: 'committee.view', icon: Users},
-        ],
     },
 }
 
-// Org counts shown in the "Organization" strip. Fetches are permission-gated,
-// so lower roles only see the levels they can actually view. The university
-// count is a system-level concept — it uses system.admin (Super Admin only),
-// not university.view (which scoped admins hold for dropdown fetches).
-const ORG_FETCHES = [
-    {key: 'university', perm: 'system.admin', path: '/universities?per_page=1', icon: Landmark},
-    {key: 'faculty', perm: 'faculty.view', path: '/faculties?per_page=1', icon: Building2},
-    {key: 'department', perm: 'department.view', path: '/departments?per_page=1', icon: School},
-]
-
-const ORG_LABELS = {
-    university: 'dash.orgUniversities',
-    faculty: 'dash.orgFaculties',
-    department: 'dash.orgDepartments',
-}
-
-// /dashboard responses (stats + org counts) are cached for the session,
+// /dashboard responses (stats) are cached for the session,
 // stale-while-revalidate style: returning to the dashboard paints the
 // last-known stats instantly while the mount effect refreshes them in the
 // background — the same behaviour the CRUD tables got from useCrud. Entries
@@ -322,14 +269,13 @@ function fmtDate(d) {
 }
 
 export default function Dashboard() {
-    const {user, roles, hasPermission, justLoggedIn} = useAuth()
+    const {user, roles, justLoggedIn} = useAuth()
     const {t, tRole, formatNumberLocale, formatDate} = useLanguage()
     // Seed the first paint from the session cache for the default range (no
     // from/to) so returning to the dashboard never flashes a full-page
     // skeleton; the mount effect below refreshes the stats in the background.
     const initialDash = _dashCache.get('/dashboard')
     const [data, setData] = useState(() => initialDash?.stats ?? null)
-    const [org, setOrg] = useState(() => initialDash?.org ?? {})
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(() => !initialDash)
     // Optional created_at window (inclusive) that scopes every dashboard stat.
@@ -359,26 +305,15 @@ export default function Dashboard() {
         const cached = _dashCache.get(url)
         if (cached) {
             setData(cached.stats)
-            setOrg(cached.org)
             setLoading(false)
         } else {
             setLoading(true)
         }
 
-        const fetches = [
-            api(url),
-            ...ORG_FETCHES.filter((f) => hasPermission(f.perm)).map((f) =>
-                api(f.path)
-                    .then((res) => [f.key, res.data.total])
-                    .catch(() => null),
-            ),
-        ]
-        Promise.all(fetches)
-            .then(([dash, ...orgEntries]) => {
-                const org = Object.fromEntries(orgEntries.filter(Boolean))
-                rememberDash(url, { stats: dash.data, org })
+        api(url)
+            .then((dash) => {
+                rememberDash(url, { stats: dash.data })
                 setData(dash.data)
-                setOrg(org)
             })
             .catch((err) => {
                 // Stale stats are better than an error flash when we already
@@ -386,7 +321,7 @@ export default function Dashboard() {
                 if (!cached) setError(err.message)
             })
             .finally(() => setLoading(false))
-    }, [hasPermission, range.from, range.to])
+    }, [range.from, range.to])
 
     useEffect(load, [load])
 
@@ -420,7 +355,6 @@ export default function Dashboard() {
     const greetingKey = hour < 12 ? 'dash.greetingMorning' : hour < 18 ? 'dash.greetingAfternoon' : 'dash.greetingEvening'
 
     const cards = data ? cfg.cards.map((k) => buildCard(k, data, t, formatNumberLocale)).filter(Boolean) : []
-    const links = cfg.links.filter((l) => hasPermission(l.perm))
 
     // Track active/hovered period button for the gliding handlebar
     const updateBar = useCallback((key) => {
@@ -579,69 +513,6 @@ export default function Dashboard() {
                             <StatCard key={key} {...card} entrance={justLoggedIn} />
                         ))}
                     </div>
-
-                    {/* Organization structure */}
-                    {cfg.org.filter((k) => org[k] !== undefined).length > 0 && (
-                        <div className="card p-6">
-                            <h2 className="text-base font-semibold text-slate-800 dark:text-neutral-100">{t('dash.orgStructure')}</h2>
-                            {/* Org counts rise as one group — a single row of pills (the
-                  stagger is removed; see .org-strip in index.css). */}
-                            <div className="org-strip mt-4 flex flex-wrap gap-4">
-                                {cfg.org.map((key) => {
-                                    const f = ORG_FETCHES.find((o) => o.key === key)
-                                    if (!f || org[key] === undefined) return null
-                                    const Icon = f.icon
-                                    return (
-                                        <div
-                                            key={key}
-                                            className="dashboard-card-entrance dash-card-hover relative flex min-w-40 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/60"
-                                        >
-                      <span
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 shadow-sm dark:bg-neutral-700 dark:text-brand-300">
-                        <Icon className="h-4.5 w-4.5"/>
-                      </span>
-                                            <div>
-                                                <p className="text-xs text-slate-600 dark:text-neutral-400">{t(ORG_LABELS[key])}</p>
-                                                <p className="text-xl font-bold leading-tight text-slate-900 tabular-nums dark:text-white">
-                                                    {formatNumberLocale(org[key])}
-                                                </p>
-                                            </div>
-                                            <span aria-hidden className="dash-handlebar" />
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Quick links */}
-                    {links.length > 0 && (
-                        <div className="card p-6">
-                            <h2 className="text-base font-semibold text-slate-800 dark:text-neutral-100">{t('dash.quickLinks')}</h2>
-                            {/* Quick links animate one grid row at a time (see
-                  .quicklinks-grid in index.css). */}
-                            <div className="mt-4">
-                            <div
-                                className="quicklinks-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-                                {links.map((l) => (
-                                    <Link
-                                        key={l.to}
-                                        to={l.to}
-                                        className="dashboard-card-entrance dash-card-hover group relative flex items-center gap-3 p-4"
-                                    >
-                    <span
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-950/60 dark:text-brand-300">
-                      <l.icon className="h-5 w-5"/>
-                    </span>
-                                        <span
-                                            className="text-sm font-medium text-slate-700 dark:text-neutral-200">{t(l.label)}</span>
-                                        <span aria-hidden className="dash-handlebar" />
-                                    </Link>
-                                ))}
-                            </div>
-                            </div>
-                        </div>
-                    )}
                 </>
             )}
         </div>

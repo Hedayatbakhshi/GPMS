@@ -147,6 +147,14 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
+/* Cards stay glassy on light: only a hint of white so the periwinkle
+   canvas shows through — pure-white floating layers (modals, popovers)
+   remain distinct above them. */
+:root:not(.dark) .card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.22));
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
 /* Keep keyboard navigation visible across controls that do not use a shared
    component class. */
 :focus-visible {
@@ -228,9 +236,11 @@ input:-webkit-autofill:focus {
   --vt-disc-start: circle(0px at 50% 50%);
   --vt-disc-end: circle(150% at 50% 50%);
 
-  /* Liquid glass tokens (from liquid.html) */
-  --glass-1: rgba(255, 255, 255, 0.85);
-  --glass-2: rgba(255, 255, 255, 0.55);
+  /* Liquid glass tokens (from liquid.html) — frosted chrome on light:
+     translucent so the periwinkle canvas shows through; cards are even
+     glassier (see the light .card override), the sidebar dimmest. */
+  --glass-1: rgba(255, 255, 255, 0.65);
+  --glass-2: rgba(255, 255, 255, 0.35);
   --glass-border: rgba(255, 255, 255, 0.75);
   --glass-shadow:
     0 20px 50px rgba(40, 50, 75, 0.08),
@@ -1161,9 +1171,9 @@ html:not(.shell-entering) .dashboard-card-entrance {
 
 /* The sidebar is a large chrome surface — it should recede behind the
    content cards, so on light mode its glass is dimmed and given a faint
-   lavender tint (cards stay at the full white/85 glass). */
+   lavender tint (cards stay glassier than the header/brand chrome). */
 :root:not(.dark) aside.glass-edge {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(229, 232, 245, 0.5));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(228, 231, 244, 0.26));
 }
 
 .header-scrolled {
