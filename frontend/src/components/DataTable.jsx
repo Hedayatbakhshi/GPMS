@@ -194,7 +194,7 @@ export default function DataTable({
       {showToolbar && (
         <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-2 dark:border-neutral-800">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400 dark:text-neutral-500">
+            <span className="text-xs text-slate-500 dark:text-neutral-500">
               {tableId && columns.length > 0
                 ? `${formatNumber(visibleColumns.length)} / ${formatNumber(columns.length)} ${t('crud.columns')}`
                 : ''}
@@ -203,7 +203,7 @@ export default function DataTable({
               <span
                 role="status"
                 aria-live="polite"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 dark:text-neutral-500"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-neutral-500"
               >
                 <Loader2 className="h-3 w-3 animate-spin text-brand-500" />
                 {t('crud.refreshing')}
@@ -327,7 +327,7 @@ export default function DataTable({
               {visibleColumns.map((col) => (
                 <th
                   key={col.key}
-                  className={`${thClass} text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400 ${col.className ?? ''} ${col.sortable ? 'cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
+                  className={`${thClass} text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-neutral-400 ${col.className ?? ''} ${col.sortable ? 'cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
                   onClick={col.sortable ? () => toggleSort(col) : undefined}
                   aria-sort={col.sortable && sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
                 >
@@ -364,8 +364,8 @@ export default function DataTable({
               <tr>
                 <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="px-4 py-14 text-center">
                   <Inbox className="mx-auto mb-3 h-10 w-10 text-slate-300 dark:text-neutral-700" />
-                  <p className="text-sm font-medium text-slate-500 dark:text-neutral-400">{t('crud.noResults')}</p>
-                  <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{emptyHint ?? t('crud.noResultsHint')}</p>
+                  <p className="text-sm font-medium text-slate-600 dark:text-neutral-400">{t('crud.noResults')}</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-neutral-500">{emptyHint ?? t('crud.noResultsHint')}</p>
                   {emptyAction && (
                     <button onClick={emptyAction.onClick} className="btn-ghost mt-4">
                       {emptyAction.label}
@@ -410,7 +410,7 @@ export default function DataTable({
       {/* Pagination */}
       {!loading && !error && meta.total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-neutral-800">
-          <p className="text-xs text-slate-500 dark:text-neutral-400">
+          <p className="text-xs text-slate-600 dark:text-neutral-400">
             {t('crud.total')
               .replace('{from}', formatNumber(meta.from))
               .replace('{to}', formatNumber(meta.to))
@@ -484,7 +484,7 @@ function writeDensity(density) {
 
 export function LoadingState() {
   return (
-    <div className="card flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-neutral-400">
+    <div className="card flex items-center justify-center gap-3 py-16 text-slate-600 dark:text-neutral-400">
       <Loader2 className="h-5 w-5 animate-spin text-brand-600" />
       Loading…
     </div>

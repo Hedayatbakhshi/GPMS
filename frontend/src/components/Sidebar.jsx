@@ -356,7 +356,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
           </span>
           <div className="min-w-0 flex-1">
             <p className="shell-element-enter truncate text-sm font-bold text-slate-900 dark:text-white">{t('app.short')}</p>
-            <p className="shell-element-enter shell-element-enter-delay-1 truncate text-[11px] text-slate-500 dark:text-neutral-400">{t('app.tagline')}</p>
+            <p className="shell-element-enter shell-element-enter-delay-1 truncate text-[11px] text-slate-600 dark:text-neutral-400">{t('app.tagline')}</p>
           </div>
           <button
             onClick={onClose}
@@ -401,7 +401,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
               return (
                 <div key={section.key}>
                   <p
-                    className={`${entrance ? 'shell-element-enter' : ''} px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500 ${
+                    className={`${entrance ? 'shell-element-enter' : ''} px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-500 ${
                       !showLabels ? 'lg:hidden' : ''
                     }`}
                     style={entrance ? { animationDelay: titleDelay } : undefined}

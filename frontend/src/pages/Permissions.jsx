@@ -27,7 +27,7 @@ export default function Permissions() {
       header: t('fields.description'),
       className: 'text-center',
       render: (row) => (
-        <span className="text-sm text-slate-500 dark:text-neutral-400">{row.description ? tPermDesc(row.permission_name) : '—'}</span>
+        <span className="text-sm text-slate-600 dark:text-neutral-400">{row.description ? tPermDesc(row.permission_name) : '—'}</span>
       ),
     },
   ]

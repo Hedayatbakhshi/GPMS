@@ -182,7 +182,7 @@ export default function Participants() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-500 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -358,7 +358,7 @@ export default function Participants() {
 
               {/* Participant list */}
               {participants.length === 0 ? (
-                <p className="text-sm text-slate-400 dark:text-neutral-500">{t('pages.participants.noParticipants')}</p>
+                <p className="text-sm text-slate-500 dark:text-neutral-500">{t('pages.participants.noParticipants')}</p>
               ) : (
                 <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 dark:divide-neutral-800 dark:border-neutral-700">
                   {participants.map((p) => {
@@ -412,7 +412,7 @@ export default function Participants() {
                                 {p.name}
                                 {p.last_name ? ` ${p.last_name}` : ''}
                               </p>
-                              <p className="truncate text-xs text-slate-400 dark:text-neutral-500">
+                              <p className="truncate text-xs text-slate-500 dark:text-neutral-500">
                                 {[p.job, p.workplace].filter(Boolean).join(' · ') || '—'}
                               </p>
                             </div>

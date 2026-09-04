@@ -180,7 +180,7 @@ export default function Login() {
             <GraduationCap className="h-7 w-7" />
           </span>
           <h1 className="login-title-enter text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('app.name')}</h1>
-          <p className="login-subtitle-enter mt-1 text-sm text-slate-500 dark:text-neutral-400">{t('app.tagline')}</p>
+          <p className="login-subtitle-enter mt-1 text-sm text-slate-600 dark:text-neutral-400">{t('app.tagline')}</p>
         </div>
 
         <form
@@ -188,7 +188,7 @@ export default function Login() {
            className="login-form-enter login-form glass-edge relative rounded-3xl p-7"
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
-          <p className="mt-0.5 mb-6 text-sm text-slate-500 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
+          <p className="mt-0.5 mb-6 text-sm text-slate-600 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
 
           {error && (
             <div className="mb-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
@@ -261,7 +261,7 @@ export default function Login() {
           className="login-demo-enter login-demo glass-edge relative mt-6 rounded-3xl p-5"
         >
           <div className="mb-3 flex items-center justify-between">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-neutral-400">
               <Languages className="h-3.5 w-3.5" />
               {t('auth.login.demo')}
             </p>
@@ -301,7 +301,7 @@ export default function Login() {
                     <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${acc.badge}`}>\n                      {acc.roleLabel}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-neutral-400 truncate">{acc.scope}</p>
+                  <p className="mt-0.5 text-xs text-slate-600 dark:text-neutral-400 truncate">{acc.scope}</p>
                 </div>
                 <span className="shrink-0 rounded-lg border border-slate-200/60 bg-slate-50 px-2 py-1 text-[10px] font-medium tabular-nums text-slate-400 dark:border-white/10 dark:bg-white/5 dark:text-neutral-500">
                   {acc.username} / {'•'.repeat(acc.password.length)}

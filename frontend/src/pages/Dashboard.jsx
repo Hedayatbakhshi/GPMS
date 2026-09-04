@@ -451,7 +451,7 @@ export default function Dashboard() {
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h1 className="page-title">{t(cfg.titleKey)}</h1>
-                    <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{t(cfg.subtitleKey)}</p>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-neutral-400">{t(cfg.subtitleKey)}</p>
                 </div>
             </div>
 
@@ -601,7 +601,7 @@ export default function Dashboard() {
                         <Icon className="h-4.5 w-4.5"/>
                       </span>
                                             <div>
-                                                <p className="text-xs text-slate-500 dark:text-neutral-400">{t(ORG_LABELS[key])}</p>
+                                                <p className="text-xs text-slate-600 dark:text-neutral-400">{t(ORG_LABELS[key])}</p>
                                                 <p className="text-xl font-bold leading-tight text-slate-900 tabular-nums dark:text-white">
                                                     {formatNumberLocale(org[key])}
                                                 </p>

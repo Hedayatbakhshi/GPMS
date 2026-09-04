@@ -33,7 +33,7 @@ export default function DateField({ value, onChange, className = '', placeholder
           className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg py-0.5 text-start outline-none"
           aria-haspopup="dialog"
         >
-          <span className={`truncate ${value ? '' : 'text-slate-400 dark:text-neutral-500'}`}>
+          <span className={`truncate ${value ? '' : 'text-slate-500 dark:text-neutral-500'}`}>
             {value ? displayFormat(value) : (placeholder ?? t('dash.periodPickerTitle'))}
           </span>
           <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />

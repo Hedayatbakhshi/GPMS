@@ -142,7 +142,7 @@ export default function Subjects() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{row.subject_name}</p>
-              <p className="text-xs text-slate-400 dark:text-neutral-500">
+              <p className="text-xs text-slate-500 dark:text-neutral-500">
                 {t('fields.semester')} {row.semester?.semester_number} · {row.semester?.class?.class_name ?? ''}
               </p>
             </div>

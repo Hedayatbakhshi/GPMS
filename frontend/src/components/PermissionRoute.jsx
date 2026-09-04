@@ -25,7 +25,7 @@ export default function PermissionRoute({ perm, children }) {
         </span>
         <p className="text-5xl font-black tracking-tight text-slate-300 dark:text-neutral-700">403</p>
         <h1 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">{t('common.accessDenied')}</h1>
-        <p className="mt-2 max-w-md text-sm text-slate-500 dark:text-neutral-400">{t('common.accessDeniedHint')}</p>
+        <p className="mt-2 max-w-md text-sm text-slate-600 dark:text-neutral-400">{t('common.accessDeniedHint')}</p>
         <Link to="/dashboard" className="btn-primary mt-6">
           {t('common.backToDashboard')}
           <ArrowRight className="h-4 w-4 rtl:rotate-180" />

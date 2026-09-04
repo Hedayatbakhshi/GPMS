@@ -377,7 +377,7 @@ export default function Students() {
           <div className="min-w-0 px-14 text-center">
             <p className="truncate font-semibold text-slate-900 dark:text-white">{row.name}</p>
             {(row.father_name || row.last_name) && (
-              <p className="truncate text-xs text-slate-400 dark:text-neutral-500">
+              <p className="truncate text-xs text-slate-500 dark:text-neutral-500">
                 {[row.father_name, row.last_name].filter(Boolean).join(' · ')}
               </p>
             )}
@@ -390,7 +390,7 @@ export default function Students() {
       header: t('fields.contactInformation'),
       className: 'text-center',
       render: (row) => (
-        <span dir="ltr" className="inline-block max-w-full truncate text-center text-sm text-slate-500 dark:text-neutral-400">
+        <span dir="ltr" className="inline-block max-w-full truncate text-center text-sm text-slate-600 dark:text-neutral-400">
           {[row.email, row.contact_information].filter(Boolean).join(' - ') || '—'}
         </span>
       ),
@@ -507,7 +507,7 @@ export default function Students() {
             />
             {editing && (
               <div className="rounded-lg bg-slate-50 px-4 py-2 dark:bg-neutral-800/60">
-                <span className="text-xs text-slate-500 dark:text-neutral-400">{t('fields.registrationNumber')}: </span>
+                <span className="text-xs text-slate-600 dark:text-neutral-400">{t('fields.registrationNumber')}: </span>
                 <span dir="ltr" className="text-sm font-bold text-slate-800 dark:text-white">{editing.registration_number}</span>
               </div>
             )}

@@ -242,7 +242,7 @@ export default function StudentPrograms() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-500 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -255,7 +255,7 @@ export default function StudentPrograms() {
       render: (row) => (
         <div>
           <p className="text-sm font-medium text-slate-700 dark:text-neutral-200">{degreeLabel(row.degree, t)}</p>
-          <p className="text-xs text-slate-400 dark:text-neutral-500">{row.department?.department_name}</p>
+          <p className="text-xs text-slate-500 dark:text-neutral-500">{row.department?.department_name}</p>
         </div>
       ),
     },
@@ -273,7 +273,7 @@ export default function StudentPrograms() {
       className: 'text-center',
       render: (row) => {
         const n = row.semester?.semester_number
-        if (!n) return <span className="text-sm text-slate-400 dark:text-neutral-500">—</span>
+        if (!n) return <span className="text-sm text-slate-500 dark:text-neutral-500">—</span>
         return (
           <span className="inline-flex h-8 items-center justify-center rounded-lg bg-brand-50 px-2.5 text-xs font-bold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
             {t(SEMESTER_ORDINAL_KEYS[n] ?? n)}

@@ -28,7 +28,7 @@ export default function ConfirmDialog({ open, onClose, onConfirm, title, hint, b
         </span>
         <div>
           <p className="text-sm font-medium text-slate-800 dark:text-neutral-200">{t('crud.confirmDelete')}</p>
-          <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-slate-600 dark:text-neutral-400">
             {hint ?? t('crud.confirmDeleteHint')}
           </p>
         </div>

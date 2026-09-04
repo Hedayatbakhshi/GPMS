@@ -126,7 +126,7 @@ export default function useUnsavedChangesGuard(dirty) {
         </span>
         <div>
           <p className="text-sm font-medium text-slate-800 dark:text-neutral-200">{t('common.unsavedTitle')}</p>
-          <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{t('common.unsavedHint')}</p>
+          <p className="mt-1 text-sm text-slate-600 dark:text-neutral-400">{t('common.unsavedHint')}</p>
         </div>
       </div>
     </Modal>

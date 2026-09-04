@@ -18,7 +18,7 @@ function ErrorScreen({ error, onReset }) {
         <AlertTriangle className="h-8 w-8" />
       </span>
       <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t('common.error')}</h1>
-      <p className="mt-2 max-w-md text-sm text-slate-500 dark:text-neutral-400">
+      <p className="mt-2 max-w-md text-sm text-slate-600 dark:text-neutral-400">
         {error?.message ? String(error.message) : t('common.errorHint')}
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

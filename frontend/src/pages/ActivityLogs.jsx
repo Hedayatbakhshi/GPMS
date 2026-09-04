@@ -135,7 +135,7 @@ function TimeCell({ value }) {
   return (
     <div className="leading-tight">
       <p className="text-sm text-slate-700 dark:text-neutral-200">{formatDate(d)}</p>
-      <p className="text-xs text-slate-400 dark:text-neutral-500">{d.toLocaleTimeString()}</p>
+      <p className="text-xs text-slate-500 dark:text-neutral-500">{d.toLocaleTimeString()}</p>
     </div>
   )
 }
@@ -178,7 +178,7 @@ export default function ActivityLogs() {
             <span className="text-sm font-medium text-slate-800 dark:text-neutral-100">{row.user.username}</span>
           </div>
         ) : (
-          <span className="text-xs text-slate-400 dark:text-neutral-500">{t('activity.system')}</span>
+          <span className="text-xs text-slate-500 dark:text-neutral-500">{t('activity.system')}</span>
         ),
       sortable: true,
       sortValue: (row) => row.user?.username ?? '',
@@ -279,7 +279,7 @@ export default function ActivityLogs() {
         }
       />
 
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-400 dark:text-neutral-500">
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-neutral-500">
         <ScrollText className="h-3.5 w-3.5" />
         {t('activity.readOnly')}
       </p>

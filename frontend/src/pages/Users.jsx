@@ -295,7 +295,7 @@ export default function Users() {
               <span className="truncate">{row.username}</span>
               <CopyButton value={row.username} />
             </p>
-            {row.email && <p className="text-xs text-slate-400 dark:text-neutral-500">{row.email}</p>}
+            {row.email && <p className="text-xs text-slate-500 dark:text-neutral-500">{row.email}</p>}
           </div>
         </div>
       ),
@@ -307,7 +307,7 @@ export default function Users() {
       render: (row) => (
         <div className="flex flex-wrap gap-1">
           {(row.roles ?? []).length === 0 ? (
-            <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
+            <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
           ) : (
             (row.roles ?? []).map((r) => (
               <span
@@ -327,7 +327,7 @@ export default function Users() {
       className: 'text-center',
       render: (row) => {
         const org = row.organizations?.[0]
-        if (!org) return <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
+        if (!org) return <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
         const name =
           org.university?.university_name ?? org.faculty?.faculty_name ?? org.department?.department_name
         return <span className="text-sm text-slate-600 dark:text-neutral-300">{name}</span>
@@ -498,7 +498,7 @@ export default function Users() {
                 <Building2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                 {t('fields.organizationScope')}
               </div>
-              <p className="mb-3 text-xs text-slate-400 dark:text-neutral-500">{t('pages.users.scopeHint')}</p>
+              <p className="mb-3 text-xs text-slate-500 dark:text-neutral-500">{t('pages.users.scopeHint')}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <select
                   className="input py-1.5 text-sm"
@@ -536,9 +536,9 @@ export default function Users() {
                 <KeyRound className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                 {t('fields.roles')}
               </div>
-              <p className="mb-3 text-xs text-slate-400 dark:text-neutral-500">{t('pages.users.rolesHint')}</p>
+              <p className="mb-3 text-xs text-slate-500 dark:text-neutral-500">{t('pages.users.rolesHint')}</p>
               {(allRoles ?? []).length === 0 ? (
-                <span className="text-xs text-slate-400 dark:text-neutral-500">{t('fields.noRoles')}</span>
+                <span className="text-xs text-slate-500 dark:text-neutral-500">{t('fields.noRoles')}</span>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {allRoles.map((r) => {
@@ -581,7 +581,7 @@ export default function Users() {
                   </div>
                   <div className="mb-3 flex flex-wrap gap-1.5">
                     {(editing.organizations ?? []).length === 0 && (
-                      <span className="text-xs text-slate-400 dark:text-neutral-500">{t('fields.noScope')}</span>
+                      <span className="text-xs text-slate-500 dark:text-neutral-500">{t('fields.noScope')}</span>
                     )}
                     {(editing.organizations ?? []).map((org) => (
                       <span
@@ -646,7 +646,7 @@ export default function Users() {
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {(editing.roles ?? []).length === 0 && (
-                  <span className="text-xs text-slate-400 dark:text-neutral-500">{t('fields.noRoles')}</span>
+                  <span className="text-xs text-slate-500 dark:text-neutral-500">{t('fields.noRoles')}</span>
                 )}
                 {(editing.roles ?? []).map((r) => (
                   <span

@@ -432,7 +432,7 @@ export default function ThesisChecklists() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-500 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -453,7 +453,7 @@ export default function ThesisChecklists() {
                 style={{ width: total ? `${Math.round((done / total) * 100)}%` : '0%' }}
               />
             </div>
-            <span className="text-xs tabular-nums text-slate-500 dark:text-neutral-400">
+            <span className="text-xs tabular-nums text-slate-600 dark:text-neutral-400">
               {done}/{total}
             </span>
           </div>
@@ -643,7 +643,7 @@ export default function ThesisChecklists() {
                     <ListChecks className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                     {t('fields.question')}
                   </div>
-                  <span className="text-xs tabular-nums text-slate-400 dark:text-neutral-500">
+                  <span className="text-xs tabular-nums text-slate-500 dark:text-neutral-500">
                     {answeredCount}/{questions.length}
                   </span>
                 </div>
@@ -866,7 +866,7 @@ export default function ThesisChecklists() {
                             <span className="flex-1 text-center text-sm font-bold text-slate-800 dark:text-white">{g.name ?? t('pages.checklists.uncategorized')}</span>
                           )}
                         </button>
-                        <span className="text-xs font-semibold text-slate-500 dark:text-neutral-400 tabular-nums">
+                        <span className="text-xs font-semibold text-slate-600 dark:text-neutral-400 tabular-nums">
                           {formatNumber(g.items.length)} {t('fields.question')}
                         </span>
                         {!isEditingCat && catObj && (canUpdate || canDelete) && (
@@ -899,7 +899,7 @@ export default function ThesisChecklists() {
                       {isExpanded && (
                         <div className="divide-y divide-slate-100 dark:divide-neutral-700">
                           {g.items.length === 0 ? (
-                            <p className="px-4 py-3 text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
+                            <p className="px-4 py-3 text-sm text-slate-500 dark:text-neutral-500">{t('crud.noResults')}</p>
                           ) : g.items.map((q, qi) => {
                             const isEditing = editingQuestion?.question_id === q.question_id
                             return (

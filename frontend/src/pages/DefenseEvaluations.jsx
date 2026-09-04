@@ -560,7 +560,7 @@ export default function DefenseEvaluations() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-500 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -580,7 +580,7 @@ export default function DefenseEvaluations() {
       key: 'location',
       header: t('fields.location'),
       className: 'text-center',
-      render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.location?.location_name ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-400">{row.location?.location_name ?? '—'}</span>,
     },
     {
       key: 'total',
@@ -789,7 +789,7 @@ export default function DefenseEvaluations() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="bg-[#EEF2FF] dark:bg-neutral-800/50 text-slate-500 dark:text-neutral-400">
+                      <tr className="bg-[#EEF2FF] dark:bg-neutral-800/50 text-slate-600 dark:text-neutral-400">
                         <th className="px-4 py-2.5 text-center text-xs font-semibold w-8">#</th>
                         <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('fields.category')}</th>
                         <th className="px-4 py-2.5 text-start text-xs font-semibold">{t('pages.defenseEvaluations.criterionText')}</th>
@@ -1077,7 +1077,7 @@ export default function DefenseEvaluations() {
 
           {/* Max total summary (categories only) */}
           <div dir="ltr" className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-2.5 dark:bg-neutral-800/60">
-            <span className="text-sm text-slate-500 dark:text-neutral-400">
+            <span className="text-sm text-slate-600 dark:text-neutral-400">
               {t('fields.totalScore')} ({t('fields.category')}):
             </span>
             <span className={`text-lg font-bold tabular-nums ${maxTotal <= 40 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
@@ -1100,7 +1100,7 @@ export default function DefenseEvaluations() {
 
           {/* Criteria list - grouped by category like form.html */}
           {Object.keys(groupedCriteria).length === 0 ? (
-            <p className="text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
+            <p className="text-sm text-slate-500 dark:text-neutral-500">{t('crud.noResults')}</p>
           ) : (
             <div className="space-y-3" data-cat-list>
               {(catOrder || Object.keys(groupedCriteria)).map((cat) => {
@@ -1156,7 +1156,7 @@ export default function DefenseEvaluations() {
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
                       )}
-                      <span className="text-xs font-semibold text-slate-500 dark:text-neutral-400 tabular-nums">
+                      <span className="text-xs font-semibold text-slate-600 dark:text-neutral-400 tabular-nums">
                         {formatNumber(catTotal)} {t('fields.maximumScore')}
                       </span>
                     </div>
@@ -1165,7 +1165,7 @@ export default function DefenseEvaluations() {
                     {isExpanded && (
                       <div className="divide-y divide-slate-100 dark:divide-neutral-700">
                         {/* Table header */}
-                        <div className="grid grid-cols-11 gap-x-4 px-4 py-2 bg-slate-50/50 dark:bg-neutral-800/30 text-xs font-semibold text-slate-500 dark:text-neutral-400">
+                        <div className="grid grid-cols-11 gap-x-4 px-4 py-2 bg-slate-50/50 dark:bg-neutral-800/30 text-xs font-semibold text-slate-600 dark:text-neutral-400">
                           <div className="col-span-1"></div>
                           <div className="col-span-5 ps-1">{t('pages.defenseEvaluations.criterionText')}</div>
                           <div className="col-span-2 text-center">{t('fields.maximumScore')}</div>

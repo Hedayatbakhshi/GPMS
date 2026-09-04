@@ -111,7 +111,7 @@ export default function Faculties() {
       key: 'university',
       header: t('fields.university'),
       className: 'text-center',
-      render: (row) => <span className="text-slate-500 dark:text-neutral-400">{row.university?.university_name ?? '—'}</span>,
+      render: (row) => <span className="text-slate-600 dark:text-neutral-400">{row.university?.university_name ?? '—'}</span>,
     },
     { key: 'status', header: t('fields.status'), className: 'text-center', render: (row) => <StatusBadge status={row.status} /> },
     {

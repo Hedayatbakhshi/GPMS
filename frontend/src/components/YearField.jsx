@@ -137,7 +137,7 @@ function YearColumn({ items, index, onChange, ariaLabel }) {
             role="option"
             aria-selected={i === index}
             className={`flex h-10 w-full items-center justify-center text-sm tabular-nums transition-colors ${
-              i === index ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-400 dark:text-neutral-500'
+              i === index ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-neutral-500'
             }`}
           >
             {item}
@@ -227,7 +227,7 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
           className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg py-0.5 text-start outline-none"
           aria-haspopup="dialog"
         >
-          <span className={`truncate ${value ? '' : 'text-slate-400 dark:text-neutral-500'}`}>{display}</span>
+          <span className={`truncate ${value ? '' : 'text-slate-500 dark:text-neutral-500'}`}>{display}</span>
           <span className="shrink-0 text-slate-400 text-xs font-medium">▼</span>
         </button>
         {value && !required && (
@@ -258,7 +258,7 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
       <div className="fixed inset-0 z-[70] overflow-y-auto" onMouseMove={(e) => e.stopPropagation()}>
         <div className="fixed inset-0 bg-black/25 backdrop-blur-[2px] dark:bg-black/30" onClick={() => setOpen(false)} aria-hidden="true" />
         <div className="relative flex min-h-full items-end justify-center p-3 sm:items-center sm:p-6">
-        <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white/70 p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900/85">
+        <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900/85">
           <div className="flex items-center justify-between">
             <button onClick={() => setOpen(false)} aria-label={t('dash.periodPickerCancel')} className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800">
               <X className="h-5 w-5" />
@@ -296,7 +296,7 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
             ))}
           </div>
 
-          <div className="mt-3 flex justify-center text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500">
+          <div className="mt-3 flex justify-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-500">
             <span className="w-24 text-center">{yearLabel}</span>
           </div>
 
@@ -313,11 +313,11 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
             {digits(years[idx])}
           </p>
           {calValue && (
-            <p className="mt-1 text-center text-sm text-slate-400 dark:text-neutral-500">
+            <p className="mt-1 text-center text-sm text-slate-500 dark:text-neutral-500">
               {digits(storedNum)}
             </p>
           )}
-          <p className="mt-2 text-center text-xs text-slate-400 dark:text-neutral-500">
+          <p className="mt-2 text-center text-xs text-slate-500 dark:text-neutral-500">
             {t('shortcuts.close')}: Esc · {t('auth.login.submit')}: Enter
           </p>
         </div>

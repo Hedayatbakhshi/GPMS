@@ -152,7 +152,7 @@ export default function SuggestionForms() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{sp?.student?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-neutral-500">{sp?.student?.registration_number}</p>
+              <p className="text-xs text-slate-500 dark:text-neutral-500">{sp?.student?.registration_number}</p>
             </div>
           </div>
         )
@@ -165,7 +165,7 @@ export default function SuggestionForms() {
       render: (row) => (
         <div className="flex max-w-xs flex-wrap justify-center gap-1">
           {(row.topics ?? []).length === 0 ? (
-            <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
+            <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
           ) : (
             (row.topics ?? []).map((tp, i) => (
               <span
@@ -188,7 +188,7 @@ export default function SuggestionForms() {
         return (
           <div className="flex flex-wrap justify-center gap-1">
             {list.length === 0 ? (
-              <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
+              <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
             ) : (
               list.map((s, i) => (
                 <span key={i} className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
@@ -211,7 +211,7 @@ export default function SuggestionForms() {
       header: t('fields.submissionDate'),
       className: 'text-center',
       render: (row) => (
-        <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.submission_date)}</span>
+        <span className="text-xs text-slate-600 dark:text-neutral-400">{formatDate(row.submission_date)}</span>
       ),
     },
     {

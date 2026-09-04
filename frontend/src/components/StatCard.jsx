@@ -88,7 +88,7 @@ export default function StatCard({ icon: Icon, label, value, hint, accent = 'bra
       />
       <div className="flex items-start justify-between">
       <div>
-        <p className="text-sm font-medium text-slate-500 dark:text-neutral-400">{label}</p>
+        <p className="text-sm font-medium text-slate-600 dark:text-neutral-400">{label}</p>
         <p className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
           {formatNumberLocale(display) ?? '—'}
         </p>

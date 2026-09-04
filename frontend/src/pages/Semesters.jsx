@@ -107,7 +107,7 @@ export default function Semesters() {
       key: 'plan',
       header: t('fields.educationalPlan'),
       className: 'text-center',
-      render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.class?.educational_plan?.plan_name ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-400">{row.class?.educational_plan?.plan_name ?? '—'}</span>,
     },
   ]
 

@@ -143,7 +143,7 @@ export default function About() {
           </span>
           <div>
             <p className="text-lg font-bold text-slate-900 dark:text-white">{t('app.name')}</p>
-            <p className="mt-0.5 text-sm text-slate-500 dark:text-neutral-400">{t('app.tagline')}</p>
+            <p className="mt-0.5 text-sm text-slate-600 dark:text-neutral-400">{t('app.tagline')}</p>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-neutral-300">
               {t('pages.about.intro')}
             </p>
@@ -151,7 +151,7 @@ export default function About() {
         </div>
       </div>
 
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500">
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-500">
         {t('pages.about.team')}
       </h2>
 
@@ -191,7 +191,7 @@ export default function About() {
                       <Icon className="h-4 w-4" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-neutral-500">
+                      <span className="block text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-neutral-500">
                         {label}
                       </span>
                       <span className="block truncate text-sm text-slate-700 group-hover:text-slate-900 dark:text-neutral-200 dark:group-hover:text-white">

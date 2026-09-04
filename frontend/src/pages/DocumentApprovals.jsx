@@ -132,7 +132,7 @@ export default function DocumentApprovals() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-500 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -158,7 +158,7 @@ export default function DocumentApprovals() {
       key: 'librarian',
       header: t('fields.librarian'),
       className: 'text-center',
-      render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.librarian?.librarian_name ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-400">{row.librarian?.librarian_name ?? '—'}</span>,
     },
     {
       key: 'status',
@@ -171,7 +171,7 @@ export default function DocumentApprovals() {
       header: t('fields.approvalDate'),
       className: 'text-center',
       render: (row) => (
-        <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.approval_date)}</span>
+        <span className="text-xs text-slate-600 dark:text-neutral-400">{formatDate(row.approval_date)}</span>
       ),
     },
     {

@@ -185,7 +185,7 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
             role="option"
             aria-selected={i === aligned}
             className={`flex h-10 w-full items-center justify-center text-sm tabular-nums transition-colors ${
-              i === aligned ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-400 dark:text-neutral-500'
+              i === aligned ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-neutral-500'
             }`}
           >
             {item}
@@ -312,7 +312,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
     <div className="fixed inset-0 z-[70] overflow-y-auto" onMouseMove={(e) => e.stopPropagation()}>
       <div className="fixed inset-0 bg-black/25 backdrop-blur-[2px] dark:bg-black/30" onClick={onClose} aria-hidden="true" />
       <div className="relative flex min-h-full items-end justify-center p-3 sm:items-center sm:p-6">
-      <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white/85 p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-800/90">
+      <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-800/90">
         <div className="flex items-center justify-between">
           <button
             onClick={onClose}
@@ -373,7 +373,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
         </div>
 
         {/* Column headers */}
-        <div className="mt-3 flex justify-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500">
+        <div className="mt-3 flex justify-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-500">
           <span className="w-20 text-center">{labelsAll.day}</span>
           <span className="w-28 text-center">{labelsAll.month}</span>
           <span className="w-20 text-center">{labelsAll.year}</span>
@@ -404,12 +404,12 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
         <p className="mt-4 text-center text-lg font-bold tabular-nums text-slate-900 dark:text-white">
           {formatCalendarDate(gregorianToIso(selected), effective, lang)}
         </p>
-        <p className="mt-1 text-center text-sm text-slate-400 dark:text-neutral-500">
+        <p className="mt-1 text-center text-sm text-slate-500 dark:text-neutral-500">
           {/* Gregorian ISO reference — all digits converted so the line never
               mixes Latin and Eastern-Arabic numerals (e.g. ۲۰۲۶-01-01). */}
           {digits(gregorianToIso(selected))}
         </p>
-        <p className="mt-2 text-center text-xs text-slate-400 dark:text-neutral-500">
+        <p className="mt-2 text-center text-xs text-slate-500 dark:text-neutral-500">
           {t('shortcuts.close')}: Esc · {t('dash.periodPickerDone')}: Enter
         </p>
       </div>

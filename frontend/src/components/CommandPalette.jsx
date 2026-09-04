@@ -209,7 +209,7 @@ export default function CommandPalette({ open, onClose }) {
         {/* ── Search pill (fully rounded, always visible) ─────────────── */}
         <div className={pillCls}>
           <div className="flex items-center gap-2.5 px-4 py-2.5">
-            <Search className="h-4 w-4 shrink-0 text-slate-400 dark:text-neutral-500" />
+            <Search className="h-4 w-4 shrink-0 text-slate-500 dark:text-neutral-500" />
             <input
               ref={inputRef}
               value={query}
@@ -230,10 +230,10 @@ export default function CommandPalette({ open, onClose }) {
           <div className={resultsCls}>
             <div ref={listRef} className="max-h-80 overflow-y-auto p-2">
               {query.trim() && loading && (
-                <p className="px-3 py-6 text-center text-sm text-slate-400 dark:text-neutral-500">{t('common.loading')}</p>
+                <p className="px-3 py-6 text-center text-sm text-slate-500 dark:text-neutral-500">{t('common.loading')}</p>
               )}
               {query.trim() && !loading && flat.length === 0 && (
-                <p className="px-3 py-6 text-center text-sm text-slate-400 dark:text-neutral-500">{t('palette.noResults')}</p>
+                <p className="px-3 py-6 text-center text-sm text-slate-500 dark:text-neutral-500">{t('palette.noResults')}</p>
               )}
               {!loading && sources.map((src) => {
                 const rows = results[src.key] ?? []
@@ -241,7 +241,7 @@ export default function CommandPalette({ open, onClose }) {
                 const Icon = src.icon
                 return (
                   <div key={src.key} className="mb-1">
-                    <p className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-neutral-500">
+                    <p className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500">
                       <Icon className="h-3.5 w-3.5" />{src.label}
                     </p>
                     {rows.map((row) => {
@@ -266,7 +266,7 @@ export default function CommandPalette({ open, onClose }) {
                             <span className="block truncate text-sm font-medium text-slate-800 dark:text-neutral-100">
                               {src.local ? row.label : src.key === 'programs' ? row.student?.name : row.name}
                             </span>
-                            <span className="block truncate text-xs text-slate-400 dark:text-neutral-500">{subtitle(src, row)}</span>
+                            <span className="block truncate text-xs text-slate-500 dark:text-neutral-500">{subtitle(src, row)}</span>
                           </span>
                           {idx === active && <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-brand-500 dark:text-brand-400" />}
                         </button>

@@ -108,7 +108,7 @@ export default function Degrees() {
       key: 'description',
       header: t('fields.description'),
       className: 'text-center',
-      render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.description || '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-400">{row.description || '—'}</span>,
     },
     {
       key: 'actions',

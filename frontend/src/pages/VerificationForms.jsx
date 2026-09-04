@@ -177,7 +177,7 @@ export default function VerificationForms() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-500 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -200,7 +200,7 @@ export default function VerificationForms() {
       render: (row) => (
         <div className="flex flex-wrap justify-center gap-1">
           {(row.referees ?? []).length === 0 ? (
-            <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
+            <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
           ) : (
             (row.referees ?? []).map((r) => (
               <span key={r.defense_referee_id} className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
@@ -223,7 +223,7 @@ export default function VerificationForms() {
       header: t('fields.defenseDate'),
       className: 'text-center',
       render: (row) => (
-        <span className="text-xs text-slate-500 dark:text-neutral-400">{formatDate(row.defense_date)}</span>
+        <span className="text-xs text-slate-600 dark:text-neutral-400">{formatDate(row.defense_date)}</span>
       ),
     },
     {
@@ -379,7 +379,7 @@ export default function VerificationForms() {
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {(editing.referees ?? []).length === 0 && (
-                  <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
+                  <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
                 )}
                 {(editing.referees ?? []).map((r) => (
                   <span

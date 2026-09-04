@@ -202,7 +202,7 @@ export default function Committees() {
           </span>
           <div>
             <p className="font-semibold text-slate-900 dark:text-white">{row.committee_name}</p>
-            <p className="text-xs text-slate-400 dark:text-neutral-500">{row.academic_year || '—'}</p>
+            <p className="text-xs text-slate-500 dark:text-neutral-500">{row.academic_year || '—'}</p>
           </div>
         </div>
       ),
@@ -459,7 +459,7 @@ export default function Committees() {
                   {t('fields.members')}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {(detail?.members ?? []).length === 0 && <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>}
+                  {(detail?.members ?? []).length === 0 && <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>}
                   {(detail?.members ?? []).map((m) => (
                     <span
                       key={m.committee_member_id}

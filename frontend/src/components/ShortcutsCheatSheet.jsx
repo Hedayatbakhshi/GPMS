@@ -49,7 +49,7 @@ export default function ShortcutsCheatSheet({ open, onClose }) {
       aria-label={t('shortcuts.title')}
     >
       <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="shortcuts-panel relative w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white/90 shadow-2xl shadow-slate-900/20 backdrop-blur-xl dark:border-neutral-700 dark:bg-neutral-900/90">
+      <div className="shortcuts-panel relative w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 backdrop-blur-xl dark:border-neutral-700 dark:bg-neutral-900/90">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-neutral-800">
           <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white">

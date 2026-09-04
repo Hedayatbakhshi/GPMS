@@ -27,7 +27,7 @@ export default function Brand({ open = true, collapsed = false, entrance = false
       </span>
       <div className={`min-w-0 flex-1 ${collapsed ? 'hidden' : ''}`}>
         <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{t('app.short')}</p>
-        <p className="truncate text-[11px] text-slate-500 dark:text-neutral-400">{t('app.tagline')}</p>
+        <p className="truncate text-[11px] text-slate-600 dark:text-neutral-400">{t('app.tagline')}</p>
       </div>
     </div>
   )

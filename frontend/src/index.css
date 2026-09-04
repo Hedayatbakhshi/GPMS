@@ -102,7 +102,7 @@ body {
   }
 
   .input {
-    @apply w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/40 dark:border-neutral-700 dark:bg-[#13151C] dark:text-neutral-200 dark:placeholder:text-neutral-500;
+    @apply w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/40 dark:border-neutral-700 dark:bg-[#13151C] dark:text-neutral-200 dark:placeholder:text-neutral-500;
   }
 
   .label {
@@ -229,8 +229,8 @@ input:-webkit-autofill:focus {
   --vt-disc-end: circle(150% at 50% 50%);
 
   /* Liquid glass tokens (from liquid.html) */
-  --glass-1: rgba(255, 255, 255, 0.58);
-  --glass-2: rgba(255, 255, 255, 0.28);
+  --glass-1: rgba(255, 255, 255, 0.85);
+  --glass-2: rgba(255, 255, 255, 0.55);
   --glass-border: rgba(255, 255, 255, 0.75);
   --glass-shadow:
     0 20px 50px rgba(40, 50, 75, 0.08),

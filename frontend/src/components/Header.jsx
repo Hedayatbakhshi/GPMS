@@ -137,7 +137,7 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
           </span>
           <div className="hidden text-start md:block">
             <p className="text-sm font-semibold leading-tight text-slate-800 dark:text-neutral-100">{user?.username}</p>
-            <p className="truncate text-xs leading-tight text-slate-500 dark:text-neutral-400">
+            <p className="truncate text-xs leading-tight text-slate-600 dark:text-neutral-400">
               {[roles[0] ? tRole(roles[0]) : t('common.role'), user?.organization?.name]
                 .filter(Boolean)
                 .join(' · ')}

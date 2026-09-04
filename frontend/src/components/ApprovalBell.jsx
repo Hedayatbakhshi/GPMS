@@ -162,13 +162,13 @@ export default function ApprovalBell({ open, onToggle, onClose, refreshMs = REFR
             {empty && (
               <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
                 <Inbox className="h-6 w-6 text-slate-300 dark:text-neutral-600" />
-                <p className="text-sm text-slate-500 dark:text-neutral-400">{t('header.noNotifications')}</p>
+                <p className="text-sm text-slate-600 dark:text-neutral-400">{t('header.noNotifications')}</p>
               </div>
             )}
 
             {canApprove && approvals.length > 0 && (
               <div className="border-b border-slate-100 py-1 dark:border-neutral-700">
-                <p className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-neutral-500">
+                <p className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500">
                   <Stamp className="h-3.5 w-3.5" />
                   {t('header.pendingApprovals')}
                 </p>
@@ -183,7 +183,7 @@ export default function ApprovalBell({ open, onToggle, onClose, refreshMs = REFR
                       <span className="block truncate text-sm font-medium text-slate-700 dark:text-neutral-200">
                         {row.receiving_document?.student_program?.student?.name ?? t('fields.student')}
                       </span>
-                      <span className="block truncate text-xs text-slate-400 dark:text-neutral-500">
+                      <span className="block truncate text-xs text-slate-500 dark:text-neutral-500">
                         {row.receiving_document?.student_program?.student?.registration_number}
                       </span>
                     </span>
@@ -201,7 +201,7 @@ export default function ApprovalBell({ open, onToggle, onClose, refreshMs = REFR
 
             {canVerify && verifications.length > 0 && (
               <div className="py-1">
-                <p className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-neutral-500">
+                <p className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500">
                   <BadgeCheck className="h-3.5 w-3.5" />
                   {t('header.pendingVerifications')}
                 </p>
@@ -216,7 +216,7 @@ export default function ApprovalBell({ open, onToggle, onClose, refreshMs = REFR
                       <span className="block truncate text-sm font-medium text-slate-700 dark:text-neutral-200">
                         {row.student_program?.student?.name ?? t('fields.student')}
                       </span>
-                      <span className="block truncate text-xs text-slate-400 dark:text-neutral-500">
+                      <span className="block truncate text-xs text-slate-500 dark:text-neutral-500">
                         {row.student_program?.student?.registration_number}
                       </span>
                     </span>

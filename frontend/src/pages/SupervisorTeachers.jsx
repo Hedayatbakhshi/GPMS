@@ -131,7 +131,7 @@ export default function SupervisorTeachers() {
           </span>
           <div className="flex-1 text-center">
             <p className="font-semibold text-slate-900 dark:text-white">{row.name}</p>
-            {row.academic_rank && <p className="text-xs text-slate-400 dark:text-neutral-500">{rankLabel(row.academic_rank, t)}</p>}
+            {row.academic_rank && <p className="text-xs text-slate-500 dark:text-neutral-500">{rankLabel(row.academic_rank, t)}</p>}
           </div>
         </div>
       ),
@@ -140,13 +140,13 @@ export default function SupervisorTeachers() {
       key: 'department',
       header: t('fields.department'),
       className: 'text-center',
-      render: (row) => <span className="text-slate-500 dark:text-neutral-400">{row.department?.department_name ?? '—'}</span>,
+      render: (row) => <span className="text-slate-600 dark:text-neutral-400">{row.department?.department_name ?? '—'}</span>,
     },
     {
       key: 'contact',
       header: t('fields.contactInformation'),
       className: 'text-center',
-      render: (row) => <span className="text-sm text-slate-500 dark:text-neutral-400">{row.contact_information ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-400">{row.contact_information ?? '—'}</span>,
     },
     {
       key: 'actions',

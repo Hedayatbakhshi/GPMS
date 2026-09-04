@@ -75,7 +75,7 @@ export function DonutChart({ segments = [], size = 180, thickness = 22, center, 
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{formatNumberLocale(center?.value ?? total)}</span>
-          <span className="text-xs text-slate-400 dark:text-neutral-500">{center?.label ?? ''}</span>
+          <span className="text-xs text-slate-500 dark:text-neutral-500">{center?.label ?? ''}</span>
         </div>
       </div>
 
@@ -126,7 +126,7 @@ export function VerticalBarChart({ items = [], total, showPercent = true, classN
               {showPercent && val > 0 && (
                 <div className="mb-1 flex flex-col items-center">
                   <span className="text-xs font-bold tabular-nums text-slate-900 dark:text-white">{pctOfTotal}%</span>
-                  <span className="text-[10px] tabular-nums text-slate-400 dark:text-neutral-500">{formatNumberLocale(val)}</span>
+                  <span className="text-[10px] tabular-nums text-slate-500 dark:text-neutral-500">{formatNumberLocale(val)}</span>
                 </div>
               )}
               {/* Bar */}
@@ -180,7 +180,7 @@ export function BarChart({ items = [], max, className = '' }) {
         return (
           <div key={item.label} className="flex items-center gap-3">
             <div className="flex w-28 shrink-0 items-center gap-2 text-sm">
-              {item.icon && <span className="shrink-0 text-slate-400 dark:text-neutral-500">{item.icon}</span>}
+              {item.icon && <span className="shrink-0 text-slate-500 dark:text-neutral-500">{item.icon}</span>}
               <span className="truncate text-slate-600 dark:text-neutral-300" title={item.label}>
                 {item.label}
               </span>

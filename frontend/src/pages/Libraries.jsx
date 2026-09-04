@@ -235,7 +235,7 @@ export default function Libraries() {
           </span>
           <div>
             <p className="font-semibold text-slate-900 dark:text-white">{row.library_name}</p>
-            <p className="text-xs text-slate-400 dark:text-neutral-500">
+            <p className="text-xs text-slate-500 dark:text-neutral-500">
               {row.faculty_id ? `${row.faculty?.faculty_name ?? `#${row.faculty_id}`}${row.faculty?.department ? ` · ${row.faculty.department.department_name}` : ''}` : row.university?.university_name ?? `#${row.university_id}`}
             </p>
           </div>
@@ -328,7 +328,7 @@ export default function Libraries() {
       />
 
       {loading ? (
-        <p className="text-sm text-slate-400 dark:text-neutral-500">{t('common.loading')}</p>
+        <p className="text-sm text-slate-500 dark:text-neutral-500">{t('common.loading')}</p>
       ) : error ? (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
           {error}
@@ -338,8 +338,8 @@ export default function Libraries() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-200 py-14 text-center dark:border-neutral-700">
-          <p className="text-sm text-slate-400 dark:text-neutral-500">{t('crud.noResults')}</p>
-          <p className="mt-1 text-xs text-slate-400 dark:text-neutral-500">{t('crud.noResultsHint')}</p>
+          <p className="text-sm text-slate-500 dark:text-neutral-500">{t('crud.noResults')}</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-neutral-500">{t('crud.noResultsHint')}</p>
         </div>
       ) : (
         <div className="card overflow-hidden">
@@ -439,7 +439,7 @@ export default function Libraries() {
               </Field>
             )}
           </div>
-          <p className="text-xs text-slate-400 dark:text-neutral-500">{t('pages.libraries.orgLevelHint')}</p>
+          <p className="text-xs text-slate-500 dark:text-neutral-500">{t('pages.libraries.orgLevelHint')}</p>
 
           {editing && (
             <div className="space-y-3">
@@ -450,7 +450,7 @@ export default function Libraries() {
 
               <div className="flex flex-wrap gap-1.5">
                 {librarians.length === 0 && (
-                  <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>
+                  <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
                 )}
                 {librarians.map((l) => (
                   <span

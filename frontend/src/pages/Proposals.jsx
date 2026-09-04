@@ -223,7 +223,7 @@ export default function Proposals() {
             </span>
             <div className="min-w-0 px-14 text-center">
               <p className="truncate font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="truncate text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
+              <p className="truncate text-xs text-slate-500 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -291,7 +291,7 @@ export default function Proposals() {
 
             </span>
           )}
-          {!row.pdf_path && !row.word_path && <span className="text-xs text-slate-400 dark:text-neutral-500">—</span>}
+          {!row.pdf_path && !row.word_path && <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>}
         </div>
       ),
     },
@@ -300,7 +300,7 @@ export default function Proposals() {
       header: t('fields.submissionDate'),
       className: 'text-center',
       render: (row) => (
-        <span className="text-xs text-slate-500 dark:text-neutral-400">
+        <span className="text-xs text-slate-600 dark:text-neutral-400">
           {formatDate(row.submission_date)}
         </span>
       ),
@@ -452,7 +452,7 @@ export default function Proposals() {
       {/* Document preview modal */}
       <Modal open={Boolean(preview)} onClose={closePreview} title={preview?.name ?? ''} wide>
         {previewBusy ? (
-          <div className="flex items-center justify-center gap-3 py-16 text-slate-500 dark:text-neutral-400">
+          <div className="flex items-center justify-center gap-3 py-16 text-slate-600 dark:text-neutral-400">
             <Loader2 className="h-5 w-5 animate-spin text-brand-600" />
             {t('common.loading')}
           </div>
@@ -465,7 +465,7 @@ export default function Proposals() {
             </span>
             <div>
               <p className="text-sm font-medium text-slate-800 dark:text-neutral-200">{t('pages.proposals.previewUnavailable')}</p>
-              <p className="mt-1 text-sm text-slate-500 dark:text-neutral-400">{t('pages.proposals.previewDownloadHint')}</p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-neutral-400">{t('pages.proposals.previewDownloadHint')}</p>
             </div>
             <button onClick={() => preview.row && handleDownload(preview.row, 'word')} className="btn-primary">
               {t('crud.downloadFile')}

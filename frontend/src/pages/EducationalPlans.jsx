@@ -101,7 +101,7 @@ export default function EducationalPlans() {
           <div>
             <p className="font-semibold text-slate-900 dark:text-white">{row.plan_name}</p>
             {row.approval_date && (
-              <p className="text-xs text-slate-400 dark:text-neutral-500">
+              <p className="text-xs text-slate-500 dark:text-neutral-500">
                 {t('fields.approvalDate')}: {formatDate(row.approval_date)}
               </p>
             )}
@@ -113,13 +113,13 @@ export default function EducationalPlans() {
       key: 'department',
       header: t('fields.department'),
       className: 'text-center',
-      render: (row) => <span className="text-slate-500 dark:text-neutral-400">{row.department?.department_name ?? '—'}</span>,
+      render: (row) => <span className="text-slate-600 dark:text-neutral-400">{row.department?.department_name ?? '—'}</span>,
     },
     {
       key: 'degree',
       header: t('fields.degree'),
       className: 'text-center',
-      render: (row) => <span className="text-slate-500 dark:text-neutral-400">{degreeLabel(row.degree, t)}</span>,
+      render: (row) => <span className="text-slate-600 dark:text-neutral-400">{degreeLabel(row.degree, t)}</span>,
     },
     {
       key: 'actions',

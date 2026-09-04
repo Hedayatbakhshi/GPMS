@@ -212,7 +212,7 @@ export default function Layout() {
               Suspense boundary below. */}
           <div className="page-entrance mx-auto max-w-7xl">
             {crumbs.length > 0 && (
-              <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-slate-400 dark:text-neutral-500">
+              <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-slate-500 dark:text-neutral-500">
                 {crumbs.map((crumb, i) => {
                   const isLast = i === crumbs.length - 1
                   const isLink = !isLast && Boolean(crumb.to)
@@ -220,7 +220,7 @@ export default function Layout() {
                     <Fragment key={crumb.label}>
                       {i > 0 && <ChevronRight className="h-3 w-3 text-slate-300 rtl:rotate-180 dark:text-neutral-600" />}
                       {isLink ? (
-                        <Link to={crumb.to} className="transition hover:text-brand-600 dark:hover:text-brand-300">
+                        <Link to={crumb.to} className="transition text-brand-600 hover:text-brand-700 dark:text-neutral-500 dark:hover:text-brand-300">
                           {t(crumb.label)}
                         </Link>
                       ) : (

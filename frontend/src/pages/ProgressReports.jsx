@@ -127,7 +127,7 @@ export default function ProgressReports() {
             </span>
             <div>
               <p className="font-semibold text-slate-900 dark:text-white">{s?.name ?? '—'}</p>
-              <p className="text-xs text-slate-400 dark:text-neutral-500">{s?.registration_number}</p>
+              <p className="text-xs text-slate-500 dark:text-neutral-500">{s?.registration_number}</p>
             </div>
           </div>
         )
@@ -158,7 +158,7 @@ export default function ProgressReports() {
       header: t('fields.supervisorOpinion'),
       className: 'text-center',
       render: (row) => (
-        <span className="block max-w-xs truncate text-sm text-slate-500 dark:text-neutral-400">
+        <span className="block max-w-xs truncate text-sm text-slate-600 dark:text-neutral-400">
           {row.supervisor_opinion || '—'}
         </span>
       ),
