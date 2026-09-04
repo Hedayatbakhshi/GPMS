@@ -1159,6 +1159,13 @@ html:not(.shell-entering) .dashboard-card-entrance {
     inset 0 -1px 0 rgba(255, 255, 255, 0.025);
 }
 
+/* The sidebar is a large chrome surface — it should recede behind the
+   content cards, so on light mode its glass is dimmed and given a faint
+   lavender tint (cards stay at the full white/85 glass). */
+:root:not(.dark) aside.glass-edge {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(229, 232, 245, 0.5));
+}
+
 .header-scrolled {
   box-shadow:
     0 28px 72px rgba(40, 50, 75, 0.16),
