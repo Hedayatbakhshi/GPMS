@@ -29,6 +29,27 @@ function rawDate(value) {
   return value ? String(value).slice(0, 10) : '—'
 }
 
+// Dari number words (0–100) — the canonical spellings used by the ministry.
+// Printed beside the digits in official prose — e.g. (42 - چهل و دو) — so a
+// figure cannot be altered silently after the form is signed. Totals are on
+// a 100-point scale, so anything out of range falls back to the raw digits.
+const DARI_UNITS = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه']
+const DARI_TEENS = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده']
+const DARI_TENS = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود']
+
+export function dariNumberWords(n) {
+  if (n === '' || n === null || n === undefined) return String(n ?? '')
+  const value = Math.trunc(Number(n))
+  if (!Number.isFinite(value) || value < 0 || value > 100) return String(n)
+  if (value === 0) return 'صفر'
+  if (value === 100) return 'صد'
+  if (value < 10) return DARI_UNITS[value]
+  if (value < 20) return DARI_TEENS[value - 10]
+  const tens = Math.floor(value / 10)
+  const ones = value % 10
+  return ones ? `${DARI_TENS[tens]} و ${DARI_UNITS[ones]}` : DARI_TENS[tens]
+}
+
 const STATUS_KEYS = {
   draft: 'fields.statusDraft',
   submitted: 'fields.statusSubmitted',
@@ -152,7 +173,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
   const grandTotal = scoreSum
   const opinionHtml = `
     <div style="margin-top:24px;font-size:13px;line-height:2.2;color:#1e293b;direction:rtl;text-align:right">
-      <p style="margin:0"><span style="font-weight:700;font-size:14px">نظریات: </span>محترم ( ${esc(student.name ?? '—')} ) فرزند ( ${esc(student.father_name ?? '—')} ) محصل برنامه ${esc(degreeLabel(sp.degree, t))} بتاریخ ${esc(solarDay)} / ${esc(solarMonth)} / ${esc(solarYear)} هـ.ش جلسه دفاعیه تیزس شان تدویر یافت و در حضور داشت هیئت ژوری و کمیته فوق لیسانس و کمیته تحقیق پوهنځی علوم اسلامی موفقانه دفاع نموده و از دفاع تیزس شان ( ${esc(String(thesisTotal))} ) نمره و از ترتیب تیزس خود ( ${esc(String(criteriaTotal))} ) نمره که مجموع آن ( ${esc(String(grandTotal))} ) نمره میشود کسب نموده اند و به تقدیر ( ${esc(grade.text)} ) نایل آمده اند.</p>
+      <p style="margin:0"><span style="font-weight:700;font-size:14px">نظریات: </span>محترم ( ${esc(student.name ?? '—')} ) فرزند ( ${esc(student.father_name ?? '—')} ) محصل برنامه ${esc(degreeLabel(sp.degree, t))} بتاریخ ${esc(solarDay)} / ${esc(solarMonth)} / ${esc(solarYear)} هـ.ش جلسه دفاعیه تیزس شان تدویر یافت و در حضور داشت هیئت ژوری و کمیته فوق لیسانس و کمیته تحقیق پوهنځی علوم اسلامی موفقانه دفاع نموده و از دفاع تیزس شان (${esc(String(thesisTotal))} - ${esc(dariNumberWords(thesisTotal))}) نمره و از ترتیب تیزس خود (${esc(String(criteriaTotal))} - ${esc(dariNumberWords(criteriaTotal))}) نمره که مجموع آن (${esc(String(grandTotal))} - ${esc(dariNumberWords(grandTotal))}) نمره میشود کسب نموده اند و به تقدیر ( ${esc(grade.text)} ) نایل آمده اند.</p>
     </div>
   `
 

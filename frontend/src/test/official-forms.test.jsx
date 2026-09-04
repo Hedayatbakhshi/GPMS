@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { translations } from '../i18n/translations'
-import { buildDefenseFormHtml, buildVerificationFormHtml } from '../utils/officialForms'
+import { buildDefenseFormHtml, buildVerificationFormHtml, dariNumberWords } from '../utils/officialForms'
 
 const t = (key) => translations.en[key] ?? key
 const dariT = (key) => translations.fa[key] ?? key
@@ -46,6 +46,42 @@ describe('officialForms (FR-218)', () => {
     expect(html).toContain('Dr. Noori')
     // RTL forms carry the dir attribute.
     expect(html).toContain('dir="ltr"')
+  })
+
+  it('spells Dari number words per the canonical 1–100 list', () => {
+    expect(dariNumberWords(1)).toBe('یک')
+    expect(dariNumberWords(11)).toBe('یازده')
+    expect(dariNumberWords(19)).toBe('نوزده')
+    expect(dariNumberWords(21)).toBe('بیست و یک')
+    expect(dariNumberWords(42)).toBe('چهل و دو')
+    expect(dariNumberWords(50)).toBe('پنجاه')
+    expect(dariNumberWords(92)).toBe('نود و دو')
+    expect(dariNumberWords(100)).toBe('صد')
+    expect(dariNumberWords(0)).toBe('صفر')
+    // Totals are capped at 100 — anything above falls back to raw digits.
+    expect(dariNumberWords(175)).toBe('175')
+    expect(dariNumberWords('')).toBe('')
+  })
+
+  it('prints digit and Dari word beside each prose total on the defense form', () => {
+    const html = buildDefenseFormHtml(
+      {
+        student_program: SAMPLE_PROGRAM,
+        defense_date: '2026-06-15',
+        total_score: 92,
+        max_score: 100,
+        status: 'completed',
+        thesis_scores: [{ score: 42 }],
+        scores: [{ score: 50, criterion: { criterion_name: 'Content', maximum_score: 60 } }],
+        referees: [],
+      },
+      t,
+      'ltr',
+    )
+
+    expect(html).toContain('(42 - چهل و دو)')
+    expect(html).toContain('(50 - پنجاه)')
+    expect(html).toContain('(92 - نود و دو)')
   })
 
   it('renders appendices 3 and 4 only', () => {
