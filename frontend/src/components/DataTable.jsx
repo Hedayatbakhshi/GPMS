@@ -306,7 +306,7 @@ export default function DataTable({
           <thead
             className={
               sticky
-                ? 'sticky top-0 z-10 bg-[#EEF2FF]/95 shadow-[0_1px_0_0] shadow-slate-200 backdrop-blur dark:bg-neutral-900/95 dark:shadow-neutral-800'
+                ? 'sticky top-0 z-10 bg-[#EEF2FF]/95 shadow-[0_1px_0_0] shadow-slate-200 backdrop-blur dark:bg-[#161920]/95 dark:shadow-neutral-800'
                 : ''
             }
           >

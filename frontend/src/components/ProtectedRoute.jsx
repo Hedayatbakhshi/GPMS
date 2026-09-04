@@ -12,7 +12,7 @@ export default function ProtectedRoute() {
 
   if (initializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-surface dark:bg-[#121212]">
+      <div className="flex min-h-screen items-center justify-center bg-surface dark:bg-[#101218]">
         <div className="flex flex-col items-center gap-3 text-slate-500 dark:text-neutral-400">
           <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
           <span className="text-sm font-medium">GPMS</span>

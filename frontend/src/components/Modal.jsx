@@ -86,7 +86,7 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`gpms-modal-panel relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl outline-none sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-900 ${
+        className={`gpms-modal-panel relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl outline-none sm:rounded-3xl dark:border-neutral-700 dark:bg-[#1D212B] ${
           wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'
         }`}
       >

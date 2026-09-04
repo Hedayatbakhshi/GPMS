@@ -20,6 +20,23 @@
   /* Light-mode page surface — soft periwinkle lavender */
   --color-surface: #E6E8FA;
 
+  /* Dark-side neutral ramp — cool graphite (Option A): the dark theme
+     lives almost entirely on neutral utilities while light mode uses slate
+     and white, so remapping this one ramp restyles all of dark mode.
+     Blue-charcoal undertone echoes the periwinkle/indigo brand identity
+     instead of the warm grey of the default ramp. */
+  --color-neutral-50: #f4f5f9;
+  --color-neutral-100: #e9ebf3;
+  --color-neutral-200: #dde1eb;
+  --color-neutral-300: #c3c9d8;
+  --color-neutral-400: #a6adbb;
+  --color-neutral-500: #7e8598;
+  --color-neutral-600: #565d6e;
+  --color-neutral-700: #2c313e;
+  --color-neutral-800: #20242f;
+  --color-neutral-900: #171b25;
+  --color-neutral-950: #0e1118;
+
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-dari: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
@@ -46,7 +63,7 @@ html {
 }
 
 body {
-  @apply bg-surface text-slate-800 antialiased dark:bg-[#121212] dark:text-neutral-200;
+  @apply bg-surface text-slate-800 antialiased dark:bg-[#101218] dark:text-neutral-200;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
 }
 
@@ -85,7 +102,7 @@ body {
   }
 
   .input {
-    @apply w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:placeholder:text-neutral-500;
+    @apply w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/40 dark:border-neutral-700 dark:bg-[#13151C] dark:text-neutral-200 dark:placeholder:text-neutral-500;
   }
 
   .label {
@@ -165,9 +182,9 @@ input:-webkit-autofill:focus {
 .dark input:-webkit-autofill,
 .dark input:-webkit-autofill:hover,
 .dark input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #171717 inset; /* neutral-900 */
-  -webkit-text-fill-color: rgb(229 229 229); /* neutral-200 */
-  caret-color: rgb(229 229 229);
+  -webkit-box-shadow: 0 0 0 1000px #13151C inset;
+  -webkit-text-fill-color: rgb(221 225 235); /* neutral-200 (cool graphite) */
+  caret-color: rgb(221 225 235);
 }
 
 /* Subtle scrollbars */
