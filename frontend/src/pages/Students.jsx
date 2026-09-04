@@ -19,6 +19,7 @@ import { Field, FormError, PageHeader } from '../components/ui'
 import { parseGregorian, toCalendarParts, fromCalendarParts, gregorianToIso } from '../utils/calendars'
 import { AFGHANISTAN_PROVINCES_DARI, AFGHANISTAN_PROVINCES_ENGLISH } from '../utils/provinces'
 import { translateError } from '../utils/translateError'
+import { isPhoneNumberLike } from '../utils/validation'
 
 const EMPTY = {
   // Personal
@@ -33,7 +34,8 @@ const EMPTY = {
   permanent_province: '', permanent_district: '', permanent_village: '',
   current_province: '', current_district: '', current_village: '',
   // Tazkira
-  tazkira_number: '', tazkira_volume: '', tazkira_page: '', tazkira_electronic: '',
+  tazkira_number: '', tazkira_volume: '', tazkira_page: '',
+  tazkira_registration_number: '', tazkira_electronic: '',
   // Education
   bachelor_institution: '', bachelor_field: '', bachelor_graduation_year: '',
   admission_year: '', concours_score: '',
@@ -241,6 +243,7 @@ export default function Students() {
       tazkira_number: row.tazkira_number ?? '',
       tazkira_volume: row.tazkira_volume ?? '',
       tazkira_page: row.tazkira_page ?? '',
+      tazkira_registration_number: row.tazkira_registration_number ?? '',
       tazkira_electronic: row.tazkira_electronic ?? '',
       bachelor_institution: row.bachelor_institution ?? '',
       bachelor_field: row.bachelor_field ?? '',
@@ -266,6 +269,11 @@ export default function Students() {
 
   async function handleSave(e) {
     e.preventDefault()
+    // The phone fields must stay phone-number shaped; the real-time inline
+    // errors (pages.students.phoneInvalid) already explain what is allowed.
+    if (!isPhoneNumberLike(form.contact_information) || !isPhoneNumberLike(form.emergency_contact_phone)) {
+      return
+    }
     setSaving(true)
     setFormError(null)
 
@@ -281,7 +289,8 @@ export default function Students() {
       'province_dari', 'province_english',
       'permanent_province', 'permanent_district', 'permanent_village',
       'current_province', 'current_district', 'current_village',
-      'tazkira_number', 'tazkira_volume', 'tazkira_page', 'tazkira_electronic',
+      'tazkira_number', 'tazkira_volume', 'tazkira_page',
+      'tazkira_registration_number', 'tazkira_electronic',
       'bachelor_institution', 'bachelor_field', 'bachelor_graduation_year',
       'admission_year', 'concours_score',
       'master_institution', 'master_field', 'master_graduation_year',
@@ -414,6 +423,10 @@ export default function Students() {
 
   const update = (key, val) => setForm((f) => ({ ...f, [key]: val }))
 
+  // Real-time phone-format errors for the contact fields (null while valid).
+  const contactError = isPhoneNumberLike(form.contact_information) ? null : t('pages.students.phoneInvalid')
+  const relativePhoneError = isPhoneNumberLike(form.emergency_contact_phone) ? null : t('pages.students.phoneInvalid')
+
   return (
     <div>
       <PageHeader
@@ -533,7 +546,7 @@ export default function Students() {
                   <Field label={t('fields.fatherNameEnglish')}><input className="input" dir="ltr" value={form.father_name_english} onChange={(e) => update('father_name_english', e.target.value)} /></Field>
                   <Field label={t('fields.grandfatherNameEnglish')}><input className="input" dir="ltr" value={form.grandfather_name_english} onChange={(e) => update('grandfather_name_english', e.target.value)} /></Field>
                   <Field label={t('fields.email')}><input type="email" className="input" dir="ltr" value={form.email} onChange={(e) => update('email', e.target.value)} /></Field>
-                  <Field label={t('fields.contactInformation')}><input className="input" dir="ltr" value={form.contact_information} onChange={(e) => update('contact_information', e.target.value)} /></Field>
+                  <Field label={t('fields.contactInformation')} error={contactError}><input className="input" dir="ltr" inputMode="tel" value={form.contact_information} onChange={(e) => update('contact_information', e.target.value)} /></Field>
                 </div>
               </Section>
             )
@@ -609,7 +622,7 @@ export default function Students() {
                       <Field label={t('fields.tazkiraNumber')}><input className="input" dir="ltr" value={form.tazkira_number} onChange={(e) => update('tazkira_number', e.target.value)} /></Field>
                       <Field label={t('fields.tazkiraVolume')}><input className="input" dir="ltr" value={form.tazkira_volume} onChange={(e) => update('tazkira_volume', e.target.value)} /></Field>
                       <Field label={t('fields.tazkiraPage')}><input className="input" dir="ltr" value={form.tazkira_page} onChange={(e) => update('tazkira_page', e.target.value)} /></Field>
-                      <Field label={t('fields.registrationNumber')}><input className="input" dir="ltr" value={editing?.registration_number ?? ''} disabled /></Field>
+                      <Field label={t('fields.tazkiraRegistrationNumber')}><input className="input" dir="ltr" value={form.tazkira_registration_number} onChange={(e) => update('tazkira_registration_number', e.target.value)} /></Field>
                     </div>
                   </div>
                   <div>
@@ -659,7 +672,7 @@ export default function Students() {
               <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('fields.relativeName')}><input className="input" value={form.emergency_contact_name} onChange={(e) => update('emergency_contact_name', e.target.value)} /></Field>
-                  <Field label={t('fields.relativePhone')}><input className="input" dir="ltr" value={form.emergency_contact_phone} onChange={(e) => update('emergency_contact_phone', e.target.value)} /></Field>
+                  <Field label={t('fields.relativePhone')} error={relativePhoneError}><input className="input" dir="ltr" inputMode="tel" value={form.emergency_contact_phone} onChange={(e) => update('emergency_contact_phone', e.target.value)} /></Field>
                   <Field label={t('fields.relativeJob')}><input className="input" value={form.emergency_contact_relationship} onChange={(e) => update('emergency_contact_relationship', e.target.value)} /></Field>
                   <Field label={t('fields.ministry')}><input className="input" value={form.emergency_contact_address} onChange={(e) => update('emergency_contact_address', e.target.value)} /></Field>
                 </div>
