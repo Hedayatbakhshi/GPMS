@@ -114,6 +114,9 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
       // Require Ctrl; ignore Alt/Meta so OS/window shortcuts aren't hijacked.
       if (!e.ctrlKey || e.altKey || e.metaKey) return
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+      // Back off if a focused component already handled the key (e.g. the
+      // arrow-scroll areas on tables/modals) — never double-act.
+      if (e.defaultPrevented) return
       // Never steal the arrows from an editable field.
       const target = e.target
       const tag = target?.tagName

@@ -182,6 +182,21 @@ describe('Sidebar', () => {
     expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
   })
 
+  it('backs off when a focused component already handled the Ctrl+Arrow key', async () => {
+    // Arrow-scroll areas (table bodies, modals) consume Arrow keys first;
+    // the global shortcut must not also navigate (double action).
+    const { container } = renderSidebarWithPath(ALL_PERMS, '/dashboard')
+    await waitFor(() => expect(linkHrefs()).toContain('/students'))
+
+    const blocker = container.querySelector('aside')
+    const stop = (e) => { e.preventDefault() }
+    blocker.addEventListener('keydown', stop)
+    fireEvent.keyDown(blocker, { key: 'ArrowDown', ctrlKey: true })
+    blocker.removeEventListener('keydown', stop)
+
+    expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
+  })
+
   it('starts at the last sidebar page when the current page is not in the sidebar (Ctrl+Up)', async () => {
     renderSidebarWithPath(ALL_PERMS, '/some/other-page')
     await waitFor(() => expect(linkHrefs()).toContain('/students'))
