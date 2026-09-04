@@ -145,6 +145,23 @@ const ORG_LABELS = {
     department: 'dash.orgDepartments',
 }
 
+// /dashboard responses (stats + org counts) are cached for the session,
+// stale-while-revalidate style: returning to the dashboard paints the
+// last-known stats instantly while the mount effect refreshes them in the
+// background — the same behaviour the CRUD tables got from useCrud. Entries
+// are keyed by the exact request URL (the date range) and never expire for
+// display; the cache is only bounded by count.
+const DASH_CACHE_MAX = 20
+const _dashCache = new Map()
+
+function rememberDash(url, value) {
+    _dashCache.set(url, { ...value, ts: Date.now() })
+    if (_dashCache.size > DASH_CACHE_MAX) {
+        const oldest = _dashCache.keys().next().value
+        if (oldest !== undefined) _dashCache.delete(oldest)
+    }
+}
+
 // Stat card definitions per key — all values come from /dashboard,
 // which is already scoped to the current user's organization.
 function buildCard(key, d, t, fmt) {
@@ -307,10 +324,14 @@ function fmtDate(d) {
 export default function Dashboard() {
     const {user, roles, hasPermission, justLoggedIn} = useAuth()
     const {t, tRole, formatNumberLocale, formatDate} = useLanguage()
-    const [data, setData] = useState(null)
-    const [org, setOrg] = useState({})
+    // Seed the first paint from the session cache for the default range (no
+    // from/to) so returning to the dashboard never flashes a full-page
+    // skeleton; the mount effect below refreshes the stats in the background.
+    const initialDash = _dashCache.get('/dashboard')
+    const [data, setData] = useState(() => initialDash?.stats ?? null)
+    const [org, setOrg] = useState(() => initialDash?.org ?? {})
     const [error, setError] = useState(null)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(() => !initialDash)
     // Optional created_at window (inclusive) that scopes every dashboard stat.
     const [range, setRange] = useState({from: '', to: ''})
     const [preset, setPreset] = useState('all') // '7d' | '30d' | '90d' | 'all' | 'custom'
@@ -325,14 +346,27 @@ export default function Dashboard() {
     const cfg = ROLE_CONFIG[roleKey]
 
     const load = useCallback(() => {
-        setLoading(true)
         setError(null)
         const params = new URLSearchParams()
         if (range.from) params.set('from', range.from)
         if (range.to) params.set('to', range.to)
         const qs = params.toString()
+        const url = `/dashboard${qs ? `?${qs}` : ''}`
+
+        // Cached stats (any age) paint instantly — this is a background
+        // refresh; a truly new request (first visit or a never-seen range)
+        // shows the skeleton until it lands.
+        const cached = _dashCache.get(url)
+        if (cached) {
+            setData(cached.stats)
+            setOrg(cached.org)
+            setLoading(false)
+        } else {
+            setLoading(true)
+        }
+
         const fetches = [
-            api(`/dashboard${qs ? `?${qs}` : ''}`),
+            api(url),
             ...ORG_FETCHES.filter((f) => hasPermission(f.perm)).map((f) =>
                 api(f.path)
                     .then((res) => [f.key, res.data.total])
@@ -341,10 +375,16 @@ export default function Dashboard() {
         ]
         Promise.all(fetches)
             .then(([dash, ...orgEntries]) => {
+                const org = Object.fromEntries(orgEntries.filter(Boolean))
+                rememberDash(url, { stats: dash.data, org })
                 setData(dash.data)
-                setOrg(Object.fromEntries(orgEntries.filter(Boolean)))
+                setOrg(org)
             })
-            .catch((err) => setError(err.message))
+            .catch((err) => {
+                // Stale stats are better than an error flash when we already
+                // have something cached to show.
+                if (!cached) setError(err.message)
+            })
             .finally(() => setLoading(false))
     }, [hasPermission, range.from, range.to])
 
