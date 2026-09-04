@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { GraduationCap, Info, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -76,6 +76,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   const { permissions } = useAuth()
   const { t, dir } = useLanguage()
   const location = useLocation()
+  const navigate = useNavigate()
   const [dragging, setDragging] = useState(false)
   const dragRef = useRef(null) // { startX, startW, moved, lastW }
   const widthRef = useRef(width)
@@ -85,6 +86,57 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   const navRef = useRef(null)
   const [handlebar, setHandlebar] = useState({ top: 0, height: 0, visible: false })
   const [iconSpin, setIconSpin] = useState(false)
+
+  // ----------------------------------------------------------------------
+  // Hover-gated Up/Down page navigation: while the mouse is over the
+  // sidebar, Arrow Up/Down jumps straight to the previous/next sidebar page
+  // (in visual order — nav sections, then the pinned About link at the
+  // bottom). Outside the sidebar the keys keep their normal behaviour, so
+  // the page can still be scrolled with the arrow keys.
+  // ----------------------------------------------------------------------
+  const [sidebarHovered, setSidebarHovered] = useState(false)
+
+  // The visible sidebar pages in DOM order, mirroring the permission filter
+  // used to render the nav, plus the always-visible About footer link.
+  const kbdTargets = useMemo(() => {
+    const links = []
+    for (const section of NAV_SECTIONS) {
+      for (const item of section.items) {
+        if (permissions.includes(item.perm)) links.push(item.to)
+      }
+    }
+    links.push('/about')
+    return links
+  }, [permissions])
+
+  useEffect(() => {
+    if (!sidebarHovered) return
+    function onNavKeyDown(e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+      // Never steal the arrows from an editable field (e.g. an input on the
+      // page the pointer last left).
+      const target = e.target
+      const tag = target?.tagName
+      if (target?.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      if (kbdTargets.length === 0) return
+
+      const down = e.key === 'ArrowDown'
+      // Start from the current page; if it isn't a sidebar page, Arrow Down
+      // goes to the first item and Arrow Up to the last one.
+      let idx = kbdTargets.indexOf(location.pathname)
+      if (idx === -1) idx = down ? -1 : kbdTargets.length
+      const next = idx + (down ? 1 : -1)
+      if (next < 0 || next >= kbdTargets.length) return
+
+      e.preventDefault()
+      navigate(kbdTargets[next])
+      // The mobile drawer closes on navigation, like clicking a link.
+      if (window.innerWidth < 1024) onClose?.()
+    }
+    window.addEventListener('keydown', onNavKeyDown)
+    return () => window.removeEventListener('keydown', onNavKeyDown)
+  }, [sidebarHovered, kbdTargets, location.pathname, navigate, onClose])
 
   // Mirror the width for handlers that need the latest value without re-rendering.
   useEffect(() => {
@@ -136,6 +188,10 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
 
   // Re-measure after route change (immediate — no transition)
   useEffect(() => {
+    // Keyboard navigation may land on a row outside the visible nav area —
+    // keep the newly active link in view ('nearest' never scrolls when the
+    // row is already visible). Optional-call: jsdom has no scrollIntoView.
+    navRef.current?.querySelector('a[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest' })
     measureHandlebar()
   }, [location.pathname])
 
@@ -285,6 +341,8 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
         style={{ '--sidebar-w': `${width}px` }}
       >
         <aside
+            onMouseEnter={() => setSidebarHovered(true)}
+            onMouseLeave={() => setSidebarHovered(false)}
             className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow fixed inset-y-0 start-0 z-50 flex w-72 flex-col overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:static lg:h-full lg:w-full lg:rounded-2xl ${
             handleOpen ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] rtl:translate-x-[calc(100%+2rem)]'
           }`}

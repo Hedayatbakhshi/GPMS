@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { useState } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import Sidebar, { DEFAULT_W } from '../components/Sidebar'
 import { AuthProvider } from '../context/AuthContext'
 import { ToastProvider } from '../context/ToastContext'
@@ -38,6 +38,50 @@ function renderSidebar(permissions) {
 
 function linkHrefs() {
   return screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+}
+
+// Every sidebar permission granted, so all nav sections (and About) are
+// visible — the exact order hover-gated arrow navigation moves through.
+const ALL_PERMS = [
+  'dashboard.view', 'system.admin', 'faculty.view', 'department.view',
+  'degree.view', 'educational-plan.view', 'class.view', 'semester.view',
+  'subject.view', 'student.view', 'student-program.view', 'supervisor-teacher.view',
+  'suggestion.view', 'committee.view', 'proposal.view', 'progress-report.view',
+  'verification.view', 'commitment.view', 'evaluation.view', 'defense.view',
+  'receiving-document.view', 'library.view', 'document.approve', 'checklist.view',
+  'user.view', 'role.view', 'permission.view',
+]
+
+// Renders the current route so keyboard navigation can be asserted.
+function PathProbe() {
+  const location = useLocation()
+  return <span data-testid="path">{location.pathname}</span>
+}
+
+// Like renderSidebar, but wraps the sidebar in real Routes so navigation
+// via the arrow keys is observable through PathProbe.
+function renderSidebarWithPath(permissions, initialPath = '/dashboard') {
+  localStorage.setItem('gpms_lang', 'en')
+  seedSession()
+  mockApi(() => ({
+    body: {
+      success: true,
+      data: { user: { id: 1, username: 'admin' }, roles: ['University Admin'], permissions },
+    },
+  }))
+
+  return render(
+    <MemoryRouter initialEntries={[initialPath]}>
+      <LanguageProvider>
+        <ToastProvider><AuthProvider>
+          <Routes>
+            <Route path="*" element={<PathProbe />} />
+          </Routes>
+          <SidebarHarness />
+        </AuthProvider></ToastProvider>
+      </LanguageProvider>
+    </MemoryRouter>,
+  )
 }
 
 describe('Sidebar', () => {
@@ -103,5 +147,53 @@ describe('Sidebar', () => {
     fireEvent.pointerUp(handle, { clientX: 100, clientY: 10 })
 
     expect(wrapper.style.getPropertyValue('--sidebar-w')).toBe('288px')
+  })
+
+  it('navigates with Arrow Down/Up only while the mouse is over the sidebar', async () => {
+    const { container } = renderSidebarWithPath(ALL_PERMS, '/dashboard')
+    const aside = container.querySelector('aside')
+    await waitFor(() => expect(linkHrefs()).toContain('/students'))
+    expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
+
+    // Mouse outside the sidebar: arrows keep their default behaviour.
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
+
+    // Hovering the sidebar arms the arrows; Down goes Dashboard → Universities.
+    fireEvent.mouseEnter(aside)
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    expect(screen.getByTestId('path')).toHaveTextContent('/universities')
+
+    // Up returns to the previous page.
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
+
+    // At the very top, Arrow Up is a no-op (no wrap-around to About).
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
+
+    // Leaving the sidebar disarms the arrows again.
+    fireEvent.mouseLeave(aside)
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
+  })
+
+  it('stops at the last sidebar item (About) without wrapping', async () => {
+    const { container } = renderSidebarWithPath(ALL_PERMS, '/activity-logs')
+    const aside = container.querySelector('aside')
+    await waitFor(() => expect(linkHrefs()).toContain('/about'))
+
+    // Activity Logs is the last section item; Down reaches the About link.
+    fireEvent.mouseEnter(aside)
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    expect(screen.getByTestId('path')).toHaveTextContent('/about')
+
+    // No wrap-around at the bottom.
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    expect(screen.getByTestId('path')).toHaveTextContent('/about')
+
+    // Up leaves About back to Activity Logs.
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    expect(screen.getByTestId('path')).toHaveTextContent('/activity-logs')
   })
 })
