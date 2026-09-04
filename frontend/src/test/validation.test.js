@@ -19,6 +19,12 @@ describe('isPhoneNumberLike', () => {
     }
   })
 
+  it('accepts Persian/Arabic-Indic digit phones (Afghan keyboards)', () => {
+    for (const value of ['۰۷۰۰۱۲۳۴۵۶', '٠٧٨٠٤٤٠٤٠', '+۹۳ ۷۰ ۰۱۲-۳۴۵۶', '٧٠٨٣٤٥٦٧٨٩']) {
+      expect(isPhoneNumberLike(value), value).toBe(true)
+    }
+  })
+
   it('rejects letters and other symbols', () => {
     for (const value of ['abc', '0700abc', '0700!', '0700/123', '(0700) 123', '0700,123', '+1-2+3', '+', '-', ' ']) {
       expect(isPhoneNumberLike(value), value).toBe(false)

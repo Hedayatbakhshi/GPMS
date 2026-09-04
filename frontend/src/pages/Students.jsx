@@ -301,7 +301,15 @@ export default function Students() {
     ]
     for (const key of textFields) {
       const val = form[key]
-      if (val !== '' && val != null) fd.append(key, val)
+      // During an edit, always send the field — including an empty string —
+      // so the backend actually persists the clearing of a field instead of
+      // the key being absent and the old value coming back. On create an
+      // empty field is simply omitted (the DB default already applies).
+      if (editing) {
+        fd.append(key, val ?? '')
+      } else if (val !== '' && val != null) {
+        fd.append(key, val)
+      }
     }
     // Photo
     if (form.photo instanceof File) {
