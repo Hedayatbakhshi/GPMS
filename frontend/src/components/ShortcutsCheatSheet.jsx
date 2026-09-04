@@ -30,6 +30,7 @@ export default function ShortcutsCheatSheet({ open, onClose }) {
 
   const rows = [
     { keys: ['/'], desc: t('shortcuts.search') },
+    { keys: ['Ctrl', '↑/↓'], desc: t('shortcuts.sidebarNav') },
     { keys: ['⇧', 'T'], desc: t('shortcuts.theme') },
     { keys: ['g', 'd'], desc: t('shortcuts.dashboard') },
     { keys: ['g', 's'], desc: t('shortcuts.students') },

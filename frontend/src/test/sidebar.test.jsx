@@ -149,51 +149,61 @@ describe('Sidebar', () => {
     expect(wrapper.style.getPropertyValue('--sidebar-w')).toBe('288px')
   })
 
-  it('navigates with Arrow Down/Up only while the mouse is over the sidebar', async () => {
-    const { container } = renderSidebarWithPath(ALL_PERMS, '/dashboard')
-    const aside = container.querySelector('aside')
+  it('navigates directly with Ctrl+Arrow Down/Up (no hover needed)', async () => {
+    renderSidebarWithPath(ALL_PERMS, '/dashboard')
     await waitFor(() => expect(linkHrefs()).toContain('/students'))
     expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
 
-    // Mouse outside the sidebar: arrows keep their default behaviour.
+    // Without Ctrl, arrows keep their default behaviour (page scrolling).
     fireEvent.keyDown(window, { key: 'ArrowDown' })
     expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
 
-    // Hovering the sidebar arms the arrows; Down goes Dashboard → Universities.
-    fireEvent.mouseEnter(aside)
-    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    // Ctrl+Arrow Down goes Dashboard → Universities.
+    fireEvent.keyDown(window, { key: 'ArrowDown', ctrlKey: true })
     expect(screen.getByTestId('path')).toHaveTextContent('/universities')
 
-    // Up returns to the previous page.
-    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    // Ctrl+Arrow Up returns to the previous page.
+    fireEvent.keyDown(window, { key: 'ArrowUp', ctrlKey: true })
     expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
 
-    // At the very top, Arrow Up is a no-op (no wrap-around to About).
-    fireEvent.keyDown(window, { key: 'ArrowUp' })
-    expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
-
-    // Leaving the sidebar disarms the arrows again.
-    fireEvent.mouseLeave(aside)
-    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    // At the very top, Ctrl+Arrow Up is a no-op (no wrap-around to About).
+    fireEvent.keyDown(window, { key: 'ArrowUp', ctrlKey: true })
     expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
   })
 
+  it('starts at the first sidebar page when the current page is not in the sidebar (Ctrl+Down)', async () => {
+    // A non-sidebar page (e.g. a detail view or login) — Ctrl+Down starts at
+    // the first sidebar page. Wait on a permission-gated link so the nav
+    // (and kbdTargets) has resolved.
+    renderSidebarWithPath(ALL_PERMS, '/some/other-page')
+    await waitFor(() => expect(linkHrefs()).toContain('/students'))
+
+    fireEvent.keyDown(window, { key: 'ArrowDown', ctrlKey: true })
+    expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
+  })
+
+  it('starts at the last sidebar page when the current page is not in the sidebar (Ctrl+Up)', async () => {
+    renderSidebarWithPath(ALL_PERMS, '/some/other-page')
+    await waitFor(() => expect(linkHrefs()).toContain('/students'))
+
+    fireEvent.keyDown(window, { key: 'ArrowUp', ctrlKey: true })
+    expect(screen.getByTestId('path')).toHaveTextContent('/about')
+  })
+
   it('stops at the last sidebar item (About) without wrapping', async () => {
-    const { container } = renderSidebarWithPath(ALL_PERMS, '/activity-logs')
-    const aside = container.querySelector('aside')
+    renderSidebarWithPath(ALL_PERMS, '/activity-logs')
     await waitFor(() => expect(linkHrefs()).toContain('/about'))
 
-    // Activity Logs is the last section item; Down reaches the About link.
-    fireEvent.mouseEnter(aside)
-    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    // Activity Logs is the last section item; Ctrl+Down reaches the About link.
+    fireEvent.keyDown(window, { key: 'ArrowDown', ctrlKey: true })
     expect(screen.getByTestId('path')).toHaveTextContent('/about')
 
     // No wrap-around at the bottom.
-    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    fireEvent.keyDown(window, { key: 'ArrowDown', ctrlKey: true })
     expect(screen.getByTestId('path')).toHaveTextContent('/about')
 
-    // Up leaves About back to Activity Logs.
-    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    // Ctrl+Up leaves About back to Activity Logs.
+    fireEvent.keyDown(window, { key: 'ArrowUp', ctrlKey: true })
     expect(screen.getByTestId('path')).toHaveTextContent('/activity-logs')
   })
 })

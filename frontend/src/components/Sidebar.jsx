@@ -88,13 +88,13 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   const [iconSpin, setIconSpin] = useState(false)
 
   // ----------------------------------------------------------------------
-  // Hover-gated Up/Down page navigation: while the mouse is over the
-  // sidebar, Arrow Up/Down jumps straight to the previous/next sidebar page
-  // (in visual order — nav sections, then the pinned About link at the
-  // bottom). Outside the sidebar the keys keep their normal behaviour, so
-  // the page can still be scrolled with the arrow keys.
+  // Ctrl+Arrow Up/Down page navigation (global, no hover needed): holding
+  // Ctrl and pressing Arrow Down / Arrow Up jumps straight to the
+  // next/previous sidebar page (in visual order — nav sections, then the
+  // pinned About link at the bottom). Plain arrow keys keep their normal
+  // behaviour, and the shortcut is ignored while typing in an editable
+  // field (where Ctrl+Arrow normally moves the caret word-by-word).
   // ----------------------------------------------------------------------
-  const [sidebarHovered, setSidebarHovered] = useState(false)
 
   // The visible sidebar pages in DOM order, mirroring the permission filter
   // used to render the nav, plus the always-visible About footer link.
@@ -110,12 +110,11 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   }, [permissions])
 
   useEffect(() => {
-    if (!sidebarHovered) return
     function onNavKeyDown(e) {
-      if (e.altKey || e.ctrlKey || e.metaKey) return
+      // Require Ctrl; ignore Alt/Meta so OS/window shortcuts aren't hijacked.
+      if (!e.ctrlKey || e.altKey || e.metaKey) return
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-      // Never steal the arrows from an editable field (e.g. an input on the
-      // page the pointer last left).
+      // Never steal the arrows from an editable field.
       const target = e.target
       const tag = target?.tagName
       if (target?.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
@@ -136,7 +135,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
     }
     window.addEventListener('keydown', onNavKeyDown)
     return () => window.removeEventListener('keydown', onNavKeyDown)
-  }, [sidebarHovered, kbdTargets, location.pathname, navigate, onClose])
+  }, [kbdTargets, location.pathname, navigate, onClose])
 
   // Mirror the width for handlers that need the latest value without re-rendering.
   useEffect(() => {
@@ -341,8 +340,6 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
         style={{ '--sidebar-w': `${width}px` }}
       >
         <aside
-            onMouseEnter={() => setSidebarHovered(true)}
-            onMouseLeave={() => setSidebarHovered(false)}
             className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow fixed inset-y-0 start-0 z-50 flex w-72 flex-col overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:static lg:h-full lg:w-full lg:rounded-2xl ${
             handleOpen ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] rtl:translate-x-[calc(100%+2rem)]'
           }`}
