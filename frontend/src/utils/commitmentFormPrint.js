@@ -14,6 +14,7 @@
  */
 
 import { STUDENT_FORM_PARAGRAPHS } from './studentFormGrid'
+import { parseGregorian, toCalendarParts } from './calendars'
 
 function esc(value) {
   return String(value ?? '')
@@ -34,6 +35,24 @@ function fillBlanks(line, values) {
 }
 
 /**
+ * Keep blank groups visually wide in print: HTML collapses runs of plain
+ * spaces to one, so an empty `(          )` shrinks to `( )`. Rebind the
+ * inner spaces to non-breaking ones of the same width.
+ */
+function widenBlanks(line) {
+  return line.replace(/\(\s+\)/g, (m) => m.replace(/ /g, '\u00a0'))
+}
+
+/** Today's date in Solar Hijri (هـ.ش), matching the defense form's style. */
+function todayShamsi() {
+  const g = parseGregorian(new Date())
+  if (!g) return null
+  const p = toCalendarParts(g, 'shamsi')
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${pad(p.day)} / ${pad(p.month)} / ${p.year} هـ.ش`
+}
+
+/**
  * The pledge text blocks that can be customized via «Manage Commitments».
  * Indexes of STUDENT_FORM_PARAGRAPHS (docx defaults): [2] title,
  * [3..11] clauses, [12] «در پایان!», [13] sig line 1, [14] sig line 2,
@@ -41,11 +60,16 @@ function fillBlanks(line, values) {
  */
 export function commitmentDocumentDefaults() {
   const d = STUDENT_FORM_PARAGRAPHS.slice(2)
+  // The docx signature line reads «ولد/ بنت» (son/daughter) — the office
+  // prints only «ولد». Strip the alternative from the auto-generated text
+  // here rather than editing studentFormGrid.js, which regeneration
+  // would overwrite.
+  const sigLine1 = (d[11] ?? '').replace('ولد/ بنت', 'ولد')
   return {
     title: d[0] ?? '',
     clauses: d.slice(1, 10),
     ending: d[10] ?? '',
-    sig_line_1: d[11] ?? '',
+    sig_line_1: sigLine1,
     sig_line_2: d[12] ?? '',
     sig_date: d[13] ?? '',
     note_title: d[14] ?? '',
@@ -77,7 +101,17 @@ export function buildCommitmentFormHtml(form, settings, _t, langDir) {
   const ending = def.ending
   const sigLine1 = fillBlanks(def.sig_line_1, [student.name || student.name_dari, f.father_name, f.job_title])
   const sigLine2 = fillBlanks(def.sig_line_2, [f.workplace, f.ministry, degreeName || levelWord])
-  const sigDate = def.sig_date
+  // Auto-print today's date inside the signature/date blank and keep a
+  // wide handwritten-signature gap (non-breaking spaces — plain ones
+  // collapse in HTML). In RTL the date goes at the END of the blank (it
+  // reads right-to-left, ending up left of the signature gap); in LTR it
+  // leads. If the calendar conversion ever fails, keep the whole blank
+  // wide instead.
+  const today = todayShamsi()
+  const SIG_GAP = '\u00a0'.repeat(60)
+  const sigDate = today
+    ? def.sig_date.replace(/\(\s+\)/, dir === 'rtl' ? `(${SIG_GAP}${today})` : `(${today}${SIG_GAP})`)
+    : widenBlanks(def.sig_date)
   const noteTitle = def.note_title
   const noteBody = def.note_body
 
@@ -90,8 +124,7 @@ export function buildCommitmentFormHtml(form, settings, _t, langDir) {
       <div class="doc-title">${esc(title)}</div>
       ${clauseHtml}
       <p class="pledge-end">${esc(ending)}</p>
-      <p class="pledge-sig">${sigLine1}</p>
-      <p class="pledge-sig">${sigLine2}</p>
+      <p class="pledge-sig">${sigLine1} ${sigLine2}</p>
       <p class="pledge-sig pledge-date">${esc(sigDate)}</p>
       <p class="pledge-note-title">${esc(noteTitle)}</p>
       <p class="pledge-note">${esc(noteBody)}</p>
