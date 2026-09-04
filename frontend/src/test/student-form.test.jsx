@@ -24,6 +24,7 @@ const student = {
   tazkira_number: '123456789',
   tazkira_volume: '۱',
   tazkira_page: '۲',
+  tazkira_registration_number: '1400-789',
   tazkira_electronic: 'AF-88-1234',
   bachelor_field: 'کمپیوتر ساینس',
   bachelor_institution: 'پوهنتون کابل',
@@ -80,6 +81,13 @@ describe('buildStudentInfoFormHtml (جدول شهرت)', () => {
     for (const value of ['STU-2026-0001', 'احمد رشاد', 'محمد یوسف', 'Ahmad Rashad Wardak', 'a.wardak@example.com', '0700123456', 'کابل', 'میدان وردک', 'جلریز', 'شهرنو', '85.50', 'ریاضی تطبیقی', '0777111222', 'سمیع الله']) {
       expect(html, `expected ${value}`).toContain(value)
     }
+  })
+
+  it('prints the paper-tazkira شماره ثبت from tazkira_registration_number', () => {
+    expect(html).toContain('1400-789')
+    // The electronic tazkira number has its own sub-row under تذکره.
+    expect(html).toContain('تذکره الکترونیکی')
+    expect(html).toContain('AF-88-1234')
   })
 
   it('splits the birth date into شمسی and میلادی cells', () => {

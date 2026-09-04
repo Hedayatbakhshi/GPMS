@@ -88,7 +88,8 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
     TAZKIRA_SERIAL: s.tazkira_number,
     TAZKIRA_VOL: s.tazkira_volume,
     TAZKIRA_PAGE: s.tazkira_page,
-    TAZKIRA_NO: s.tazkira_electronic,
+    TAZKIRA_NO: s.tazkira_registration_number,
+    TAZKIRA_ELECTRONIC: s.tazkira_electronic,
     BACHELOR_INFO: para(
       s.bachelor_field,
       s.bachelor_institution,
