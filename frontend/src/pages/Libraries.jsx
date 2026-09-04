@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Library, Pencil, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
-import { api } from '../api/client'
+import { api, apiOptions, SESSION_CLEAR_EVENT } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -14,13 +14,34 @@ import { translateError } from '../utils/translateError'
 const EMPTY = { library_name: '', library_type: 'faculty', faculty_id: '', university_id: '' }
 const EMPTY_LIBRARIAN = { librarian_name: '', phone: '', signature: '' }
 
+// /libraries responses are cached for the session, stale-while-revalidate
+// style — returning to the page paints the last-known rows instantly while
+// the mount effect refreshes them in the background (same behaviour the
+// CRUD tables got from useCrud). The libraries index returns a plain
+// (non-paginated) array, so the cache stores the rows array directly.
+const LIBRARY_URL = '/libraries'
+const LIBRARY_CACHE_MAX = 10
+const _libraryCache = new Map()
+
+function rememberLibraries(url, rows) {
+  _libraryCache.set(url, { rows, ts: Date.now() })
+  if (_libraryCache.size > LIBRARY_CACHE_MAX) {
+    const oldest = _libraryCache.keys().next().value
+    if (oldest !== undefined) _libraryCache.delete(oldest)
+  }
+}
+
 export default function Libraries() {
   const { t } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
-  const [rows, setRows] = useState([])
-  const [loading, setLoading] = useState(true)
+  // Seed the first paint from the session cache so returning to the page
+  // shows the last-known rows with no loading flash; a truly first visit
+  // (nothing cached) keeps the loading state until the fetch lands.
+  const initialRows = _libraryCache.get(LIBRARY_URL)?.rows
+  const [rows, setRows] = useState(() => initialRows ?? [])
+  const [loading, setLoading] = useState(() => !initialRows)
   const [error, setError] = useState(null)
   const [typeFilter, setTypeFilter] = useState('')
   const [search, setSearch] = useState('')
@@ -50,14 +71,25 @@ export default function Libraries() {
   const canDelete = hasPermission('library.delete')
 
   async function load() {
-    setLoading(true)
+    // Cached rows (any age) paint instantly — this is a background refresh;
+    // a truly new request (first visit) shows the loading state until it lands.
+    const cached = _libraryCache.get(LIBRARY_URL)
+    if (cached) {
+      setRows(cached.rows)
+      setLoading(false)
+    } else {
+      setLoading(true)
+    }
     setError(null)
     try {
-      // The libraries index returns a plain array (not paginated).
-      const res = await api('/libraries')
-      setRows(res.data ?? [])
+      const res = await api(LIBRARY_URL)
+      const next = res.data ?? []
+      rememberLibraries(LIBRARY_URL, next)
+      setRows(next)
     } catch (err) {
-      setError(err.message)
+      // Stale rows are better than an error flash when we already have
+      // something cached to show.
+      if (!cached) setError(err.message)
     } finally {
       setLoading(false)
     }
@@ -65,8 +97,8 @@ export default function Libraries() {
 
   useEffect(() => {
     load()
-    api('/universities?per_page=100').then((res) => setUniversities(res.data.data ?? [])).catch(() => {})
-    api('/faculties?per_page=100').then((res) => setFaculties(res.data.data ?? [])).catch(() => {})
+    apiOptions('/universities?per_page=100').then((res) => setUniversities(res.data.data ?? [])).catch(() => {})
+    apiOptions('/faculties?per_page=100').then((res) => setFaculties(res.data.data ?? [])).catch(() => {})
   }, [])
 
   const filtered = useMemo(() => {
@@ -493,4 +525,12 @@ export default function Libraries() {
       {dirtyCloseDialog}
     </div>
   )
+}
+
+// Library rows are user/org-scoped — clear the cache when the session ends so
+// a different account signing in never sees the previous user's rows.
+if (typeof window !== 'undefined') {
+  window.addEventListener(SESSION_CLEAR_EVENT, () => {
+    _libraryCache.clear()
+  })
 }

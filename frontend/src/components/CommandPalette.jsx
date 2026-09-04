@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CornerDownLeft, GraduationCap, LayoutGrid, Search, UserCog, UserRound } from 'lucide-react'
-import { api } from '../api/client'
+import { apiOptions } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { NAV_SECTIONS } from './nav'
@@ -136,7 +136,10 @@ export default function CommandPalette({ open, onClose }) {
           try {
             const ep = src.key === 'teachers' ? 'supervisor-teachers'
               : src.key === 'programs' ? 'student-programs' : 'students'
-            const res = await api(`/${ep}?search=${encodeURIComponent(query.trim())}&per_page=6`)
+            // Search results go through the session-cached apiOptions so an
+            // identical query resolves instantly (bounded cache, in-flight
+            // dedup, invalidation on writes, and cleared on logout).
+            const res = await apiOptions(`/${ep}?search=${encodeURIComponent(query.trim())}&per_page=6`)
             out[src.key] = res.data?.data ?? []
           } catch { out[src.key] = [] }
         }),
