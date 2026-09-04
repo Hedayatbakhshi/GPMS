@@ -214,6 +214,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
 <title>${esc(t('forms.defense.title'))}</title>
 <style>
+  @page { size: A4 portrait; margin: 10mm 12mm; }
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 4mm 14mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
@@ -233,7 +234,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
   .sign .col { flex: 1; text-align: center; font-size: 12px; color: #475569; }
   .sign .line { border-top: 1px solid #94a3b8; margin-top: 52px; padding-top: 6px; }
   .foot { margin-top: 26px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #94a3b8; display: flex; justify-content: space-between; }
-  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 10mm 12mm; } }
+  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; } }
 </style></head><body>
 <div class="page">
   <h2 class="doctitle">${esc('ضمیمه شماره (۵) ارزیابی ارائه و دفاع تیزس / دیزرتیشن')}</h2>
@@ -306,6 +307,7 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate) 
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
 <title>ضمایم</title>
 <style>
+  @page { size: A4 portrait; margin: 10mm 12mm; }
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 16mm 18mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
@@ -313,7 +315,7 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate) 
   .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
   .info td.k { background: #f1f5f9; font-weight: 600; color: #334155; }
   .foot { margin-top: 26px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #94a3b8; display: flex; justify-content: space-between; }
-  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 10mm 12mm; } }
+  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; } }
 </style></head><body>
 <div class="page">
   ${body}
@@ -372,6 +374,7 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
 <title>${esc(t('forms.progressReport.appendixTitle'))}</title>
 <style>
+  @page { size: A4 portrait; margin: 10mm 12mm; }
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 16mm 18mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
@@ -379,7 +382,7 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
   .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
   .info td.k { background: #f1f5f9; font-weight: 600; width: 26%; color: #334155; }
   .foot { margin-top: 26px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #94a3b8; display: flex; justify-content: space-between; }
-  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 10mm 12mm; } }
+  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; } }
 </style></head><body>
 <div class="page">
   ${headerHtml}
@@ -471,6 +474,7 @@ export function buildChecklistTemplateHtml(opts) {
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8">
 <title>چک لیست تیزس/دیزرتیشن</title>
 <style>
+  @page { size: A4 portrait; margin: 8mm 10mm; }
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 12mm 14mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
@@ -485,7 +489,7 @@ export function buildChecklistTemplateHtml(opts) {
   table.data tr:nth-child(even) td { background: #f8fafc; }
   table.data tr.hdr-row td { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; padding: 6px 8px; text-align: center; font-size: 11px; font-weight: 700; }
   table.data tr.cat-row td { background: #f1f5f9; font-weight: 700; text-align: center; color: #1e293b; padding: 6px 8px; }
-  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 8mm 10mm; } }
+  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; } }
 </style></head><body>
 <div class="page">
   <h2 class="doctitle">ضمیمه شماره (7): چک لیست تیزس/دیزرتیشن ماستری و دکتورا</h2>
