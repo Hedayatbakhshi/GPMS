@@ -98,7 +98,7 @@ export default function CommitmentForms() {
     try {
       await api('/commitment-documents', {
         method: 'PUT',
-        body: JSON.stringify({
+        body: {
           title: settingsForm.title?.trim() || null,
           clauses: (settingsForm.clauses ?? []).filter((c) => (c ?? '').trim() !== ''),
           ending: settingsForm.ending?.trim() || null,
@@ -107,7 +107,7 @@ export default function CommitmentForms() {
           sig_date: settingsForm.sig_date?.trim() || null,
           note_title: settingsForm.note_title?.trim() || null,
           note_body: settingsForm.note_body?.trim() || null,
-        }),
+        },
       })
       toast.success(t('crud.updated'))
       setSettingsOpen(false)
@@ -323,7 +323,7 @@ export default function CommitmentForms() {
               <option value="0">{t('pages.commitmentForms.notVerified')}</option>
             </select>
             {canManage && (
-              <button onClick={openSettings} className="btn-ghost">
+              <button onClick={openSettings} className="btn-primary">
                 <Settings2 className="h-4 w-4" />
                 {t('pages.commitmentForms.manage')}
               </button>
