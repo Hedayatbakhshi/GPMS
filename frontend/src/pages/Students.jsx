@@ -19,7 +19,7 @@ import { Field, FormError, PageHeader } from '../components/ui'
 import { parseGregorian, toCalendarParts, fromCalendarParts, gregorianToIso } from '../utils/calendars'
 import { AFGHANISTAN_PROVINCES_DARI, AFGHANISTAN_PROVINCES_ENGLISH } from '../utils/provinces'
 import { translateError } from '../utils/translateError'
-import { isPhoneNumberLike } from '../utils/validation'
+import { isPhoneNumberLike, toWesternDigits } from '../utils/validation'
 
 const EMPTY = {
   // Personal
@@ -554,7 +554,7 @@ export default function Students() {
                   <Field label={t('fields.fatherNameEnglish')}><input className="input" dir="ltr" value={form.father_name_english} onChange={(e) => update('father_name_english', e.target.value)} /></Field>
                   <Field label={t('fields.grandfatherNameEnglish')}><input className="input" dir="ltr" value={form.grandfather_name_english} onChange={(e) => update('grandfather_name_english', e.target.value)} /></Field>
                   <Field label={t('fields.email')}><input type="email" className="input" dir="ltr" value={form.email} onChange={(e) => update('email', e.target.value)} /></Field>
-                  <Field label={t('fields.contactInformation')} error={contactError}><input className="input" dir="ltr" inputMode="tel" value={form.contact_information} onChange={(e) => update('contact_information', e.target.value)} /></Field>
+                  <Field label={t('fields.contactInformation')} error={contactError}><input className="input" dir="ltr" inputMode="tel" value={form.contact_information} onChange={(e) => update('contact_information', toWesternDigits(e.target.value))} /></Field>
                 </div>
               </Section>
             )
@@ -680,7 +680,7 @@ export default function Students() {
               <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('fields.relativeName')}><input className="input" value={form.emergency_contact_name} onChange={(e) => update('emergency_contact_name', e.target.value)} /></Field>
-                  <Field label={t('fields.relativePhone')} error={relativePhoneError}><input className="input" dir="ltr" inputMode="tel" value={form.emergency_contact_phone} onChange={(e) => update('emergency_contact_phone', e.target.value)} /></Field>
+                  <Field label={t('fields.relativePhone')} error={relativePhoneError}><input className="input" dir="ltr" inputMode="tel" value={form.emergency_contact_phone} onChange={(e) => update('emergency_contact_phone', toWesternDigits(e.target.value))} /></Field>
                   <Field label={t('fields.relativeJob')}><input className="input" value={form.emergency_contact_relationship} onChange={(e) => update('emergency_contact_relationship', e.target.value)} /></Field>
                   <Field label={t('fields.ministry')}><input className="input" value={form.emergency_contact_address} onChange={(e) => update('emergency_contact_address', e.target.value)} /></Field>
                 </div>

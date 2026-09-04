@@ -14,3 +14,16 @@ export function isPhoneNumberLike(value) {
   if (value == null || value === '') return true
   return /^\+?\p{Nd}[\p{Nd}\s-]*$/u.test(value)
 }
+
+/**
+ * Convert Eastern Arabic-Indic / Arabic digits (۰-۹ and ٠-٩) to Western
+ * ASCII digits (0-9), leaving everything else untouched. Used to normalize
+ * phone numbers typed in Persian/Dari or Arabic so the stored value is
+ * always in the standard 0-9 range.
+ */
+export function toWesternDigits(value) {
+  if (value == null) return value
+  return String(value)
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+}

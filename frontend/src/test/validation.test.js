@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isPhoneNumberLike } from '../utils/validation'
+import { isPhoneNumberLike, toWesternDigits } from '../utils/validation'
 
 describe('isPhoneNumberLike', () => {
   it('accepts empty and null values (fields are optional)', () => {
@@ -29,5 +29,21 @@ describe('isPhoneNumberLike', () => {
     for (const value of ['abc', '0700abc', '0700!', '0700/123', '(0700) 123', '0700,123', '+1-2+3', '+', '-', ' ']) {
       expect(isPhoneNumberLike(value), value).toBe(false)
     }
+  })
+})
+
+describe('toWesternDigits', () => {
+  it('converts Persian/Arabic-Indic digits to Western digits', () => {
+    expect(toWesternDigits('۰۷۰۰۱۲۳۴۵۶')).toBe('0700123456')
+    expect(toWesternDigits('٠٧٨٠٤٤٠٤٠')).toBe('078044040')
+    expect(toWesternDigits('+۹۳ ۷۰ ۰۱۲-۳۴۵۶')).toBe('+93 70 012-3456')
+    expect(toWesternDigits('٧٠٨٣٤٥٦٧٨٩')).toBe('7083456789')
+  })
+
+  it('leaves Western digits, punctuation and null untouched', () => {
+    expect(toWesternDigits('0700-123-456')).toBe('0700-123-456')
+    expect(toWesternDigits('0700 123')).toBe('0700 123')
+    expect(toWesternDigits(null)).toBeNull()
+    expect(toWesternDigits(undefined)).toBeUndefined()
   })
 })
