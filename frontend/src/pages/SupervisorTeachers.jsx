@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import { bulkDelete } from '../utils/bulkActions'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
@@ -28,7 +29,7 @@ const rankLabel = (rank, t) =>
   )
 
 export default function SupervisorTeachers() {
-  const { t } = useLanguage()
+  const { t, formatNumber } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -222,6 +223,7 @@ export default function SupervisorTeachers() {
         error={crud.error}
         onRetry={crud.reload}
         onPage={crud.goToPage}
+        {...bulkDelete(crud, t, toast, 'supervisor_teacher_id', canDelete, formatNumber)}
       />
 
       <Modal
