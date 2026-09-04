@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, KeyRound, Pencil, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react'
-import { api } from '../api/client'
+import { api, apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -47,7 +47,7 @@ export default function Roles() {
   const canAssign = hasPermission('role.assign-permission')
 
   useEffect(() => {
-    api('/permissions?per_page=500')
+    apiOptions('/permissions?per_page=500')
       .then((res) => {
         setAllPermissions(res.data.data ?? [])
         setPermsState('ready')

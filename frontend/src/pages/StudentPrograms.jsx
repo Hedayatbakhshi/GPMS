@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ClipboardList, Pencil, Plus, Search, Trash2 } from 'lucide-react'
-import { api } from '../api/client'
+import { api, apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -91,9 +91,9 @@ export default function StudentPrograms() {
   const canDelete = hasPermission('student-program.delete')
 
   useEffect(() => {
-    api('/students?per_page=500').then((res) => setStudents(res.data.data ?? [])).catch(() => {})
-    api('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
-    api('/degrees?per_page=500').then((res) => setDegrees(res.data.data ?? [])).catch(() => {})
+    apiOptions('/students?per_page=500').then((res) => setStudents(res.data.data ?? [])).catch(() => {})
+    apiOptions('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
+    apiOptions('/degrees?per_page=500').then((res) => setDegrees(res.data.data ?? [])).catch(() => {})
   }, [])
 
   // Educational plans are department-scoped: when the user changes the

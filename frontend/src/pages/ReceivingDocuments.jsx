@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FileUp, Inbox, Pencil, Plus, Search } from 'lucide-react'
-import { api, apiUpload, downloadFile } from '../api/client'
+import { apiOptions, apiUpload, downloadFile } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -47,8 +47,8 @@ export default function ReceivingDocuments() {
   }
 
   useEffect(() => {
-    api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
-    api('/supervisor-teachers?per_page=500').then((res) => setTeachers(res.data.data ?? [])).catch(() => {})
+    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
+    apiOptions('/supervisor-teachers?per_page=500').then((res) => setTeachers(res.data.data ?? [])).catch(() => {})
   }, [])
 
   function openCreate() {

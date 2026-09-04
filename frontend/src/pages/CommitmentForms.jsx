@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BadgeCheck, Pencil, Plus, Printer, Search, Settings2, Trash2, X } from 'lucide-react'
-import { api } from '../api/client'
+import { api, apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -46,7 +46,7 @@ export default function CommitmentForms() {
   const [settingsError, setSettingsError] = useState(null)
 
   useEffect(() => {
-    api('/student-programs?per_page=500')
+    apiOptions('/student-programs?lite=1&per_page=500')
       .then((res) => setPrograms(res.data.data ?? []))
       .catch(() => {})
   }, [])

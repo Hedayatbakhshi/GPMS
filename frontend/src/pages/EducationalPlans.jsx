@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BookOpen, Pencil, Plus, Search } from 'lucide-react'
-import { api } from '../api/client'
+import { apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -38,8 +38,8 @@ export default function EducationalPlans() {
   const canUpdate = hasPermission('educational-plan.update')
 
   useEffect(() => {
-    api('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
-    api('/degrees?per_page=500').then((res) => setDegrees(res.data.data ?? [])).catch(() => {})
+    apiOptions('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
+    apiOptions('/degrees?per_page=500').then((res) => setDegrees(res.data.data ?? [])).catch(() => {})
   }, [])
 
   function openCreate() {

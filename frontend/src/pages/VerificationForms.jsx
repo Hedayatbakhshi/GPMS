@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { BadgeCheck, Pencil, Plus, Printer, Search, UserCheck, X } from 'lucide-react'
-import { api } from '../api/client'
+import { api, apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -43,8 +43,8 @@ export default function VerificationForms() {
   const canUpdate = hasPermission('verification.update')
 
   useEffect(() => {
-    api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
-    api('/supervisor-teachers?per_page=500').then((res) => setTeachers(res.data.data ?? [])).catch(() => {})
+    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
+    apiOptions('/supervisor-teachers?per_page=500').then((res) => setTeachers(res.data.data ?? [])).catch(() => {})
   }, [])
 
   // Apply ?status= from the URL (e.g. when arriving from the approval bell).

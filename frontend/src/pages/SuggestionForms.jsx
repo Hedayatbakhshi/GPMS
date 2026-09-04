@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Lightbulb, Pencil, Plus, PlusCircle, Search, Trash2, X } from 'lucide-react'
-import { api } from '../api/client'
+import { apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -49,8 +49,8 @@ export default function SuggestionForms() {
   const canDelete = hasPermission('suggestion.update')
 
   useEffect(() => {
-    api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
-    api('/supervisor-teachers?per_page=500').then((res) => setSupervisors(res.data.data ?? [])).catch(() => {})
+    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
+    apiOptions('/supervisor-teachers?per_page=500').then((res) => setSupervisors(res.data.data ?? [])).catch(() => {})
   }, [])
 
   const supervisorName = useMemo(() => {

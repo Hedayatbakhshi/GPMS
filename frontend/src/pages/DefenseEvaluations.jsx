@@ -16,7 +16,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react'
-import { api } from '../api/client'
+import { api, apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -93,7 +93,7 @@ export default function DefenseEvaluations() {
   const dragOriginRef = useRef(null)
 
   useEffect(() => {
-    api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
+    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
     api('/locations-of-presentation').then((res) => setLocations(res.data ?? [])).catch(() => {})
     loadCriteria()
   }, [])

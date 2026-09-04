@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { Inbox, Pencil, Plus, Search } from 'lucide-react'
-import { api } from '../api/client'
+import { api, apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -42,7 +42,7 @@ export default function DocumentApprovals() {
   const canApprove = hasPermission('document.approve')
 
   useEffect(() => {
-    api('/receiving-documents?per_page=500').then((res) => setDocuments(res.data.data ?? [])).catch(() => {})
+    apiOptions('/receiving-documents?per_page=500').then((res) => setDocuments(res.data.data ?? [])).catch(() => {})
     // The libraries index returns a plain array.
     api('/libraries').then((res) => setLibraries(res.data ?? [])).catch(() => {})
   }, [])

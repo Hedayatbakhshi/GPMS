@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Plus, Users } from 'lucide-react'
-import { api } from '../api/client'
+import { apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -49,7 +49,7 @@ export default function Semesters() {
   const classYear = selectedClass ? Number(selectedClass.year ?? 1) : null
 
   useEffect(() => {
-    api('/classes?per_page=500').then((res) => setClasses(res.data.data ?? [])).catch(() => {})
+    apiOptions('/classes?per_page=500').then((res) => setClasses(res.data.data ?? [])).catch(() => {})
   }, [])
 
   function openCreate() {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Pencil, Plus, Search, Trash2, UserCog } from 'lucide-react'
-import { api } from '../api/client'
+import { apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -51,7 +51,7 @@ export default function SupervisorTeachers() {
   const canDelete = hasPermission('supervisor-teacher.delete')
 
   useEffect(() => {
-    api('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
+    apiOptions('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
   }, [])
 
   function openCreate() {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, CheckCircle2, ChevronDown, ChevronUp, GripVertical, ListChecks, Pencil, Plus, Printer, RotateCcw, Search, Trash2, XCircle } from 'lucide-react'
-import { api } from '../api/client'
+import { api, apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -82,7 +82,7 @@ export default function ThesisChecklists() {
   const canDelete = hasPermission('checklist.update')
 
   useEffect(() => {
-    api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
+    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
     // Questions endpoint returns a plain array in the envelope's data field.
     api('/checklist/questions').then((res) => setQuestions(res.data ?? [])).catch(() => {})
     api('/checklist/categories').then((res) => setCategories(res.data ?? [])).catch(() => {})

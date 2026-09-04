@@ -63,6 +63,13 @@ async function request(path, { method = 'GET', body, headers = {}, isForm = fals
     throw error
   }
 
+  // A successful write invalidates cached option lists for the same resource
+  // so dropdowns pick up newly created / edited / deleted records without
+  // waiting for the option-cache TTL.
+  if (method && method !== 'GET') {
+    invalidateOptionCache(path)
+  }
+
   return payload
 }
 
@@ -74,6 +81,65 @@ export function api(path, opts) {
 /** Multipart (file upload) helper. */
 export function apiUpload(path, formData) {
   return request(path, { method: 'POST', body: formData, isForm: true })
+}
+
+// ---------------------------------------------------------------------------
+// Cached option lists (dropdown / select reference data)
+// ---------------------------------------------------------------------------
+// Pages fetch reference lists (e.g. '/student-programs?lite=1&per_page=500')
+// on mount to fill selects. Re-fetching them on every navigation wastes a
+// round-trip and, for the deeply related student-programs list, noticeably
+// slows page entry. These lists are read-only and change rarely, so they are
+// cached per session: a fresh entry is returned instantly with no network
+// request, and any successful POST/PUT/DELETE to the same resource
+// invalidates it immediately so new records appear in dropdowns.
+const OPTION_TTL_MS = 5 * 60_000 // 5 minutes
+const OPTION_MAX_ENTRIES = 100
+const _optionCache = new Map()
+const _optionInflight = new Map()
+
+function rememberOption(path, value) {
+  _optionCache.set(path, { value, ts: Date.now() })
+  if (_optionCache.size > OPTION_MAX_ENTRIES) {
+    const oldest = _optionCache.keys().next().value
+    if (oldest !== undefined) _optionCache.delete(oldest)
+  }
+}
+
+/** Drop cached option lists that belong to the resource being written. */
+function invalidateOptionCache(path) {
+  const base = path.split('?')[0]
+  if (_optionCache.size === 0) return
+  for (const key of [..._optionCache.keys()]) {
+    if (key === base || key.startsWith(`${base}?`) || key.startsWith(`${base}/`)) {
+      _optionCache.delete(key)
+    }
+  }
+}
+
+/**
+ * GET a reference/option list with a session cache; resolves with the same
+ * API envelope as api(). Fresh entries (< OPTION_TTL_MS) are served from
+ * memory with no request; stale or missing entries are fetched once and
+ * shared between concurrent callers.
+ */
+export function apiOptions(path) {
+  const entry = _optionCache.get(path)
+  if (entry && Date.now() - entry.ts <= OPTION_TTL_MS) {
+    return Promise.resolve(entry.value)
+  }
+  const pending = _optionInflight.get(path)
+  if (pending) return pending
+  const fetchPromise = request(path)
+    .then((env) => {
+      rememberOption(path, env)
+      return env
+    })
+    .finally(() => {
+      _optionInflight.delete(path)
+    })
+  _optionInflight.set(path, fetchPromise)
+  return fetchPromise
 }
 
 /**

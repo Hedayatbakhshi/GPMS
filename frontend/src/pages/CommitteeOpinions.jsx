@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CalendarDays, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react'
-import { api } from '../api/client'
+import { api, apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -51,8 +51,8 @@ export default function CommitteeOpinions() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
 
   useEffect(() => {
-    api('/suggestion-forms?per_page=500').then((res) => setSuggestionForms(res.data.data ?? [])).catch(() => {})
-    api('/committees?per_page=500').then((res) => setCommittees(res.data.data ?? [])).catch(() => {})
+    apiOptions('/suggestion-forms?per_page=500').then((res) => setSuggestionForms(res.data.data ?? [])).catch(() => {})
+    apiOptions('/committees?per_page=500').then((res) => setCommittees(res.data.data ?? [])).catch(() => {})
   }, [])
 
   // When suggestion_form_id changes, load topics and supervisors for that form

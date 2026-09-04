@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BookMarked, Pencil, Plus, Search } from 'lucide-react'
-import { api } from '../api/client'
+import { apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -46,7 +46,7 @@ export default function Subjects() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
 
   useEffect(() => {
-    api('/semesters?per_page=500').then((res) => setSemesters(res.data.data ?? [])).catch(() => {})
+    apiOptions('/semesters?per_page=500').then((res) => setSemesters(res.data.data ?? [])).catch(() => {})
   }, [])
 
   function openCreate() {

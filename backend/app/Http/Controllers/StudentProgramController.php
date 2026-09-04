@@ -30,7 +30,12 @@ class StudentProgramController extends Controller
     {
         $query = StudentProgram::query();
         OrgScopeService::scopeStudentProgramQuery($query, $request->user());
-        $query->with(['student', 'department', 'degree', 'educationalPlan', 'class', 'semester', 'supervisorTeacher', 'suggestedTopic', 'committeeDecision.approvedTopic', 'committeeDecision.approvedSupervisor.supervisorTeacher']);
+        // `lite=1` is used by option-list fetches (dropdowns): those only need
+        // the relations their labels and read-only fields render, so skip the
+        // deep eager loads the full Student Programs table requires.
+        $query->with($request->boolean('lite')
+            ? ['student', 'degree', 'suggestedTopic', 'committeeDecision.approvedTopic']
+            : ['student', 'department', 'degree', 'educationalPlan', 'class', 'semester', 'supervisorTeacher', 'suggestedTopic', 'committeeDecision.approvedTopic', 'committeeDecision.approvedSupervisor.supervisorTeacher']);
 
         if ($request->filled('academic_status')) {
             $query->where('academic_status', $request->input('academic_status'));

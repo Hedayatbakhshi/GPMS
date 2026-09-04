@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Eye, FileText, FileUp, Loader2, Pencil, Plus, Search, Upload } from 'lucide-react'
-import { api, apiUpload, downloadFile, fetchFile } from '../api/client'
+import { apiOptions, apiUpload, downloadFile, fetchFile } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -109,7 +109,7 @@ export default function Proposals() {
   }
 
   useEffect(() => {
-    api('/student-programs?per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
+    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
   }, [])
 
   function openCreate() {
