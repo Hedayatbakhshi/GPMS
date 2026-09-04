@@ -496,21 +496,22 @@ export function buildChecklistTemplateHtml(opts) {
 }
 
 /**
- * Open the printable document in its own browser TAB (like a "print / save
- * as PDF" page on regular sites) and trigger the print dialog.
+ * Open the printable document in a dedicated popup print window (sized for
+ * an A4 preview) and trigger the print dialog inside it — not a new browser
+ * tab.
  *
  * The 400ms delay lets the browser finish rendering before the print
  * dialog opens (otherwise it may print a blank page on slow machines).
- * Only ONE print tab is ever created: if a previous one is still open it
- * is reused (content replaced, refocused) instead of opening another, so
- * double-clicks or repeated calls can't stack tabs.
+ * Only ONE print window is ever created: the named target makes the browser
+ * reuse it (content replaced, refocused) instead of opening another, so
+ * double-clicks or repeated calls can't stack windows.
  */
 let lastPrintWindow = null
 
 /**
  * Wait for any images (photos, logos, signatures) to finish loading before
  * opening the print dialog — otherwise the printout can capture the image
- * areas still blank even though the tab shows them a moment later.
+ * areas still blank even though the window shows them a moment later.
  */
 function printWhenReady(w) {
   const pending = Array.from(w.document.images || []).filter((img) => !img.complete)
@@ -530,15 +531,17 @@ function printWhenReady(w) {
 }
 
 export function openPrintWindow(html) {
-  // No window features → the browser opens a regular tab, not a popup.
-  let w = lastPrintWindow && !lastPrintWindow.closed ? lastPrintWindow : window.open('', '_blank')
+  // Window features → a popup print window, not a regular tab. Sized to fit
+  // an A4 preview (~794px wide at 96dpi) on a 1080p screen.
+  const features = 'popup=yes,width=880,height=1120,resizable=yes,scrollbars=yes'
+  let w = lastPrintWindow && !lastPrintWindow.closed ? lastPrintWindow : window.open('', 'gpms-print', features)
   if (!w) return false
   lastPrintWindow = w
   w.document.open()
   w.document.write(html)
   w.document.close()
   // Declare an empty favicon so the browser never uses a document image
-  // (e.g. a student photo) as the tab icon.
+  // (e.g. a student photo) as the window icon.
   const head = w.document.head
   if (head && !head.querySelector('link[rel="icon"]')) {
     const link = head.ownerDocument.createElement('link')
@@ -546,6 +549,9 @@ export function openPrintWindow(html) {
     link.href = 'data:,'
     head.appendChild(link)
   }
+  // Focusing the opener first forces a window Z-order bump, which makes
+  // w.focus() reliably re-raise an already-open popup in Chrome.
+  w.opener?.focus?.()
   w.focus()
   if (w._printTimer) clearTimeout(w._printTimer)
   // Let the browser render first, then wait for images before printing.
