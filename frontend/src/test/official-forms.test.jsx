@@ -63,6 +63,60 @@ describe('officialForms (FR-218)', () => {
     expect(html).toContain('dir="rtl"')
   })
 
+  it('right-aligns appendix headings and guideline paragraph in RTL', () => {
+    const html = buildVerificationFormHtml(
+      { student_program: SAMPLE_PROGRAM },
+      t,
+      'rtl',
+    )
+
+    // ضمیمه شماره (3)/(4) headings and the guideline paragraph are start-aligned
+    // to the right in the RTL document instead of centered.
+    expect(html).toContain('<h3 style="text-align:right;font-size:14px;color:#0f172a;margin:0 0 6px;font-weight:700">ضمیمه شماره (3) گزارش تحقیق</h3>')
+    expect(html).toContain('<h3 style="text-align:right;font-size:14px;color:#0f172a;margin:12px 0 6px;font-weight:700">ضمیمه شماره (4) فورم تأییدی از تکمیل پروژه تحقیقی تیزس/ دیزیرتیشن</h3>')
+    expect(html).toContain('<p style="text-align:right;font-size:12px;color:#475569;margin:0 0 18px;line-height:1.6">تهیه و ترتیب محتوا')
+  })
+
+  it('keeps the supervisor letter text in one connected paragraph', () => {
+    const html = buildVerificationFormHtml(
+      { student_program: SAMPLE_PROGRAM },
+      t,
+      'rtl',
+    )
+
+    // The sentence starting with براساس must not start a new paragraph/line
+    // after «تحت عنوان (…)» — the two halves stay connected.
+    expect(html).toContain('براساس منابع علمی و معتبر تحت رهنمایی بنده')
+    expect(html).not.toMatch(/<\/p>\s*<p[^>]*>براساس/)
+  })
+
+  it.each([
+    // [active calendar, expected suffix on the closing date line]
+    ['shamsi', 'هـ. ش'],
+    ['qamari', 'هـ. ق'],
+    ['gregorian', '2026/06/15 م'],
+  ])('labels the closing registration date with the %s suffix', (calendar, expected) => {
+    const html = buildVerificationFormHtml(
+      { student_program: SAMPLE_PROGRAM, defense_date: '2026-06-15' },
+      t,
+      'rtl',
+      undefined,
+      calendar,
+    )
+
+    expect(html).toMatch(new RegExp(`<p[^>]*>تاریخ و شماره ثبت پروژه تیزس\\/ دیزیرتیشن.*${expected}<\\/p>`))
+  })
+
+  it('defaults the closing registration date suffix to Solar Hijri', () => {
+    const html = buildVerificationFormHtml(
+      { student_program: SAMPLE_PROGRAM, defense_date: '2026-06-15' },
+      t,
+      'rtl',
+    )
+
+    expect(html).toMatch(/<p[^>]*>تاریخ و شماره ثبت پروژه تیزس\/ دیزیرتیشن.*هـ\. ش<\/p>/)
+  })
+
   it('fills parentheses from backend data, keeps signature empty', () => {
     const html = buildVerificationFormHtml(
       { student_program: SAMPLE_PROGRAM, referees: [] },

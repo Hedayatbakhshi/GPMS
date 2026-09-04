@@ -18,7 +18,7 @@ import { translateError } from '../utils/translateError'
 const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '', status: 'pending' }
 
 export default function VerificationForms() {
-  const { t , formatDate } = useLanguage()
+  const { t, formatDate, effectiveCalendar } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -105,7 +105,7 @@ export default function VerificationForms() {
   async function printOfficialForm(row) {
     try {
       const res = await api(`/verification-forms/${row.verification_form_id}`)
-      const ok = openPrintWindow(buildVerificationFormHtml(res.data, t, document.documentElement.dir, formatDate))
+      const ok = openPrintWindow(buildVerificationFormHtml(res.data, t, document.documentElement.dir, formatDate, effectiveCalendar))
       if (!ok) toast.error(t('forms.popupBlocked'))
     } catch (err) {
       toast.error(translateError(err, t))

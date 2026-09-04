@@ -248,7 +248,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
  * Official Verification form — reproduces the scanned verification sheet.
  * form: the payload from GET /verification-forms/{id} (show).
  */
-export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate) {
+export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate, calendar = 'shamsi') {
   const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
   const sp = form?.student_program ?? {}
   const student = sp.student ?? {}
@@ -275,14 +275,19 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate) 
   }
   const solarDate = fmtHijri(defenseDate, 'shamsi')
   const lunarDate = fmtHijri(defenseDate, 'qamari')
+  // The closing «تاریخ و شماره ثبت…» date follows the reader's active
+  // calendar (language 'auto' or the forced preference) and carries the
+  // matching era suffix: شمسي → هـ.ش، قمري → هـ.ق، میلادي → م.
+  const CALENDAR_SUFFIX = { shamsi: 'هـ. ش', qamari: 'هـ. ق', gregorian: 'م' }
+  const closingCalendar = CALENDAR_SUFFIX[calendar] ? calendar : 'shamsi'
+  const closingDate = fmtHijri(defenseDate, closingCalendar)
 
   const body = `
-    <h3 style="text-align:center;font-size:14px;color:#0f172a;margin:0 0 6px;font-weight:700">ضمیمه شماره (3) گزارش تحقیق</h3>
-    <p style="text-align:center;font-size:12px;color:#475569;margin:0 0 18px;line-height:1.6">تهیه و ترتیب محتوا، منابع و سایر مسائل مربوط به تیزس/ دیزیرتیشن باید مطابق رهنمود نگارش، تهیه آثار و رساله های علمی و تحقیقی ریاست تحقیق، تألیف و ترجمه وزارت تحصیلات عالی صورت گیرد.</p>
+    <h3 style="text-align:right;font-size:14px;color:#0f172a;margin:0 0 6px;font-weight:700">ضمیمه شماره (3) گزارش تحقیق</h3>
+    <p style="text-align:right;font-size:12px;color:#475569;margin:0 0 18px;line-height:1.6">تهیه و ترتیب محتوا، منابع و سایر مسائل مربوط به تیزس/ دیزیرتیشن باید مطابق رهنمود نگارش، تهیه آثار و رساله های علمی و تحقیقی ریاست تحقیق، تألیف و ترجمه وزارت تحصیلات عالی صورت گیرد.</p>
 
-    <h3 style="text-align:center;font-size:14px;color:#0f172a;margin:12px 0 6px;font-weight:700">ضمیمه شماره (4) فورم تأییدی از تکمیل پروژه تحقیقی تیزس/ دیزیرتیشن</h3>
-    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">محترم ( ${esc(studentName)} ) فرزند ( ${esc(fatherName)} ) محصل/ سکالر دیپارتمنت ( ${esc(dept)} ) پروژه تحقیقی تیزس / دیزیرتیشن خود را تحت عنوان ( ${esc(thesisTopic)} )</p>
-    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">براساس منابع علمی و معتبر تحت رهنمایی بنده تهیه و تکمیل نموده است و پس از بررسی و ارزیابی های که روی اثر مزبور صورت گرفت از جانب من مورد تأیید است.</p>
+    <h3 style="text-align:right;font-size:14px;color:#0f172a;margin:12px 0 6px;font-weight:700">ضمیمه شماره (4) فورم تأییدی از تکمیل پروژه تحقیقی تیزس/ دیزیرتیشن</h3>
+    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">محترم ( ${esc(studentName)} ) فرزند ( ${esc(fatherName)} ) محصل/ سکالر دیپارتمنت ( ${esc(dept)} ) پروژه تحقیقی تیزس / دیزیرتیشن خود را تحت عنوان ( ${esc(thesisTopic)} ) براساس منابع علمی و معتبر تحت رهنمایی بنده تهیه و تکمیل نموده است و پس از بررسی و ارزیابی های که روی اثر مزبور صورت گرفت از جانب من مورد تأیید است.</p>
     <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl;text-align:center;font-weight:600">با احترام</p>
     <div style="display:flex;justify-content:center;direction:rtl;gap:60px">
       <div style="text-align:center">
@@ -301,7 +306,7 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate) 
     </table>
     <br/>
     <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">به این ترتیب تیزس/ دیزیرتیشن دوره فوق لسانس ( ${esc(degreeLabel)} ) محترم ( ${esc(studentName)} ) فرزند ( ${esc(fatherName)} ) تأیید است.</p>
-    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">تاریخ و شماره ثبت پروژه تیزس/ دیزیرتیشن<span style="display:inline-block;width:24px"></span>${esc(solarDate)}</p>
+    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">تاریخ و شماره ثبت پروژه تیزس/ دیزیرتیشن<span style="display:inline-block;width:24px"></span>${esc(closingDate)} ${esc(CALENDAR_SUFFIX[closingCalendar])}</p>
   `
 
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
