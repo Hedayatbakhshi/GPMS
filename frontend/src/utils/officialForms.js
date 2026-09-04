@@ -225,9 +225,9 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     ${opinionHtml}
 
     <div class="sign">
-      <div class="col"><div class="line">${esc('ارزیابی کننده:')}</div></div>
-      <div class="col"><div class="line">${esc('ارزیابی کننده:')}</div></div>
-      <div class="col"><div class="line">${esc('منشی کمیته:')}</div></div>
+      <div class="col"><div class="line">${esc('مناقش اول')}</div></div>
+      <div class="col"><div class="line">${esc('منشی کمیته فوق لیسانس')}</div></div>
+      <div class="col"><div class="line">${esc('مناقش دوم')}</div></div>
     </div>
   `
 

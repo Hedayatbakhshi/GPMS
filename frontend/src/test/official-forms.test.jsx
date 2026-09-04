@@ -84,6 +84,19 @@ describe('officialForms (FR-218)', () => {
     expect(html).toContain('(92 - نود و دو)')
   })
 
+  it('labels the three signature columns with the committee roles', () => {
+    const html = buildDefenseFormHtml(
+      { student_program: SAMPLE_PROGRAM, scores: [], thesis_scores: [], referees: [] },
+      t,
+      'rtl',
+    )
+
+    expect(html).toContain('مناقش اول')
+    expect(html).toContain('منشی کمیته فوق لیسانس')
+    expect(html).toContain('مناقش دوم')
+    expect(html).not.toContain('ارزیابی کننده:')
+  })
+
   it('renders appendices 3 and 4 only', () => {
     const html = buildVerificationFormHtml(
       { student_program: SAMPLE_PROGRAM },
