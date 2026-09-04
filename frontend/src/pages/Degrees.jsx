@@ -168,6 +168,7 @@ export default function Degrees() {
         rows={crud.rows}
         meta={crud.meta}
         loading={crud.loading}
+        refreshing={crud.refreshing}
         error={crud.error}
         onRetry={crud.reload}
         {...bulkDelete(crud, t, toast, 'degree_id', canDelete, formatNumber)}

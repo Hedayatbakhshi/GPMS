@@ -31,12 +31,15 @@ import SkeletonRows from './SkeletonRows'
  * bulkActions: [{ key, label, icon, variant, onClick(selectedKeys) }] — shown
  *   in a selection bar when rows are checked; selection clears after the
  *   action's promise resolves.
+ * refreshing: true while rows already on screen are being refreshed in the
+ *   background — shows a subtle "Refreshing…" chip instead of a skeleton.
  */
 export default function DataTable({
   columns,
   rows,
   meta,
   loading,
+  refreshing = false,
   error,
   onRetry,
   onPage,
@@ -190,11 +193,23 @@ export default function DataTable({
       {/* Toolbar: column visibility + density toggle */}
       {showToolbar && (
         <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-2 dark:border-neutral-800">
-          <span className="text-xs text-slate-400 dark:text-neutral-500">
-            {tableId && columns.length > 0
-              ? `${formatNumber(visibleColumns.length)} / ${formatNumber(columns.length)} ${t('crud.columns')}`
-              : ''}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-400 dark:text-neutral-500">
+              {tableId && columns.length > 0
+                ? `${formatNumber(visibleColumns.length)} / ${formatNumber(columns.length)} ${t('crud.columns')}`
+                : ''}
+            </span>
+            {refreshing && (
+              <span
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 dark:text-neutral-500"
+              >
+                <Loader2 className="h-3 w-3 animate-spin text-brand-500" />
+                {t('crud.refreshing')}
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-1">
             <button
               onClick={toggleDensity}

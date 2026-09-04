@@ -185,6 +185,7 @@ export default function Departments() {
         rows={crud.rows}
         meta={crud.meta}
         loading={crud.loading}
+        refreshing={crud.refreshing}
         error={crud.error}
         onRetry={crud.reload}
         {...bulkDelete(crud, t, toast, 'department_id', canDelete, formatNumber)}

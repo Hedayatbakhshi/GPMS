@@ -2,38 +2,49 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
 
 /**
- * Simple in-memory cache for paginated API responses. Keyed by full request
- * URL, entries expire after TTL_MS. This lets remounted pages (e.g. after
- * navigating away and back) show data instantly while a fresh fetch runs
- * in the background.
+ * Stale-while-revalidate cache for paginated API responses, keyed by full
+ * request URL. Entries are kept for the whole SPA session — never expired
+ * for *display* — so a remounted page (navigating away and back) paints its
+ * last-known rows instantly instead of flashing a loading skeleton, while a
+ * fresh fetch refreshes them in the background. TTL_MS only marks entries
+ * as stale so they are evicted first when the cache grows too large.
  */
 const _cache = new Map()
-const TTL_MS = 30_000 // 30 seconds
+const TTL_MS = 30_000 // an entry this old counts as stale for eviction
+const MAX_ENTRIES = 200
 
 function cacheKey(basePath, params) {
   return `${basePath}?${params.toString()}`
 }
 
+/** Return the cached envelope for a request URL (any age), or null. */
 function getCached(key) {
-  const entry = _cache.get(key)
-  if (!entry) return null
-  if (Date.now() - entry.ts > TTL_MS) {
-    _cache.delete(key)
-    return null
-  }
-  return entry.value
+  return _cache.get(key)?.value ?? null
 }
 
 function setCache(key, value) {
   _cache.set(key, { value, ts: Date.now() })
-  // Evict stale entries opportunistically (max 200 entries).
-  if (_cache.size > 200) {
-    const now = Date.now()
-    for (const [k, v] of _cache) {
-      if (now - v.ts > TTL_MS) _cache.delete(k)
-    }
+  // Entries never expire for display, so bound the map: drop stale entries
+  // first, then the oldest ones, once it outgrows MAX_ENTRIES.
+  if (_cache.size <= MAX_ENTRIES) return
+  const now = Date.now()
+  for (const [k, v] of _cache) {
+    if (_cache.size <= MAX_ENTRIES) break
+    if (now - v.ts > TTL_MS) _cache.delete(k)
+  }
+  while (_cache.size > MAX_ENTRIES) {
+    const oldestKey = _cache.keys().next().value
+    if (oldestKey === undefined) break
+    _cache.delete(oldestKey)
   }
 }
+
+// Last-used query state per resource (page / search / filters / sort), kept
+// in memory for the session. A list page remounts when the user navigates
+// away and back; this lets it restore the exact view it had — instead of
+// resetting to defaults — so its data-cache entry (above) matches and the
+// previous rows paint immediately.
+const _viewState = new Map()
 
 /**
  * Generic CRUD state for a resource endpoint:
@@ -41,17 +52,46 @@ function setCache(key, value) {
  * Provides paginated list + create/update/delete with automatic refresh.
  */
 export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
-  const [rows, setRows] = useState([])
-  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0, from: 0, to: 0 })
-  const [loading, setLoading] = useState(true)
+  // Restore the query state this resource had when the user navigated away
+  // (see _viewState above), so returning shows the same page / search /
+  // filters instead of resetting to defaults.
+  const storedView = _viewState.get(basePath) ?? {}
+  const [page, setPage] = useState(storedView.page ?? 1)
+  const [search, setSearch] = useState(storedView.search ?? '')
+  const [debouncedSearch, setDebouncedSearch] = useState(storedView.search ?? '')
+  const [filters, setFilters] = useState(storedView.filters ?? {})
+  const [sortBy, setSortBy] = useState(storedView.sortBy ?? null)
+  const [sortDir, setSortDir] = useState(storedView.sortDir ?? 'asc')
+
+  // Snapshot of the cache for the query this page opens with (the restored
+  // view, or page 1 with no search on a first visit). Read synchronously on
+  // the first render so a returning visit paints its previous rows on the
+  // very first frame instead of flashing a loading skeleton; the mount
+  // effect below refreshes them in the background.
+  const initialCached = getCached(cacheKey(basePath, buildParams()))
+
+  const [rows, setRows] = useState(() => initialCached?.data ?? [])
+  const [meta, setMeta] = useState(() =>
+    initialCached
+      ? {
+          current_page: initialCached.current_page,
+          last_page: initialCached.last_page,
+          total: initialCached.total,
+          from: initialCached.from,
+          to: initialCached.to,
+        }
+      : { current_page: 1, last_page: 1, total: 0, from: 0, to: 0 },
+  )
+  // With a cached entry we already have rows to paint, so skip the loading
+  // state on first render; the mount effect refreshes the data in the
+  // background. Without one, the skeleton shows until the first fetch lands.
+  const [loading, setLoading] = useState(() => !initialCached)
+  // True while a background refresh is replacing rows that are already on
+  // screen — DataTable shows a subtle indicator instead of a skeleton.
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState(null)
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [filters, setFilters] = useState({})
-  const [sortBy, setSortBy] = useState(null)
-  const [sortDir, setSortDir] = useState('asc')
   const requestId = useRef(0)
+  const refreshTimer = useRef(null)
 
   /**
    * Build the params for the current request state and check the cache.
@@ -79,7 +119,8 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
       const params = buildParams(opts)
       const key = cacheKey(basePath, params)
 
-      // Check cache: if we have recent data, show it instantly (no skeleton).
+      // Check cache: if we have any previous data for this query, show it
+      // instantly (no skeleton) while the fresh fetch below replaces it.
       const cached = getCached(key)
       if (cached) {
         setRows(cached.data ?? [])
@@ -92,9 +133,17 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
         })
         setLoading(false)
         setError(null)
+        // Rows are already on screen, so this is a background refresh: arm
+        // the subtle indicator only if the request actually takes a moment
+        // (very fast refreshes shouldn't blink anything).
+        clearTimeout(refreshTimer.current)
+        refreshTimer.current = setTimeout(() => {
+          if (requestId.current === id) setRefreshing(true)
+        }, 250)
       } else {
         setLoading(true)
         setError(null)
+        setRefreshing(false)
       }
 
       try {
@@ -116,7 +165,11 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
           setError(err.message)
         }
       } finally {
-        if (requestId.current === id) setLoading(false)
+        if (requestId.current === id) {
+          clearTimeout(refreshTimer.current)
+          setLoading(false)
+          setRefreshing(false)
+        }
       }
     },
     [basePath, searchable, perPage, page, debouncedSearch, filters, sortBy, sortDir],
@@ -138,6 +191,15 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
     lastLoadRef.current = load
     load()
   }, [load])
+
+  // Remember the current query state per resource so a remounted page (after
+  // navigating away) restores its page/search/filters instead of resetting.
+  useEffect(() => {
+    _viewState.set(basePath, { page, search, filters, sortBy, sortDir })
+  }, [basePath, page, search, filters, sortBy, sortDir])
+
+  // Clear any pending delayed-refresh timer when the page unmounts.
+  useEffect(() => () => clearTimeout(refreshTimer.current), [])
 
   const setSearchValue = useCallback(
     (value) => {
@@ -206,6 +268,7 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
     rows,
     meta,
     loading,
+    refreshing,
     error,
     page,
     search,

@@ -167,6 +167,7 @@ export default function Universities() {
         rows={crud.rows}
         meta={crud.meta}
         loading={crud.loading}
+        refreshing={crud.refreshing}
         error={crud.error}
         onRetry={crud.reload}
         {...bulkDelete(crud, t, toast, 'university_id', canDelete, formatNumber)}

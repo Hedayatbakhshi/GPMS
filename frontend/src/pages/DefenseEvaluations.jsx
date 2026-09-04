@@ -701,6 +701,7 @@ export default function DefenseEvaluations() {
         rows={crud.rows}
         meta={crud.meta}
         loading={crud.loading}
+        refreshing={crud.refreshing}
         error={crud.error}
         onRetry={crud.reload}
         onPage={crud.goToPage}

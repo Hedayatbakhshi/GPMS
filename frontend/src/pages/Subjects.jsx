@@ -224,6 +224,7 @@ export default function Subjects() {
         rows={crud.rows}
         meta={crud.meta}
         loading={crud.loading}
+        refreshing={crud.refreshing}
         error={crud.error}
         onRetry={crud.reload}
         onPage={crud.goToPage}

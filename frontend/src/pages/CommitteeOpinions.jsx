@@ -234,6 +234,7 @@ export default function CommitteeOpinions() {
         meta={crud.meta}
         onPageChange={crud.goToPage}
         loading={crud.loading}
+        refreshing={crud.refreshing}
       />
 
       <Modal
