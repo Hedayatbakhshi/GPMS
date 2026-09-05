@@ -5,12 +5,16 @@
  * clear the session.
  */
 
+import { createSessionCache, SESSION_CLEAR_EVENT } from '../utils/sessionCache'
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
 export const UNAUTHORIZED_EVENT = 'gpms:unauthorized'
 // Dispatched whenever the session ends (logout, expiry, 401) so module-level
-// in-memory caches can drop entries that belong to the signed-out user.
-export const SESSION_CLEAR_EVENT = 'gpms:session-cleared'
+// caches can drop entries that belong to the signed-out user. Defined in
+// utils/sessionCache.js (the wipe listener lives there) and re-exported here
+// so existing importers stay unchanged.
+export { SESSION_CLEAR_EVENT }
 
 async function request(path, { method = 'GET', body, headers = {}, isForm = false, _retries = 2 } = {}) {
   const token = localStorage.getItem('gpms_token')
@@ -98,15 +102,15 @@ export function apiUpload(path, formData) {
 // invalidates it immediately so new records appear in dropdowns.
 const OPTION_TTL_MS = 5 * 60_000 // 5 minutes
 const OPTION_MAX_ENTRIES = 100
-const _optionCache = new Map()
+// Option lists survive a page reload via sessionStorage, so dropdowns on a
+// freshly reloaded page fill from the last-known lists while the 5-minute TTL
+// still decides whether a cached list is served without a network request.
+// In-flight dedup is deliberately NOT persisted (it is transient by nature).
+const _optionCache = createSessionCache({ namespace: 'options', maxEntries: OPTION_MAX_ENTRIES })
 const _optionInflight = new Map()
 
 function rememberOption(path, value) {
   _optionCache.set(path, { value, ts: Date.now() })
-  if (_optionCache.size > OPTION_MAX_ENTRIES) {
-    const oldest = _optionCache.keys().next().value
-    if (oldest !== undefined) _optionCache.delete(oldest)
-  }
 }
 
 /** Drop cached option lists that belong to the resource being written. */
@@ -115,7 +119,7 @@ function invalidateOptionCache(path) {
   if (_optionCache.size === 0) return
   for (const key of [..._optionCache.keys()]) {
     if (key === base || key.startsWith(`${base}?`) || key.startsWith(`${base}/`)) {
-      _optionCache.delete(key)
+      _optionCache.remove(key)
     }
   }
 }
@@ -145,11 +149,10 @@ export function apiOptions(path) {
   return fetchPromise
 }
 
-// Option lists are user-scoped — clear them when the session ends so a
-// different account signing in never sees the previous user's data.
+// In-flight dedup is transient and lives outside the cache manager, so clear
+// it here when the session ends (the manager clears the option cache itself).
 if (typeof window !== 'undefined') {
   window.addEventListener(SESSION_CLEAR_EVENT, () => {
-    _optionCache.clear()
     _optionInflight.clear()
   })
 }

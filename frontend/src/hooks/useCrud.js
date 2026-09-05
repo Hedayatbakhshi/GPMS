@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, SESSION_CLEAR_EVENT } from '../api/client'
+import { api } from '../api/client'
+import { createSessionCache } from '../utils/sessionCache'
 
 /**
  * Stale-while-revalidate cache for paginated API responses, keyed by full
- * request URL. Entries are kept for the whole SPA session — never expired
- * for *display* — so a remounted page (navigating away and back) paints its
- * last-known rows instantly instead of flashing a loading skeleton, while a
- * fresh fetch refreshes them in the background. TTL_MS only marks entries
- * as stale so they are evicted first when the cache grows too large.
+ * request URL. Entries are kept for the whole session — never expired for
+ * *display* — so a remounted page (navigating away and back, or a full page
+ * reload) paints its last-known rows instantly instead of flashing a loading
+ * skeleton, while a fresh fetch refreshes them in the background. Entries are
+ * mirrored to sessionStorage so they survive F5 / Ctrl+R; TTL_MS only marks
+ * entries as stale so they are evicted first when the cache grows too large.
  */
-const _cache = new Map()
-const TTL_MS = 30_000 // an entry this old counts as stale for eviction
-const MAX_ENTRIES = 200
+const _cache = createSessionCache({ namespace: 'crud', maxEntries: 200, evictTtlMs: 30_000 })
 
 function cacheKey(basePath, params) {
   return `${basePath}?${params.toString()}`
@@ -19,32 +19,15 @@ function cacheKey(basePath, params) {
 
 /** Return the cached envelope for a request URL (any age), or null. */
 function getCached(key) {
-  return _cache.get(key)?.value ?? null
-}
-
-function setCache(key, value) {
-  _cache.set(key, { value, ts: Date.now() })
-  // Entries never expire for display, so bound the map: drop stale entries
-  // first, then the oldest ones, once it outgrows MAX_ENTRIES.
-  if (_cache.size <= MAX_ENTRIES) return
-  const now = Date.now()
-  for (const [k, v] of _cache) {
-    if (_cache.size <= MAX_ENTRIES) break
-    if (now - v.ts > TTL_MS) _cache.delete(k)
-  }
-  while (_cache.size > MAX_ENTRIES) {
-    const oldestKey = _cache.keys().next().value
-    if (oldestKey === undefined) break
-    _cache.delete(oldestKey)
-  }
+  return _cache.get(key) ?? null
 }
 
 // Last-used query state per resource (page / search / filters / sort), kept
-// in memory for the session. A list page remounts when the user navigates
-// away and back; this lets it restore the exact view it had — instead of
-// resetting to defaults — so its data-cache entry (above) matches and the
-// previous rows paint immediately.
-const _viewState = new Map()
+// for the session (mirrored to sessionStorage too). A list page remounts when
+// the user navigates away and back or reloads the page; this lets it restore
+// the exact view it had — instead of resetting to defaults — so its
+// data-cache entry (above) matches and the previous rows paint immediately.
+const _viewState = createSessionCache({ namespace: 'view', maxEntries: 100 })
 
 /**
  * Generic CRUD state for a resource endpoint:
@@ -157,7 +140,7 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
           from: d.from,
           to: d.to,
         })
-        setCache(key, d)
+        _cache.set(key, d)
       } catch (err) {
         // Only set error if this is still the latest request AND we don't
         // have cached data to show (stale data is better than an error flash).
@@ -287,12 +270,7 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
   }
 }
 
-// The data cache and remembered views are user-scoped — clear them when the
-// session ends so a different account signing in never sees the previous
-// user's rows or query state.
-if (typeof window !== 'undefined') {
-  window.addEventListener(SESSION_CLEAR_EVENT, () => {
-    _cache.clear()
-    _viewState.clear()
-  })
-}
+// The data cache and remembered views are user-scoped — when the session ends
+// (logout / 401 / expiry) the sessionCache manager clears every cache instance
+// (memory + sessionStorage) centrally; no per-module listener needed.
+

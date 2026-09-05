@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Library, Pencil, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
-import { api, apiOptions, SESSION_CLEAR_EVENT } from '../api/client'
+import { api, apiOptions } from '../api/client'
+import { createSessionCache } from '../utils/sessionCache'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -18,17 +19,14 @@ const EMPTY_LIBRARIAN = { librarian_name: '', phone: '', signature: '' }
 // style — returning to the page paints the last-known rows instantly while
 // the mount effect refreshes them in the background (same behaviour the
 // CRUD tables got from useCrud). The libraries index returns a plain
-// (non-paginated) array, so the cache stores the rows array directly.
+// (non-paginated) array, so the cache stores the rows array directly. The
+// entry is mirrored to sessionStorage so it survives a page reload.
 const LIBRARY_URL = '/libraries'
 const LIBRARY_CACHE_MAX = 10
-const _libraryCache = new Map()
+const _libraryCache = createSessionCache({ namespace: 'libraries', maxEntries: LIBRARY_CACHE_MAX })
 
 function rememberLibraries(url, rows) {
-  _libraryCache.set(url, { rows, ts: Date.now() })
-  if (_libraryCache.size > LIBRARY_CACHE_MAX) {
-    const oldest = _libraryCache.keys().next().value
-    if (oldest !== undefined) _libraryCache.delete(oldest)
-  }
+  _libraryCache.set(url, rows)
 }
 
 export default function Libraries() {
@@ -39,7 +37,7 @@ export default function Libraries() {
   // Seed the first paint from the session cache so returning to the page
   // shows the last-known rows with no loading flash; a truly first visit
   // (nothing cached) keeps the loading state until the fetch lands.
-  const initialRows = _libraryCache.get(LIBRARY_URL)?.rows
+  const initialRows = _libraryCache.get(LIBRARY_URL)
   const [rows, setRows] = useState(() => initialRows ?? [])
   const [loading, setLoading] = useState(() => !initialRows)
   const [error, setError] = useState(null)
@@ -75,7 +73,7 @@ export default function Libraries() {
     // a truly new request (first visit) shows the loading state until it lands.
     const cached = _libraryCache.get(LIBRARY_URL)
     if (cached) {
-      setRows(cached.rows)
+      setRows(cached)
       setLoading(false)
     } else {
       setLoading(true)
@@ -527,10 +525,5 @@ export default function Libraries() {
   )
 }
 
-// Library rows are user/org-scoped — clear the cache when the session ends so
-// a different account signing in never sees the previous user's rows.
-if (typeof window !== 'undefined') {
-  window.addEventListener(SESSION_CLEAR_EVENT, () => {
-    _libraryCache.clear()
-  })
-}
+// Library rows are user/org-scoped — when the session ends (logout / 401 /
+// expiry) the sessionCache manager clears every cache instance centrally.

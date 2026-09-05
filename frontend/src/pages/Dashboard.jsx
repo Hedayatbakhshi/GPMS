@@ -15,7 +15,8 @@ import {
     UserCheck,
     Users,
 } from 'lucide-react'
-import {api, SESSION_CLEAR_EVENT} from '../api/client'
+import {api} from '../api/client'
+import {createSessionCache} from '../utils/sessionCache'
 import {useAuth} from '../context/AuthContext'
 import {useLanguage} from '../context/LanguageContext'
 import StatCard from '../components/StatCard'
@@ -96,17 +97,14 @@ const ROLE_CONFIG = {
 // stale-while-revalidate style: returning to the dashboard paints the
 // last-known stats instantly while the mount effect refreshes them in the
 // background — the same behaviour the CRUD tables got from useCrud. Entries
-// are keyed by the exact request URL (the date range) and never expire for
+// are keyed by the exact request URL (the date range), mirrored to
+// sessionStorage so they survive a page reload, and never expire for
 // display; the cache is only bounded by count.
 const DASH_CACHE_MAX = 20
-const _dashCache = new Map()
+const _dashCache = createSessionCache({ namespace: 'dash', maxEntries: DASH_CACHE_MAX })
 
 function rememberDash(url, value) {
-    _dashCache.set(url, { ...value, ts: Date.now() })
-    if (_dashCache.size > DASH_CACHE_MAX) {
-        const oldest = _dashCache.keys().next().value
-        if (oldest !== undefined) _dashCache.delete(oldest)
-    }
+    _dashCache.set(url, value)
 }
 
 // Stat card definitions per key — all values come from /dashboard,
@@ -519,10 +517,5 @@ export default function Dashboard() {
     )
 }
 
-// Dashboard stats are user-scoped — clear the cache when the session ends so
-// a different account signing in never sees the previous user's numbers.
-if (typeof window !== 'undefined') {
-    window.addEventListener(SESSION_CLEAR_EVENT, () => {
-        _dashCache.clear()
-    })
-}
+// Dashboard stats are user-scoped — when the session ends (logout / 401 /
+// expiry) the sessionCache manager clears every cache instance centrally.
