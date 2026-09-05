@@ -9,6 +9,12 @@ import { createSessionCache, SESSION_CLEAR_EVENT } from '../utils/sessionCache'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
+// Upper bound for how long a 429 may delay a request. The backend's api
+// limiter uses a fixed window, so Retry-After can be the whole remaining
+// minute; sleeping that long makes the app look frozen with no error, so the
+// wait is capped and the 429 is allowed to surface instead.
+export const MAX_RETRY_AFTER_SECONDS = 5
+
 export const UNAUTHORIZED_EVENT = 'gpms:unauthorized'
 // Dispatched whenever the session ends (logout, expiry, 401) so module-level
 // caches can drop entries that belong to the signed-out user. Defined in
@@ -38,12 +44,16 @@ async function request(path, { method = 'GET', body, headers = {}, isForm = fals
 
   const res = await fetch(`${API_BASE}${path}`, opts)
 
-  // 429 Too Many Requests — automatically retry after the Retry-After
-  // header (or a short backoff) so page loads recover gracefully.
+  // 429 Too Many Requests — retry after the Retry-After header (or a short
+  // backoff) so page loads recover gracefully. The wait is capped: a fixed
+  // window limiter can ask for the rest of the minute, and silently sleeping
+  // that long is indistinguishable from a hung app.
   if (res.status === 429 && _retries > 0) {
-    const retryAfter = Number(res.headers.get('Retry-After')) || 1
-    await new Promise((r) => setTimeout(r, retryAfter * 1000))
-    return request(path, { method, body, headers, isForm, _retries: _retries - 1 })
+    const requested = Number(res.headers.get('Retry-After')) || 1
+    if (requested <= MAX_RETRY_AFTER_SECONDS) {
+      await new Promise((r) => setTimeout(r, requested * 1000))
+      return request(path, { method, body, headers, isForm, _retries: _retries - 1 })
+    }
   }
 
   let payload = null
