@@ -63,7 +63,7 @@ class TableOfParticipantsController extends Controller
             return $this->error('errors.participant_table_outside_your_organizational_scope', [], 403);
         }
 
-        return $this->success(            $tableOfParticipants->load(['studentProgram.student', 'studentProgram.suggestedTopic', 'participants']), 'Participant table retrieved');
+        return $this->success(            $tableOfParticipants->load(['studentProgram.student', 'studentProgram.suggestedTopic', 'studentProgram.department.faculty.university', 'participants']), 'Participant table retrieved');
     }
 
     // ---- participants (FR-203..209) ----

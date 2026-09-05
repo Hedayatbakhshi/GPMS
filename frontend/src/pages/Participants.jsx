@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Pencil, Plus, Search, UserCheck, UserPlus, X } from 'lucide-react'
+import { Check, Pencil, Plus, Printer, Search, UserCheck, UserPlus, X } from 'lucide-react'
 import { api, apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -11,13 +11,15 @@ import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { openPrintWindow } from '../utils/officialForms'
+import { buildParticipantsFormHtml } from '../utils/participantsFormPrint'
 import { translateError } from '../utils/translateError'
 
 const EMPTY_PARTICIPANT = { name: '', last_name: '', job: '', workplace: '' }
 const CONFIRMATION_OPTIONS = ['pending', 'confirmed', 'not_confirmed']
 
 export default function Participants() {
-  const { t } = useLanguage()
+  const { t, formatDate } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -76,6 +78,18 @@ export default function Participants() {
       await loadParticipants(row.participant_table_id, reqId)
     } catch (err) {
       if (reqId === detailReqRef.current) setFormError(translateError(err, t))
+    }
+  }
+
+  // Print the official «جدول شهرت اشتراک‌کننده‌گان دفاع تیزس» sheet for
+  // this participant table (FR-203..209 attendance list).
+  async function printOfficialForm(row) {
+    try {
+      const res = await api(`/participant-tables/${row.participant_table_id}`)
+      const ok = openPrintWindow(buildParticipantsFormHtml(res.data, t, document.documentElement.dir, formatDate))
+      if (!ok) toast.error(t('forms.popupBlocked'))
+    } catch (err) {
+      toast.error(translateError(err, t))
     }
   }
 
@@ -211,9 +225,17 @@ export default function Participants() {
     {
       key: 'actions',
       header: t('crud.actions'),
-      className: 'w-20 text-end',
+      className: 'w-24 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
+          <button
+            onClick={() => printOfficialForm(row)}
+            className="btn-ghost p-2"
+            aria-label={t('forms.print')}
+            title={t('forms.print')}
+          >
+            <Printer className="h-4 w-4" />
+          </button>
           {canUpdate && (
             <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
               <Pencil className="h-4 w-4" />
