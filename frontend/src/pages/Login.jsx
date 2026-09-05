@@ -103,7 +103,7 @@ export default function Login() {
   if (initializing) {
     // Session is being restored — avoid flashing the form to logged-in users.
     return (
-      <div className="login-shell flex min-h-screen items-center justify-center bg-[#FAFAFA] dark:bg-gradient-to-br dark:from-brand-950 dark:via-black dark:to-black">
+      <div className="login-shell flex min-h-screen items-center justify-center bg-[#F1F5F9] dark:bg-[#0B1120]">
         <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
       </div>
     )
@@ -156,7 +156,7 @@ export default function Login() {
   const allAccounts = seeded ? [...BASE_ACCOUNTS, ...EXTRA_ACCOUNTS] : BASE_ACCOUNTS
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FAFAFA] px-4 py-10 dark:bg-gradient-to-br dark:from-brand-950 dark:via-black dark:to-black">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F1F5F9] px-4 py-10 dark:bg-[#0B1120]">
       {/* Floating gradient blobs — soft, slow-drifting orbs that give the
           background a living, breathing feel. pointer-events:none so they
           never intercept clicks. */}
@@ -191,7 +191,7 @@ export default function Login() {
           <p className="mt-0.5 mb-6 text-sm text-slate-600 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
 
           {error && (
-            <div className="mb-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+            <div className="login-error mb-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -311,7 +311,7 @@ export default function Login() {
           </div>
 
           {seeded && (
-            <p className="mt-3 text-center text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+            <p className="login-success mt-3 text-center text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
               ✓ All demo accounts created — click any to fill credentials
             </p>
           )}
