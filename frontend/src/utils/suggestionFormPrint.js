@@ -48,7 +48,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   const degree = sp?.degree ?? {}
   const class_ = sp?.class ?? {}
 
-  const studentName = [student.name || student.name_dari, student.last_name].filter(Boolean).join(' ')
+  const studentName = student.name || student.name_dari || ''
   const fatherName = student.father_name ?? ''
   const degreeName = degree?.degree_name ?? ''
   const className = class_?.class_name ?? ''
@@ -109,8 +109,6 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     font-size: 13pt;
     margin: 4mm 0 3mm;
     padding: 2mm 0;
-    border-top: 1px solid #000;
-    border-bottom: 1px solid #000;
   }
 
   /* ---- student info grid (7 columns, template order) ---- */
@@ -258,7 +256,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   </tr>
   <tr>
     <td class="side" style="font-weight:700">انتخاب استاد رهنما</td>
-    <td colspan="3">&nbsp;</td>
+    <td colspan="3">${supervisorList || '&nbsp;'}</td>
   </tr>
   <tr>
     <td colspan="4" class="sig-cell">
@@ -274,20 +272,10 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
 <table class="committee">
   <tr>
     <th style="width:30%">عنوان تائید شده برای تیزس محصل</th>
-    <th style="width:46%">&nbsp;</th>
-    <th style="width:24%">ملاحظات</th>
-  </tr>
-  <tr>
-    <td class="side" rowspan="2">عنوان تائید شده برای تیزس محصل</td>
-    <td rowspan="2">&nbsp;</td>
-    <td>&nbsp;</td>
-  </tr>
-  <tr>
-    <td>&nbsp;</td>
+    <th style="width:70%">&nbsp;</th>
   </tr>
   <tr>
     <td class="side">تعیین استاد رهنما</td>
-    <td>&nbsp;</td>
     <td>&nbsp;</td>
   </tr>
 </table>
