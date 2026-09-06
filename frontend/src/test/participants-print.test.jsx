@@ -9,7 +9,7 @@ const table = {
     suggested_topic: { topic_name: 'نقش تعلیم و تربیه در توسعه جامعه' },
     department: {
       department_name: 'دیپارتمنت فقه و قانون',
-      faculty: { faculty_name: 'پوهنحی علوم اسلامی', university: { university_name: 'پوهنتون تعلیم و تربیه کابل' } },
+      faculty: { faculty_name: 'پوهنځی علوم اسلامی', university: { university_name: 'پوهنتون تعلیم و تربیه کابل' } },
     },
   },
   participants: [
@@ -41,7 +41,7 @@ describe('buildParticipantsFormHtml (جدول شهرت اشتراک‌کننده
   test('replaces template placeholders with live organisation names', () => {
     expect(html).toContain('دیپارتمنت فقه و قانون')
     expect(html).toContain('پوهنتون تعلیم و تربیه کابل')
-    expect(html).toContain('پوهنحی علوم اسلامی')
+    expect(html).toContain('پوهنځی علوم اسلامی')
     expect(html).not.toContain('(اسم دیپارتمنت)')
   })
 

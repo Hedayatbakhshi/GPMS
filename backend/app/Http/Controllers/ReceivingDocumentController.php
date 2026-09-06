@@ -28,7 +28,14 @@ class ReceivingDocumentController extends Controller
             ->whereHas('studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['studentProgram.student', 'studentProgram.suggestedTopic', 'teacher', 'approvals']);
+            ->with([
+                'studentProgram.student',
+                'studentProgram.suggestedTopic',
+                'studentProgram.department.faculty.university',
+                'studentProgram.supervisorTeacher',
+                'teacher',
+                'approvals',
+            ]);
 
         if ($request->filled('student_program_id')) {
             $query->where('student_program_id', $request->integer('student_program_id'));
@@ -79,7 +86,17 @@ class ReceivingDocumentController extends Controller
         }
 
         return $this->success(
-            $receivingDocument->load(['studentProgram.student', 'studentProgram.suggestedTopic', 'teacher', 'approvals.library', 'approvals.librarian']),
+            $receivingDocument->load([
+                'studentProgram.student',
+                'studentProgram.suggestedTopic',
+                'studentProgram.department',
+                'studentProgram.department.faculty',
+                'studentProgram.department.faculty.university',
+                'studentProgram.supervisorTeacher',
+                'teacher',
+                'approvals.library',
+                'approvals.librarian',
+            ]),
             'Receiving document retrieved'
         );
     }

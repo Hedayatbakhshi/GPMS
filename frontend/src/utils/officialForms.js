@@ -442,7 +442,7 @@ export function buildChecklistTemplateHtml(opts) {
       </tr>
       <tr>
         <td class="k">دیپارتمنت</td><td>${esc(s.department ?? '')}</td>
-        <td class="k">پوهنحی</td><td>${esc(s.faculty ?? '')}</td>
+        <td class="k">پوهنځی</td><td>${esc(s.faculty ?? '')}</td>
       </tr>
       <tr>
         <td class="k">سال فراغت</td><td>${esc(s.graduation_year ?? '')}</td>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FileUp, Inbox, Pencil, Plus, Search } from 'lucide-react'
+import { FileUp, Inbox, Pencil, Plus, Search, Printer } from 'lucide-react'
 import { apiOptions, apiUpload, downloadFile } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -12,6 +12,7 @@ import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import { buildReceivingDocumentPrintHtml, openPrintWindow } from '../utils/receivingDocumentsPrint'
 
 const EMPTY = { student_program_id: '', teacher_id: '', file: null, received_date: '', remarks: '' }
 
@@ -41,6 +42,17 @@ export default function ReceivingDocuments() {
     try {
       const original = String(row.file_path).split('/').pop()
       await downloadFile(`/receiving-documents/${row.receiving_document_id}/download`, original || `receiving-document-${row.receiving_document_id}`)
+    } catch (err) {
+      toast.error(translateError(err, t))
+    }
+  }
+
+  async function printDocument(row) {
+    try {
+      const res = await apiOptions(`/receiving-documents/${row.receiving_document_id}`)
+      const html = buildReceivingDocumentPrintHtml(res.data)
+      const ok = openPrintWindow(html)
+      if (!ok) toast.error(t('forms.popupBlocked'))
     } catch (err) {
       toast.error(translateError(err, t))
     }
@@ -176,12 +188,17 @@ export default function ReceivingDocuments() {
     {
       key: 'actions',
       header: t('crud.actions'),
-      className: 'w-20 text-end',
+      className: 'w-28 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
           {canUpdate && (
             <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
               <Pencil className="h-4 w-4" />
+            </button>
+          )}
+          {canView && (
+            <button onClick={() => printDocument(row)} className="btn-ghost p-2" aria-label={t('crud.print')} title={t('crud.print')}>
+              <Printer className="h-4 w-4" />
             </button>
           )}
         </div>

@@ -47,7 +47,7 @@ const DEGREE_WORD = { masters: 'ماستری', phd: 'دکتورا' }
 // Verbatim template title wording (spelling kept from the docx, including
 // its «اشتراک کننده گاه» quirk); dynamic values replace the blanks.
 const TITLE =
-  'جدول شهرت اشتراک کننده گاه دفاع تیزس ماستری تحت عنوان (                                       ) محترم (  ) برنامه ماستری اسم دیپارتمنت پوهنحی علوم اسلامی پوهنتون تعلیم و تربیه کابل'
+  'جدول شهرت اشتراک کننده گاه دفاع تیزس ماستری تحت عنوان (                                       ) محترم (  ) برنامه ماستری اسم دیپارتمنت پوهنځی علوم اسلامی پوهنتون تعلیم و تربیه کابل'
 
 export function buildParticipantsFormHtml(data, _t, langDir, fmtDate = rawDate) {
   const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
@@ -60,7 +60,7 @@ export function buildParticipantsFormHtml(data, _t, langDir, fmtDate = rawDate) 
 
   // Live names; fall back to the template's own text when missing.
   const universityName = university.university_name || 'پوهنتون تعلیم و تربیه کابل'
-  const facultyName = faculty.faculty_name || 'پوهنحی علوم اسلامی'
+  const facultyName = faculty.faculty_name || 'پوهنځی علوم اسلامی'
   const departmentName = department.department_name || ''
   const degreeWord = DEGREE_WORD[sp.degree?.level] || 'ماستری'
   const topic = sp.suggested_topic?.topic_name ?? ''
@@ -73,7 +73,7 @@ export function buildParticipantsFormHtml(data, _t, langDir, fmtDate = rawDate) 
   if (studentName) title = title.replace('(  )', `(${esc(studentName)})`)
   if (degreeWord !== 'ماستری') title = title.replace('برنامه ماستری', `برنامه ${degreeWord}`)
   if (departmentName) title = title.replace('اسم دیپارتمنت', esc(departmentName))
-  if (faculty.faculty_name) title = title.replace('پوهنحی علوم اسلامی', esc(facultyName))
+  if (faculty.faculty_name) title = title.replace('پوهنځی علوم اسلامی', esc(facultyName))
   if (university.university_name) title = title.replace('پوهنتون تعلیم و تربیه کابل', esc(universityName))
 
   // ---- «مورخ:» line with today's date in the reader's calendar ----
