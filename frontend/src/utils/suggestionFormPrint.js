@@ -254,8 +254,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
 
 <table class="topics">
   <tr>
-    <tr>
-    <td class="side" rowspan="3">عناوین پیشنهادی تیزس</td>
+    <td class="side" rowspan="3" style="background:#e5e7eb">عناوین پیشنهادی تیزس</td>
     <td>عنوان پیشنهادی اول</td>
     <td>${title1 || '&nbsp;'}</td>
     <td>${remarkFor(topics[0])}</td>
@@ -271,7 +270,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     <td>${remarkFor(topics[2])}</td>
   </tr>
   <tr>
-    <td class="side" style="font-weight:700">انتخاب استاد رهنما</td>
+    <td class="side" style="background:#e5e7eb;font-weight:700">انتخاب استاد رهنما</td>
     <td colspan="3">${supervisorList || '&nbsp;'}</td>
   </tr>
   <tr>
