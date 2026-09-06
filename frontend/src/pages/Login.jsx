@@ -4,6 +4,7 @@ import { AlertCircle, Eye, EyeOff, GraduationCap, Languages, Loader2, Lock, Plus
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { api } from '../api/client'
+import { translateError } from '../utils/translateError'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import ThemeSwitch from '../components/ThemeSwitch'
 
@@ -128,7 +129,9 @@ export default function Login() {
       const from = location.state?.from || localStorage.getItem('gpms_last_route') || '/dashboard'
       navigate(from, { replace: true })
     } catch (err) {
-      setError(err.message || t('auth.login.error'))
+      // Backend rejects bad credentials with an errors.* key (translated by
+      // the API client via translationKey); raw fallbacks keep working.
+      setError(translateError(err, t) || t('auth.login.error'))
     } finally {
       setSubmitting(false)
     }

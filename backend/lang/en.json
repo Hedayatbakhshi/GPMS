@@ -217,5 +217,16 @@
     "Degree assigned to existing student programs": "Degree assigned to existing student programs",
     "Thesis topic registration created": "Thesis topic registration created",
     "Thesis topic registration updated": "Thesis topic registration updated",
-    "Thesis topic registration deleted": "Thesis topic registration deleted"
+    "Thesis topic registration deleted": "Thesis topic registration deleted",
+    "Unauthenticated": "Unauthenticated",
+    "Unauthenticated.": "Unauthenticated.",
+    "Missing permission: :permission": "Missing permission: :permission",
+    "Invalid resource identifier": "Invalid resource identifier",
+    "Not found.": "Not found.",
+    "Method not allowed.": "Method not allowed.",
+    "Too many login attempts. Please try again later.": "Too many login attempts. Please try again later.",
+    "Provide a university, faculty or department scope": "Provide a university, faculty or department scope",
+    "Score cannot exceed maximum of :max": "Score cannot exceed maximum of :max",
+    "The provided credentials are incorrect.": "The provided credentials are incorrect.",
+    "This account is inactive. Contact an administrator.": "This account is inactive. Contact an administrator."
 }

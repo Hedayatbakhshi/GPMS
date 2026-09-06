@@ -565,10 +565,10 @@ class UserController extends Controller
         $levels = array_filter($data);
 
         if ($levels === []) {
-            abort(422, 'Provide a university, faculty or department scope');
+            abort(422, __('Provide a university, faculty or department scope'));
         }
         if (count($levels) > 1) {
-            abort(422, 'Provide exactly one organizational level (university, faculty or department)');
+            abort(422, __('Provide exactly one organizational level (university, faculty or department)'));
         }
 
         return $data;

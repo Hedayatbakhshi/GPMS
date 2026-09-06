@@ -217,5 +217,16 @@
     "Degree assigned to existing student programs": "درجه به برنامه‌های موجود محصلان اختصاص داده شد",
     "Thesis topic registration created": "ثبت موضوع رساله ایجاد شد",
     "Thesis topic registration updated": "ثبت موضوع رساله به‌روزرسانی شد",
-    "Thesis topic registration deleted": "ثبت موضوع رساله حذف شد"
+    "Thesis topic registration deleted": "ثبت موضوع رساله حذف شد",
+    "Unauthenticated": "تصدیق هویت شما انجام نشده است",
+    "Unauthenticated.": "تصدیق هویت شما انجام نشده است.",
+    "Missing permission: :permission": "شما اجازهٔ لازم را ندارید: :permission",
+    "Invalid resource identifier": "شناسهٔ منبع نامعتبر است",
+    "Not found.": "موجود نیست.",
+    "Method not allowed.": "این طریقه مجاز نیست.",
+    "Too many login attempts. Please try again later.": "تعداد کوشش‌های ورود زیاد است. لطفاً بعداً دوباره کوشش کنید.",
+    "Provide a university, faculty or department scope": "یک پوهنتون، پوهنځی یا دیپارتمنت به عنوان محدوده ارائه دهید",
+    "Score cannot exceed maximum of :max": "نمره نباید از حداکثر :max بیشتر باشد",
+    "The provided credentials are incorrect.": "معلومات ورود شما نادرست است.",
+    "This account is inactive. Contact an administrator.": "این حساب غیرفعال است. لطفاً با یک مدیر تماس بگیرید."
 }

@@ -24,7 +24,7 @@ class AuthService
             ActivityLogger::log(null, 'auth.login-failed', null, "Failed login for {$username}");
 
             throw ValidationException::withMessages([
-                'username' => ['The provided credentials are incorrect.'],
+                'username' => [__('The provided credentials are incorrect.')],
             ]);
         }
 
@@ -32,7 +32,7 @@ class AuthService
             ActivityLogger::log($user, 'auth.login-failed', null, "Login denied for {$username}: account inactive");
 
             throw ValidationException::withMessages([
-                'username' => ['This account is inactive. Contact an administrator.'],
+                'username' => [__('This account is inactive. Contact an administrator.')],
             ]);
         }
 

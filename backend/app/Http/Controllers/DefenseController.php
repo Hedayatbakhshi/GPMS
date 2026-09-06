@@ -187,7 +187,7 @@ class DefenseController extends Controller
 
         $criterion = EvaluationCriterion::find($data['criterion_id']);
         if ($data['score'] > $criterion->maximum_score) {
-            return $this->error("Score cannot exceed maximum of {$criterion->maximum_score}", [], 422);
+            return $this->error(__('Score cannot exceed maximum of :max', ['max' => $criterion->maximum_score]), [], 422);
         }
 
         $score = $defenseEvaluation->scores()->updateOrCreate(
