@@ -100,7 +100,21 @@ export function buildCommitmentFormHtml(form, settings, _t, langDir) {
   const clauses = Array.isArray(s.clauses) && s.clauses.length ? s.clauses.filter((c) => c != null) : def.clauses
   const ending = def.ending
   const sigLine1 = fillBlanks(def.sig_line_1, [student.name || student.name_dari, f.father_name, f.job_title])
-  const sigLine2 = fillBlanks(def.sig_line_2, [f.workplace, f.ministry, degreeName || levelWord])
+  // ریاست and وزارت blanks are filled from the STUDENT's Ministry field in real-time (not snapshot).
+  // Both blanks get the same value. If student.Ministry is not filled, leave them empty with 50 spaces.
+  // برنامه دوکتورا blank is filled from the department name.
+  const EMPTY_WIDE = '\u00a0'.repeat(50)
+  const ministryRaw = student.ministry ?? ''  // Pull from live student record, not snapshot
+  const ministryValue = ministryRaw ? esc(ministryRaw) : EMPTY_WIDE
+  const departmentName = esc(sp.department?.department_name ?? '').trim()
+  // Target each blank explicitly by its position in the text
+  const sigLine2 = def.sig_line_2
+    // First blank: ریاست ( جامعة )
+    .replace(/ریاست \(\s+\)/, `ریاست (${ministryValue})`)
+    // Second blank: وزارت (                   )
+    .replace(/وزارت \(\s+\)/, `وزارت (${ministryValue})`)
+    // Third blank: برنامه دوکتورا (         )
+    .replace(/برنامه\u200cی دوکتورا \(\s+\)/, `برنامه\u200cی دوکتورا (${departmentName || EMPTY_WIDE})`)
   // Auto-print today's date inside the signature/date blank and keep a
   // wide handwritten-signature gap (non-breaking spaces — plain ones
   // collapse in HTML). In RTL the date goes at the END of the blank (it
