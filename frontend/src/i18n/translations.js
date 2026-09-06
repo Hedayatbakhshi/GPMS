@@ -1813,7 +1813,7 @@ export const translations = {
     'fields.suggestionForm': 'فورم پیشنهاد',
     'fields.chairmanVerification': 'تأیید رئیس',
     'fields.verified': 'تأیید شده',
-    'fields.notVerified': 'تأیید نشده',
+    'fields.notVerified': 'رد',
     'fields.decisionDate': 'تاریخ تصمیم',
 
     'pages.universities.title': 'پوهنتون‌ها',
@@ -3204,7 +3204,7 @@ export const translations = {
     'fields.suggestionForm': 'د وړاندیز فورمه',
     'fields.chairmanVerification': 'د لارښود تایید',
     'fields.verified': 'تایید شوی',
-    'fields.notVerified': 'تایید نشوي',
+    'fields.notVerified': 'رد',
     'fields.decisionDate': 'د پریکړې نیټه',
     'fields.suggestedTopic': 'غوړونه موضوع',
     'fields.proposal': 'پروپوزل',

@@ -76,6 +76,24 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     .filter(Boolean)
     .join(', ')
 
+  // Approved topic / supervisor come from the student program's committee
+  // decision (FK chain: student_program.decision_id → committee_decisions →
+  // approved_topic / approved_supervisor → supervisor_teacher).
+  const decision = sp?.committee_decision ?? {}
+  const approvedTitle = decision?.approved_topic?.topic_name ?? ''
+  const determinedSupervisor =
+    decision?.approved_supervisor?.supervisor_teacher?.name ?? ''
+
+  // Which proposed topic the committee approved: the ملاحظات cell of that
+  // row gets «تأیید» when the chairman verified it, «رد» otherwise
+  // (matches by suggested_topic_id).
+  const approvedTopicId = decision?.approved_topic_id ?? null
+  const chairmanVerified = decision?.chairman_verification === 'VERIFIED'
+  const isApproved = (tp) =>
+    tp?.suggested_topic_id != null && Number(tp.suggested_topic_id) === Number(approvedTopicId)
+  const remarkFor = (tp) =>
+    isApproved(tp) ? (chairmanVerified ? 'تأیید' : 'رد') : '&nbsp;'
+
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8">
 <title>فورم پیشنهاد عنوان تیزس و انتخاب استاد رهنما</title>
 <style>
@@ -98,9 +116,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   .org-line { text-align: center; font-size: 14pt; font-weight: 700; line-height: 1.4; margin-top: 1mm; }
   .org-line.small { font-size: 12pt; }
   .committee-blank {
-    display: inline-block;
-    min-width: 50mm;
-    border-bottom: 1px solid #000;
+    display: none;
   }
 
   .form-title {
@@ -153,7 +169,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     font-weight: 700;
     vertical-align: middle;
   }
-  table.topics td.sig-cell { padding: 5mm 1mm; }
+  table.topics td.sig-cell { padding: 5mm 1mm 10mm 1mm; }
 
   .respect-line { text-align: center; font-weight: 700; margin: 3mm 0 0; }
   .sig-line {
@@ -176,8 +192,13 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     vertical-align: middle;
     font-size: 11pt;
   }
-  table.committee th { font-weight: 700; font-size: 10pt; }
-  table.committee td.side { font-weight: 700; }
+  table.committee th {
+    font-weight: 700;
+    font-size: 10pt;
+    background: #e5e7eb;
+  }
+  table.committee td.side { font-weight: 700; background: #e5e7eb; }
+  table.committee th { font-weight: 700; font-size: 10pt; background: #e5e7eb; }
 
   .final-sig {
     text-align: center;
@@ -199,8 +220,8 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     <td>
       <div class="org-line">پوهنتون تعلیم و تربیه کابل</div>
       <div class="org-line">معاونیت امور علمی</div>
-      <div class="org-line small">آمریت تحصیلات فوق لیسانس</div>
-      <div class="org-line small">کمیته فوق لیسانس پوهنځی <span class="committee-blank">&nbsp;</span></div>
+      <div class="org-line">آمریت تحصیلات فوق لیسانس</div>
+      <div class="org-line">کمیته برنامه های فوق لیسانس <span class="committee-blank">&nbsp;</span></div>
     </td>
     <td class="logo"><img src="${esc(assetUrl('suggestion_form_logo_left.png'))}" alt="" /></td>
   </tr>
@@ -210,13 +231,13 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
 
 <table class="grid">
   <tr>
-    <th style="width:14%">اسم</th>
-    <th style="width:14%">ولد</th>
-    <th style="width:16%">رشته</th>
-    <th style="width:12%">صنف</th>
-    <th style="width:10%">گروپ</th>
-    <th style="width:10%">جنسیت</th>
-    <th style="width:24%">ملاحظات</th>
+    <th style="width:14%;background:#e5e7eb">اسم</th>
+    <th style="width:14%;background:#e5e7eb">ولد</th>
+    <th style="width:16%;background:#e5e7eb">رشته</th>
+    <th style="width:12%;background:#e5e7eb">صنف</th>
+    <th style="width:10%;background:#e5e7eb">گروپ</th>
+    <th style="width:10%;background:#e5e7eb">جنسیت</th>
+    <th style="width:24%;background:#e5e7eb">ملاحظات</th>
   </tr>
   <tr>
     <td>${esc(studentName) || '&nbsp;'}</td>
@@ -233,26 +254,21 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
 
 <table class="topics">
   <tr>
-    <th style="width:22%">عناوین پیشنهادی تیزس</th>
-    <th style="width:34%">عنوان پیشنهادی</th>
-    <th style="width:24%">&nbsp;</th>
-    <th style="width:20%">ملاحظات</th>
-  </tr>
-  <tr>
+    <tr>
     <td class="side" rowspan="3">عناوین پیشنهادی تیزس</td>
     <td>عنوان پیشنهادی اول</td>
     <td>${title1 || '&nbsp;'}</td>
-    <td>&nbsp;</td>
+    <td>${remarkFor(topics[0])}</td>
   </tr>
   <tr>
     <td>عنوان پیشنهادی دوم</td>
     <td>${title2 || '&nbsp;'}</td>
-    <td>&nbsp;</td>
+    <td>${remarkFor(topics[1])}</td>
   </tr>
   <tr>
     <td>عنوان پیشنهادی سوم</td>
     <td>${title3 || '&nbsp;'}</td>
-    <td>&nbsp;</td>
+    <td>${remarkFor(topics[2])}</td>
   </tr>
   <tr>
     <td class="side" style="font-weight:700">انتخاب استاد رهنما</td>
@@ -262,7 +278,6 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     <td colspan="4" class="sig-cell">
       <div class="respect-line">بااحترام</div>
       <div class="respect-line">محل امضاء محصل</div>
-      <div class="sig-line"></div>
     </td>
   </tr>
 </table>
@@ -272,11 +287,15 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
 <table class="committee">
   <tr>
     <th style="width:30%">عنوان تائید شده برای تیزس محصل</th>
-    <th style="width:70%">&nbsp;</th>
+    <td>${esc(approvedTitle) || '&nbsp;'}</td>
   </tr>
   <tr>
     <td class="side">تعیین استاد رهنما</td>
-    <td>&nbsp;</td>
+    <td>${esc(determinedSupervisor) || '&nbsp;'}</td>
+  </tr>
+  <tr>
+    <td class="side">نوت</td>
+    <td style="color:#b91c1c">در صورت تکرار موضوع، موضوع رد خواهد شد.</td>
   </tr>
 </table>
 

@@ -92,7 +92,16 @@ class SuggestionController extends Controller
         }
 
         return $this->success(
-            $suggestionForm->load(['studentProgram.student', 'studentProgram.department', 'studentProgram.degree', 'studentProgram.class', 'topics', 'suggestedSupervisors.supervisorTeacher', 'committeeDecision']),
+            $suggestionForm->load([
+                'studentProgram.student',
+                'studentProgram.department',
+                'studentProgram.degree',
+                'studentProgram.class',
+                'topics',
+                'suggestedSupervisors.supervisorTeacher',
+                'studentProgram.committeeDecision.approvedTopic',
+                'studentProgram.committeeDecision.approvedSupervisor.supervisorTeacher',
+            ]),
             'Suggestion form retrieved'
         );
     }
