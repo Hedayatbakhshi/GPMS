@@ -55,6 +55,8 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   const degreeName = degree?.degree_name ?? ''
   const className = class_?.class_name ?? ''
   const semesterNumber = sp?.semester?.semester_number ?? ''
+  const semesterLabel =
+    { 1: 'اول', 2: 'دوم', 3: 'سوم', 4: 'چهارم' }[semesterNumber] ?? semesterNumber
 
   const rawGender = student?.gender ?? ''
   const genderLabel =
@@ -264,7 +266,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     <td>${esc(fatherName) || '&nbsp;'}</td>
     <td>${esc(degreeName) || '&nbsp;'}</td>
     <td>${esc(className) || '&nbsp;'}</td>
-    <td>${esc(semesterNumber) || '&nbsp;'}</td>
+    <td>${esc(semesterLabel) || '&nbsp;'}</td>
     <td>&nbsp;</td>
     <td>${esc(genderLabel) || '&nbsp;'}</td>
     <td>&nbsp;</td>
