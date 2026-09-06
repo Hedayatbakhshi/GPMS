@@ -121,6 +121,7 @@ class StudentController extends Controller
             'emergency_contact_relationship' => ['nullable', 'string', 'max:100'],
             'emergency_contact_phone'     => ['nullable', 'string', 'max:50'],
             'emergency_contact_address'   => ['nullable', 'string', 'max:500'],
+            'gender'                      => ['nullable', 'string', 'max:20'],
             'registration_number'         => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9.\/\-]+$/', 'unique:students,registration_number'],
         ]);
 
@@ -221,6 +222,7 @@ class StudentController extends Controller
             'emergency_contact_relationship' => ['sometimes', 'nullable', 'string', 'max:100'],
             'emergency_contact_phone'     => ['sometimes', 'nullable', 'string', 'max:50'],
             'emergency_contact_address'   => ['sometimes', 'nullable', 'string', 'max:500'],
+            'gender'                      => ['sometimes', 'nullable', 'string', 'max:20'],
         ]);
 
         // Handle photo upload
