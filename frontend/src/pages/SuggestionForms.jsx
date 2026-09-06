@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Lightbulb, Pencil, Plus, PlusCircle, Search, Trash2, X } from 'lucide-react'
-import { apiOptions } from '../api/client'
+import { Lightbulb, Pencil, Plus, PlusCircle, Printer, Search, Trash2, X } from 'lucide-react'
+import { api, apiOptions } from '../api/client'
+import { buildSuggestionFormPdfHtml } from '../utils/suggestionFormPrint'
+import { openPrintWindow } from '../utils/officialForms'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -138,6 +140,17 @@ export default function SuggestionForms() {
     }
   }
 
+  async function printSuggestionForm(row) {
+    try {
+      const res = await api(`/suggestion-forms/${row.suggestion_form_id}`)
+      const ok = openPrintWindow(buildSuggestionFormPdfHtml(res.data, supervisorName))
+      if (!ok) toast.error(t('forms.popupBlocked'))
+    } catch (err) {
+      const msg = err.message
+      toast.error(msg?.startsWith('errors.') ? t(msg) : msg)
+    }
+  }
+
   const columns = [
     {
       key: 'student',
@@ -220,6 +233,14 @@ export default function SuggestionForms() {
       className: 'w-28 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
+          <button
+            onClick={() => printSuggestionForm(row)}
+            className="btn-ghost p-2"
+            aria-label="Print"
+            title="Print form"
+          >
+            <Printer className="h-4 w-4" />
+          </button>
           {canUpdate && (
             <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
               <Pencil className="h-4 w-4" />
