@@ -28,6 +28,7 @@ const EMPTY = {
   last_name_english: '', father_name_english: '', grandfather_name_english: '',
   photo: null, photo_path: '',
   gender: '',
+  registration_number: '',
   // Birth
   date_of_birth: '', birthplace: '', birthplace_dari: '', birthplace_english: '',
   province_dari: '', province_english: '',
@@ -132,7 +133,7 @@ function PhotoUpload({ value, onChange }) {
 }
 
 export default function Students() {
-  const { t, formatNumber } = useLanguage()
+  const { t, dir, formatNumber } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -230,6 +231,7 @@ export default function Students() {
       photo: null,
       photo_path: row.photo_path ?? '',
       gender: row.gender ?? '',
+      registration_number: row.registration_number ?? '',
       date_of_birth: row.date_of_birth ?? '',
       birthplace: row.birthplace ?? '',
       birthplace_dari: row.birthplace_dari ?? '',
@@ -288,6 +290,7 @@ export default function Students() {
       'last_name_english', 'father_name_english', 'grandfather_name_english',
       'email', 'contact_information',
       'gender',
+      'registration_number',
       'date_of_birth', 'birthplace', 'birthplace_dari', 'birthplace_english',
       'province_dari', 'province_english',
       'permanent_province', 'permanent_district', 'permanent_village',
@@ -515,6 +518,19 @@ export default function Students() {
               </div>
             )}
           </div>
+
+          {!editing && (
+            <div>
+              <label className="label text-xs">{t('fields.registrationNumber')}</label>
+              <input
+                className={`input ${dir === 'rtl' ? 'placeholder-rtl' : ''}`}
+                dir="ltr"
+                value={form.registration_number}
+                onChange={(e) => update('registration_number', e.target.value)}
+                placeholder={t('fields.registrationNumberPlaceholder')}
+              />
+            </div>
+          )}
 
           {orderedSections.map((section) => {
             const sectionTitles = {

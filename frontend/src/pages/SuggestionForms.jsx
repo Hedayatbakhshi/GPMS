@@ -451,11 +451,19 @@ export default function SuggestionForms() {
                     }
                   >
                     <option value="">{t('fields.selectSupervisor')}</option>
-                    {supervisors.map((x) => (
-                      <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
-                        {x.name}
-                      </option>
-                    ))}
+                    {supervisors
+                      .filter(
+                        (x) =>
+                          String(x.supervisor_teacher_id) === String(s.supervisor_teacher_id) ||
+                          !form.supervisors.some(
+                            (other, j) => j !== i && String(other.supervisor_teacher_id) === String(x.supervisor_teacher_id),
+                          ),
+                      )
+                      .map((x) => (
+                        <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
+                          {x.name}
+                        </option>
+                      ))}
                   </select>
                   <button
                     type="button"
