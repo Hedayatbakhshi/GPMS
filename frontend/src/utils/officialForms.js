@@ -147,12 +147,11 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
 
   // Performance grade (matching form.html)
   function getGrade(pct) {
-    if (pct >= 93) return { text: 'بسیار خوب', color: '#22c55e' }
-    if (pct >= 80) return { text: 'خوب', color: '#f59e0b' }
-    if (pct >= 70) return { text: 'متوسط', color: '#f97316' }
-    if (pct >= 60) return { text: 'ضعیف', color: '#ef4444' }
-    if (pct >= 50) return { text: 'بسیار ضعیف', color: '#dc2626' }
-    return { text: 'مردود', color: '#991b1b' }
+    if (pct >= 90) return { text: 'ممتاز', color: '#22c55e' }
+    if (pct >= 80) return { text: 'جید جدا', color: '#84cc16' }
+    if (pct >= 70) return { text: 'جید', color: '#f59e0b' }
+    if (pct >= 60) return { text: 'خوب', color: '#f97316' }
+    return { text: 'رد', color: '#dc2626' }
   }
   const grade = getGrade(percentage)
 
@@ -190,7 +189,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
 
     <table class="data">
       <thead><tr><th style="width:5%">#</th><th>${esc(t('fields.category'))}</th><th>${esc(t('pages.defenseEvaluations.criterionText'))}</th>
-        <th style="width:14%">${esc(t('fields.maximumScore'))}</th><th style="width:14%">${esc('میزان توانایی')}</th></tr></thead>
+        <th style="width:14%">${esc(t('fields.maximumScore'))}</th><th style="width:14%">${esc('میزان توانایی')}<div style="margin-top:4px;display:flex;flex-direction:column;gap:2px;align-items:flex-start"><span style="display:inline-block;padding:1px 8px;border-radius:4px;background:#e5e7eb;font-size:9px;font-weight:500;color:#6b7280">${esc('1 = بسیار ضعیف')}</span><span style="display:inline-block;padding:1px 8px;border-radius:4px;background:#e5e7eb;font-size:9px;font-weight:500;color:#6b7280">${esc('2 = ضعیف')}</span><span style="display:inline-block;padding:1px 8px;border-radius:4px;background:#e5e7eb;font-size:9px;font-weight:500;color:#6b7280">${esc('3 = متوسط')}</span><span style="display:inline-block;padding:1px 8px;border-radius:4px;background:#e5e7eb;font-size:9px;font-weight:500;color:#6b7280">${esc('4 = خوب')}</span><span style="display:inline-block;padding:1px 8px;border-radius:4px;background:#e5e7eb;font-size:9px;font-weight:500;color:#6b7280">${esc('5 = بسیار خوب')}</span></div></th></tr></thead>
       <tbody>
         ${scores
           .map(
@@ -206,15 +205,6 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
         </tr>
       </tfoot>
     </table>
-
-    <div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap;align-items:center;justify-content:center">
-      <span style="font-size:11px;font-weight:600;color:#64748b">میزان توانایی:</span>
-      <span style="padding:3px 10px;border-radius:6px;font-size:10px;font-weight:600;background:#e5e7eb;color:#6b7280">۱. بسیار ضعیف</span>
-      <span style="padding:3px 10px;border-radius:6px;font-size:10px;font-weight:600;background:#e5e7eb;color:#6b7280">۲. ضعیف</span>
-      <span style="padding:3px 10px;border-radius:6px;font-size:10px;font-weight:600;background:#e5e7eb;color:#6b7280">۳. متوسط</span>
-      <span style="padding:3px 10px;border-radius:6px;font-size:10px;font-weight:600;background:#e5e7eb;color:#6b7280">۴. خوب</span>
-      <span style="padding:3px 10px;border-radius:6px;font-size:10px;font-weight:600;background:#e5e7eb;color:#6b7280">۵. بسیار خوب</span>
-    </div>
 
     ${referees.length ? `
     <table class="data">
@@ -244,7 +234,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
   .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
   .info td.k { background: #f1f5f9; font-weight: 600; width: 26%; color: #334155; }
   table.data { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.5px; }
-  table.data th { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 8px 10px; text-align: start; font-size: 12px; }
+  table.data th { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 8px 10px; text-align: center; font-size: 12px; }
   table.data td { border: 1px solid #cbd5e1; padding: 7px 10px; }
   table.data tr:nth-child(even) td { background: #f8fafc; }
   .totalbar { display: flex; gap: 12px; margin: 14px 0 4px; direction: ltr; }

@@ -30,17 +30,17 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { buildDefenseFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
+import { toWesternDigits } from '../utils/validation'
 
 const EMPTY = { student_program_id: '', location_id: '', defense_date: '' }
 
 /** Performance grade from percentage (100-point scale, matching form.html). */
 function getGrade(percentage) {
-  if (percentage >= 93) return { key: 'excellent', text: 'بسیار خوب', color: 'bg-emerald-500' }
-  if (percentage >= 80) return { key: 'good', text: 'خوب', color: 'bg-amber-500' }
-  if (percentage >= 70) return { key: 'average', text: 'متوسط', color: 'bg-orange-500' }
-  if (percentage >= 60) return { key: 'poor', text: 'ضعیف', color: 'bg-red-400' }
-  if (percentage >= 50) return { key: 'very-poor', text: 'بسیار ضعیف', color: 'bg-red-500' }
-  return { key: 'fail', text: 'مردود', color: 'bg-red-700' }
+  if (percentage >= 90) return { key: 'excellent', text: 'ممتاز', color: 'bg-emerald-500' }
+  if (percentage >= 80) return { key: 'vgood', text: 'جید جدا', color: 'bg-teal-500' }
+  if (percentage >= 70) return { key: 'good', text: 'جید', color: 'bg-amber-500' }
+  if (percentage >= 60) return { key: 'fair', text: 'خوب', color: 'bg-orange-500' }
+  return { key: 'fail', text: 'رد', color: 'bg-red-600' }
 }
 
 export default function DefenseEvaluations() {
@@ -829,16 +829,13 @@ export default function DefenseEvaluations() {
                                 <input
                                   dir="ltr"
                                   lang="en"
-                                  type="number"
-                                  min="0"
-                                  max={maxSc}
-                                  step="1"
+                                  inputMode="decimal"
                                   className={`w-20 px-2 py-1.5 border-2 rounded-lg text-center text-sm tabular-nums transition-colors
                                     focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200
                                     dark:bg-neutral-800 dark:text-white dark:border-neutral-600
                                     ${overMax ? 'border-red-400 bg-red-50 dark:bg-red-950/30' : 'border-slate-200 dark:border-neutral-600'}`}
                                   value={scoreVal}
-                                  onChange={(e) => setScores((s) => ({ ...s, [c.criterion_id]: e.target.value }))}
+                                  onChange={(e) => setScores((s) => ({ ...s, [c.criterion_id]: toWesternDigits(e.target.value) }))}
                                   aria-label={t('fields.score')}
                                 />
                               </td>
@@ -884,16 +881,13 @@ export default function DefenseEvaluations() {
                                   <input
                                     dir="ltr"
                                     lang="en"
-                                    type="number"
-                                    min="0"
-                                    max="60"
-                                    step="1"
+                                    inputMode="decimal"
                                     className={`w-20 px-2 py-1.5 border-2 rounded-lg text-center text-sm tabular-nums transition-colors
                                       focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200
                                       dark:bg-neutral-800 dark:text-white dark:border-neutral-600
                                       ${invalid ? 'border-red-400 bg-red-50 dark:bg-red-950/30' : 'border-slate-200 dark:border-neutral-600'}`}
                                     value={val}
-                                    onChange={(e) => setThesisScores((arr) => arr.map((v, j) => (j === i ? e.target.value : v)))}
+                                    onChange={(e) => setThesisScores((arr) => arr.map((v, j) => (j === i ? toWesternDigits(e.target.value) : v)))}
                                     aria-label={t('pages.defenseEvaluations.thesisScore')}
                                   />
 
@@ -928,16 +922,13 @@ export default function DefenseEvaluations() {
 
                 {/* Performance level badges */}
                 <div className="bg-slate-50 dark:bg-neutral-800/30 px-4 py-3 border-t border-slate-200 dark:border-neutral-700">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xs font-semibold text-slate-600 dark:text-neutral-300">میزان توانایی:</span>
-                  </div>
                   <div className="flex flex-wrap gap-2">
                     {[
-                      { key: 'excellent', label: 'بسیار خوب (100-93)' },
-                      { key: 'good', label: 'خوب (93-80)' },
-                      { key: 'average', label: 'متوسط (80-70)' },
-                      { key: 'poor', label: 'ضعیف (70-60)' },
-                      { key: 'very-poor', label: 'بسیار ضعیف (60-50)' },
+                      { key: 'excellent', label: 'ممتاز (90 - 100)' },
+                      { key: 'vgood', label: 'جید جدا (80 - 90)' },
+                      { key: 'good', label: 'جید (70 - 80)' },
+                      { key: 'fair', label: 'خوب (60 - 70)' },
+                      { key: 'fail', label: 'رد (کمتر از 60)' },
                     ].map((lvl) => {
                       const isActive = grade.key === lvl.key
                       return (
@@ -1058,14 +1049,12 @@ export default function DefenseEvaluations() {
                 aria-label={t('pages.defenseEvaluations.criterionText')}
               />
               <input
-                type="number"
-                min="1"
-                max="100"
-                step="1"
                 className="input py-2 text-sm text-center tabular-nums"
+                dir="ltr"
+                inputMode="decimal"
                 placeholder={t('fields.maximumScore')}
                 value={criterionDraft.maximum_score}
-                onChange={(e) => setCriterionDraft((d) => ({ ...d, maximum_score: e.target.value }))}
+                onChange={(e) => setCriterionDraft((d) => ({ ...d, maximum_score: toWesternDigits(e.target.value) }))}
                 aria-label={t('fields.maximumScore')}
               />
               <button type="submit" disabled={criterionBusy || !criterionDraft.criterion_name.trim()} className="btn-primary py-2 text-sm">
@@ -1186,13 +1175,11 @@ export default function DefenseEvaluations() {
                                     autoFocus
                                   />
                                   <input
-                                    type="number"
-                                    min="1"
-                                    max="100"
-                                    step="1"
                                     className="col-span-2 input py-1.5 text-sm text-center tabular-nums"
+                                    dir="ltr"
+                                    inputMode="decimal"
                                     value={editingCriterion.maximum_score}
-                                    onChange={(e) => setEditingCriterion((v) => ({ ...v, maximum_score: e.target.value }))}
+                                    onChange={(e) => setEditingCriterion((v) => ({ ...v, maximum_score: toWesternDigits(e.target.value) }))}
                                   />
                                   <div className="col-span-3 flex items-center justify-end gap-1">
                                     <button type="submit" disabled={criterionBusy} className="btn-primary py-1.5 text-xs">

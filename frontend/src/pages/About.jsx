@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext'
 import { PageHeader, Field, FormError } from '../components/ui'
 import Modal from '../components/Modal'
 import { translateError } from '../utils/translateError'
+import { toWesternDigits } from '../utils/validation'
 
 // Placeholder contact details — the DB rows in `about_team_members` override
 // these (memberKey links each member to its row; names/roles stay translated).
@@ -260,8 +261,10 @@ export default function About() {
                   <Field label={t('fields.phone')}>
                     <input
                       className="input"
+                      dir="ltr"
+                      inputMode="tel"
                       value={f.phone ?? ''}
-                      onChange={(e) => setField(member.memberKey, 'phone', e.target.value)}
+                      onChange={(e) => setField(member.memberKey, 'phone', toWesternDigits(e.target.value))}
                     />
                   </Field>
                 </div>

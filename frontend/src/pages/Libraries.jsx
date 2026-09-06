@@ -12,6 +12,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import DataTable from '../components/DataTable'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import { toWesternDigits } from '../utils/validation'
 
 const EMPTY = { library_name: '', library_type: 'faculty', faculty_id: '', university_id: '' }
 const EMPTY_LIBRARIAN = { librarian_name: '', phone: '', signature: '' }
@@ -461,9 +462,11 @@ export default function Libraries() {
                     />
                     <input
                       className="input py-2 text-sm"
+                      dir="ltr"
+                      inputMode="tel"
                       placeholder={t('fields.phone')}
                       value={librarianForm.phone}
-                      onChange={(e) => setLibrarianForm((f) => ({ ...f, phone: e.target.value }))}
+                      onChange={(e) => setLibrarianForm((f) => ({ ...f, phone: toWesternDigits(e.target.value) }))}
                     />
                     <input
                       className="input py-2 text-sm"

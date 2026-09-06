@@ -28,12 +28,11 @@ class EvaluationService
     public static function getGradeRanges(): array
     {
         return [
-            ['min' => 93, 'label' => 'بسیار خوب', 'label_en' => 'Excellent',  'key' => 'excellent'],
-            ['min' => 80, 'label' => 'خوب',        'label_en' => 'Good',       'key' => 'good'],
-            ['min' => 70, 'label' => 'متوسط',      'label_en' => 'Average',    'key' => 'average'],
-            ['min' => 60, 'label' => 'ضعیف',       'label_en' => 'Poor',       'key' => 'poor'],
-            ['min' => 50, 'label' => 'بسیار ضعیف', 'label_en' => 'Very Poor',  'key' => 'very_poor'],
-            ['min' => 0,  'label' => 'مردود',      'label_en' => 'Fail',       'key' => 'fail'],
+            ['min' => 90, 'label' => 'ممتاز',   'label_en' => 'Excellent', 'key' => 'excellent'],
+            ['min' => 80, 'label' => 'جید جدا', 'label_en' => 'Very Good', 'key' => 'very_good'],
+            ['min' => 70, 'label' => 'جید',     'label_en' => 'Good',      'key' => 'good'],
+            ['min' => 60, 'label' => 'خوب',     'label_en' => 'Fair',      'key' => 'fair'],
+            ['min' => 0,  'label' => 'رد',      'label_en' => 'Fail',      'key' => 'fail'],
         ];
     }
 

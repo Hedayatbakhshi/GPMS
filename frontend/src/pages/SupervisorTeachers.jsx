@@ -13,6 +13,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import { toWesternDigits } from '../utils/validation'
 
 const EMPTY = { department_id: '', name: '', academic_rank: '', contact_information: '' }
 const ACADEMIC_RANKS = ['pohanyar', 'pohandoy', 'pohanwal', 'pohand']
@@ -290,8 +291,10 @@ export default function SupervisorTeachers() {
           <Field label={t('fields.contactInformation')}>
             <input
               className="input"
+              dir="ltr"
+              inputMode="tel"
               value={form.contact_information}
-              onChange={(e) => setForm((f) => ({ ...f, contact_information: e.target.value }))}
+              onChange={(e) => setForm((f) => ({ ...f, contact_information: toWesternDigits(e.target.value) }))}
             />
           </Field>
         </form>

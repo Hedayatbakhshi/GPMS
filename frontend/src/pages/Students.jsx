@@ -526,7 +526,7 @@ export default function Students() {
                 className={`input ${dir === 'rtl' ? 'placeholder-rtl' : ''}`}
                 dir="ltr"
                 value={form.registration_number}
-                onChange={(e) => update('registration_number', e.target.value)}
+                onChange={(e) => update('registration_number', toWesternDigits(e.target.value))}
                 placeholder={t('fields.registrationNumberPlaceholder')}
               />
             </div>
@@ -654,16 +654,16 @@ export default function Students() {
                   <div>
                     <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300 uppercase tracking-wide">{t('pages.students.tazkiraPaper')}</p>
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <Field label={t('fields.tazkiraNumber')}><input className="input" dir="ltr" value={form.tazkira_number} onChange={(e) => update('tazkira_number', e.target.value)} /></Field>
-                      <Field label={t('fields.tazkiraVolume')}><input className="input" dir="ltr" value={form.tazkira_volume} onChange={(e) => update('tazkira_volume', e.target.value)} /></Field>
-                      <Field label={t('fields.tazkiraPage')}><input className="input" dir="ltr" value={form.tazkira_page} onChange={(e) => update('tazkira_page', e.target.value)} /></Field>
-                      <Field label={t('fields.tazkiraRegistrationNumber')}><input className="input" dir="ltr" value={form.tazkira_registration_number} onChange={(e) => update('tazkira_registration_number', e.target.value)} /></Field>
+                      <Field label={t('fields.tazkiraNumber')}><input className="input" dir="ltr" value={form.tazkira_number} onChange={(e) => update('tazkira_number', toWesternDigits(e.target.value))} /></Field>
+                      <Field label={t('fields.tazkiraVolume')}><input className="input" dir="ltr" value={form.tazkira_volume} onChange={(e) => update('tazkira_volume', toWesternDigits(e.target.value))} /></Field>
+                      <Field label={t('fields.tazkiraPage')}><input className="input" dir="ltr" value={form.tazkira_page} onChange={(e) => update('tazkira_page', toWesternDigits(e.target.value))} /></Field>
+                      <Field label={t('fields.tazkiraRegistrationNumber')}><input className="input" dir="ltr" value={form.tazkira_registration_number} onChange={(e) => update('tazkira_registration_number', toWesternDigits(e.target.value))} /></Field>
                     </div>
                   </div>
                   <div>
                     <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300 uppercase tracking-wide">{t('pages.students.tazkiraElectronic')}</p>
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <Field label={t('fields.tazkiraElectronicNumber')}><input className="input" dir="ltr" value={form.tazkira_electronic} onChange={(e) => update('tazkira_electronic', e.target.value)} /></Field>
+                      <Field label={t('fields.tazkiraElectronicNumber')}><input className="input" dir="ltr" inputMode="numeric" value={form.tazkira_electronic} onChange={(e) => update('tazkira_electronic', toWesternDigits(e.target.value))} /></Field>
                     </div>
                   </div>
                 </div>
@@ -679,7 +679,7 @@ export default function Students() {
                       <Field label={t('fields.bachelorField')}><input className="input" value={form.bachelor_field} onChange={(e) => update('bachelor_field', e.target.value)} /></Field>
                       <Field label={t('fields.bachelorGraduationYear')}><YearField value={form.bachelor_graduation_year} onChange={(v) => update('bachelor_graduation_year', v)} /></Field>
                       <Field label={t('fields.admissionYear')}><YearField value={form.admission_year} onChange={(v) => update('admission_year', v)} /></Field>
-                      <Field label={t('fields.concoursScore')}><input type="number" step="0.01" min="0" className="input" dir="ltr" value={form.concours_score} onChange={(e) => update('concours_score', e.target.value)} /></Field>
+                      <Field label={t('fields.concoursScore')}><input className="input" dir="ltr" inputMode="decimal" value={form.concours_score} onChange={(e) => update('concours_score', toWesternDigits(e.target.value))} /></Field>
                     </div>
                   </div>
                   <div>
