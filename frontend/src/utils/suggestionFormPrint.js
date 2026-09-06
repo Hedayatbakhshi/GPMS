@@ -6,7 +6,7 @@
  *     positions (top-right = suggestion_form_logo_right.png, top-left =
  *     suggestion_form_logo_left.png — bytes extracted from the docx),
  *   - centered org lines (university / deputy / directorate / committee),
- *   - the 7-column student info grid (اسم، ولد، رشته، صنف، گروپ، جنسیت، ملاحظات),
+ *   - the 8-column student info grid (اسم، ولد، رشته، صنف، سمستر، گروپ، جنسیت، ملاحظات),
  *   - the thesis titles table (اول/دوم/سوم) with the merged side label,
  *   - supervisor selection row, «بااحترام / محل امضاء محصل» lines,
  *   - the committee opinion table (عنوان تائید شده / ملاحظات / تعیین استاد رهنما),
@@ -14,12 +14,14 @@
  *
  * Live data:
  *   - student name / father name / gender → form.student_program.student
- *   - رشته / صنف / گروپ               → form.student_program (degree,
- *                                        class, section)
+ *   - رشته / صنف / سمستر             → form.student_program (degree, class,
+ *                                        semester); گروپ stays blank.
  *   - thesis titles                     → form.topics[] (1..3)
  *   - supervisors                       → form.supervisors[] (names resolved
  *                                        via the page's supervisor map)
  */
+
+import { formatCalendarDate } from './calendars'
 
 function esc(value) {
   return String(value ?? '')
@@ -38,7 +40,7 @@ function assetUrl(name) {
 
 /**
  * form            – payload from GET /suggestion-forms/{id} (student_program
- *                   eager-loaded with student / degree / class, plus topics
+ *                   eager-loaded with student / degree / class / semester, plus topics
  *                   and supervisors).
  * supervisorNames – Map<supervisor_teacher_id, name> built on the page.
  */
@@ -52,7 +54,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   const fatherName = student.father_name ?? ''
   const degreeName = degree?.degree_name ?? ''
   const className = class_?.class_name ?? ''
-  const section = sp?.section ?? ''
+  const semesterNumber = sp?.semester?.semester_number ?? ''
 
   const rawGender = student?.gender ?? ''
   const genderLabel =
@@ -81,6 +83,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   // approved_topic / approved_supervisor → supervisor_teacher).
   const decision = sp?.committee_decision ?? {}
   const approvedTitle = decision?.approved_topic?.topic_name ?? ''
+  const committeeRemarks = decision?.remarks ?? ''
   const determinedSupervisor =
     decision?.approved_supervisor?.supervisor_teacher?.name ?? ''
 
@@ -93,6 +96,8 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     tp?.suggested_topic_id != null && Number(tp.suggested_topic_id) === Number(approvedTopicId)
   const remarkFor = (tp) =>
     isApproved(tp) ? (chairmanVerified ? 'تأیید' : 'رد') : '&nbsp;'
+
+  const dateLabel = formatCalendarDate(new Date(), 'shamsi', 'fa')
 
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8">
 <title>فورم پیشنهاد عنوان تیزس و انتخاب استاد رهنما</title>
@@ -119,12 +124,23 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     display: none;
   }
 
+  .form-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 4mm;
+    margin: 4mm 0 3mm;
+    padding: 2mm 0;
+  }
+  .form-date {
+    font-size: 11pt;
+    font-weight: 700;
+    white-space: nowrap;
+  }
   .form-title {
+    flex: 1;
     text-align: center;
     font-weight: 700;
     font-size: 13pt;
-    margin: 4mm 0 3mm;
-    padding: 2mm 0;
   }
 
   /* ---- student info grid (7 columns, template order) ---- */
@@ -227,7 +243,10 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   </tr>
 </table>
 
-<div class="form-title">فورم پیشنهاد عنوان تیزس وتعیین استاد رهنما توسط محصل</div>
+<div class="form-title-row">
+  <div class="form-title">فورم پیشنهاد عنوان تیزس وتعیین استاد رهنما توسط محصل</div>
+  <span class="form-date">تاریخ: ${esc(dateLabel)}</span>
+</div>
 
 <table class="grid">
   <tr>
@@ -235,16 +254,18 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     <th style="width:14%;background:#e5e7eb">ولد</th>
     <th style="width:16%;background:#e5e7eb">رشته</th>
     <th style="width:12%;background:#e5e7eb">صنف</th>
+    <th style="width:10%;background:#e5e7eb">سمستر</th>
     <th style="width:10%;background:#e5e7eb">گروپ</th>
     <th style="width:10%;background:#e5e7eb">جنسیت</th>
-    <th style="width:24%;background:#e5e7eb">ملاحظات</th>
+    <th style="width:14%;background:#e5e7eb">ملاحظات</th>
   </tr>
   <tr>
     <td>${esc(studentName) || '&nbsp;'}</td>
     <td>${esc(fatherName) || '&nbsp;'}</td>
     <td>${esc(degreeName) || '&nbsp;'}</td>
     <td>${esc(className) || '&nbsp;'}</td>
-    <td>${esc(section) || '&nbsp;'}</td>
+    <td>${esc(semesterNumber) || '&nbsp;'}</td>
+    <td>&nbsp;</td>
     <td>${esc(genderLabel) || '&nbsp;'}</td>
     <td>&nbsp;</td>
   </tr>
@@ -285,16 +306,21 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
 
 <table class="committee">
   <tr>
-    <th style="width:30%">عنوان تائید شده برای تیزس محصل</th>
-    <td>${esc(approvedTitle) || '&nbsp;'}</td>
+    <th class="side" rowspan="2" style="width:28%">عنوان تائید شده برای تیزس محصل</th>
+    <td rowspan="2">${esc(approvedTitle) || '&nbsp;'}</td>
+    <th>ملاحظات</th>
+  </tr>
+  <tr>
+    <td>${esc(committeeRemarks) || '&nbsp;'}</td>
   </tr>
   <tr>
     <td class="side">تعیین استاد رهنما</td>
     <td>${esc(determinedSupervisor) || '&nbsp;'}</td>
+    <td>&nbsp;</td>
   </tr>
   <tr>
     <td class="side">نوت</td>
-    <td style="color:#b91c1c">در صورت تکرار موضوع، موضوع رد خواهد شد.</td>
+    <td colspan="2" style="color:#b91c1c;text-align:center">در صورت تکرار موضوع، موضوع رد خواهد شد.</td>
   </tr>
 </table>
 

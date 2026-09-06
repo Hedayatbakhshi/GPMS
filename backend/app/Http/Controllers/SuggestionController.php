@@ -97,6 +97,7 @@ class SuggestionController extends Controller
                 'studentProgram.department',
                 'studentProgram.degree',
                 'studentProgram.class',
+                'studentProgram.semester',
                 'topics',
                 'suggestedSupervisors.supervisorTeacher',
                 'studentProgram.committeeDecision.approvedTopic',
