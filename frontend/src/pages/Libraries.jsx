@@ -9,6 +9,7 @@ import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import DataTable from '../components/DataTable'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
 
@@ -325,46 +326,22 @@ export default function Libraries() {
         }
       />
 
-      {loading ? (
-        <p className="text-sm text-slate-500 dark:text-neutral-500">{t('common.loading')}</p>
-      ) : error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
-          {error}
-          <button onClick={load} className="ms-3 underline">
-            {t('common.retry')}
-          </button>
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 py-14 text-center dark:border-neutral-700">
-          <p className="text-sm text-slate-500 dark:text-neutral-500">{t('crud.noResults')}</p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-neutral-500">{t('crud.noResultsHint')}</p>
-        </div>
-      ) : (
-        <div className="card overflow-hidden">
-          <table className="w-full text-center text-sm">
-            <thead className="bg-[#EEF2FF] text-xs uppercase tracking-wide text-slate-500 dark:bg-[#161920] dark:text-neutral-400">
-              <tr>
-                {columns.map((c) => (
-                  <th key={c.key} className={`px-4 py-3 font-semibold ${c.className ?? ''}`}>
-                    {c.header}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-neutral-800">
-              {filtered.map((row) => (
-                <tr key={row.library_id} className="transition hover:bg-slate-50 dark:hover:bg-neutral-900">
-                  {columns.map((c) => (
-                    <td key={c.key} className={`px-4 py-3 align-middle ${c.className ?? ''}`}>
-                      {c.render(row)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <DataTable
+        columns={columns}
+        rows={filtered}
+        rowKey="library_id"
+        tableId="libraries"
+        loading={loading}
+        error={error}
+        onRetry={load}
+        meta={{
+          total: filtered.length,
+          current_page: 1,
+          last_page: 1,
+          from: filtered.length ? 1 : null,
+          to: filtered.length,
+        }}
+      />
 
       <Modal
         open={modalOpen}

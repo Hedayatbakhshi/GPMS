@@ -408,7 +408,7 @@ export default function DataTable({
       </div>
 
       {/* Pagination */}
-      {!loading && !error && meta.total > 0 && (
+      {!loading && !error && meta && meta.total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-neutral-800">
           <p className="text-xs text-slate-600 dark:text-neutral-400">
             {t('crud.total')
