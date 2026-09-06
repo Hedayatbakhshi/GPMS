@@ -15,6 +15,7 @@ class SuggestionForm extends Model
     protected $fillable = [
         'student_program_id',
         'submission_date',
+        'research_type',
         'status',
     ];
 

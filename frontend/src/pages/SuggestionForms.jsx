@@ -15,7 +15,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBadge } from '../components/ui'
 
-const EMPTY = { student_program_id: '', submission_date: '', status: 'draft', topics: [{ topic_name: '' }], supervisors: [] }
+const EMPTY = { student_program_id: '', submission_date: '', research_type: '', status: 'draft', topics: [{ topic_name: '' }], supervisors: [] }
 
 // Statuses that can still be moved through by hand. Once a committee decision
 // exists the form's approved/rejected state is driven by the decision's
@@ -73,6 +73,7 @@ export default function SuggestionForms() {
     setForm({
       student_program_id: row.student_program_id,
       submission_date: row.submission_date ?? '',
+      research_type: row.research_type ?? '',
       status: row.status,
       topics: (row.topics ?? []).length ? row.topics.map((tp) => ({ topic_name: tp.topic_name })) : [{ topic_name: '' }],
       supervisors: (row.suggested_supervisors ?? row.suggestedSupervisors ?? []).map((s) => ({
@@ -96,6 +97,7 @@ export default function SuggestionForms() {
     const payload = {
       student_program_id: Number(form.student_program_id),
       submission_date: form.submission_date || null,
+      research_type: form.research_type || null,
       status: form.status,
       topics,
     }
@@ -378,6 +380,22 @@ export default function SuggestionForms() {
               value={form.submission_date}
               onChange={(v) => setForm((f) => ({ ...f, submission_date: v }))}
             />
+          </Field>
+          <Field label={t('fields.researchType')}>
+            <select
+              className="input"
+              value={form.research_type}
+              onChange={(e) => setForm((f) => ({ ...f, research_type: e.target.value }))}
+            >
+              <option value="">{t('fields.selectOption')}</option>
+              <option value="کاربردی">{t('fields.researchType.karborodi')}</option>
+              <option value="تحلیلی">{t('fields.researchType.tahlili')}</option>
+              <option value="تجربی">{t('fields.researchType.tajrobi')}</option>
+              <option value="کمی">{t('fields.researchType.kami')}</option>
+              <option value="کمی و توصیفی">{t('fields.researchType.kamiTawseifi')}</option>
+              <option value="کیفی">{t('fields.researchType.kayfi')}</option>
+              <option value="کمی و کیفی">{t('fields.researchType.kamiKayfi')}</option>
+            </select>
           </Field>
 
           {/* Topics */}

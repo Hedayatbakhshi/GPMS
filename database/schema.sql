@@ -471,6 +471,7 @@ CREATE TABLE suggestion_forms (
   suggestion_form_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   student_program_id INT UNSIGNED NOT NULL,
   submission_date    DATE NULL,
+  research_type      VARCHAR(255) NULL,
   status             ENUM('draft','submitted','under_review','approved','rejected') NOT NULL DEFAULT 'draft',
   created_at         TIMESTAMP NULL DEFAULT NULL,
   updated_at         TIMESTAMP NULL DEFAULT NULL,

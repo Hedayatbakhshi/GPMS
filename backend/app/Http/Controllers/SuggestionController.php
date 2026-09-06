@@ -50,6 +50,7 @@ class SuggestionController extends Controller
         $data = $request->validate([
             'student_program_id'       => ['required', 'integer', 'exists:student_programs,student_program_id'],
             'submission_date'          => ['nullable', 'date'],
+            'research_type'            => ['nullable', 'string', 'max:255'],
             'status'                   => ['sometimes', 'in:draft,submitted,under_review,approved,rejected'],
             'topics'                   => ['nullable', 'array', 'min:1'],
             'topics.*.topic_name'      => ['required', 'string', 'min:3', 'max:500'],
@@ -65,6 +66,7 @@ class SuggestionController extends Controller
             $form = SuggestionForm::create([
                 'student_program_id' => $data['student_program_id'],
                 'submission_date'    => $data['submission_date'] ?? null,
+                'research_type'      => $data['research_type'] ?? null,
                 'status'             => $data['status'] ?? 'draft',
             ]);
         } catch (\Illuminate\Database\QueryException $e) {
@@ -115,6 +117,7 @@ class SuggestionController extends Controller
 
         $data = $request->validate([
             'submission_date'          => ['sometimes', 'nullable', 'date'],
+            'research_type'            => ['sometimes', 'nullable', 'string', 'max:255'],
             'status'                   => ['sometimes', 'in:draft,submitted,under_review,approved,rejected'],
             'topics'                   => ['sometimes', 'array'],
             'topics.*.topic_name'      => ['required', 'string', 'min:3', 'max:500'],
@@ -162,6 +165,9 @@ class SuggestionController extends Controller
 
         $suggestionForm->update([
             'submission_date' => $data['submission_date'] ?? $suggestionForm->submission_date,
+            'research_type'   => array_key_exists('research_type', $data)
+                ? $data['research_type']
+                : $suggestionForm->research_type,
             'status'          => $data['status'] ?? $suggestionForm->status,
         ]);
 

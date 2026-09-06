@@ -53,7 +53,6 @@ class ResearchProgressReportController extends Controller
         $data = $request->validate([
             'student_program_id' => ['required', 'integer', 'exists:student_programs,student_program_id'],
             'report_date'        => ['required', 'date'],
-            'research_type'      => ['nullable', 'string', 'max:255'],
             'supervisor_opinion' => ['nullable', 'string'],
             'remarks'            => ['nullable', 'string'],
         ]);
@@ -95,7 +94,6 @@ class ResearchProgressReportController extends Controller
 
         $data = $request->validate([
             'report_date'        => ['sometimes', 'date'],
-            'research_type'      => ['sometimes', 'nullable', 'string', 'max:255'],
             'supervisor_opinion' => ['sometimes', 'nullable', 'string'],
             'approval_status'    => ['sometimes', 'in:pending,approved,rejected'],
             'remarks'            => ['sometimes', 'nullable', 'string'],
