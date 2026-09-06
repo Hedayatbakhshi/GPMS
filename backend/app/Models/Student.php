@@ -25,6 +25,7 @@ class Student extends Model
         'contact_information',
         'email',
         'photo_path',
+        'gender',
         'date_of_birth',
         'birthplace',
         'birthplace_dari',

@@ -27,6 +27,7 @@ const EMPTY = {
   name_dari: '', name_english: '', email: '', contact_information: '',
   last_name_english: '', father_name_english: '', grandfather_name_english: '',
   photo: null, photo_path: '',
+  gender: '',
   // Birth
   date_of_birth: '', birthplace: '', birthplace_dari: '', birthplace_english: '',
   province_dari: '', province_english: '',
@@ -228,6 +229,7 @@ export default function Students() {
       contact_information: row.contact_information ?? '',
       photo: null,
       photo_path: row.photo_path ?? '',
+      gender: row.gender ?? '',
       date_of_birth: row.date_of_birth ?? '',
       birthplace: row.birthplace ?? '',
       birthplace_dari: row.birthplace_dari ?? '',
@@ -285,6 +287,7 @@ export default function Students() {
       'father_name', 'grandfather_name', 'last_name', 'name_dari', 'name_english',
       'last_name_english', 'father_name_english', 'grandfather_name_english',
       'email', 'contact_information',
+      'gender',
       'date_of_birth', 'birthplace', 'birthplace_dari', 'birthplace_english',
       'province_dari', 'province_english',
       'permanent_province', 'permanent_district', 'permanent_village',
@@ -544,6 +547,13 @@ export default function Students() {
                   <Field label={t('fields.lastName')}><input className="input" value={form.last_name} onChange={(e) => update('last_name', e.target.value)} /></Field>
                   <Field label={t('fields.fatherName')}><input className="input" value={form.father_name} onChange={(e) => update('father_name', e.target.value)} /></Field>
                   <Field label={t('fields.grandfatherName')}><input className="input" value={form.grandfather_name} onChange={(e) => update('grandfather_name', e.target.value)} /></Field>
+                  <Field label={t('fields.gender')}>
+                    <select className="input" value={form.gender} onChange={(e) => update('gender', e.target.value)}>
+                      <option value="">{t('fields.selectGender')}</option>
+                      <option value="ذکور">{t('fields.genderMale')}</option>
+                      <option value="اناث">{t('fields.genderFemale')}</option>
+                    </select>
+                  </Field>
                 </div>
               </Section>
             )
