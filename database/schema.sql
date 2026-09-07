@@ -317,7 +317,7 @@ CREATE TABLE user_organizations (
 -- Students (FR-086..090 / Dictionary #9)
 CREATE TABLE students (
   student_id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  registration_number VARCHAR(50) NOT NULL,
+  registration_number VARCHAR(50) NULL,
   name               VARCHAR(150) NOT NULL,
   father_name        VARCHAR(150) NULL,
   grandfather_name   VARCHAR(150) NULL,

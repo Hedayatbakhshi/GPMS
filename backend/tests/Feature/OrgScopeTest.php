@@ -299,6 +299,7 @@ class OrgScopeTest extends BaseTestCase
             ])->assertForbidden();
             $this->withToken($token)->postJson('/api/student-programs', [
                 'student_id' => $tenant['student']->student_id,
+                'registration_number' => $tenant['student']->registration_number,
                 'department_id' => $tenant['department']->department_id,
                 'degree_id' => 1,
                 'educational_plan_id' => $tenant['plan']->educational_plan_id,

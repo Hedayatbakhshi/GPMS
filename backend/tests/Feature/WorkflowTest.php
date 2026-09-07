@@ -73,8 +73,10 @@ class WorkflowTest extends BaseTestCase
         $token = $this->login('admin', 'admin123');
 
         // 1. Student program (FR-091..099)
+        $student = $this->makeTestStudent();
         $program = $this->apiPost('/api/student-programs', [
-            'student_id'            => $this->makeTestStudent()->student_id,
+            'student_id'            => $student->student_id,
+            'registration_number'   => $student->registration_number,
             'department_id'         => 1,
             'degree_id'             => 1,
             'educational_plan_id'   => 1,

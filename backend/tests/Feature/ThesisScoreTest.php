@@ -104,6 +104,7 @@ class ThesisScoreTest extends BaseTestCase
 
         return $this->apiPost('/api/student-programs', [
             'student_id'            => $student->student_id,
+            'registration_number'   => $student->registration_number,
             'department_id'         => 1,
             'degree_id'             => 1,
             'educational_plan_id'   => 1,

@@ -28,7 +28,6 @@ const EMPTY = {
   last_name_english: '', father_name_english: '', grandfather_name_english: '',
   photo: null, photo_path: '',
   gender: '',
-  registration_number: '',
   // Birth
   date_of_birth: '', birthplace: '', birthplace_dari: '', birthplace_english: '',
   province_dari: '', province_english: '',
@@ -133,7 +132,7 @@ function PhotoUpload({ value, onChange }) {
 }
 
 export default function Students() {
-  const { t, dir, formatNumber } = useLanguage()
+  const { t, formatNumber } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -231,7 +230,6 @@ export default function Students() {
       photo: null,
       photo_path: row.photo_path ?? '',
       gender: row.gender ?? '',
-      registration_number: row.registration_number ?? '',
       date_of_birth: row.date_of_birth ?? '',
       birthplace: row.birthplace ?? '',
       birthplace_dari: row.birthplace_dari ?? '',
@@ -290,7 +288,6 @@ export default function Students() {
       'last_name_english', 'father_name_english', 'grandfather_name_english',
       'email', 'contact_information',
       'gender',
-      'registration_number',
       'date_of_birth', 'birthplace', 'birthplace_dari', 'birthplace_english',
       'province_dari', 'province_english',
       'permanent_province', 'permanent_district', 'permanent_village',
@@ -500,7 +497,7 @@ export default function Students() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
 
-          {/* ---- Photo + Registration Number Header ---- */}
+          {/* ---- Photo Header ---- */}
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
             <PhotoUpload
               value={form.photo || form.photo_path}
@@ -511,26 +508,7 @@ export default function Students() {
                 if (!file) update('photo_path', '')
               }}
             />
-            {editing && (
-              <div className="rounded-lg bg-slate-50 px-4 py-2 dark:bg-neutral-800/60">
-                <span className="text-xs text-slate-600 dark:text-neutral-400">{t('fields.registrationNumber')}: </span>
-                <span dir="ltr" className="text-sm font-bold text-slate-800 dark:text-white">{editing.registration_number}</span>
-              </div>
-            )}
           </div>
-
-          {!editing && (
-            <div>
-              <label className="label text-xs">{t('fields.registrationNumber')}</label>
-              <input
-                className={`input ${dir === 'rtl' ? 'placeholder-rtl' : ''}`}
-                dir="ltr"
-                value={form.registration_number}
-                onChange={(e) => update('registration_number', toWesternDigits(e.target.value))}
-                placeholder={t('fields.registrationNumberPlaceholder')}
-              />
-            </div>
-          )}
 
           {orderedSections.map((section) => {
             const sectionTitles = {

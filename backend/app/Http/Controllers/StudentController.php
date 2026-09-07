@@ -9,7 +9,6 @@ use App\Services\OrgScopeService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class StudentController extends Controller
@@ -62,16 +61,11 @@ class StudentController extends Controller
     /**
      * POST /api/students (FR-086..088)
      *
-     * The ID (registration_number) behaviour depends on the degree being
-     * registered for:
-     *  - Master's degrees: the ID is entered manually by the authorized
-     *    registrar (validated for uniqueness) — never generated.
-     *  - PhD (doctoral) degrees: the ID is always system-generated as
-     *    STU-YYYY-NNNN (e.g. STU-2026-0001); any client-provided value is
-     *    ignored.
-     *  - No degree given: rejected with a validation error.
-     * A lockForUpdate inside a transaction makes concurrent registrations
-     * race-safe.
+     * The registration number is NOT generated here: it is assigned manually
+     * by the registrar at enrollment time (see StudentProgramController),
+     * because the number encodes the degree program (e.g. an MS prefix for a
+     * master's student who later re-registers for a PhD). A student can
+     * therefore be created without one; the column is nullable.
      */
     public function store(Request $request): JsonResponse
     {
@@ -133,13 +127,7 @@ class StudentController extends Controller
         }
         unset($data['photo']);
 
-        $student = DB::transaction(function () use ($data) {
-            if (empty($data['registration_number'])) {
-                $data['registration_number'] = $this->nextRegistrationNumber();
-            }
-
-            return Student::create($data);
-        });
+        $student = Student::create($data);
 
         ActivityLogger::log($request->user(), 'student.create', "student:{$student->student_id}", "Registered student {$student->name}");
 
@@ -267,28 +255,6 @@ class StudentController extends Controller
         ActivityLogger::log($request->user(), 'student.delete', "student:{$student->student_id}", "Deleted student {$student->name}");
 
         return $this->success([], 'Student deleted');
-    }
-
-    /**
-     * Build the next registration number for the current year, e.g.
-     * STU-2026-0001, STU-2026-0002. The lockForUpdate keeps two concurrent
-     * registrations from producing the same number.
-     */
-    private function nextRegistrationNumber(): string
-    {
-        $prefix = 'STU-'.now()->year.'-';
-
-        $last = DB::table('students')
-            ->where('registration_number', 'like', $prefix.'%')
-            ->lockForUpdate()
-            ->orderByDesc('registration_number')
-            ->value('registration_number');
-
-        $sequence = $last
-            ? ((int) substr($last, -4)) + 1
-            : 1;
-
-        return $prefix.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
     }
 
     /**

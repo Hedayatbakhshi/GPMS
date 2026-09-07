@@ -14,6 +14,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { degreeLabel } from '../utils/degrees'
+import { toWesternDigits } from '../utils/validation'
 import { translateError } from '../utils/translateError'
 
 const SEMESTER_ORDINAL_KEYS = {
@@ -49,6 +50,7 @@ export function AcademicStatusBadge({ status }) {
 
 const EMPTY = {
   student_id: '',
+  registration_number: '',
   department_id: '',
   degree_id: '',
   educational_plan_id: '',
@@ -138,6 +140,12 @@ export default function StudentPrograms() {
   function setField(key, value) {
     setForm((f) => {
       const next = { ...f, [key]: value }
+      if (key === 'student_id' && value !== f.student_id) {
+        // Prefill the registration number from the selected student — it is
+        // edited here and persisted back to the student record on save.
+        const selected = students.find((s) => String(s.student_id) === String(value))
+        next.registration_number = selected?.registration_number ?? ''
+      }
       if (key === 'department_id' && value !== f.department_id) {
         next.educational_plan_id = ''
         next.class_id = ''
@@ -165,6 +173,7 @@ export default function StudentPrograms() {
     setEditing(row)
     setForm({
       student_id: row.student_id,
+      registration_number: row.student?.registration_number ?? '',
       department_id: row.department_id,
       degree_id: row.degree_id,
       educational_plan_id: row.educational_plan_id,
@@ -187,6 +196,8 @@ export default function StudentPrograms() {
     const payload = {
       ...form,
       student_id: Number(form.student_id),
+      // A blank registration number means "auto-generate" on the backend.
+      registration_number: form.registration_number || null,
       department_id: Number(form.department_id),
       degree_id: Number(form.degree_id),
       educational_plan_id: Number(form.educational_plan_id),
@@ -409,6 +420,16 @@ export default function StudentPrograms() {
                   </option>
                 ))}
               </select>
+            </Field>
+            <Field label={t('fields.registrationNumber')} required>
+              <input
+                className="input"
+                dir="ltr"
+                value={form.registration_number}
+                onChange={(e) => setField('registration_number', toWesternDigits(e.target.value))}
+                placeholder={t('fields.registrationNumberPlaceholder')}
+                required
+              />
             </Field>
             <Field label={t('fields.department')} required>
               <select

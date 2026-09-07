@@ -6,6 +6,7 @@ use App\Models\DefenseEvaluation;
 use App\Models\Proposal;
 use App\Models\ReceivingDocument;
 use App\Models\ResearchProgressReport;
+use App\Models\Student;
 use App\Models\StudentProgram;
 use App\Models\SuggestionForm;
 use App\Models\TableOfParticipants;
@@ -17,6 +18,7 @@ use App\Services\OrgScopeService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Student programs — the central academic entity (FR-091..099, API spec §9.2).
@@ -65,7 +67,21 @@ class StudentProgramController extends Controller
             return $this->error('errors.department_outside_your_organizational_scope', [], 403);
         }
 
-        $program = StudentProgram::create($data);
+        // The registration number is a students-table attribute assigned
+        // manually here by the registrar — persist it on the linked student
+        // (never generated), not on the program row.
+        $registrationNumber = $data['registration_number'];
+        unset($data['registration_number']);
+
+        $program = DB::transaction(function () use ($data, $registrationNumber) {
+            $program = StudentProgram::create($data);
+
+            $student = Student::findOrFail($data['student_id']);
+            $student->registration_number = $registrationNumber;
+            $student->save();
+
+            return $program;
+        });
 
         ActivityLogger::log($request->user(), 'student-program.create', "student_program:{$program->student_program_id}", 'Enrolled student in a graduate program');
 
@@ -96,7 +112,20 @@ class StudentProgramController extends Controller
             return $this->error('errors.department_outside_your_organizational_scope', [], 403);
         }
 
+        // The registration number is a students-table attribute assigned
+        // manually here by the registrar — persist it on the linked student
+        // (never generated), not on the program row.
+        $registrationNumberPresent = array_key_exists('registration_number', $data);
+        $registrationNumber = $data['registration_number'] ?? null;
+        unset($data['registration_number']);
+
         $studentProgram->update($data);
+
+        if ($registrationNumberPresent) {
+            $student = $studentProgram->student;
+            $student->registration_number = $registrationNumber;
+            $student->save();
+        }
 
         ActivityLogger::log($request->user(), 'student-program.update', "student_program:{$studentProgram->student_program_id}", 'Updated student program');
 
@@ -166,6 +195,12 @@ class StudentProgramController extends Controller
             'enrollment_date'       => ['nullable', 'date'],
             'graduation_year'       => ['nullable', 'integer', 'min:1990', 'max:2100'],
             'section'               => ['nullable', 'string', 'max:50'],
+            // The registration number is a students-table attribute assigned
+            // manually here by the registrar (never system-generated): it
+            // encodes the degree program, and the uniqueness check must
+            // ignore the row of the student being enrolled so keeping the
+            // pre-filled value on save still passes.
+            'registration_number'   => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9.\/\-]+$/', 'unique:students,registration_number,' . ($except?->student_id ?? $request->input('student_id') ?? 'NULL') . ',student_id'],
         ];
 
         // On update (partial=true), prefix every rule with 'sometimes' so
