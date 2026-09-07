@@ -79,12 +79,21 @@ export default function DocumentApprovals() {
   function openEdit(row) {
     setEditing(row)
     setForm({
+      library_id: row.library_id ?? '',
+      librarian_id: row.librarian_id ?? '',
       status: row.status ?? 'pending',
       approval_date: row.approval_date ? String(row.approval_date).slice(0, 10) : '',
       remarks: row.remarks ?? '',
     })
     setFormError(null)
     setModalOpen(true)
+    // While the approval is pending the library/librarian can be corrected —
+    // load the librarians of the assigned library so the pickers work.
+    if (row.status === 'pending' && row.library_id) {
+      api(`/libraries/${row.library_id}/librarians`)
+        .then((res) => setLibrarians(res.data ?? []))
+        .catch(() => setLibrarians([]))
+    }
   }
 
   async function handleSave(e) {
@@ -93,11 +102,18 @@ export default function DocumentApprovals() {
     setFormError(null)
     try {
       if (editing) {
-        await crud.update(editing.approval_id, {
+        const payload = {
           status: form.status,
           approval_date: form.approval_date || null,
           remarks: form.remarks || null,
-        })
+        }
+        // The library/librarian assignment is only correctable while the
+        // approval is still pending (the backend enforces the same rule).
+        if (editing.status === 'pending') {
+          payload.library_id = Number(form.library_id)
+          payload.librarian_id = Number(form.librarian_id)
+        }
+        await crud.update(editing.approval_id, payload)
         toast.success(t('crud.updated'))
       } else {
         await crud.create({
@@ -259,58 +275,62 @@ export default function DocumentApprovals() {
           <FormError message={formError} />
 
           {!editing && (
-            <>
-              <Field label={t('fields.receivingDocument')} required>
+            <Field label={t('fields.receivingDocument')} required>
+              <select
+                className="input"
+                value={form.receiving_document_id}
+                onChange={(e) => setForm((f) => ({ ...f, receiving_document_id: e.target.value }))}
+                required
+              >
+                <option value="">{t('fields.selectReceivingDocument')}</option>
+                {documents.map((d) => (
+                  <option key={d.receiving_document_id} value={d.receiving_document_id}>
+                    {d.student_program?.student?.name} — {d.student_program?.student?.registration_number}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+
+          {/* The library/librarian assignment is fixed once the approval is
+              finalized — the pickers are only shown (and changeable) while
+              the record is still pending. */}
+          {(!editing || editing.status === 'pending') && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t('fields.library')} required>
                 <select
                   className="input"
-                  value={form.receiving_document_id}
-                  onChange={(e) => setForm((f) => ({ ...f, receiving_document_id: e.target.value }))}
+                  value={form.library_id}
+                  onChange={(e) => onLibraryChange(e.target.value)}
                   required
                 >
-                  <option value="">{t('fields.selectReceivingDocument')}</option>
-                  {documents.map((d) => (
-                    <option key={d.receiving_document_id} value={d.receiving_document_id}>
-                      {d.student_program?.student?.name} — {d.student_program?.student?.registration_number}
+                  <option value="">{t('fields.selectLibrary')}</option>
+                  {libraries.map((l) => (
+                    <option key={l.library_id} value={l.library_id}>
+                      {l.library_name}
                     </option>
                   ))}
                 </select>
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={t('fields.library')} required>
-                  <select
-                    className="input"
-                    value={form.library_id}
-                    onChange={(e) => onLibraryChange(e.target.value)}
-                    required
-                  >
-                    <option value="">{t('fields.selectLibrary')}</option>
-                    {libraries.map((l) => (
-                      <option key={l.library_id} value={l.library_id}>
-                        {l.library_name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label={t('fields.librarian')} required>
-                  <select
-                    className="input"
-                    value={form.librarian_id}
-                    onChange={(e) => setForm((f) => ({ ...f, librarian_id: e.target.value }))}
-                    required
-                    disabled={!form.library_id}
-                  >
-                    <option value="">
-                      {form.library_id ? t('fields.selectLibrarian') : t('pages.documentApprovals.selectLibraryFirst')}
+              <Field label={t('fields.librarian')} required>
+                <select
+                  className="input"
+                  value={form.librarian_id}
+                  onChange={(e) => setForm((f) => ({ ...f, librarian_id: e.target.value }))}
+                  required
+                  disabled={!form.library_id}
+                >
+                  <option value="">
+                    {form.library_id ? t('fields.selectLibrarian') : t('pages.documentApprovals.selectLibraryFirst')}
+                  </option>
+                  {librarians.map((l) => (
+                    <option key={l.librarian_id} value={l.librarian_id}>
+                      {l.librarian_name}
                     </option>
-                    {librarians.map((l) => (
-                      <option key={l.librarian_id} value={l.librarian_id}>
-                        {l.librarian_name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              </div>
-            </>
+                  ))}
+                </select>
+              </Field>
+            </div>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">

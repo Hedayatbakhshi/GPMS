@@ -95,16 +95,43 @@ class DocumentLibraryApprovalController extends Controller
         }
 
         $data = $request->validate([
+            'library_id'    => ['sometimes', 'integer', 'exists:libraries,library_id'],
+            'librarian_id'  => ['sometimes', 'integer', 'exists:librarians,librarian_id'],
             'status'        => ['sometimes', 'in:pending,approved,rejected'],
             'approval_date' => ['sometimes', 'nullable', 'date'],
             'remarks'       => ['sometimes', 'nullable', 'string'],
         ]);
+
+        // The library/librarian assignment is part of the audit trail
+        // (FR-186) and is fixed once the approval is recorded — it can only
+        // be corrected while the record is still pending.
+        $reassigning = array_key_exists('library_id', $data) || array_key_exists('librarian_id', $data);
+        if ($reassigning && $documentLibraryApproval->status !== 'pending') {
+            return $this->error('errors.approval_already_finalized_cannot_change_library', [], 409);
+        }
+
+        if (isset($data['library_id']) && ! $this->libraryInScope($request->user(), $data['library_id'])) {
+            return $this->error('errors.library_outside_your_organizational_scope', [], 403);
+        }
 
         $documentLibraryApproval->update($data);
 
         ActivityLogger::log($request->user(), 'document-approval.update', "approval:{$documentLibraryApproval->approval_id}", "Approval status: {$documentLibraryApproval->status}");
 
         return $this->success(['id' => $documentLibraryApproval->approval_id], 'Document approval updated');
+    }
+
+    private function libraryInScope(User $user, int $libraryId): bool
+    {
+        $library = Library::find($libraryId);
+        if ($library === null) {
+            return false;
+        }
+
+        return ($library->university_id !== null
+                && in_array($library->university_id, OrgScopeService::allowedUniversityIds($user), true))
+            || ($library->faculty_id !== null
+                && in_array($library->faculty_id, OrgScopeService::allowedFacultyIds($user), true));
     }
 
     private function documentInScope(User $user, ReceivingDocument $document): bool
