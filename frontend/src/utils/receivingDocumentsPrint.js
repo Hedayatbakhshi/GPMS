@@ -87,6 +87,24 @@ export function buildReceivingDocumentPrintHtml(doc) {
   // Signature date — auto-fill with today if blank
   const todayStr = new Date().toLocaleDateString('en-CA') // YYYY-MM-DD
 
+  // The two library boxes are filled from the document-approval records:
+  // each approval names a librarian and an approval date for one library
+  // (faculty-type goes to کتابخانه پوهنځی, university-type to پوهنتون).
+  const approvals = doc?.approvals ?? []
+  const facultyApproval = approvals.find((a) => a.library?.library_type === 'faculty')
+  const universityApproval = approvals.find((a) => a.library?.library_type === 'university')
+
+  function approvalRow(approval, nameLabel, signLabel) {
+    const name = esc(approval?.librarian?.librarian_name ?? '')
+    const date = approval?.approval_date
+      ? `${esc(fmtDate(approval.approval_date))} ${CALENDAR_SUFFIX[calendar]}`
+      : ''
+    return `
+      <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">${nameLabel}: ${name}</div>
+      <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">${signLabel}:</div>
+      <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">تاریخ: ${date}</div>`
+  }
+
   const body = `
     <div style="text-align:center;font-size:15px;font-weight:700;color:#0f172a;margin:0 0 14px">
       ضمیمه شماره (6) سند بدست آوردن گزارش تأییدی پروژه تحقیقی تیزس/ دیزرتیشن
@@ -143,15 +161,11 @@ export function buildReceivingDocumentPrintHtml(doc) {
       <tr>
         <td style="padding:6px 12px;font-size:12.5px;width:50%;vertical-align:top;border-right:2px solid #cbd5e1;border-top:1px solid #e2e8f0">
           <div style="background:#eef2ff;color:#3730a3;font-weight:700;text-align:center;margin-bottom:6px;border-radius:6px;padding:6px 0;font-size:12.5px">کتابخانه پوهنځی</div>
-          <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">اسم:</div>
-          <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">امضا:</div>
-          <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">تاریخ:</div>
+          ${approvalRow(facultyApproval, 'اسم', 'امضا')}
         </td>
         <td style="padding:6px 12px;font-size:12.5px;width:50%;vertical-align:top;border-top:1px solid #e2e8f0">
           <div style="background:#eef2ff;color:#3730a3;font-weight:700;text-align:center;margin-bottom:6px;border-radius:6px;padding:6px 0;font-size:12.5px">کتابخانه پوهنتون</div>
-          <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">اسم:</div>
-          <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">امضای آمر:</div>
-          <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">تاریخ:</div>
+          ${approvalRow(universityApproval, 'اسم', 'امضای آمر')}
         </td>
       </tr>
     </table>
