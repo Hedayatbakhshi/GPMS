@@ -15,7 +15,7 @@ import { translateError } from '../utils/translateError'
 import { toWesternDigits } from '../utils/validation'
 
 const EMPTY = { library_name: '', library_type: 'faculty', faculty_id: '', university_id: '' }
-const EMPTY_LIBRARIAN = { librarian_name: '', phone: '', signature: '' }
+const EMPTY_LIBRARIAN = { librarian_name: '', phone: '' }
 
 // /libraries responses are cached for the session, stale-while-revalidate
 // style — returning to the page paints the last-known rows instantly while
@@ -453,7 +453,7 @@ export default function Libraries() {
                   <div className="mb-3 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                     {t('fields.addLibrarian')}
                   </div>
-                  <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     <input
                       className="input py-2 text-sm"
                       placeholder={t('fields.librarianName')}
@@ -467,12 +467,6 @@ export default function Libraries() {
                       placeholder={t('fields.phone')}
                       value={librarianForm.phone}
                       onChange={(e) => setLibrarianForm((f) => ({ ...f, phone: toWesternDigits(e.target.value) }))}
-                    />
-                    <input
-                      className="input py-2 text-sm"
-                      placeholder={t('fields.signature')}
-                      value={librarianForm.signature}
-                      onChange={(e) => setLibrarianForm((f) => ({ ...f, signature: e.target.value }))}
                     />
                   </div>
                   <button

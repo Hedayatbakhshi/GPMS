@@ -140,7 +140,6 @@ class LibraryController extends Controller
         $data = $request->validate([
             'librarian_name' => ['required', 'string', 'min:2', 'max:150'],
             'phone' => ['nullable', 'string', 'max:50'],
-            'signature' => ['nullable', 'string', 'max:500'],
         ]);
 
         $librarian = $library->librarians()->create($data);

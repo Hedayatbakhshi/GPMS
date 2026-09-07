@@ -15,7 +15,6 @@ class Librarian extends Model
         'librarian_name',
         'library_id',
         'phone',
-        'signature',
     ];
 
     public function library(): BelongsTo
