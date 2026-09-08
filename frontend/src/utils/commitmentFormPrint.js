@@ -101,7 +101,9 @@ export function buildCommitmentFormHtml(form, settings, _t, langDir) {
   const ending = def.ending
   const sigLine1 = fillBlanks(def.sig_line_1, [student.name || student.name_dari, f.father_name, f.job_title])
   // ریاست and وزارت blanks are filled from the STUDENT's Ministry field in real-time (not snapshot).
-  // Both blanks get the same value. If student.Ministry is not filled, leave them empty with 50 spaces.
+  // The two blanks print merged into a single «ریاست/وزارت» blank; both
+  // previously held the same ministry value. If student.ministry is not
+  // filled, leave the blank empty with 50 spaces.
   // برنامه دوکتورا blank is filled from the department name.
   const EMPTY_WIDE = '\u00a0'.repeat(50)
   const ministryRaw = student.ministry ?? ''  // Pull from live student record, not snapshot
@@ -109,11 +111,9 @@ export function buildCommitmentFormHtml(form, settings, _t, langDir) {
   const departmentName = esc(sp.department?.department_name ?? '').trim()
   // Target each blank explicitly by its position in the text
   const sigLine2 = def.sig_line_2
-    // First blank: ریاست ( جامعة )
-    .replace(/ریاست \(\s+\)/, `ریاست (${ministryValue})`)
-    // Second blank: وزارت (                   )
-    .replace(/وزارت \(\s+\)/, `وزارت (${ministryValue})`)
-    // Third blank: برنامه دوکتورا (         )
+    // Merged blank: ریاست/وزارت (               )
+    .replace(/ریاست \(\s+\) وزارت \(\s+\)/, `ریاست/وزارت (${ministryValue})`)
+    // برنامه دوکتورا blank: filled from the department name
     .replace(/برنامه\u200cی دوکتورا \(\s+\)/, `برنامه\u200cی دوکتورا (${departmentName || EMPTY_WIDE})`)
   // Auto-print today's date inside the signature/date blank and keep a
   // wide handwritten-signature gap (non-breaking spaces — plain ones
