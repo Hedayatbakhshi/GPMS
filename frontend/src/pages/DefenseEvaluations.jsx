@@ -35,6 +35,14 @@ import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { student_program_id: '', location_id: '', defense_date: '' }
 
+/** Performance scale from excellent down to fail — shown as level badges. */
+const GRADE_LEVELS = [
+  { key: 'excellent', label: 'ممتاز (90 - 100)' },
+  { key: 'vgood', label: 'جید جدا (80 - 90)' },
+  { key: 'good', label: 'جید (60 - 80)' },
+  { key: 'fail', label: 'رد (کمتر از 60)' },
+]
+
 /** Performance grade from percentage (100-point scale, matching form.html). */
 function getGrade(percentage) {
   if (percentage >= 90) return { key: 'excellent', text: 'ممتاز', color: 'bg-emerald-500' }
@@ -44,7 +52,7 @@ function getGrade(percentage) {
 }
 
 export default function DefenseEvaluations() {
-  const { t, lang, formatDate, formatNumber } = useLanguage()
+  const { t, lang, formatDate, formatNumber, dir } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -923,16 +931,13 @@ export default function DefenseEvaluations() {
                 {/* Performance level badges */}
                 <div className="bg-slate-50 dark:bg-neutral-800/30 px-4 py-3 border-t border-slate-200 dark:border-neutral-700">
                   <div className="flex flex-wrap gap-2">
-                    {[
-                      { key: 'excellent', label: 'ممتاز (90 - 100)' },
-                      { key: 'vgood', label: 'جید جدا (80 - 90)' },
-                      { key: 'good', label: 'جید (60 - 80)' },
-                      { key: 'fail', label: 'رد (کمتر از 60)' },
-                    ].map((lvl) => {
+                    {/* In RTL the DOM-first badge lands rightmost, so reverse the scale to read bad → excellent right-to-left. */}
+                    {(dir === 'rtl' ? [...GRADE_LEVELS].reverse() : GRADE_LEVELS).map((lvl) => {
                       const isActive = grade.key === lvl.key
                       return (
                         <span
                           key={lvl.key}
+                          dir="rtl"
                           className={`inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold transition-all
                             ${isActive ? 'bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-900' : 'bg-slate-200 text-slate-500 dark:bg-neutral-700 dark:text-neutral-400'}`}
                         >
