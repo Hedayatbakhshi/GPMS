@@ -82,6 +82,17 @@ describe('buildStudentInfoFormHtml (جدول شهرت)', () => {
     expect(masters).toContain('برنامه ماستری ( دیپارتمنت ریاضی)')
   })
 
+  it("never prints the template's hardcoded ریاضی تطبیقی when there is no program", () => {
+    const noProgram = buildStudentInfoFormHtml(
+      { ...student, student_programs: [] },
+      () => '',
+      'rtl',
+    )
+    expect(noProgram).toContain('برنامه دوکتورا ( )')
+    expect(noProgram).not.toContain('برنامه دوکتورا ( ریاضی تطبیقی)')
+    expect(noProgram).not.toContain('ریاضی تطبیقی')
+  })
+
   it('drops the تعهد‌نامه section but keeps the note under the جدول', () => {
     expect(html).toContain('یاداشت: معلومات خویش را مطابق اسناد رسمی')
     expect(html).not.toContain('تعهد نامه محصلان')

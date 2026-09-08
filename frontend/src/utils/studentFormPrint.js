@@ -152,13 +152,11 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
   // ---- title line: template text, adapted only where live data exists ----
   let title = tpl
   if (degree) title = title.replace('دوکتورا', levelWord)
-  if (departmentName) {
-    title = title.replace('ریاضی تطبیقی', departmentName)
-  } else if (degreeName) {
-    // Legacy records without a program/department still fill the slot with
-    // the degree name rather than leaving the template's placeholder.
-    title = title.replace('ریاضی تطبیقی', degreeName)
-  }
+  // The parenthetical is the student's DEPARTMENT (students-program FK). The
+  // template's hardcoded «ریاضی تطبیقی» must never print for another
+  // student — the slot stays blank when there is no program/department.
+  const deptSlot = departmentName ? `( ${departmentName})` : '( )'
+  title = title.replace('( ریاضی تطبیقی)', deptSlot)
   if (university) title = title.replace('پوهنتون تعلیم و تربیه کابل', university)
   if (thisYear) title = title.replace(/(\d{4})$/, thisYear)
 
