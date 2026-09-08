@@ -293,20 +293,24 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate, 
   const closingDate = fmtHijri(defenseDate, closingCalendar)
 
   const body = `
-    <h3 style="text-align:right;font-size:14px;color:#0f172a;margin:0 0 6px;font-weight:700">ضمیمه شماره (3) گزارش تحقیق</h3>
-    <p style="text-align:right;font-size:12px;color:#475569;margin:0 0 18px;line-height:1.6">تهیه و ترتیب محتوا، منابع و سایر مسائل مربوط به تیزس/ دیزیرتیشن باید مطابق رهنمود نگارش، تهیه آثار و رساله های علمی و تحقیقی ریاست تحقیق، تألیف و ترجمه وزارت تحصیلات عالی صورت گیرد.</p>
+    <table class="appendix">
+      <tr><th>ضمیمه شماره (3) گزارش تحقیق</th></tr>
+      <tr><td><div style="text-align:right;font-size:12px;color:#475569;line-height:1.8">تهیه و ترتیب محتوا، منابع و سایر مسائل مربوط به تیزس/ دیزیرتیشن باید مطابق رهنمود نگارش، تهیه آثار و رساله های علمی و تحقیقی ریاست تحقیق، تألیف و ترجمه وزارت تحصیلات عالی صورت گیرد.</div></td></tr>
+    </table>
 
-    <h3 style="text-align:right;font-size:14px;color:#0f172a;margin:12px 0 6px;font-weight:700">ضمیمه شماره (4) فورم تأییدی از تکمیل پروژه تحقیقی تیزس/ دیزیرتیشن</h3>
-    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">محترم ( ${esc(studentName)} ) فرزند ( ${esc(fatherName)} ) محصل/ سکالر دیپارتمنت ( ${esc(dept)} ) پروژه تحقیقی تیزس / دیزیرتیشن خود را تحت عنوان ( ${esc(thesisTopic)} ) براساس منابع علمی و معتبر تحت رهنمایی بنده تهیه و تکمیل نموده است و پس از بررسی و ارزیابی های که روی اثر مزبور صورت گرفت از جانب من مورد تأیید است.</p>
-    <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl;text-align:center;font-weight:600">با احترام</p>
-    <div style="display:flex;justify-content:center;direction:rtl;gap:60px">
-      <div style="text-align:center">
-        <div style="font-size:12px;color:#475569">اسم استاد رهنما ( ${esc(supervisor)} )</div>
-      </div>
-      <div style="text-align:center">
-        <div style="font-size:12px;color:#475569">امضاء (&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</div>
-      </div>
-    </div>
+    <table class="appendix">
+      <tr><th>ضمیمه شماره (4) فورم تأییدی از تکمیل پروژه تحقیقی تیزس/ دیزیرتیشن</th></tr>
+      <tr><td><div style="font-size:12.5px;color:#1e293b;line-height:2;text-align:right;padding-bottom:12mm">محترم ( ${esc(studentName)} ) فرزند ( ${esc(fatherName)} ) محصل/ سکالر دیپارتمنت ( ${esc(dept)} ) پروژه تحقیقی تیزس / دیزیرتیشن خود را تحت عنوان ( ${esc(thesisTopic)} ) براساس منابع علمی و معتبر تحت رهنمایی بنده تهیه و تکمیل نموده است و پس از بررسی و ارزیابی های که روی اثر مزبور صورت گرفت از جانب من مورد تأیید است.
+      <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl;text-align:center;font-weight:600">با احترام</p>
+      <div style="display:flex;justify-content:center;direction:rtl;gap:60px">
+        <div style="text-align:center">
+          <div style="font-size:12px;color:#475569">اسم استاد رهنما ( ${esc(supervisor)} )</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:12px;color:#475569">امضاء (&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</div>
+        </div>
+      </div></div></td></tr>
+    </table>
     <br/>
     <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">اعضای هیئت ژوروی پروژه تحقیقی تیزس/ دیزیرتیشن و تاریخ دفاع ${esc(lunarDate)} هـ. ق مطابق ${esc(solarDate)} هـ. ش</p>
     <table class="info">
@@ -329,6 +333,9 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate, 
   .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
   .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
   .info td.k { background: #f1f5f9; font-weight: 600; color: #334155; }
+  table.appendix { width: 100%; border-collapse: collapse; margin: 0 0 22px; }
+  table.appendix th { background: #F1F5F9; color: #000; border: 1px solid #cbd5e1; padding: 10px 14px; font-size: 13.5px; font-weight: 700; text-align: center; }
+  table.appendix td { border: 1px solid #cbd5e1; padding: 12px 14px; }
   .foot { margin-top: 26px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #94a3b8; display: flex; justify-content: space-between; }
   @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; } }
 </style></head><body>

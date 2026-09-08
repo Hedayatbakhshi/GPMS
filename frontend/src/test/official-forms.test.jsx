@@ -81,18 +81,19 @@ describe('officialForms (FR-218)', () => {
     expect(html).toContain('dir="rtl"')
   })
 
-  it('right-aligns appendix headings and guideline paragraph in RTL', () => {
+  it('titles each appendix table and nests its text in a div subfield', () => {
     const html = buildVerificationFormHtml(
       { student_program: SAMPLE_PROGRAM },
       t,
       'rtl',
     )
 
-    // ضمیمه شماره (3)/(4) headings and the guideline paragraph are start-aligned
-    // to the right in the RTL document instead of centered.
-    expect(html).toContain('<h3 style="text-align:right;font-size:14px;color:#0f172a;margin:0 0 6px;font-weight:700">ضمیمه شماره (3) گزارش تحقیق</h3>')
-    expect(html).toContain('<h3 style="text-align:right;font-size:14px;color:#0f172a;margin:12px 0 6px;font-weight:700">ضمیمه شماره (4) فورم تأییدی از تکمیل پروژه تحقیقی تیزس/ دیزیرتیشن</h3>')
-    expect(html).toContain('<p style="text-align:right;font-size:12px;color:#475569;margin:0 0 18px;line-height:1.6">تهیه و ترتیب محتوا')
+    // ضمیمه شماره (3)/(4) are the title rows (th) of their own tables and the
+    // paragraph under each lives in a div inside the content cell (td).
+    expect(html).toMatch(/<table class="appendix">\s*<tr><th>ضمیمه شماره \(3\) گزارش تحقیق<\/th><\/tr>/)
+    expect(html).toMatch(/<table class="appendix">\s*<tr><th>ضمیمه شماره \(4\) فورم تأییدی از تکمیل پروژه تحقیقی تیزس\/ دیزیرتیشن<\/th><\/tr>/)
+    expect(html).toMatch(/<td><div[^>]*text-align:right[^>]*>تهیه و ترتیب محتوا/)
+    expect(html).toMatch(/<td><div[^>]*>محترم \( Ahmad Wardak \)/)
   })
 
   it('keeps the supervisor letter text in one connected paragraph', () => {
