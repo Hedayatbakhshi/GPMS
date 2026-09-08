@@ -48,6 +48,10 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
   const levelWord =
     degree?.level === 'phd' ? 'دوکتورا' : degree?.level === 'masters' ? 'ماستری' : 'دوکتورا'
   const degreeName = degree?.degree_name ?? ''
+  // The title's parenthetical is the student's DEPARTMENT (via the
+  // students-program FK); the grid has a separate «رشته دوکتورا» cell for
+  // the degree itself.
+  const departmentName = sp.department?.department_name ?? ''
   const universityRaw = sp.department?.faculty?.university?.university_name ?? ''
   // The stored university name usually reads «تعلیم و تربیه کابل» — always
   // display it with the «پوهنتون» prefix (no double prefix if already present).
@@ -148,7 +152,13 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
   // ---- title line: template text, adapted only where live data exists ----
   let title = tpl
   if (degree) title = title.replace('دوکتورا', levelWord)
-  if (degreeName) title = title.replace('ریاضی تطبیقی', degreeName)
+  if (departmentName) {
+    title = title.replace('ریاضی تطبیقی', departmentName)
+  } else if (degreeName) {
+    // Legacy records without a program/department still fill the slot with
+    // the degree name rather than leaving the template's placeholder.
+    title = title.replace('ریاضی تطبیقی', degreeName)
+  }
   if (university) title = title.replace('پوهنتون تعلیم و تربیه کابل', university)
   if (thisYear) title = title.replace(/(\d{4})$/, thisYear)
 

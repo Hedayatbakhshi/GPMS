@@ -63,6 +63,25 @@ describe('buildStudentInfoFormHtml (جدول شهرت)', () => {
     expect(html).not.toContain('امارت اسلامی افغانستان')
   })
 
+  it("fills the title's parenthetical with the department from the program FK", () => {
+    expect(html).toContain('برنامه دوکتورا ( دیپارتمنت ریاضی)')
+    expect(html).not.toContain('برنامه دوکتورا ( ریاضی تطبیقی)')
+  })
+
+  it('shows ماستری in the title for masters students', () => {
+    const masters = buildStudentInfoFormHtml(
+      {
+        ...student,
+        student_programs: [
+          { ...student.student_programs[0], degree: { level: 'masters', degree_name: 'ریاضی' } },
+        ],
+      },
+      () => '',
+      'rtl',
+    )
+    expect(masters).toContain('برنامه ماستری ( دیپارتمنت ریاضی)')
+  })
+
   it('drops the تعهد‌نامه section but keeps the note under the جدول', () => {
     expect(html).toContain('یاداشت: معلومات خویش را مطابق اسناد رسمی')
     expect(html).not.toContain('تعهد نامه محصلان')
