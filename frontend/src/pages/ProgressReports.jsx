@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Pencil, Plus, Printer, Search, TrendingUp } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -13,6 +13,7 @@ import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { buildProgressReportFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const APPROVAL_STATUS = ['pending', 'approved', 'rejected']
 
@@ -24,7 +25,8 @@ export default function ProgressReports() {
   const toast = useToast()
 
   const crud = useCrud('/progress-reports')
-  const [programs, setPrograms] = useState([])
+  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
+  const programs = programsEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -37,10 +39,6 @@ export default function ProgressReports() {
 
   const canCreate = hasPermission('progress-report.create')
   const canUpdate = hasPermission('progress-report.update')
-
-  useEffect(() => {
-    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   function openCreate() {
     setEditing(null)

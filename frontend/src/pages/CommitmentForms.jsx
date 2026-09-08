@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { BadgeCheck, Pencil, Plus, Printer, Search, Settings2, Trash2, X } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -14,6 +14,7 @@ import { Field, FormError, PageHeader } from '../components/ui'
 import { openPrintWindow } from '../utils/officialForms'
 import { buildCommitmentFormHtml, commitmentDocumentDefaults } from '../utils/commitmentFormPrint'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { student_program_id: '', father_name: '', job_title: '', workplace: '', ministry: '', verified: false }
 
@@ -23,7 +24,8 @@ export default function CommitmentForms() {
   const toast = useToast()
 
   const crud = useCrud('/commitment-forms')
-  const [programs, setPrograms] = useState([])
+  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
+  const programs = programsEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -44,12 +46,6 @@ export default function CommitmentForms() {
   const [settingsForm, setSettingsForm] = useState(commitmentDocumentDefaults())
   const [settingsSaving, setSettingsSaving] = useState(false)
   const [settingsError, setSettingsError] = useState(null)
-
-  useEffect(() => {
-    apiOptions('/student-programs?lite=1&per_page=500')
-      .then((res) => setPrograms(res.data.data ?? []))
-      .catch(() => {})
-  }, [])
 
   async function openSettings() {
     setSettingsError(null)

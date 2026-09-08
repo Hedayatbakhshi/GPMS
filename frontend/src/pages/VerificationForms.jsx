@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { BadgeCheck, Pencil, Plus, Printer, Search, UserCheck, X } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -14,6 +14,7 @@ import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { buildVerificationFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '', status: 'pending' }
 
@@ -26,8 +27,10 @@ export default function VerificationForms() {
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const statusParam = searchParams.get('status')
-  const [programs, setPrograms] = useState([])
-  const [teachers, setTeachers] = useState([])
+  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
+  const { env: teachersEnv } = useOptions('/supervisor-teachers?per_page=500')
+  const programs = programsEnv?.data?.data ?? []
+  const teachers = teachersEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -41,11 +44,6 @@ export default function VerificationForms() {
 
   const canCreate = hasPermission('verification.create')
   const canUpdate = hasPermission('verification.update')
-
-  useEffect(() => {
-    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
-    apiOptions('/supervisor-teachers?per_page=500').then((res) => setTeachers(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   // Apply ?status= from the URL (e.g. when arriving from the approval bell).
   // Keyed on location.key so re-clicking a bell link re-applies the filter.

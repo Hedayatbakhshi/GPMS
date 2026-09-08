@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Library, Pencil, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { createSessionCache } from '../utils/sessionCache'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -13,6 +13,7 @@ import DataTable from '../components/DataTable'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
 import { toWesternDigits } from '../utils/validation'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { library_name: '', library_type: 'faculty', faculty_id: '', university_id: '' }
 const EMPTY_LIBRARIAN = { librarian_name: '', phone: '' }
@@ -45,8 +46,10 @@ export default function Libraries() {
   const [error, setError] = useState(null)
   const [typeFilter, setTypeFilter] = useState('')
   const [search, setSearch] = useState('')
-  const [universities, setUniversities] = useState([])
-  const [faculties, setFaculties] = useState([])
+  const { env: universitiesEnv } = useOptions('/universities?per_page=100')
+  const { env: facultiesEnv } = useOptions('/faculties?per_page=100')
+  const universities = universitiesEnv?.data?.data ?? []
+  const faculties = facultiesEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -97,8 +100,6 @@ export default function Libraries() {
 
   useEffect(() => {
     load()
-    apiOptions('/universities?per_page=100').then((res) => setUniversities(res.data.data ?? [])).catch(() => {})
-    apiOptions('/faculties?per_page=100').then((res) => setFaculties(res.data.data ?? [])).catch(() => {})
   }, [])
 
   const filtered = useMemo(() => {

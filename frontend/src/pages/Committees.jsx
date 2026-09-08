@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Pencil, Plus, ShieldCheck, Trash2, UserPlus, X } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -14,6 +14,7 @@ import { degreeLabel } from '../utils/degrees'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
 import YearField from '../components/YearField'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { committee_name: '', department_id: '', degree_id: '', academic_year: '', status: 'active' }
 const EMPTY_MEMBER = { supervisor_teacher_id: '', role: '', section: '' }
@@ -41,9 +42,12 @@ export default function Committees() {
   const toast = useToast()
 
   const crud = useCrud('/committees')
-  const [departments, setDepartments] = useState([])
-  const [degrees, setDegrees] = useState([])
-  const [teachers, setTeachers] = useState([])
+  const { env: departmentsEnv } = useOptions('/departments?per_page=500')
+  const { env: degreesEnv } = useOptions('/degrees?per_page=500')
+  const { env: teachersEnv } = useOptions('/supervisor-teachers?per_page=500')
+  const departments = departmentsEnv?.data?.data ?? []
+  const degrees = degreesEnv?.data?.data ?? []
+  const teachers = teachersEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [members, setMembers] = useState([]) // create-mode rows
   const [editing, setEditing] = useState(null)
@@ -67,12 +71,6 @@ export default function Committees() {
   const canCreate = hasPermission('committee.create')
   const canUpdate = hasPermission('committee.update')
   const canDelete = hasPermission('committee.delete')
-
-  useEffect(() => {
-    apiOptions('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
-    apiOptions('/degrees?per_page=500').then((res) => setDegrees(res.data.data ?? [])).catch(() => {})
-    apiOptions('/supervisor-teachers?per_page=500').then((res) => setTeachers(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   async function loadDetail(committeeId, reqId = detailReqRef.current) {
     const res = await api(`/committees/${committeeId}`)

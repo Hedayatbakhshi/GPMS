@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Check, Pencil, Plus, Printer, Search, UserCheck, UserPlus, X } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -14,6 +14,7 @@ import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components
 import { openPrintWindow } from '../utils/officialForms'
 import { buildParticipantsFormHtml } from '../utils/participantsFormPrint'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY_PARTICIPANT = { name: '', last_name: '', job: '', workplace: '' }
 const CONFIRMATION_OPTIONS = ['pending', 'confirmed', 'not_confirmed']
@@ -24,7 +25,8 @@ export default function Participants() {
   const toast = useToast()
 
   const crud = useCrud('/participant-tables')
-  const [programs, setPrograms] = useState([])
+  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
+  const programs = programsEnv?.data?.data ?? []
   const [form, setForm] = useState({ student_program_id: '' })
   const [editing, setEditing] = useState(null) // the selected table row
   const [participants, setParticipants] = useState([])
@@ -47,10 +49,6 @@ export default function Participants() {
 
   const canCreate = hasPermission('defense.create')
   const canUpdate = hasPermission('defense.update')
-
-  useEffect(() => {
-    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   async function loadParticipants(tableId, reqId = detailReqRef.current) {
     const res = await api(`/participant-tables/${tableId}`)

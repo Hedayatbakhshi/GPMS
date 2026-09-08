@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { BookOpen, Pencil, Plus, Search } from 'lucide-react'
-import { apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -13,6 +12,7 @@ import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { degreeLabel } from '../utils/degrees'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { department_id: '', degree_id: '', plan_name: '', approval_date: '' }
 
@@ -22,8 +22,10 @@ export default function EducationalPlans() {
   const toast = useToast()
 
   const crud = useCrud('/educational-plans')
-  const [departments, setDepartments] = useState([])
-  const [degrees, setDegrees] = useState([])
+  const { env: departmentsEnv } = useOptions('/departments?per_page=500')
+  const { env: degreesEnv } = useOptions('/degrees?per_page=500')
+  const departments = departmentsEnv?.data?.data ?? []
+  const degrees = degreesEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -36,11 +38,6 @@ export default function EducationalPlans() {
 
   const canCreate = hasPermission('educational-plan.create')
   const canUpdate = hasPermission('educational-plan.update')
-
-  useEffect(() => {
-    apiOptions('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
-    apiOptions('/degrees?per_page=500').then((res) => setDegrees(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   function openCreate() {
     setEditing(null)

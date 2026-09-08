@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { Inbox, Pencil, Plus, Search } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -13,6 +13,7 @@ import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { receiving_document_id: '', library_id: '', librarian_id: '', status: 'pending', approval_date: '', remarks: '' }
 const STATUS_OPTIONS = ['pending', 'approved', 'rejected']
@@ -26,7 +27,8 @@ export default function DocumentApprovals() {
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const statusParam = searchParams.get('status')
-  const [documents, setDocuments] = useState([])
+  const { env: documentsEnv } = useOptions('/receiving-documents?per_page=500')
+  const documents = documentsEnv?.data?.data ?? []
   const [libraries, setLibraries] = useState([])
   const [librarians, setLibrarians] = useState([])
   const [form, setForm] = useState(EMPTY)
@@ -42,7 +44,6 @@ export default function DocumentApprovals() {
   const canApprove = hasPermission('document.approve')
 
   useEffect(() => {
-    apiOptions('/receiving-documents?per_page=500').then((res) => setDocuments(res.data.data ?? [])).catch(() => {})
     // The libraries index returns a plain array.
     api('/libraries').then((res) => setLibraries(res.data ?? [])).catch(() => {})
   }, [])

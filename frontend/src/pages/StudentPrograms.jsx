@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ClipboardList, Pencil, Plus, Search, Trash2 } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -16,6 +16,7 @@ import { Field, FormError, PageHeader } from '../components/ui'
 import { degreeLabel } from '../utils/degrees'
 import { toWesternDigits } from '../utils/validation'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const SEMESTER_ORDINAL_KEYS = {
   1: 'fields.firstSemester',
@@ -69,9 +70,12 @@ export default function StudentPrograms() {
   const toast = useToast()
 
   const crud = useCrud('/student-programs')
-  const [students, setStudents] = useState([])
-  const [departments, setDepartments] = useState([])
-  const [degrees, setDegrees] = useState([])
+  const { env: studentsEnv } = useOptions('/students?per_page=500')
+  const { env: departmentsEnv } = useOptions('/departments?per_page=500')
+  const { env: degreesEnv } = useOptions('/degrees?per_page=500')
+  const students = studentsEnv?.data?.data ?? []
+  const departments = departmentsEnv?.data?.data ?? []
+  const degrees = degreesEnv?.data?.data ?? []
   const [plans, setPlans] = useState([])
   const [classes, setClasses] = useState([])
   const [semesters, setSemesters] = useState([])
@@ -91,12 +95,6 @@ export default function StudentPrograms() {
   const canCreate = hasPermission('student-program.create')
   const canUpdate = hasPermission('student-program.update')
   const canDelete = hasPermission('student-program.delete')
-
-  useEffect(() => {
-    apiOptions('/students?per_page=500').then((res) => setStudents(res.data.data ?? [])).catch(() => {})
-    apiOptions('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
-    apiOptions('/degrees?per_page=500').then((res) => setDegrees(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   // Educational plans are department-scoped: when the user changes the
   // department dropdown we fetch the filtered plans and reset the plan.

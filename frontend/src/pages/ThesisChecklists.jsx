@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, CheckCircle2, ChevronDown, ChevronUp, GripVertical, ListChecks, Pencil, Plus, Printer, RotateCcw, Search, Trash2, XCircle } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -17,6 +17,7 @@ import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components
 import { translateError } from '../utils/translateError'
 import { gregorianYearToCalendar } from '../utils/calendars'
 import { buildChecklistTemplateHtml, openPrintWindow } from '../utils/officialForms'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { student_program_id: '', graduation_year: '', create_date: '' }
 
@@ -36,7 +37,8 @@ export default function ThesisChecklists() {
   const toast = useToast()
 
   const crud = useCrud('/checklists')
-  const [programs, setPrograms] = useState([])
+  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
+  const programs = programsEnv?.data?.data ?? []
   const [questions, setQuestions] = useState([])
   const [categories, setCategories] = useState([])
   const [form, setForm] = useState(EMPTY)
@@ -82,7 +84,6 @@ export default function ThesisChecklists() {
   const canDelete = hasPermission('checklist.update')
 
   useEffect(() => {
-    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
     // Questions endpoint returns a plain array in the envelope's data field.
     api('/checklist/questions').then((res) => setQuestions(res.data ?? [])).catch(() => {})
     api('/checklist/categories').then((res) => setCategories(res.data ?? [])).catch(() => {})

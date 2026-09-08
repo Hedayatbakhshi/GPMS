@@ -16,7 +16,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -31,6 +31,7 @@ import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components
 import { buildDefenseFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
 import { toWesternDigits } from '../utils/validation'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { student_program_id: '', location_id: '', defense_date: '' }
 
@@ -48,7 +49,8 @@ export default function DefenseEvaluations() {
   const toast = useToast()
 
   const crud = useCrud('/defense-evaluations')
-  const [programs, setPrograms] = useState([])
+  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
+  const programs = programsEnv?.data?.data ?? []
   const [locations, setLocations] = useState([])
   const [criteria, setCriteria] = useState([])
   const [form, setForm] = useState(EMPTY)
@@ -92,7 +94,6 @@ export default function DefenseEvaluations() {
   const dragOriginRef = useRef(null)
 
   useEffect(() => {
-    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
     api('/locations-of-presentation').then((res) => setLocations(res.data ?? [])).catch(() => {})
     loadCriteria()
   }, [])

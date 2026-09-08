@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { BookOpen, Pencil, Plus, Users } from 'lucide-react'
-import { apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -11,6 +10,7 @@ import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { educational_plan_id: '', class_name: '', year: '' }
 
@@ -20,7 +20,8 @@ export default function Classes() {
   const toast = useToast()
 
   const crud = useCrud('/classes')
-  const [plans, setPlans] = useState([])
+  const { env: plansEnv } = useOptions('/educational-plans?per_page=500')
+  const plans = plansEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -33,10 +34,6 @@ export default function Classes() {
 
   const canCreate = hasPermission('class.create')
   const canUpdate = hasPermission('class.update')
-
-  useEffect(() => {
-    apiOptions('/educational-plans?per_page=500').then((res) => setPlans(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   function openCreate() {
     setEditing(null)

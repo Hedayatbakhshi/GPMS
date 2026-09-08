@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { BookMarked, Pencil, Plus, Search } from 'lucide-react'
-import { apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -13,6 +12,7 @@ import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
 import { toWesternDigits } from '../utils/validation'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = {
   semester_id: '',
@@ -32,7 +32,8 @@ export default function Subjects() {
   const toast = useToast()
 
   const crud = useCrud('/subjects')
-  const [semesters, setSemesters] = useState([])
+  const { env: semestersEnv } = useOptions('/semesters?per_page=500')
+  const semesters = semestersEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -45,10 +46,6 @@ export default function Subjects() {
   // Guard against leaving the page with unsaved edits in the modal.
   const dirty = useDirtyModalForm(form, modalOpen)
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
-
-  useEffect(() => {
-    apiOptions('/semesters?per_page=500').then((res) => setSemesters(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   function openCreate() {
     setEditing(null)

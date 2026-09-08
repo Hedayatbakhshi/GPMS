@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { AlertTriangle, KeyRound, Pencil, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -13,6 +13,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { role_name: '', description: '' }
 
@@ -22,8 +23,9 @@ export default function Roles() {
   const toast = useToast()
 
   const crud = useCrud('/roles')
-  const [allPermissions, setAllPermissions] = useState([])
-  const [permsState, setPermsState] = useState('loading') // loading | ready | error
+  const { env: permsEnv, error: permsError } = useOptions('/permissions?per_page=500')
+  const allPermissions = permsEnv?.data?.data ?? []
+  const permsState = permsEnv ? 'ready' : permsError ? 'error' : 'loading'
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -45,15 +47,6 @@ export default function Roles() {
   const canUpdate = hasPermission('role.update')
   const canDelete = hasPermission('role.delete')
   const canAssign = hasPermission('role.assign-permission')
-
-  useEffect(() => {
-    apiOptions('/permissions?per_page=500')
-      .then((res) => {
-        setAllPermissions(res.data.data ?? [])
-        setPermsState('ready')
-      })
-      .catch(() => setPermsState('error'))
-  }, [])
 
   async function openCreate() {
     openRoleId.current = null

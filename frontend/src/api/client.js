@@ -26,7 +26,9 @@ export { SESSION_CLEAR_EVENT }
 // resource in `detail.resource` (e.g. '/students', '/users'). Consumers —
 // the CRUD list cache, cached option lists, mounted list pages — drop stale
 // copies and/or refresh live so other pages see the change without a
-// re-login.
+// re-login. The event only reaches the current tab; other tabs are notified
+// through the BroadcastChannel relay below, which re-dispatches this same
+// event locally.
 export const DATA_CHANGED_EVENT = 'gpms:data-changed'
 
 /**
@@ -39,6 +41,105 @@ export const DATA_CHANGED_EVENT = 'gpms:data-changed'
 export function resourceBase(path) {
   const segment = path.split('?')[0].split('/').filter(Boolean)[0] ?? ''
   return `/${segment}`
+}
+
+// Lists that EMBED other resources' display data in their API response. When
+// an embedded resource changes (e.g. a student's name is edited), every
+// container that renders it must be invalidated too, so dependent dropdowns
+// and rows refresh without a manual reload. Each entry is a verified relation
+// from the backend payloads — keep it minimal so unrelated resources are
+// never touched.
+const EMBEDS = {
+  // student-programs?lite=1 loads: student, degree, suggestedTopic
+  '/student-programs': ['/students', '/degrees', '/suggestion-forms'],
+  // defense-evaluations loads: studentProgram.student, studentProgram.suggestedTopic
+  '/defense-evaluations': ['/student-programs'],
+}
+
+/**
+ * Every resource affected by a write to `resource`: the resource itself plus
+ * every list that embeds it (transitively). A student edit therefore also
+ * invalidates `/student-programs` and `/defense-evaluations`, while leaving
+ * `/universities` untouched.
+ */
+export function affectedResources(resource) {
+  const result = new Set([resource])
+  const queue = [resource]
+  while (queue.length > 0) {
+    const current = queue.shift()
+    for (const [container, embedded] of Object.entries(EMBEDS)) {
+      if (embedded.includes(current) && !result.has(container)) {
+        result.add(container)
+        queue.push(container)
+      }
+    }
+  }
+  return [...result]
+}
+
+// ---------------------------------------------------------------------------
+// Cross-tab change relay (BroadcastChannel)
+// ---------------------------------------------------------------------------
+// window events are per-tab, so a write in one tab would leave every other
+// tab's caches stale. Writes are broadcast on a channel; other tabs drop the
+// affected caches and re-dispatch DATA_CHANGED_EVENT locally so their mounted
+// pages refresh exactly like a same-tab change. Each message carries the
+// sender's TAB_ID so the echoing copy of a tab's own write is ignored (no
+// duplicate processing, no loops). Degrades silently to same-tab-only when
+// BroadcastChannel is unavailable (private mode, older browsers).
+export const DATA_CHANNEL_NAME = 'gpms:data-changed'
+export const TAB_ID =
+  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `tab-${Date.now()}-${Math.random().toString(36).slice(2)}`
+
+let _channel = null
+let _channelUnavailable = false
+
+function initDataChannel() {
+  if (_channelUnavailable) return null
+  if (_channel) return _channel
+  if (typeof window === 'undefined' || typeof BroadcastChannel === 'undefined') {
+    _channelUnavailable = true
+    return null
+  }
+  try {
+    _channel = new BroadcastChannel(DATA_CHANNEL_NAME)
+    _channel.onmessage = (e) => {
+      const data = e.data
+      if (!data || typeof data !== 'object') return
+      if (data.tabId === TAB_ID) return // the echo of our own write — already handled
+      const resources = Array.isArray(data.resources) ? data.resources : []
+      for (const resource of resources) {
+        if (typeof resource !== 'string' || !resource.startsWith('/')) continue
+        // Expand defensively (writers already send the full set): a raw
+        // resource still invalidates every list that embeds it.
+        for (const affected of affectedResources(resource)) {
+          invalidateOptionCache(affected)
+          window.dispatchEvent(new CustomEvent(DATA_CHANGED_EVENT, { detail: { resource: affected } }))
+        }
+      }
+    }
+  } catch {
+    _channelUnavailable = true
+    _channel = null
+    return null
+  }
+  return _channel
+}
+
+// Open the channel at module load so this tab receives other tabs' broadcasts
+// even before it has written anything itself (a lazy open would miss them).
+if (typeof window !== 'undefined') initDataChannel()
+
+function broadcastDataChanged(resources) {
+  const ch = initDataChannel()
+  if (!ch) return
+  try {
+    ch.postMessage({ tabId: TAB_ID, resources })
+  } catch {
+    /* channel blocked — same-tab handling still applies */
+  }
 }
 
 async function request(path, { method = 'GET', body, headers = {}, isForm = false, _retries = 2 } = {}) {
@@ -99,16 +200,21 @@ async function request(path, { method = 'GET', body, headers = {}, isForm = fals
     throw error
   }
 
-  // A successful write invalidates cached option lists for the same resource
-  // so dropdowns pick up newly created / edited / deleted records without
-  // waiting for the option-cache TTL. The change is also announced so mounted
-  // list pages refresh live (see useCrud).
+  // A successful write invalidates cached option lists for the resource (and
+  // any list that embeds it, e.g. /student-programs embeds /students) so
+  // dropdowns pick up newly created / edited / deleted records without
+  // waiting for the option-cache TTL. The change is announced locally (mounted
+  // list pages refresh live, see useCrud) and broadcast to other tabs so they
+  // refresh too.
   if (method && method !== 'GET') {
-    const resource = resourceBase(path)
-    invalidateOptionCache(resource)
+    const resources = affectedResources(resourceBase(path))
+    for (const resource of resources) invalidateOptionCache(resource)
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent(DATA_CHANGED_EVENT, { detail: { resource } }))
+      for (const resource of resources) {
+        window.dispatchEvent(new CustomEvent(DATA_CHANGED_EVENT, { detail: { resource } }))
+      }
     }
+    broadcastDataChanged(resources)
   }
 
   return payload

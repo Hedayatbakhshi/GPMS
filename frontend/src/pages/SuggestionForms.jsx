@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Lightbulb, Pencil, Plus, PlusCircle, Printer, Search, Trash2, X } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { buildSuggestionFormPdfHtml } from '../utils/suggestionFormPrint'
 import { openPrintWindow } from '../utils/officialForms'
 import { useCrud } from '../hooks/useCrud'
@@ -14,6 +14,7 @@ import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBadge } from '../components/ui'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { student_program_id: '', submission_date: '', research_type: '', status: 'draft', topics: [{ topic_name: '' }], supervisors: [] }
 
@@ -32,8 +33,12 @@ export default function SuggestionForms() {
   const toast = useToast()
 
   const crud = useCrud('/suggestion-forms')
-  const [programs, setPrograms] = useState([])
-  const [supervisors, setSupervisors] = useState([])
+  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
+  const { env: supervisorsEnv } = useOptions('/supervisor-teachers?per_page=500')
+  const programs = programsEnv?.data?.data ?? []
+  // Memoize on the env so the array reference is stable between renders (the
+  // useMemo below maps over it).
+  const supervisors = useMemo(() => supervisorsEnv?.data?.data ?? [], [supervisorsEnv])
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -49,11 +54,6 @@ export default function SuggestionForms() {
   const canCreate = hasPermission('suggestion.create')
   const canUpdate = hasPermission('suggestion.update')
   const canDelete = hasPermission('suggestion.update')
-
-  useEffect(() => {
-    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
-    apiOptions('/supervisor-teachers?per_page=500').then((res) => setSupervisors(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   const supervisorName = useMemo(() => {
     const m = new Map()

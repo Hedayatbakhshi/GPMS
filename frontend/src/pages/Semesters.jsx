@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Plus, Users } from 'lucide-react'
-import { apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -11,6 +10,7 @@ import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { class_id: '', semester_number: '' }
 
@@ -32,7 +32,8 @@ export default function Semesters() {
   const toast = useToast()
 
   const crud = useCrud('/semesters')
-  const [classes, setClasses] = useState([])
+  const { env: classesEnv } = useOptions('/classes?per_page=500')
+  const classes = classesEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -47,10 +48,6 @@ export default function Semesters() {
   // The year comes from the class itself — no separate picker needed here.
   const selectedClass = classes.find((c) => String(c.class_id) === String(form.class_id))
   const classYear = selectedClass ? Number(selectedClass.year ?? 1) : null
-
-  useEffect(() => {
-    apiOptions('/classes?per_page=500').then((res) => setClasses(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   function openCreate() {
     setForm(EMPTY)

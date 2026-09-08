@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Eye, FileText, FileUp, Loader2, Pencil, Plus, Search, Upload } from 'lucide-react'
-import { apiOptions, apiUpload, downloadFile, fetchFile } from '../api/client'
+import { apiUpload, downloadFile, fetchFile } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -12,6 +12,7 @@ import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { student_program_id: '', title: '', pdf: null, word: null, submission_date: '' }
 
@@ -40,7 +41,8 @@ export default function Proposals() {
   // proposals list. No custom filter object is needed since proposals
   // only support text search (no dropdown filters).
   const crud = useCrud('/proposals')
-  const [programs, setPrograms] = useState([])
+  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
+  const programs = programsEnv?.data?.data ?? []
   // A proposal is always created for a program whose topic has been approved
   // by the committee, so eligible programs always have a topic to show.
   const eligiblePrograms = programs.filter((p) => approvedTopicOf(p))
@@ -107,10 +109,6 @@ export default function Proposals() {
       setPreviewBusy(false)
     }
   }
-
-  useEffect(() => {
-    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   function openCreate() {
     setEditing(null)

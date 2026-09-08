@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CalendarDays, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react'
-import { api, apiOptions } from '../api/client'
+import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -13,6 +13,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import DateField from '../components/DateField'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = {
   suggestion_form_id: '',
@@ -38,8 +39,10 @@ export default function CommitteeOpinions() {
   const [deleting, setDeleting] = useState(null)
 
   // Related data for dropdowns
-  const [suggestionForms, setSuggestionForms] = useState([])
-  const [committees, setCommittees] = useState([])
+  const { env: suggestionFormsEnv } = useOptions('/suggestion-forms?per_page=500')
+  const { env: committeesEnv } = useOptions('/committees?per_page=500')
+  const suggestionForms = suggestionFormsEnv?.data?.data ?? []
+  const committees = committeesEnv?.data?.data ?? []
   const [topics, setTopics] = useState([])
   const [supervisors, setSupervisors] = useState([])
 
@@ -49,11 +52,6 @@ export default function CommitteeOpinions() {
 
   const dirty = useDirtyModalForm(form, modalOpen)
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
-
-  useEffect(() => {
-    apiOptions('/suggestion-forms?per_page=500').then((res) => setSuggestionForms(res.data.data ?? [])).catch(() => {})
-    apiOptions('/committees?per_page=500').then((res) => setCommittees(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   // When suggestion_form_id changes, load topics and supervisors for that form
   useEffect(() => {

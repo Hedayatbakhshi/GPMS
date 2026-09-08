@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Pencil, Plus, Search, Trash2, UserCog } from 'lucide-react'
-import { apiOptions } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -14,6 +13,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
 import { toWesternDigits } from '../utils/validation'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { department_id: '', name: '', academic_rank: '', contact_information: '' }
 const ACADEMIC_RANKS = ['pohanyar', 'pohandoy', 'pohanwal', 'pohand']
@@ -35,7 +35,8 @@ export default function SupervisorTeachers() {
   const toast = useToast()
 
   const crud = useCrud('/supervisor-teachers')
-  const [departments, setDepartments] = useState([])
+  const { env: departmentsEnv } = useOptions('/departments?per_page=500')
+  const departments = departmentsEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -51,10 +52,6 @@ export default function SupervisorTeachers() {
   const canCreate = hasPermission('supervisor-teacher.create')
   const canUpdate = hasPermission('supervisor-teacher.update')
   const canDelete = hasPermission('supervisor-teacher.delete')
-
-  useEffect(() => {
-    apiOptions('/departments?per_page=500').then((res) => setDepartments(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   function openCreate() {
     setEditing(null)

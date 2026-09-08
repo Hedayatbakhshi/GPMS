@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { FileUp, Inbox, Pencil, Plus, Search, Printer } from 'lucide-react'
 import { apiOptions, apiUpload, downloadFile } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
@@ -13,6 +13,7 @@ import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
 import { buildReceivingDocumentPrintHtml, openPrintWindow } from '../utils/receivingDocumentsPrint'
+import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { student_program_id: '', teacher_id: '', file: null, received_date: '', remarks: '' }
 
@@ -22,8 +23,10 @@ export default function ReceivingDocuments() {
   const toast = useToast()
 
   const crud = useCrud('/receiving-documents')
-  const [programs, setPrograms] = useState([])
-  const [teachers, setTeachers] = useState([])
+  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
+  const { env: teachersEnv } = useOptions('/supervisor-teachers?per_page=500')
+  const programs = programsEnv?.data?.data ?? []
+  const teachers = teachersEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -57,11 +60,6 @@ export default function ReceivingDocuments() {
       toast.error(translateError(err, t))
     }
   }
-
-  useEffect(() => {
-    apiOptions('/student-programs?lite=1&per_page=500').then((res) => setPrograms(res.data.data ?? [])).catch(() => {})
-    apiOptions('/supervisor-teachers?per_page=500').then((res) => setTeachers(res.data.data ?? [])).catch(() => {})
-  }, [])
 
   function openCreate() {
     setEditing(null)
