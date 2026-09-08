@@ -14,8 +14,8 @@
  *
  * Live data:
  *   - student name / father name / gender → form.student_program.student
- *   - رشته / صنف / سمستر             → form.student_program (degree, class,
- *                                        semester); گروپ stays blank.
+ *   - رشته / صنف / سمستر             → form.student_program (department,
+ *                                        class, semester); گروپ stays blank.
  *   - thesis titles                     → form.topics[] (1..3)
  *   - supervisors                       → form.supervisors[] (names resolved
  *                                        via the page's supervisor map)
@@ -57,12 +57,12 @@ function assetUrl(name) {
 export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   const sp = form?.student_program ?? {}
   const student = sp?.student ?? {}
-  const degree = sp?.degree ?? {}
+  const department = sp?.department ?? {}
   const class_ = sp?.class ?? {}
 
   const studentName = student.name || student.name_dari || ''
   const fatherName = student.father_name ?? ''
-  const degreeName = degree?.degree_name ?? ''
+  const departmentName = department?.department_name ?? ''
   const className = class_?.class_name ?? ''
   const semesterNumber = sp?.semester?.semester_number ?? ''
   const semesterLabel =
@@ -277,7 +277,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   <tr>
     <td>${esc(studentName) || '&nbsp;'}</td>
     <td>${esc(fatherName) || '&nbsp;'}</td>
-    <td>${esc(degreeName) || '&nbsp;'}</td>
+    <td>${esc(departmentName) || '&nbsp;'}</td>
     <td>${esc(className) || '&nbsp;'}</td>
     <td>${esc(semesterLabel) || '&nbsp;'}</td>
     <td>&nbsp;</td>
