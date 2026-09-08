@@ -50,28 +50,6 @@ use Illuminate\Support\Facades\Route;
 // and credential-stuffing attacks (SEC-029..034).
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('auth.login');
 
-// Demo users seeding — public endpoint for development/testing.
-// Creates accounts for every role if they don't already exist.
-Route::post('/seed-demo-users', function () {
-    $seeder = new \Database\Seeders\DemoUsersSeeder();
-    $seeder->run();
-
-    $accounts = [
-        ['username' => 'superadmin', 'password' => 'admin123',  'role' => 'Super Admin',            'role_id' => 6],
-        ['username' => 'admin',      'password' => 'admin123',  'role' => 'University Admin',        'role_id' => 1],
-        ['username' => 'sysadmin',   'password' => 'demo123',   'role' => 'University System Admin', 'role_id' => 7],
-        ['username' => 'facadmin',   'password' => 'demo123',   'role' => 'Faculty Admin',           'role_id' => 2],
-        ['username' => 'deptadmin',  'password' => 'demo123',   'role' => 'Department Admin',        'role_id' => 3],
-        ['username' => 'teachadmin', 'password' => 'demo123',   'role' => 'Teaching Administration', 'role_id' => 4],
-        ['username' => 'teacher01',  'password' => '123456',    'role' => 'Supervisor Teacher',      'role_id' => 5],
-    ];
-
-    return response()->json([
-        'success'  => true,
-        'message'  => 'Demo users seeded successfully',
-        'accounts' => $accounts,
-    ]);
-})->middleware('throttle:5,1');
 Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware(['auth:sanctum', 'auth.extend'])->name('auth.logout');
 Route::get('/auth/me', [AuthController::class, 'me'])->middleware(['auth:sanctum', 'auth.extend'])->name('auth.me');
 

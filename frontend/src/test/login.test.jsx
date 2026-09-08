@@ -44,8 +44,6 @@ describe('Login page', () => {
     expect(screen.getByLabelText('Username')).toBeInTheDocument()
     expect(screen.getByLabelText('Password')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
-    expect(screen.getByText('admin')).toBeInTheDocument() // demo account card
-    expect(screen.getByText('teacher01')).toBeInTheDocument()
   })
 
   it('shows a validation error on empty submit without calling the API', async () => {
@@ -58,17 +56,6 @@ describe('Login page', () => {
 
     expect(await screen.findByText('Username and password are required')).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
-  })
-
-  it('fills the form from the demo account card', async () => {
-    localStorage.setItem('gpms_lang', 'en')
-    const user = userEvent.setup()
-    renderLogin()
-
-    await user.click(screen.getByText('teacher01'))
-
-    expect(screen.getByLabelText('Username')).toHaveValue('teacher01')
-    expect(screen.getByLabelText('Password')).toHaveValue('123456')
   })
 
   it('navigates to the dashboard after a successful login', async () => {
