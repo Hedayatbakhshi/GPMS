@@ -28,6 +28,12 @@ function pad2(n) {
   return String(n).padStart(2, '0')
 }
 
+/** Absolute URL for a public asset (the print window is about:blank). */
+function assetUrl(name) {
+  const base = typeof window !== 'undefined' && window.location ? window.location.origin : ''
+  return `${base}/${name}`
+}
+
 /**
  * student: payload from GET /students/{id} — attributes plus student_programs
  * eager-loaded with department.faculty.university / degree /
@@ -42,7 +48,12 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
   const levelWord =
     degree?.level === 'phd' ? 'دوکتورا' : degree?.level === 'masters' ? 'ماستری' : 'دوکتورا'
   const degreeName = degree?.degree_name ?? ''
-  const university = sp.department?.faculty?.university?.university_name ?? ''
+  const universityRaw = sp.department?.faculty?.university?.university_name ?? ''
+  // The stored university name usually reads «تعلیم و تربیه کابل» — always
+  // display it with the «پوهنتون» prefix (no double prefix if already present).
+  const university = universityRaw && !universityRaw.includes('پوهنتون')
+    ? `پوهنتون ${universityRaw}`
+    : universityRaw
   const tpl = STUDENT_FORM_PARAGRAPHS[0] // title paragraph (template literal)
 
   // ---- date of birth → Solar & Gregorian parts ----
@@ -141,16 +152,23 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
   if (university) title = title.replace('پوهنتون تعلیم و تربیه کابل', university)
   if (thisYear) title = title.replace(/(\d{4})$/, thisYear)
 
-  // ---- letterhead (امارت اسلامی افغانستان header, as the template reads now) ----
+// ---- letterhead (امارت اسلامی افغانستان header, as the template reads now) ----
   const kancoorLine = degree?.level === 'masters' ? 'ماستری' : 'دوکتورا'
   const idValue = s.registration_number ? esc(s.registration_number) : '&nbsp;'.repeat(10)
+  // KEU logo sits on the physical top-left, MOHE logo on the physical top-right.
+  // The flex wrapper forces direction:ltr so the order is fixed in every
+  // language; the center column keeps its own rtl to render the Dari text.
   const letterhead = `
     <div class="lh">
-      <div class="lh-center">
-        <div class="lh-line lh-2">وزارت تحصیلات عالی</div>
-        <div class="lh-line lh-3">${university ? esc(university) : 'پوهنتون تعلیم و تربیه کابل'}</div>
-        <div class="lh-line lh-4">معاونیت امور علمی</div>
-        <div class="lh-line lh-5">آمریت تحصیلات فوق‌لیسانس</div>
+      <div class="lh-top">
+        <div class="lh-brand lh-brand-left"><img src="${esc(assetUrl('KEU_LOGO.png'))}" alt="" /></div>
+        <div class="lh-center">
+          <div class="lh-line lh-2">وزارت تحصیلات عالی</div>
+          <div class="lh-line lh-3">${university ? esc(university) : 'پوهنتون تعلیم و تربیه کابل'}</div>
+          <div class="lh-line lh-4">معاونیت امور علمی</div>
+          <div class="lh-line lh-5">آمریت تحصیلات فوق لیسانس</div>
+        </div>
+        <div class="lh-brand lh-brand-right"><img src="${esc(assetUrl('MOHE_LOGO.png'))}" alt="" /></div>
       </div>
       <div class="lh-row">
         <span class="lh-id">شماره ID کانکور ${kancoorLine} : (${idValue})</span>
@@ -189,7 +207,14 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
 
   /* ---- letterhead ---- */
   .lh { margin-bottom: 1.5mm; }
-  .lh-center { text-align: center; }
+  /* Fixed ltr row keeps KEU physically left and MOHE physically right in
+     every language. */
+  .lh-top { display: flex; align-items: center; justify-content: space-between; direction: ltr; }
+  .lh-brand { width: 20%; flex: none; text-align: center; }
+  /* Compact emblems (≤20mm) — they sit inside the letterhead's own vertical
+     band, so the table never gets pushed onto a second printed page. */
+  .lh-brand img { height: 20mm; width: auto; max-width: 100%; }
+  .lh-center { flex: 1; text-align: center; direction: rtl; padding: 0 2mm; }
   .lh-line { line-height: 1.25; }
   .lh-2 { font-size: 10.5pt; font-weight: 700; }
   .lh-3 { font-size: 10.5pt; }
