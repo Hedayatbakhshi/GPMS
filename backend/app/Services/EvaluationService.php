@@ -30,8 +30,7 @@ class EvaluationService
         return [
             ['min' => 90, 'label' => 'ممتاز',   'label_en' => 'Excellent', 'key' => 'excellent'],
             ['min' => 80, 'label' => 'جید جدا', 'label_en' => 'Very Good', 'key' => 'very_good'],
-            ['min' => 70, 'label' => 'جید',     'label_en' => 'Good',      'key' => 'good'],
-            ['min' => 60, 'label' => 'خوب',     'label_en' => 'Fair',      'key' => 'fair'],
+            ['min' => 60, 'label' => 'جید',     'label_en' => 'Good',      'key' => 'good'],
             ['min' => 0,  'label' => 'رد',      'label_en' => 'Fail',      'key' => 'fail'],
         ];
     }

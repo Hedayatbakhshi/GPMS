@@ -38,8 +38,7 @@ const EMPTY = { student_program_id: '', location_id: '', defense_date: '' }
 function getGrade(percentage) {
   if (percentage >= 90) return { key: 'excellent', text: 'ممتاز', color: 'bg-emerald-500' }
   if (percentage >= 80) return { key: 'vgood', text: 'جید جدا', color: 'bg-teal-500' }
-  if (percentage >= 70) return { key: 'good', text: 'جید', color: 'bg-amber-500' }
-  if (percentage >= 60) return { key: 'fair', text: 'خوب', color: 'bg-orange-500' }
+  if (percentage >= 60) return { key: 'good', text: 'جید', color: 'bg-amber-500' }
   return { key: 'fail', text: 'رد', color: 'bg-red-600' }
 }
 
@@ -926,8 +925,7 @@ export default function DefenseEvaluations() {
                     {[
                       { key: 'excellent', label: 'ممتاز (90 - 100)' },
                       { key: 'vgood', label: 'جید جدا (80 - 90)' },
-                      { key: 'good', label: 'جید (70 - 80)' },
-                      { key: 'fair', label: 'خوب (60 - 70)' },
+                      { key: 'good', label: 'جید (60 - 80)' },
                       { key: 'fail', label: 'رد (کمتر از 60)' },
                     ].map((lvl) => {
                       const isActive = grade.key === lvl.key

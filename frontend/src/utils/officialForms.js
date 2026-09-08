@@ -149,8 +149,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
   function getGrade(pct) {
     if (pct >= 90) return { text: 'ممتاز', color: '#22c55e' }
     if (pct >= 80) return { text: 'جید جدا', color: '#84cc16' }
-    if (pct >= 70) return { text: 'جید', color: '#f59e0b' }
-    if (pct >= 60) return { text: 'خوب', color: '#f97316' }
+    if (pct >= 60) return { text: 'جید', color: '#f59e0b' }
     return { text: 'رد', color: '#dc2626' }
   }
   const grade = getGrade(percentage)
