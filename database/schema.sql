@@ -428,6 +428,8 @@ CREATE TABLE student_programs (
   department_id         INT UNSIGNED NOT NULL,
   degree_id             INT UNSIGNED NOT NULL,
   educational_plan_id   INT UNSIGNED NOT NULL,
+  class_id              INT UNSIGNED NULL,
+  semester_id           INT UNSIGNED NULL,
   supervisor_teacher_id INT UNSIGNED NULL,
   suggested_topic_id    INT UNSIGNED NULL,
   decision_id           INT UNSIGNED NULL,
@@ -443,6 +445,8 @@ CREATE TABLE student_programs (
   KEY idx_sp_department (department_id),
   KEY idx_sp_supervisor (supervisor_teacher_id),
   KEY idx_sp_degree (degree_id),
+  KEY idx_sp_class (class_id),
+  KEY idx_sp_semester (semester_id),
   CONSTRAINT fk_sp_student FOREIGN KEY (student_id)
     REFERENCES students (student_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_sp_department FOREIGN KEY (department_id)
@@ -453,6 +457,10 @@ CREATE TABLE student_programs (
     REFERENCES educational_plans (educational_plan_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_sp_supervisor FOREIGN KEY (supervisor_teacher_id)
     REFERENCES supervisor_teachers (supervisor_teacher_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_sp_class FOREIGN KEY (class_id)
+    REFERENCES classes (class_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_sp_semester FOREIGN KEY (semester_id)
+    REFERENCES semesters (semester_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_sp_decision FOREIGN KEY (decision_id)
     REFERENCES committee_decisions (committee_decision_id) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT fk_sp_suggested_topic FOREIGN KEY (suggested_topic_id)
@@ -747,6 +755,7 @@ CREATE TABLE defense_evaluations (
   location_id           INT UNSIGNED NULL,
   defense_date          DATE NULL,
   total_score           DECIMAL(5,2) NULL,
+  max_score             DECIMAL(5,2) NULL,
   final_grade           VARCHAR(50) NULL,
   status                ENUM('pending','completed') NOT NULL DEFAULT 'pending',
   created_at            TIMESTAMP NULL DEFAULT NULL,
@@ -765,6 +774,9 @@ CREATE TABLE defense_evaluations (
 CREATE TABLE evaluation_criteria (
   criterion_id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
   criterion_name VARCHAR(255) NOT NULL,
+  category       VARCHAR(255) NULL,
+  sort_order     INT UNSIGNED NOT NULL DEFAULT 0,
+  is_active      TINYINT(1) NOT NULL DEFAULT 1,
   maximum_score  DECIMAL(5,2) NOT NULL,
   description    TEXT NULL,
   created_at     TIMESTAMP NULL DEFAULT NULL,
@@ -954,6 +966,7 @@ CREATE TABLE thesis_checklists (
 CREATE TABLE checklist_categories (
   category_id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
   category_name VARCHAR(255) NOT NULL,
+  sort_order    INT UNSIGNED NOT NULL DEFAULT 0,
   created_at    TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (category_id),
   UNIQUE KEY uq_checklist_categories_name (category_name)
