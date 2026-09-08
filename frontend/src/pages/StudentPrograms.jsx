@@ -430,7 +430,6 @@ export default function StudentPrograms() {
                 dir="ltr"
                 value={form.registration_number}
                 onChange={(e) => setField('registration_number', toWesternDigits(e.target.value))}
-                placeholder={t('fields.registrationNumberPlaceholder')}
                 required
               />
             </Field>
@@ -440,7 +439,6 @@ export default function StudentPrograms() {
                 dir="ltr"
                 value={form.concours_id}
                 onChange={(e) => setField('concours_id', toWesternDigits(e.target.value))}
-                placeholder={t('fields.concoursIdPlaceholder')}
               />
             </Field>
             <Field label={t('fields.department')} required>
