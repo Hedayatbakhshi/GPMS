@@ -27,6 +27,16 @@ const MANUAL_STATUS_OPTIONS = [
   ['under_review', 'fields.statusUnderReview'],
 ]
 
+// Academic-rank labels shown in the printable suggestion form (always Dari —
+// the print document itself is a fixed Dari template). They become the
+// supervisor name prefix, e.g. «پوهندوی ...».
+const RANK_LABELS = {
+  pohanyar: 'پوهنمل',
+  pohandoy: 'پوهندوی',
+  pohanwal: 'پوهنوال',
+  pohand: 'پوهاند',
+}
+
 export default function SuggestionForms() {
   const { t , formatDate } = useLanguage()
   const { hasPermission } = useAuth()
@@ -57,7 +67,10 @@ export default function SuggestionForms() {
 
   const supervisorName = useMemo(() => {
     const m = new Map()
-    supervisors.forEach((s) => m.set(s.supervisor_teacher_id, s.name))
+    supervisors.forEach((s) => {
+      const rank = s.academic_rank ? RANK_LABELS[s.academic_rank] ?? s.academic_rank : ''
+      m.set(s.supervisor_teacher_id, rank ? `${rank} ${s.name}` : s.name)
+    })
     return m
   }, [supervisors])
 
