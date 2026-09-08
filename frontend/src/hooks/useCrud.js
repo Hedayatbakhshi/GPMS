@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from '../api/client'
+import { api, DATA_CHANGED_EVENT } from '../api/client'
 import { createSessionCache } from '../utils/sessionCache'
 
 /**
@@ -17,9 +17,28 @@ function cacheKey(basePath, params) {
   return `${basePath}?${params.toString()}`
 }
 
+/** The resource a cached key belongs to (first path segment). */
+function keyResource(key) {
+  return `/${key.split('?')[0].split('/').filter(Boolean)[0] ?? ''}`
+}
+
 /** Return the cached envelope for a request URL (any age), or null. */
 function getCached(key) {
   return _cache.get(key) ?? null
+}
+
+// A successful write to a resource (from any page or code path) drops every
+// cached list of that resource, so a remounted page refetches instead of
+// painting rows that no longer match the server. Mounted pages refresh live
+// via the per-instance listener below.
+if (typeof window !== 'undefined') {
+  window.addEventListener(DATA_CHANGED_EVENT, (e) => {
+    const resource = e.detail?.resource
+    if (!resource) return
+    for (const key of [..._cache.keys()]) {
+      if (keyResource(key) === resource) _cache.remove(key)
+    }
+  })
 }
 
 // Last-used query state per resource (page / search / filters / sort), kept
@@ -184,6 +203,33 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
   // Clear any pending delayed-refresh timer when the page unmounts.
   useEffect(() => () => clearTimeout(refreshTimer.current), [])
 
+  // Live refresh: a successful write to this resource from ANY code path —
+  // another page, a direct api()/apiUpload() call, a sub-resource write —
+  // reloads this list in place, so the change shows up without navigating
+  // away and back (or logging out). The instance that performed the write
+  // marks it via markSelfWrite (below) so its own explicit refresh is not
+  // duplicated.
+  const loadRef = useRef(load)
+  loadRef.current = load
+  const selfWriteAt = useRef(0)
+  const liveTimer = useRef(null)
+  const markSelfWrite = useCallback(() => {
+    selfWriteAt.current = Date.now()
+  }, [])
+  useEffect(() => {
+    function onChange(e) {
+      if (e.detail?.resource !== keyResource(basePath)) return
+      if (Date.now() - selfWriteAt.current < 500) return
+      clearTimeout(liveTimer.current)
+      liveTimer.current = setTimeout(() => loadRef.current(), 120)
+    }
+    window.addEventListener(DATA_CHANGED_EVENT, onChange)
+    return () => {
+      window.removeEventListener(DATA_CHANGED_EVENT, onChange)
+      clearTimeout(liveTimer.current)
+    }
+  }, [basePath])
+
   const setSearchValue = useCallback(
     (value) => {
       setSearch(value)
@@ -211,19 +257,22 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
   }, [])
 
   const create = useCallback(async (payload) => {
+    markSelfWrite()
     const res = await api(basePath, { method: 'POST', body: payload })
     setPage(1)
     await load({ page: 1 })
     return res.data
-  }, [basePath, load])
+  }, [basePath, load, markSelfWrite])
 
   const update = useCallback(async (id, payload) => {
+    markSelfWrite()
     const res = await api(`${basePath}/${id}`, { method: 'PUT', body: payload })
     await load()
     return res.data
-  }, [basePath, load])
+  }, [basePath, load, markSelfWrite])
 
   const remove = useCallback(async (id) => {
+    markSelfWrite()
     const res = await api(`${basePath}/${id}`, { method: 'DELETE' })
     if (rows.length === 1 && meta.current_page > 1) {
       setPage(meta.current_page - 1)
@@ -231,10 +280,11 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
       await load()
     }
     return res
-  }, [basePath, load, rows.length, meta.current_page])
+  }, [basePath, load, markSelfWrite, rows.length, meta.current_page])
 
   const removeMany = useCallback(
     async (ids) => {
+      markSelfWrite()
       const results = await Promise.allSettled(ids.map((id) => api(`${basePath}/${id}`, { method: 'DELETE' })))
       const failed = results.filter((r) => r.status === 'rejected').length
       if (rows.length === ids.length && meta.current_page > 1) {
@@ -244,7 +294,7 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
       }
       return { removed: ids.length - failed, failed }
     },
-    [basePath, load, rows.length, meta.current_page],
+    [basePath, load, markSelfWrite, rows.length, meta.current_page],
   )
 
   return {

@@ -42,6 +42,21 @@ export function AuthProvider({ children }) {
   // heartbeat is shared across tabs — see useInactivityLogout.
   useInactivityLogout(Boolean(token), clearSession)
 
+  // Re-fetch the signed-in user's record (fields, roles, permissions, org
+  // scope) from /auth/me and update both the context and the persisted
+  // snapshot. Used on session restore and after the current user's own
+  // record is edited in the Users page, so the header / account menu /
+  // permission gates reflect the change without a re-login.
+  const refreshUser = useCallback(async () => {
+    const res = await api('/auth/me')
+    const d = res.data
+    const u = { ...(d.user ?? {}), organization: d.organization ?? null }
+    localStorage.setItem(USER_KEY, JSON.stringify(u))
+    setUser(u)
+    setRoles(d.roles ?? [])
+    setPermissions(d.permissions ?? [])
+  }, [])
+
   // Restore the session on page reload via /auth/me (FR-008).
   useEffect(() => {
     if (!token) {
@@ -55,18 +70,10 @@ export function AuthProvider({ children }) {
       return
     }
 
-    api('/auth/me')
-      .then((res) => {
-        const d = res.data
-        const u = { ...(d.user ?? {}), organization: d.organization ?? null }
-        localStorage.setItem(USER_KEY, JSON.stringify(u))
-        setUser(u)
-        setRoles(d.roles ?? [])
-        setPermissions(d.permissions ?? [])
-      })
-      .catch(() => clearSession())
+    refreshUser()
+      .catch(clearSession)
       .finally(() => setInitializing(false))
-  }, [token, clearSession])
+  }, [token, clearSession, refreshUser])
 
   // Any 401 from the API clears the session (SEC-044).
   useEffect(() => {
@@ -115,10 +122,11 @@ export function AuthProvider({ children }) {
       login,
       logout,
       clearSession,
+      refreshUser,
       hasPermission,
       isAuthenticated: Boolean(token && user),
     }),
-    [token, user, roles, permissions, initializing, justLoggedIn, login, logout, clearSession, hasPermission],
+    [token, user, roles, permissions, initializing, justLoggedIn, login, logout, clearSession, refreshUser, hasPermission],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

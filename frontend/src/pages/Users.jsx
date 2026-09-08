@@ -19,7 +19,7 @@ const EMPTY = { username: '', email: '', password: '', status: 'active', role_id
 
 export default function Users() {
   const { t, tRole, formatNumber } = useLanguage()
-  const { user: me, hasPermission } = useAuth()
+  const { user: me, hasPermission, refreshUser } = useAuth()
   const toast = useToast()
 
   const crud = useCrud('/users')
@@ -46,6 +46,18 @@ export default function Users() {
   const canCreate = hasPermission('user.create')
   const canUpdate = hasPermission('user.update')
   const canDelete = hasPermission('user.delete')
+
+  // When the edited record IS the signed-in user, the header / account menu /
+  // permission gates read the AuthContext snapshot — resync it from the API
+  // so the change shows up without logging out and back in.
+  async function resyncIfSelf(rowId) {
+    if (Number(rowId) !== Number(me?.user_id ?? me?.id)) return
+    try {
+      await refreshUser()
+    } catch {
+      // The write already succeeded; a failed resync just leaves the old snapshot.
+    }
+  }
 
   // Organizational levels a scope row can target, with the permission
   // required to view that level's list and the id/name columns used by the
@@ -101,6 +113,7 @@ export default function Users() {
       })
       toast.success(t('crud.updated'))
       await refreshOrganizations()
+      await resyncIfSelf(editing.user_id)
       setOrgValue('')
     } catch (err) {
       setOrgError(err.message)
@@ -117,6 +130,7 @@ export default function Users() {
       await api(`/users/${editing.user_id}/organizations/${org.user_organization_id}`, { method: 'DELETE' })
       toast.success(t('crud.updated'))
       await refreshOrganizations()
+      await resyncIfSelf(editing.user_id)
     } catch (err) {
       setOrgError(err.message)
     } finally {
@@ -184,6 +198,7 @@ export default function Users() {
     try {
       if (editing) {
         await crud.update(editing.user_id, payload)
+        await resyncIfSelf(editing.user_id)
         toast.success(t('crud.updated'))
         setModalOpen(false)
       } else {
@@ -246,6 +261,7 @@ export default function Users() {
       await api(`/users/${editing.user_id}/roles`, { method: 'POST', body: { role_id: roleId } })
       toast.success(t('crud.updated'))
       await crud.reload()
+      await resyncIfSelf(editing.user_id)
       setEditing((prev) => {
         if (!prev) return prev
         const role = allRoles.find((r) => r.role_id === roleId)
@@ -266,6 +282,7 @@ export default function Users() {
       await api(`/users/${editing.user_id}/roles/${roleId}`, { method: 'DELETE' })
       toast.success(t('crud.updated'))
       await crud.reload()
+      await resyncIfSelf(editing.user_id)
       setEditing((prev) =>
         prev ? { ...prev, roles: (prev.roles ?? []).filter((r) => r.role_id !== roleId) } : prev,
       )

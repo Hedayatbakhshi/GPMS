@@ -22,6 +22,25 @@ export const UNAUTHORIZED_EVENT = 'gpms:unauthorized'
 // so existing importers stay unchanged.
 export { SESSION_CLEAR_EVENT }
 
+// Dispatched after every successful write (POST/PUT/DELETE) with the changed
+// resource in `detail.resource` (e.g. '/students', '/users'). Consumers —
+// the CRUD list cache, cached option lists, mounted list pages — drop stale
+// copies and/or refresh live so other pages see the change without a
+// re-login.
+export const DATA_CHANGED_EVENT = 'gpms:data-changed'
+
+/**
+ * The resource a path belongs to: the first path segment, with the query
+ * string and any entity-id / action segments stripped. `/students/5?_method=PUT`,
+ * `/students/12` and `/users/5/roles` resolve to `/students`, `/students`
+ * and `/users`, so a write to any of them invalidates every cached copy of
+ * that resource.
+ */
+export function resourceBase(path) {
+  const segment = path.split('?')[0].split('/').filter(Boolean)[0] ?? ''
+  return `/${segment}`
+}
+
 async function request(path, { method = 'GET', body, headers = {}, isForm = false, _retries = 2 } = {}) {
   const token = localStorage.getItem('gpms_token')
   // Tell the backend which language to answer in (en / fa / ps) so error
@@ -82,9 +101,14 @@ async function request(path, { method = 'GET', body, headers = {}, isForm = fals
 
   // A successful write invalidates cached option lists for the same resource
   // so dropdowns pick up newly created / edited / deleted records without
-  // waiting for the option-cache TTL.
+  // waiting for the option-cache TTL. The change is also announced so mounted
+  // list pages refresh live (see useCrud).
   if (method && method !== 'GET') {
-    invalidateOptionCache(path)
+    const resource = resourceBase(path)
+    invalidateOptionCache(resource)
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(DATA_CHANGED_EVENT, { detail: { resource } }))
+    }
   }
 
   return payload
@@ -124,11 +148,10 @@ function rememberOption(path, value) {
 }
 
 /** Drop cached option lists that belong to the resource being written. */
-function invalidateOptionCache(path) {
-  const base = path.split('?')[0]
+function invalidateOptionCache(resource) {
   if (_optionCache.size === 0) return
   for (const key of [..._optionCache.keys()]) {
-    if (key === base || key.startsWith(`${base}?`) || key.startsWith(`${base}/`)) {
+    if (resourceBase(key) === resource) {
       _optionCache.remove(key)
     }
   }
