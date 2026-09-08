@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { translations } from '../i18n/translations'
-import { buildDefenseFormHtml, buildVerificationFormHtml, dariNumberWords } from '../utils/officialForms'
+import { buildChecklistTemplateHtml, buildDefenseFormHtml, buildVerificationFormHtml, dariNumberWords } from '../utils/officialForms'
 
 const t = (key) => translations.en[key] ?? key
 const dariT = (key) => translations.fa[key] ?? key
@@ -166,5 +166,23 @@ describe('officialForms (FR-218)', () => {
 
     expect(html).not.toContain('<script>alert(1)</script>')
     expect(html).toContain('&lt;script&gt;')
+  })
+
+  it('titles the checklist as a table title row wrapping its content in a div', () => {
+    const html = buildChecklistTemplateHtml({
+      studentData: { name: 'احمد' },
+      categories: [{ category_id: 1, category_name: 'بخش الف' }],
+      questions: [{ question_id: 10, question_text: 'سوال اول', category: { category_id: 1 } }],
+      answers: { 10: 'yes' },
+    })
+
+    // Appendix 7 title is the th of its own appendix table; the student info
+    // and criteria table live inside the content cell's div.
+    expect(html).toMatch(/<table class="appendix">\s*<tr><th>ضمیمه شماره \(7\): چک لیست تیزس\/دیزرتیشن ماستری و دکتورا<\/th><\/tr>/)
+    expect(html).toMatch(/<tr><td>\s*<div>/)
+    expect(html).toContain('اسم و تخلص محقق')
+    expect(html).toContain('☑')
+    // The old standalone heading and separate info block are gone.
+    expect(html).not.toContain('<h2 class="doctitle">')
   })
 })

@@ -429,23 +429,6 @@ export function buildChecklistTemplateHtml(opts) {
   const questions = opts.questions ?? []
   const answers = opts.answers ?? {}
 
-  const infoTable = `
-    <table class="info">
-      <tr>
-        <td class="k">اسم و تخلص محقق</td><td style="width:30%">${esc(s.name ?? '')}</td>
-        <td class="k">ولد</td><td style="width:30%">${esc(s.father_name ?? '')}</td>
-      </tr>
-      <tr>
-        <td class="k">دیپارتمنت</td><td>${esc(s.department ?? '')}</td>
-        <td class="k">پوهنځی</td><td>${esc(s.faculty ?? '')}</td>
-      </tr>
-      <tr>
-        <td class="k">سال فراغت</td><td>${esc(s.graduation_year ?? '')}</td>
-        <td class="k">پوهنتون</td><td>${esc(s.university ?? '')}</td>
-      </tr>
-    </table>
-  `
-
   // Group questions by category — only include categories that have questions
   const grouped = []
   categories.forEach((cat) => {
@@ -476,6 +459,24 @@ export function buildChecklistTemplateHtml(opts) {
   }).join('')
 
   const sectionHtml = `
+    <table class="appendix">
+      <tr><th>ضمیمه شماره (7): چک لیست تیزس/دیزرتیشن ماستری و دکتورا</th></tr>
+      <tr><td>
+        <div>
+    <table class="info">
+      <tr>
+        <td class="k">اسم و تخلص محقق</td><td style="width:30%">${esc(s.name ?? '')}</td>
+        <td class="k">ولد</td><td style="width:30%">${esc(s.father_name ?? '')}</td>
+      </tr>
+      <tr>
+        <td class="k">دیپارتمنت</td><td>${esc(s.department ?? '')}</td>
+        <td class="k">پوهنځی</td><td>${esc(s.faculty ?? '')}</td>
+      </tr>
+      <tr>
+        <td class="k">سال فراغت</td><td>${esc(s.graduation_year ?? '')}</td>
+        <td class="k">پوهنتون</td><td>${esc(s.university ?? '')}</td>
+      </tr>
+    </table>
     <table class="data">
       <tbody>
         <tr class="hdr-row">
@@ -490,6 +491,9 @@ export function buildChecklistTemplateHtml(opts) {
         ${rows}
       </tbody>
     </table>
+        </div>
+      </td></tr>
+    </table>
   `
 
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8">
@@ -499,7 +503,9 @@ export function buildChecklistTemplateHtml(opts) {
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 12mm 14mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
-  h2.doctitle { text-align: center; font-size: 15px; margin: 0 0 14px; color: #0f172a; font-weight: 700; }
+  table.appendix { width: 100%; border-collapse: collapse; margin: 0; }
+  table.appendix th { background: #EEF2FF; color: #000; border: 1px solid #cbd5e1; padding: 10px 14px; font-size: 13.5px; font-weight: 700; text-align: center; }
+  table.appendix td { border: 1px solid #cbd5e1; padding: 10px 12px; }
   .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
   .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12px; }
   .info td.k { background: #f1f5f9; font-weight: 600; width: 17%; color: #334155; text-align: right; }
@@ -513,8 +519,6 @@ export function buildChecklistTemplateHtml(opts) {
   @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; } }
 </style></head><body>
 <div class="page">
-  <h2 class="doctitle">ضمیمه شماره (7): چک لیست تیزس/دیزرتیشن ماستری و دکتورا</h2>
-  ${infoTable}
   ${sectionHtml}
 </div>
 </body></html>`
