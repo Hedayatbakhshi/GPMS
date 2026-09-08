@@ -134,7 +134,7 @@ export default function ProgressReports() {
       header: t('fields.topic'),
       className: 'text-center',
       render: (row) => (
-        <span className="block max-w-xs text-sm text-slate-600 dark:text-neutral-300">
+        <span className="mx-auto block max-w-xs text-sm text-slate-600 dark:text-neutral-300">
           {row.student_program?.suggested_topic?.topic_name ?? '—'}
         </span>
       ),
@@ -154,7 +154,7 @@ export default function ProgressReports() {
       header: t('fields.supervisorOpinion'),
       className: 'text-center',
       render: (row) => (
-        <span className="block max-w-xs truncate text-sm text-slate-600 dark:text-neutral-400">
+        <span className="mx-auto block max-w-xs truncate text-sm text-slate-600 dark:text-neutral-400">
           {row.supervisor_opinion || '—'}
         </span>
       ),
