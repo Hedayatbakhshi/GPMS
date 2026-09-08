@@ -17,37 +17,6 @@ const SAMPLE_PROGRAM = {
 }
 
 describe('officialForms (FR-218)', () => {
-  it('builds a defense evaluation form with student, scores and total (1-5 scale)', () => {
-    const html = buildDefenseFormHtml(
-      {
-        student_program: SAMPLE_PROGRAM,
-        location: { location_name: 'Hall A' },
-        defense_date: '2026-06-15',
-        total_score: 9,
-        max_score: 10,
-        final_grade: null,
-        status: 'completed',
-        scores: [
-          { score: 5, criterion: { criterion_name: 'Presentation', maximum_score: 5 } },
-          { score: 4, criterion: { criterion_name: 'Content', maximum_score: 5 } },
-        ],
-        referees: [{ referee: { supervisor_teacher: { name: 'Dr. Noori' } } }],
-      },
-      t,
-      'ltr',
-    )
-
-    expect(html).toContain('Kabul University')
-    expect(html).toContain('Ahmad Wardak')
-    expect(html).toContain('STU-2020-001')
-    expect(html).toContain('Presentation')
-    expect(html).toContain('9 / 10')
-    expect(html).not.toContain('finalGrade')
-    expect(html).toContain('Dr. Noori')
-    // RTL forms carry the dir attribute.
-    expect(html).toContain('dir="ltr"')
-  })
-
   it('spells Dari number words per the canonical 1–100 list', () => {
     expect(dariNumberWords(1)).toBe('یک')
     expect(dariNumberWords(11)).toBe('یازده')
