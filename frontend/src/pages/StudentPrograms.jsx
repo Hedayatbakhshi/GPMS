@@ -52,6 +52,7 @@ export function AcademicStatusBadge({ status }) {
 const EMPTY = {
   student_id: '',
   registration_number: '',
+  concours_id: '',
   department_id: '',
   degree_id: '',
   educational_plan_id: '',
@@ -172,6 +173,7 @@ export default function StudentPrograms() {
     setForm({
       student_id: row.student_id,
       registration_number: row.student?.registration_number ?? '',
+      concours_id: row.concours_id ?? '',
       department_id: row.department_id,
       degree_id: row.degree_id,
       educational_plan_id: row.educational_plan_id,
@@ -196,6 +198,9 @@ export default function StudentPrograms() {
       student_id: Number(form.student_id),
       // A blank registration number means "auto-generate" on the backend.
       registration_number: form.registration_number || null,
+      // The ID کانکور ماستری is a separate registrar-entered identifier —
+      // never generated, never confused with the registration number.
+      concours_id: form.concours_id || null,
       department_id: Number(form.department_id),
       degree_id: Number(form.degree_id),
       educational_plan_id: Number(form.educational_plan_id),
@@ -427,6 +432,15 @@ export default function StudentPrograms() {
                 onChange={(e) => setField('registration_number', toWesternDigits(e.target.value))}
                 placeholder={t('fields.registrationNumberPlaceholder')}
                 required
+              />
+            </Field>
+            <Field label={t('fields.concoursId')}>
+              <input
+                className="input"
+                dir="ltr"
+                value={form.concours_id}
+                onChange={(e) => setField('concours_id', toWesternDigits(e.target.value))}
+                placeholder={t('fields.concoursIdPlaceholder')}
               />
             </Field>
             <Field label={t('fields.department')} required>

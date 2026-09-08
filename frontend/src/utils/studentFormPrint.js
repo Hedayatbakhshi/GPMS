@@ -162,7 +162,10 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
 
 // ---- letterhead (امارت اسلامی افغانستان header, as the template reads now) ----
   const kancoorLine = degree?.level === 'masters' ? 'ماستری' : 'دوکتورا'
-  const idValue = s.registration_number ? esc(s.registration_number) : '&nbsp;'.repeat(10)
+  // The «شماره ID کانکور» slot prints the program's registrar-entered
+  // concours ID (ID کانکور ماستری) — never the student's registration
+  // number, which is a separate identifier.
+  const idValue = sp.concours_id ? esc(sp.concours_id) : '&nbsp;'.repeat(10)
   // KEU logo sits on the physical top-left, MOHE logo on the physical top-right.
   // The flex wrapper forces direction:ltr so the order is fixed in every
   // language; the center column keeps its own rtl to render the Dari text.

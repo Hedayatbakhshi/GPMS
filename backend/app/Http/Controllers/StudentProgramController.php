@@ -195,6 +195,10 @@ class StudentProgramController extends Controller
             'enrollment_date'       => ['nullable', 'date'],
             'graduation_year'       => ['nullable', 'integer', 'min:1990', 'max:2100'],
             'section'               => ['nullable', 'string', 'max:50'],
+            // The ID کانکور ماستری is registrar-entered free-form text like
+            // the registration number: any letter/digit/punctuation string,
+            // never auto-generated, and not allowed to repeat across programs.
+            'concours_id'           => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9.\/\-]+$/', 'unique:student_programs,concours_id,' . ($except?->student_program_id ?? 'NULL') . ',student_program_id'],
             // The registration number is a students-table attribute assigned
             // manually here by the registrar (never system-generated): it
             // encodes the degree program, and the uniqueness check must

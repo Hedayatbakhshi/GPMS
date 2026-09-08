@@ -30,6 +30,7 @@ class StudentProgram extends Model
         'enrollment_date',
         'graduation_year',
         'section',
+        'concours_id',
     ];
 
     protected function casts(): array

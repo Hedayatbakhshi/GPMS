@@ -43,6 +43,7 @@ const student = {
   student_programs: [
     {
       academic_status: 'active',
+      concours_id: 'CON-2026-0001',
       degree: { level: 'phd', degree_name: 'ریاضی تطبیقی' },
       department: {
         department_name: 'دیپارتمنت ریاضی',
@@ -91,6 +92,16 @@ describe('buildStudentInfoFormHtml (جدول شهرت)', () => {
     expect(noProgram).toContain('برنامه دوکتورا ( )')
     expect(noProgram).not.toContain('برنامه دوکتورا ( ریاضی تطبیقی)')
     expect(noProgram).not.toContain('ریاضی تطبیقی')
+    // The registration number is a separate identifier — it must never be
+    // substituted into the concours slot.
+    expect(noProgram).not.toContain('STU-2026-0001')
+  })
+
+  it("prints the program's concours ID in the letterhead's ID کانکور slot", () => {
+    expect(html).toContain('شماره ID کانکور دوکتورا : (CON-2026-0001)')
+    // The registration number is a separate identifier — it must never be
+    // substituted into the concours slot.
+    expect(html).not.toContain('شماره ID کانکور دوکتورا : (STU-2026-0001)')
   })
 
   it('drops the تعهد‌نامه section but keeps the note under the جدول', () => {
@@ -108,7 +119,7 @@ describe('buildStudentInfoFormHtml (جدول شهرت)', () => {
   })
 
   it('fills the existing student fields into the grid', () => {
-    for (const value of ['STU-2026-0001', 'احمد رشاد', 'محمد یوسف', 'Ahmad Rashad Wardak', 'a.wardak@example.com', '0700123456', 'کابل', 'میدان وردک', 'جلریز', 'شهرنو', '85.50', 'ریاضی تطبیقی', '0777111222', 'سمیع الله']) {
+    for (const value of ['احمد رشاد', 'محمد یوسف', 'Ahmad Rashad Wardak', 'a.wardak@example.com', '0700123456', 'کابل', 'میدان وردک', 'جلریز', 'شهرنو', '85.50', 'ریاضی تطبیقی', '0777111222', 'سمیع الله']) {
       expect(html, `expected ${value}`).toContain(value)
     }
   })

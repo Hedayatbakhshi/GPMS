@@ -438,6 +438,7 @@ CREATE TABLE student_programs (
   enrollment_date       DATE NULL,
   graduation_year       SMALLINT UNSIGNED NULL,
   section               VARCHAR(50) NULL,
+  concours_id           VARCHAR(50) NULL,
   created_at            TIMESTAMP NULL DEFAULT NULL,
   updated_at            TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (student_program_id),
@@ -447,6 +448,7 @@ CREATE TABLE student_programs (
   KEY idx_sp_degree (degree_id),
   KEY idx_sp_class (class_id),
   KEY idx_sp_semester (semester_id),
+  UNIQUE KEY uk_sp_concours (concours_id),
   CONSTRAINT fk_sp_student FOREIGN KEY (student_id)
     REFERENCES students (student_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_sp_department FOREIGN KEY (department_id)
