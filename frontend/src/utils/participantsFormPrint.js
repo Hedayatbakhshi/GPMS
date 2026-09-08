@@ -9,10 +9,9 @@
  *   - live university / faculty / department names where the template has
  *     placeholders («(اسم دیپارتمنت)», etc.),
  *   - the thesis topic and student name filled into the title blanks,
- *   - a dynamic table: participants from the backend fill rows 1..N, and
- *     blank rows pad the rest so the printed sheet always keeps the
- *     template's 25 handwriting/signature slots (grows beyond 25 if there
- *     are more participants).
+ *   - a dynamic table: participants from the backend fill rows 1..N —
+ *     the numbering matches the real participant count, no blank padding.
+ *     The page blocks printing entirely when no participant exists yet.
  *
  * data: payload from GET /participant-tables/{id} (show) — includes
  * studentProgram.student / suggestedTopic / department.faculty.university
@@ -33,8 +32,9 @@ function rawDate(value) {
   return value ? String(value).slice(0, 10) : ''
 }
 
-/** Minimum number of rows — matches the template's 25 numbered slots. */
-const MIN_ROWS = 25
+/** Unnumbered blank row — keeps the sheet printable when no participant exists yet. */
+const EMPTY_ROW =
+  '<tr><td class="num"></td><td class="name"></td><td></td><td></td><td class="sig"></td></tr>'
 
 /** Absolute URL for a public asset (the print window is about:blank). */
 function assetUrl(name) {
@@ -80,11 +80,12 @@ export function buildParticipantsFormHtml(data, _t, langDir, fmtDate = rawDate) 
   const morakh = fmtDate(new Date())
   const dateLine = `مورخ: ${morakh}`
 
-  // ---- dynamic table rows: participants first, then blank signature rows ----
+  // ---- dynamic table rows: one numbered row per participant ----
+  // The count matches the participants registered in the system — no blank
+  // padding — so the printed numbers are exactly 1..N of real people.
   const participants = Array.isArray(table.participants) ? table.participants : []
-  const rowCount = Math.max(MIN_ROWS, participants.length)
   const rows = []
-  for (let i = 0; i < rowCount; i += 1) {
+  for (let i = 0; i < participants.length; i += 1) {
     const p = participants[i] ?? {}
     const fullName = [p.name, p.last_name].filter(Boolean).join(' ')
     rows.push(
@@ -97,6 +98,7 @@ export function buildParticipantsFormHtml(data, _t, langDir, fmtDate = rawDate) 
         `</tr>`,
     )
   }
+  if (participants.length === 0) rows.push(EMPTY_ROW)
 
   const body = `
     <div class="doc">

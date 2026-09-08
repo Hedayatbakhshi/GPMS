@@ -64,13 +64,14 @@ describe('buildParticipantsFormHtml (جدول شهرت اشتراک‌کننده
     expect(html).not.toContain('<thead>')
   })
 
-  test('pads blank rows up to the template minimum of 25', () => {
-    expect(html).toContain('<td class="num">25</td>')
-    // Three participants + 22 blank rows = 25 numbered rows
-    expect(html.match(/<td class="num">\d+<\/td>/g)).toHaveLength(25)
+  test('numbers only the real participants — no blank padding rows', () => {
+    expect(html).toContain('<td class="num">3</td>')
+    expect(html).not.toContain('<td class="num">4</td>')
+    // Three participants = exactly three numbered rows
+    expect(html.match(/<td class="num">\d+<\/td>/g)).toHaveLength(3)
   })
 
-  test('grows beyond 25 rows when there are more participants', () => {
+  test('grows to whatever number of participants there is', () => {
     const many = {
       ...table,
       participants: Array.from({ length: 30 }, (_, i) => ({ name: `مهمان ${i + 1}` })),
@@ -88,6 +89,7 @@ describe('buildParticipantsFormHtml (جدول شهرت اشتراک‌کننده
     const empty = buildParticipantsFormHtml({}, () => '', 'rtl')
     expect(empty).toContain('جدول شهرت')
     expect(empty).toContain('امضأ')
-    expect(empty).toContain('<td class="num">25</td>')
+    // No participants → one unnumbered blank row, no numbered rows
+    expect(empty).not.toMatch(/<td class="num">\d+<\/td>/)
   })
 })

@@ -80,10 +80,16 @@ export default function Participants() {
   }
 
   // Print the official «جدول شهرت اشتراک‌کننده‌گان دفاع تیزس» sheet for
-  // this participant table (FR-203..209 attendance list).
+  // this participant table (FR-203..209 attendance list). Blocked with a
+  // warning when the table has no participants — there would be nothing
+  // to print but the header.
   async function printOfficialForm(row) {
     try {
       const res = await api(`/participant-tables/${row.participant_table_id}`)
+      if (!(res.data.participants ?? []).length) {
+        toast.error(t('forms.noParticipants'))
+        return
+      }
       const ok = openPrintWindow(buildParticipantsFormHtml(res.data, t, document.documentElement.dir, formatDate))
       if (!ok) toast.error(t('forms.popupBlocked'))
     } catch (err) {
