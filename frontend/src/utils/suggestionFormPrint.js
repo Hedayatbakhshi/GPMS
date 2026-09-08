@@ -204,9 +204,8 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   table.topics td.sig-cell { padding: 5mm 1mm 10mm 1mm; }
 
   .respect-line { text-align: center; font-weight: 700; margin: 3mm 0 0; }
-  .sig-line {
-    border-bottom: 1px solid #000;
-    height: 9mm;
+.sig-line {
+    height: 8mm;
     margin: 1mm 0 3mm;
   }
 
@@ -314,6 +313,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     <td colspan="4" class="sig-cell">
       <div class="respect-line">بااحترام</div>
       <div class="respect-line">محل امضاء محصل</div>
+      <div class="sig-line"></div>
     </td>
   </tr>
 </table>
