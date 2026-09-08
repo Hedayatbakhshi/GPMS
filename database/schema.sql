@@ -75,8 +75,6 @@ DROP TABLE IF EXISTS departments;
 DROP TABLE IF EXISTS faculties;
 DROP TABLE IF EXISTS universities;
 
-SET FOREIGN_KEY_CHECKS = 1;
-
 -- =====================================================================
 -- PHASE 1 : SYSTEM ORGANIZATION
 -- =====================================================================
@@ -1123,6 +1121,8 @@ CREATE TABLE about_team_members (
   UNIQUE KEY uq_about_member_key (member_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='About Us page team contacts (editable by Super Admin)';
+
+SET FOREIGN_KEY_CHECKS = 1;
 
 -- =====================================================================
 -- END OF SCHEMA — 48 tables
