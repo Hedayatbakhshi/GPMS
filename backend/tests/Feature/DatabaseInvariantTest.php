@@ -21,9 +21,8 @@ use Tests\TestCase as BaseTestCase;
  *   - opinions may only be recorded by committee members (FR-114)
  *   - committee decisions reference only their own form's topic/supervisor (FR-115/116)
  *   - members with recorded opinions are protected from removal
- *   - topics/supervisors are frozen only once the chairman verifies the
- *     decision (chairman_verification = VERIFIED); unverified decisions
- *     leave the form's suggestions editable
+ *   - topics/supervisors stay editable after a decision; replacing them
+ *     releases the decision's approvals so no dangling references remain
  *   - user_organizations rows carry exactly one org level (SEC-015, trigger)
  *   - defense referees must match the evaluation's student program (FR-161, trigger)
  */
@@ -94,7 +93,7 @@ class DatabaseInvariantTest extends BaseTestCase
         }
     }
 
-    public function test_topics_locked_only_after_verified_decision(): void
+    public function test_topics_editable_even_after_verified_decision(): void
     {
         $token = $this->login('admin', 'admin123');
         $program = $this->makeProgram();
@@ -122,16 +121,26 @@ class DatabaseInvariantTest extends BaseTestCase
                 'chairman_verification'   => 'VERIFIED',
             ], ['Authorization' => "Bearer $token"])->assertStatus(201);
 
-            // A chairman-verified decision freezes both topics and supervisors.
+            // A chairman-verified decision no longer freezes the form.
             $this->putJson('/api/suggestion-forms/'.$form, [
                 'topics' => [['topic_name' => 'Replacement Topic']],
-            ], ['Authorization' => "Bearer $token"])->assertStatus(409)
-                ->assertJsonPath('message', 'errors.topics_and_supervisors_cannot_be_changed_after_a_committee_decision');
+            ], ['Authorization' => "Bearer $token"])->assertOk();
 
             $this->putJson('/api/suggestion-forms/'.$form, [
                 'supervisors' => [['supervisor_teacher_id' => 1]],
-            ], ['Authorization' => "Bearer $token"])->assertStatus(409)
-                ->assertJsonPath('message', 'errors.topics_and_supervisors_cannot_be_changed_after_a_committee_decision');
+            ], ['Authorization' => "Bearer $token"])->assertOk();
+
+            $this->getJson('/api/suggestion-forms/'.$form, ['Authorization' => "Bearer $token"])
+                ->assertOk()
+                ->assertJsonPath('data.topics.0.topic_name', 'Replacement Topic');
+
+            // The approvals referencing the replaced rows are released, so
+            // the decision keeps no dangling references.
+            $this->assertDatabaseHas('committee_decisions', [
+                'suggestion_form_id'     => $form,
+                'approved_topic_id'      => null,
+                'approved_supervisor_id' => null,
+            ]);
         } finally {
             CommitteeDecision::where('suggestion_form_id', $form)->delete();
             Committee::where('committee_id', $committee)->delete();

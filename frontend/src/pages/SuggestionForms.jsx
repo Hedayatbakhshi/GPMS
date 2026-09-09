@@ -18,9 +18,7 @@ import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { student_program_id: '', submission_date: '', research_type: '', status: 'draft', topics: [{ topic_name: '' }], supervisors: [] }
 
-// Statuses that can still be moved through by hand. Once a committee decision
-// exists the form's approved/rejected state is driven by the decision's
-// chairman verification (تأیید رئیس in Committee Opinions), not this dropdown.
+// Statuses that can be moved through by hand.
 const MANUAL_STATUS_OPTIONS = [
   ['draft', 'fields.statusDraft'],
   ['submitted', 'fields.statusSubmitted'],
@@ -363,29 +361,17 @@ export default function SuggestionForms() {
               </select>
             </Field>
             <Field label={t('fields.status')}>
-              {editing?.committee_decision ? (
-                // Once the committee has a decision the final state comes from
-                // its chairman verification (Committee Opinions) — read-only here.
-                <select className="input" value={form.status} disabled aria-label={t('fields.status')}>
-                  {WORKFLOW_STATUS_OPTIONS.map(([val, key]) => (
-                    <option key={val} value={val}>
-                      {t(key)}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <select
-                  className="input"
-                  value={form.status}
-                  onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-                >
-                  {MANUAL_STATUS_OPTIONS.map(([val, key]) => (
-                    <option key={val} value={val}>
-                      {t(key)}
-                    </option>
-                  ))}
-                </select>
-              )}
+              <select
+                className="input"
+                value={form.status}
+                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+              >
+                {MANUAL_STATUS_OPTIONS.map(([val, key]) => (
+                  <option key={val} value={val}>
+                    {t(key)}
+                  </option>
+                ))}
+              </select>
             </Field>
           </div>
           <Field label={t('fields.submissionDate')}>
@@ -508,14 +494,6 @@ export default function SuggestionForms() {
               ))}
             </div>
           </div>
-
-          {/* Topics/supervisors are locked only once the committee decision
-              has been verified by the chairman (chairman_verification). */}
-          {editing?.committee_decision?.chairman_verification === 'VERIFIED' && (
-            <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
-              {t('pages.suggestionForms.blockedAfterDecision')}
-            </p>
-          )}
         </form>
       </Modal>
 

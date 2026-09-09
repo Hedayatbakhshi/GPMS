@@ -125,19 +125,13 @@ class SuggestionController extends Controller
             'supervisors.*.supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
         ]);
 
-        // The committee's approval freezes the form's suggestions only once
-        // the chairman has verified the decision (chairman_verification =
-        // VERIFIED). Before that the decision is tentative, so replacing the
-        // form's topics/supervisors must release any approvals referencing
-        // rows being replaced (the composite FKs would otherwise RESTRICT the
-        // delete-and-recreate). Return a clean 409 instead of letting a
-        // database constraint error bubble up once the decision is verified.
+        // Replacing the form's topics/supervisors must release any committee
+        // approvals referencing the rows being replaced — including ones the
+        // chairman has already verified — because the composite FKs would
+        // otherwise RESTRICT the delete-and-recreate. The related user stays
+        // free to edit the form even after a decision.
         $decision = CommitteeDecision::where('suggestion_form_id', $suggestionForm->suggestion_form_id)->first();
-        if ($decision !== null && $decision->chairman_verification === 'VERIFIED') {
-            if (array_key_exists('topics', $data) || array_key_exists('supervisors', $data)) {
-                return $this->error('errors.topics_and_supervisors_cannot_be_changed_after_a_committee_decision', [], 409);
-            }
-        } elseif ($decision !== null) {
+        if ($decision !== null) {
             $release = [];
             if (array_key_exists('topics', $data) && $decision->approved_topic_id !== null) {
                 $release['approved_topic_id'] = null;
