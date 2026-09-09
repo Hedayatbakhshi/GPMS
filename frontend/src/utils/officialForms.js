@@ -357,11 +357,11 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
   const student = sp.student ?? {}
 
   const body = `
-    <h3 style="text-align:right;font-size:14px;color:#0f172a;margin:0 0 6px;font-weight:700">${esc(t('forms.progressReport.appendix1Title'))}</h3>
-    <p style="text-align:center;font-size:12px;color:#475569;margin:0 0 18px;line-height:1.6">${esc(t('forms.progressReport.appendix1Desc'))}</p>
-    <h3 style="text-align:right;font-size:14px;color:#0f172a;margin:12px 0 6px;font-weight:700">${esc(t('forms.progressReport.subtitle'))}</h3>
+    <h3 style="text-align:center;font-size:14px;color:#000;margin:0 0 6px;font-weight:700;background:#EEF1F5;border:1px solid #cbd5e1;padding:10px 14px;border-radius:6px">${esc(t('forms.progressReport.appendix1Title'))}</h3>
+    <p style="text-align:center;font-size:12px;color:#000;margin:0 0 48px;line-height:1.6">${esc(t('forms.progressReport.appendix1Desc'))}</p>
+    <h3 style="text-align:center;font-size:14px;color:#000;margin:12px 0 6px;font-weight:700;background:#EEF1F5;border:1px solid #cbd5e1;padding:10px 14px;border-radius:6px">${esc(t('forms.progressReport.subtitle'))}</h3>
     <table class="info">
-      <tr><td colspan="4" style="text-align:center;font-weight:700;font-size:13px;background:#f1f5f9;padding:10px 8px">${esc(t('forms.progressReport.tableHeader'))}</td></tr>
+      <tr><td colspan="4" style="text-align:center;font-weight:700;font-size:13px;background:#EEF1F5;color:#000;padding:10px 8px">گزارش دهی ماهوار از فعالیت‌های تحقیقی و نوشتن تیزس/دیزتریشن به استاد رهنما</td></tr>
       <tr><td class="k">${esc(t('fields.student'))}</td><td>${esc(student.name ?? '—')}</td>
           <td class="k">${esc(t('fields.fatherName'))}</td><td>${esc(student.father_name ?? '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.class'))}</td><td>${esc(sp.class?.class_name ?? sp.section ?? '—')}</td>
@@ -370,7 +370,7 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
           <td class="k">${esc(t('fields.department'))}</td><td>${esc(sp.department?.department_name ?? '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
           <td class="k">${esc(t('fields.thesisTopic'))}</td><td>${esc(sp.suggested_topic?.topic_name ?? sp.thesis_topic ?? report?.thesis_topic ?? '—')}</td></tr>
-      <tr><td class="k" colspan="2">${esc(t('fields.reportDate'))}</td><td colspan="2">${esc(fmtDate(report?.report_date))}</td></tr>
+      <tr><td class="k" colspan="2">${esc(t('fields.reportDate'))}</td><td colspan="2" style="text-align:center">${esc(fmtDate(report?.report_date))}</td></tr>
     </table>
 
     <table class="info">
@@ -378,7 +378,7 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
       <tr><td class="k">${esc(t('fields.supervisorOpinion'))}</td><td>${esc(report?.supervisor_opinion ?? '—')}</td></tr>
     </table>
 
-    <div style="margin-top:40px;text-align:right;font-size:12px;color:#475569">
+    <div style="margin-top:40px;text-align:right;font-size:12px;color:#000">
       <div style="display:inline-block;border-top:1px solid #94a3b8;margin-top:52px;padding-top:6px;width:280px">محل امضا</div>
     </div>
   `
@@ -388,7 +388,7 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
   const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
   const headerHtml = `
     <div style="text-align:center;margin-bottom:18px;border-bottom:3px solid #4f46e5;padding-bottom:12px">
-      <h1 style="margin:0;font-size:26px;color:#0f172a;font-weight:900">${esc(t('forms.progressReport.appendixTitle'))}</h1>
+      <h1 style="margin:0;font-size:26px;color:#000;font-weight:900">${esc(t('forms.progressReport.appendixTitle'))}</h1>
     </div>
   `
 
@@ -397,11 +397,11 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
 <style>
   @page { size: A4 portrait; margin: 10mm 12mm; }
   * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
+  body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #000; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 16mm 18mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
   .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
   .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
-  .info td.k { background: #f1f5f9; font-weight: 600; width: 26%; color: #334155; }
+  .info td.k { background: #f1f5f9; font-weight: 600; width: 26%; color: #000; }
   .foot { margin-top: 26px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #94a3b8; display: flex; justify-content: space-between; }
   @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; } }
 </style></head><body>

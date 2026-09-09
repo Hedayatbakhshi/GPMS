@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { translations } from '../i18n/translations'
-import { buildChecklistTemplateHtml, buildDefenseFormHtml, buildVerificationFormHtml, dariNumberWords } from '../utils/officialForms'
+import { buildChecklistTemplateHtml, buildDefenseFormHtml, buildProgressReportFormHtml, buildVerificationFormHtml, dariNumberWords } from '../utils/officialForms'
 
 const t = (key) => translations.en[key] ?? key
 const dariT = (key) => translations.fa[key] ?? key
@@ -184,5 +184,26 @@ describe('officialForms (FR-218)', () => {
     expect(html).toContain('☑')
     // The old standalone heading and separate info block are gone.
     expect(html).not.toContain('<h2 class="doctitle">')
+  })
+
+  it('styles the progress report titles with a #EEF1F5 background', () => {
+    const html = buildProgressReportFormHtml(
+      { student_program: SAMPLE_PROGRAM },
+      dariT,
+      'rtl',
+    )
+
+    // Both appendix titles and the table header share the #EEF1F5 background.
+    expect(html).toContain('ضمیمه شماره (1) پروپوزل تحقیق')
+    expect(html).toContain('background:#EEF1F5;border:1px solid #cbd5e1;padding:10px 14px;border-radius:6px')
+    expect(html).not.toContain('background:#E5E7EB;border:1px solid #cbd5e1;padding:10px 14px;border-radius:6px')
+    // ضمیمه شماره (2) is a standalone heading like appendix 1, separate from
+    // the table; the table keeps its گزارش دهی ماهوار title header row.
+    const subtitleIdx = html.indexOf('ضمیمه شماره (2) گزارش دهی از پیشرفت کارهای تحقیقی روش تیزس ودیزتریشن به استاد رهنما')
+    const tableStart = html.indexOf('<table class="info">')
+    expect(subtitleIdx).toBeGreaterThan(-1)
+    expect(subtitleIdx).toBeLessThan(tableStart)
+    expect(html).toContain('گزارش دهی ماهوار از فعالیت‌های تحقیقی و نوشتن تیزس/دیزتریشن به استاد رهنما')
+    expect(html).toMatch(/<table class="info">\s*<tr><td colspan="4"[^>]*>گزارش دهی ماهوار/)
   })
 })
