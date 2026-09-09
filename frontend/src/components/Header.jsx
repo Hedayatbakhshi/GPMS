@@ -85,7 +85,7 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
           setUserOpen(false)
           onSearchClick()
         }}
-        className="flex h-9 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 text-slate-500 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
+        className="flex h-9 items-center gap-1.5 rounded-full bg-slate-100 px-4 text-slate-500 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
         aria-label={t('header.search')}
         title={`${t('header.search')} (/ )`}
       >
