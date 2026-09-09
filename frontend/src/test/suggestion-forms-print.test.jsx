@@ -17,6 +17,21 @@ const form = {
   suggested_supervisors: [{ supervisor_teacher_id: 10 }],
 }
 
+const verifiedForm = {
+  ...form,
+  student_program: {
+    ...form.student_program,
+    committee_decision: {
+      approved_topic_id: 1,
+      approved_topic: { topic_name: 'نقش هوش مصنوعی در آموزش' },
+      approved_supervisor: {
+        supervisor_teacher: { name: 'رحمت الله', academic_rank: 'pohandoy' },
+      },
+      chairman_verification: 'VERIFIED',
+    },
+  },
+}
+
 describe('buildSuggestionFormPdfHtml (فورم پیشنهاد عنوان تیزس)', () => {
   const html = buildSuggestionFormPdfHtml(form, new Map([[10, 'پوهندوی رحمت الله']]))
 
@@ -50,5 +65,33 @@ describe('buildSuggestionFormPdfHtml (فورم پیشنهاد عنوان تیز�
     const empty = buildSuggestionFormPdfHtml({}, new Map())
     expect(empty).toContain('فورم پیشنهاد عنوان تیزس')
     expect(empty).toContain('&nbsp;')
+  })
+
+  test('shows تایید in the تعیین استاد رهنما ملاحظات cell when the chairman verified the decision', () => {
+    const html = buildSuggestionFormPdfHtml(verifiedForm, new Map([[10, 'پوهندوی رحمت الله']]))
+    expect(html).toContain('تعیین استاد رهنما')
+    expect(html).toMatch(/تعیین استاد رهنما<\/td>\s*<td>پوهندوی رحمت الله<\/td>\s*<td>تأیید<\/td>/)
+  })
+
+  test('shows رد in the تعیین استاد رهنما ملاحظات cell when the chairman did not verify', () => {
+    const rejected = buildSuggestionFormPdfHtml(
+      {
+        ...verifiedForm,
+        student_program: {
+          ...verifiedForm.student_program,
+          committee_decision: {
+            ...verifiedForm.student_program.committee_decision,
+            chairman_verification: 'NOT_VERIFIED',
+          },
+        },
+      },
+      new Map([[10, 'پوهندوی رحمت الله']]),
+    )
+    expect(rejected).toMatch(/تعیین استاد رهنما<\/td>\s*<td>پوهندوی رحمت الله<\/td>\s*<td>رد<\/td>/)
+  })
+
+  test('leaves the تعیین استاد رهنما ملاحظات cell empty when no supervisor is determined', () => {
+    const noSupervisor = buildSuggestionFormPdfHtml(form, new Map([[10, 'پوهندوی رحمت الله']]))
+    expect(noSupervisor).toMatch(/تعیین استاد رهنما<\/td>\s*<td>&nbsp;<\/td>\s*<td>&nbsp;<\/td>/)
   })
 })

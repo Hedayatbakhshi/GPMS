@@ -112,6 +112,11 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     tp?.suggested_topic_id != null && Number(tp.suggested_topic_id) === Number(approvedTopicId)
   const remarkFor = (tp) =>
     isApproved(tp) ? (chairmanVerified ? 'تأیید' : 'رد') : '&nbsp;'
+  // The ملاحظات cell of the «تعیین استاد رهنما» row mirrors the topic rows:
+  // shows «تأیید»/«رد» once a supervisor is determined and the chairman
+  // verification is set.
+  const supervisorRemark =
+    determinedSupervisor && chairmanVerified ? 'تأیید' : determinedSupervisor ? 'رد' : '&nbsp;'
 
   const dateLabel = formatCalendarDate(new Date(), 'shamsi', 'fa')
 
@@ -332,7 +337,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   <tr>
     <td class="side">تعیین استاد رهنما</td>
     <td>${esc(determinedSupervisor) || '&nbsp;'}</td>
-    <td>&nbsp;</td>
+    <td>${supervisorRemark}</td>
   </tr>
   <tr>
     <td class="side">نوت</td>
