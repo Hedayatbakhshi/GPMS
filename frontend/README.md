@@ -37,9 +37,10 @@ and all management, academic, research, defense, and document pages (29 pages).
 ## Run
 
 ```bash
-# 1. Backend (separate terminal) — requires MariaDB with schema.sql + seed.sql loaded
+# 1. Backend (separate terminal) — requires MariaDB; run `php artisan app:provision-db` first
 cd ../backend
 cp .env.example .env && php artisan key:generate   # DB_PORT defaults to 3306
+php artisan app:provision-db                       # migrations + reference data (idempotent)
 php artisan serve --port=8000
 
 # 2. Frontend (this directory)

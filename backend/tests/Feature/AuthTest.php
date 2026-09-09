@@ -8,7 +8,7 @@ use Tests\TestCase as BaseTestCase;
 
 /**
  * Authentication tests — Testing Strategy §5 (TC-AUTH-001..004).
- * Requires the seeded `gpms` database (schema.sql + seed.sql).
+ * Requires the seeded `gpms` database (Laravel migrations + database/seed.sql).
  */
 class AuthTest extends BaseTestCase
 {

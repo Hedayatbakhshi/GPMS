@@ -40,24 +40,15 @@ else
   "$DB_START" || die "Failed to start MariaDB — see $HOME/.gpms-mysql/error.log"
 fi
 
-# --- 1b) Provision the database on first run ---------------------------------
-# GPMS uses raw SQL files, not Laravel migrations. When the `users` table is
-# missing, create the database and load schema.sql + seed.sql so a fresh
-# machine gets the full role/permission matrix and demo accounts (including
-# the Super Admin) automatically — no manual mysql imports needed.
-DB_CLIENT="$(command -v mariadb || command -v mysql || true)"
-DB_OPTS=(-h 127.0.0.1 -P 3307 -u root)
-if [ -n "$DB_CLIENT" ] \
-  && ! "$DB_CLIENT" "${DB_OPTS[@]}" -e "USE gpms; SHOW TABLES LIKE 'users';" 2>/dev/null | grep -q users; then
-  log "Provisioning database 'gpms' (schema.sql + seed.sql) ..."
-  "$DB_CLIENT" "${DB_OPTS[@]}" -e "CREATE DATABASE IF NOT EXISTS gpms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" \
-    || die "Failed to create database 'gpms'"
-  "$DB_CLIENT" "${DB_OPTS[@]}" gpms < "$ROOT/database/schema.sql" \
-    || die "Failed to load schema.sql"
-  "$DB_CLIENT" "${DB_OPTS[@]}" gpms < "$ROOT/database/seed.sql" \
-    || die "Failed to load seed.sql"
-  log "Database provisioned — superadmin / admin123, admin / admin123, teacher01 / 123456"
-fi
+# --- 1b) Provision the database on every start ---------------------------------
+# Laravel migrations are the single source of truth for the schema. Every
+# start runs pending migrations via `app:provision-db` (idempotent — no-op
+# when up to date); on a truly fresh database (no users) the same command
+# also loads database/seed.sql. Existing rows are never touched.
+log "Provisioning database 'gpms' (migrations + conditional seed) ..."
+( cd "$BACKEND" && php artisan app:provision-db ) \
+  || die "Database provisioning failed — see backend log ($LOG_DIR/gpms-backend.log)"
+log "Database is up to date — superadmin / admin123, admin / admin123, teacher01 / 123456"
 
 # --- 2) Backend (Laravel API) ------------------------------------------------
 if is_listening 8000; then

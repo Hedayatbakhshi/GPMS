@@ -9,16 +9,21 @@ Backend for the Graduate Program Management System (PHP 8 + Laravel, API-only).
 
 ## Database setup
 
-The database is the source of truth — **no Laravel migrations are used**. Load the validated schema and seed:
+Laravel migrations are the source of truth for the schema
+(`database/migrations/`, starting with the `2026_09_08_000000_baseline_schema`
+snapshot). Provision the database with one idempotent command — migrations
+plus reference data on a fresh database (existing rows are never touched):
 
 ```bash
-mysql -u root -p < ../database/schema.sql
-mysql -u root -p < ../database/seed.sql
+php artisan app:provision-db
+# equivalent manual steps: php artisan migrate --force  &&  php artisan db:seed --force
 ```
 
-- `schema.sql` — 46 tables + 2 triggers (all FR/BR constraints)
-- `seed.sql` — 5 roles, 97 permissions, role→permission mappings, users, sample org data
-  (re-runnable, uses `INSERT IGNORE`)
+- `database/migrations/` — schema (baseline + incremental changes)
+- `../database/seed.sql` — reference data (roles, permissions, role→permission
+  mappings, demo users, sample org data; re-runnable, uses `INSERT IGNORE`)
+- `../database/archive/schema-2026-09-08.sql` — frozen pre-migration schema
+  snapshot, reference only
 
 ## Configure & run
 
@@ -60,9 +65,9 @@ php artisan test
 
 Tests inherit their database connection from `.env` (`phpunit.xml` no longer
 hardcodes host/port), so they run against whatever MySQL/MariaDB the developer
-configured — no edits needed. Load `schema.sql` + `seed.sql` first (tests expect
-the seeded `gpms` database and default users). Shell env vars still override
-`.env`, e.g.:
+configured — no edits needed. Provision the database first with
+`php artisan app:provision-db` (tests expect the seeded `gpms` database and
+default users). Shell env vars still override `.env`, e.g.:
 
 ```bash
 DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=gpms DB_USERNAME=root DB_PASSWORD= php artisan test

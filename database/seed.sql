@@ -2,8 +2,13 @@
 -- GRADUATE PROGRAM MANAGEMENT SYSTEM (GPMS)
 -- SEED DATA  (seed.sql)
 -- ---------------------------------------------------------------------
--- Load AFTER schema.sql. Safe to re-run (inserts are idempotent via
--- explicit IDs + INSERT IGNORE where applicable).
+-- Reference/demo data only — the SCHEMA is owned by Laravel migrations
+-- (see backend/database/migrations; run `php artisan migrate` first).
+-- Safe to re-run (inserts are idempotent via explicit IDs + INSERT
+-- IGNORE where applicable).
+--
+-- NOTE: no `USE <db>;` statement on purpose — the client/connection
+-- selects the database, so this file can never hijack another database.
 --
 -- Default logins:
 --   admin      / admin123  (University Admin — university-scoped)
@@ -11,7 +16,6 @@
 --   superadmin / admin123  (Super Admin — system scope, no university)
 -- =====================================================================
 
-USE gpms;
 SET NAMES utf8mb4;
 
 -- ---------------------------------------------------------------------

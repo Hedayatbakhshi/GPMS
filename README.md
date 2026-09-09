@@ -18,9 +18,23 @@ model that supports multiple universities, faculties, and departments.
 ```
 backend/    Laravel API (REST, 165 routes, RBAC + org scoping, 43 models)
 frontend/   React SPA (Vite dev server proxies /api → Laravel :8000, 30 pages)
-database/   schema.sql + seed.sql (46 tables, demo data)
+database/   seed.sql (reference/demo data) + archive/ (frozen schema snapshot)
 docs/       SRS, SDD, API spec, roadmap, testing strategy
 ```
+
+## Database schema (single source of truth)
+
+The schema is **owned by Laravel migrations** in `backend/database/migrations/`
+— the `2026_09_08_000000_baseline_schema` migration reproduces the complete
+pre-migration schema, and every future change is a new migration. All schema
+changes MUST be written as migrations; never hand-edit SQL schema files.
+`database/archive/schema-2026-09-08.sql` is a frozen snapshot of the old
+hand-maintained schema, kept for reference only — do not edit or load it.
+
+On backend startup, `php artisan app:provision-db` runs any pending migrations
+and — only when the database has no users yet — loads `database/seed.sql`
+(reference/demo data). Both steps are idempotent and never touch existing rows,
+so existing installations are adopted as-is on their first start.
 
 ## Quick start
 
@@ -32,10 +46,10 @@ logs to `/tmp/gpms-*.log`):
 ```
 
 It is idempotent — already-running services are left untouched — and prints the
-app URL and demo accounts when done. On a fresh machine it also provisions the
-database automatically: if the `gpms` database has no `users` table yet, it
-loads `database/schema.sql` + `database/seed.sql` (which create the demo
-accounts, including `superadmin` / `admin123`).
+app URL and demo accounts when done. On every start it provisions the database
+automatically: pending migrations are applied and, on a fresh database (no
+users), the reference data is loaded (demo accounts, including `superadmin` /
+`admin123`). Existing data is never touched.
 
 **One command with Docker** (no local PHP/Node/MariaDB needed):
 
@@ -47,10 +61,11 @@ cd docker
 docker compose up --build     # first time; afterwards: docker compose up
 ```
 
-Starts MariaDB (auto-seeded from `database/schema.sql` + `seed.sql`), the
-Laravel API on `:8000`, and the Vite UI on `:5173`. Open
-http://localhost:5173 and sign in with `admin` / `admin123`. Stop with
-`docker compose down` (add `-v` to also delete the seeded database volume).
+Starts MariaDB (empty database + least-privilege user), the Laravel API on
+`:8000` — which applies migrations and seeds a fresh database on first boot —
+and the Vite UI on `:5173`. Open http://localhost:5173 and sign in with
+`admin` / `admin123`. Stop with `docker compose down` (add `-v` to also delete
+the database volume).
 
 **Manual setup** (if you prefer to run services yourself):
 
@@ -60,16 +75,14 @@ cd backend
 composer install
 cp .env.example .env          # already configured for MySQL + `gpms` DB
 php artisan key:generate
-mysql -u root -p < ../database/schema.sql
-mysql -u root -p gpms < ../database/seed.sql
+php artisan app:provision-db  # migrations + reference data (idempotent)
 php artisan serve             # → http://127.0.0.1:8000
 ```
 
 > **Note:** the same seed can be (re)applied with `php artisan db:seed` from
 > `backend/` — the seeder loads `database/seed.sql`, which is idempotent. The
 > Super Admin account is created by this seed (`superadmin` / `admin123`); if a
-> copy of the app doesn't recognize it, the database was never seeded (there are
-> no Laravel migrations — the schema lives in `database/schema.sql`).
+> copy of the app doesn't recognize it, the database was never seeded.
 
 ```bash
 # Frontend (requires Node 20+)

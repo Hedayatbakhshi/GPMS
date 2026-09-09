@@ -1,12 +1,18 @@
 # ============================================================================
 #   Usage:   docker compose up --build      (first time; afterwards: docker compose up)
 #   App:     http://localhost:5173          (login: admin / admin123)
-#   Stop:    docker compose down            (add -v to also delete the seeded DB volume)
+#   Stop:    docker compose down            (add -v to also delete the DB volume)
 # Note: this folder lives INSIDE the repo (GPMS/docker) so a single clone
-#       gets everything. Build contexts + seed SQL point up into ../backend,
-#       ../frontend and ../database; the .dockerignore files stay in
-#       GPMS/backend and GPMS/frontend because Docker reads them from the
-#       context root. Run compose from this directory.
+#       gets everything. Build contexts + the seed SQL point up into
+#       ../backend, ../frontend and ../database; the .dockerignore files
+#       stay in GPMS/backend and GPMS/frontend because Docker reads them
+#       from the context root. Run compose from this directory.
+#
+# Schema: Laravel migrations are the single source of truth. The db service
+#         only creates the database + least-privilege user (MARIADB_* env);
+#         the backend container runs `php artisan app:provision-db` before
+#         serving, which applies pending migrations and seeds database/seed.sql
+#         only on a fresh database (no users). Existing rows are never touched.
 # ============================================================================
 services:
   db:
@@ -20,10 +26,9 @@ services:
       MARIADB_USER: gpms_app
       MARIADB_PASSWORD: change_me_app_pw
     volumes:
+      # Schema and data come from Laravel migrations + app:provision-db in the
+      # backend container; this volume persists the data across restarts.
       - db_data:/var/lib/mysql
-      # Auto-seed on first boot (files run in alphabetical order)
-      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ../database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
@@ -35,6 +40,7 @@ services:
     build:
       context: ../backend
       dockerfile: ../docker/backend/Dockerfile
+    command: ["sh", "-c", "php artisan app:provision-db && exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload"]
     environment:
       APP_ENV: local
       APP_DEBUG: "true"
@@ -44,6 +50,11 @@ services:
       DB_DATABASE: gpms
       DB_USERNAME: gpms_app
       DB_PASSWORD: change_me_app_pw
+    volumes:
+      # database/seed.sql is outside the backend build context; mount it so
+      # `app:provision-db` can seed a fresh database (DatabaseSeeder checks
+      # this path as a fallback).
+      - ../database/seed.sql:/seed-data/seed.sql:ro
     ports:
       - "8000:8000"
     depends_on:
