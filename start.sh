@@ -45,10 +45,14 @@ fi
 # start runs pending migrations via `app:provision-db` (idempotent — no-op
 # when up to date); on a truly fresh database (no users) the same command
 # also loads database/seed.sql. Existing rows are never touched.
+[ -f "$BACKEND/.env" ] \
+  || die "backend/.env missing — run: cd backend && cp .env.example .env && php artisan key:generate"
+[ -d "$BACKEND/vendor" ] \
+  || die "backend/vendor missing — run: cd backend && composer install"
 log "Provisioning database 'gpms' (migrations + conditional seed) ..."
 ( cd "$BACKEND" && php artisan app:provision-db ) \
-  || die "Database provisioning failed — see backend log ($LOG_DIR/gpms-backend.log)"
-log "Database is up to date — superadmin / admin123, admin / admin123, teacher01 / 123456"
+  || die "Database provisioning failed — fix the errors printed above and re-run ./start.sh"
+log "Database is up to date."
 
 # --- 2) Backend (Laravel API) ------------------------------------------------
 if is_listening 8000; then
