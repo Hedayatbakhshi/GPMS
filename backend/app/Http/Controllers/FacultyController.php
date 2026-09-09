@@ -81,7 +81,11 @@ class FacultyController extends Controller
             'status'       => ['sometimes', 'in:active,inactive'],
         ]);
 
-        $faculty->update($data);
+        try {
+            $faculty->update($data);
+        } catch (QueryException) {
+            return $this->error('errors.a_faculty_with_this_name_already_exists_in_the_university', [], 409);
+        }
 
         ActivityLogger::log($request->user(), 'faculty.update', "faculty:{$faculty->faculty_id}", "Updated faculty {$faculty->faculty_name}");
 
