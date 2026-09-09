@@ -81,7 +81,11 @@ class DepartmentController extends Controller
             'status'          => ['sometimes', 'in:active,inactive'],
         ]);
 
-        $department->update($data);
+        try {
+            $department->update($data);
+        } catch (QueryException) {
+            return $this->error('errors.a_department_with_this_name_already_exists_in_the_faculty', [], 409);
+        }
 
         ActivityLogger::log($request->user(), 'department.update', "department:{$department->department_id}", "Updated department {$department->department_name}");
 

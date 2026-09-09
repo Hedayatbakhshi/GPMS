@@ -102,7 +102,11 @@ class SubjectController extends Controller
             'book_information' => ['sometimes', 'nullable', 'string'],
         ]);
 
-        $subject->update($data);
+        try {
+            $subject->update($data);
+        } catch (QueryException) {
+            return $this->error('errors.a_subject_with_this_code_already_exists_in_the_semester', [], 409);
+        }
 
         ActivityLogger::log($request->user(), 'subject.update', "subject:{$subject->subject_id}", "Updated subject {$subject->subject_name}");
 

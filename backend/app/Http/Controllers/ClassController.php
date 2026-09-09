@@ -90,7 +90,11 @@ class ClassController extends Controller
             }
         }
 
-        $class->update($data);
+        try {
+            $class->update($data);
+        } catch (QueryException) {
+            return $this->error('errors.a_class_with_this_name_already_exists_in_the_educational_plan', [], 409);
+        }
 
         ActivityLogger::log($request->user(), 'class.update', "class:{$class->class_id}", "Updated class {$class->class_name}");
 
