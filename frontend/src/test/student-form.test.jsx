@@ -83,6 +83,26 @@ describe('buildStudentInfoFormHtml (جدول شهرت)', () => {
     expect(masters).toContain('برنامه ماستری ( دیپارتمنت ریاضی)')
   })
 
+  it('fills رشته دوکتورا with the department name only for PhD students', () => {
+    expect(html).toContain('رشته دوکتورا')
+    expect(html).toContain('رشته دوکتورا</td><td colspan="2" class="val" style="height:12.7mm"><span class="fval">دیپارتمنت ریاضی</span>')
+  })
+
+  it('leaves رشته دوکتورا empty for non-PhD students', () => {
+    const masters = buildStudentInfoFormHtml(
+      {
+        ...student,
+        student_programs: [
+          { ...student.student_programs[0], degree: { level: 'masters', degree_name: 'ریاضی' } },
+        ],
+      },
+      () => '',
+      'rtl',
+    )
+    expect(masters).toContain('رشته دوکتورا')
+    expect(masters).toContain('رشته دوکتورا</td><td colspan="2" class="val" style="height:12.7mm"><span class="fval">&nbsp;</span>')
+  })
+
   it("never prints the template's hardcoded ریاضی تطبیقی when there is no program", () => {
     const noProgram = buildStudentInfoFormHtml(
       { ...student, student_programs: [] },
@@ -119,7 +139,7 @@ describe('buildStudentInfoFormHtml (جدول شهرت)', () => {
   })
 
   it('fills the existing student fields into the grid', () => {
-    for (const value of ['احمد رشاد', 'محمد یوسف', 'Ahmad Rashad Wardak', 'a.wardak@example.com', '0700123456', 'کابل', 'میدان وردک', 'جلریز', 'شهرنو', '85.50', 'ریاضی تطبیقی', '0777111222', 'سمیع الله']) {
+    for (const value of ['احمد رشاد', 'محمد یوسف', 'Ahmad Rashad Wardak', 'a.wardak@example.com', '0700123456', 'کابل', 'میدان وردک', 'جلریز', 'شهرنو', '85.50', 'دیپارتمنت ریاضی', '0777111222', 'سمیع الله']) {
       expect(html, `expected ${value}`).toContain(value)
     }
   })

@@ -47,10 +47,9 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
   const degree = sp.degree ?? null
   const levelWord =
     degree?.level === 'phd' ? 'دوکتورا' : degree?.level === 'masters' ? 'ماستری' : 'دوکتورا'
-  const degreeName = degree?.degree_name ?? ''
   // The title's parenthetical is the student's DEPARTMENT (via the
-  // students-program FK); the grid has a separate «رشته دوکتورا» cell for
-  // the degree itself.
+  // students-program FK); the «رشته دوکتورا» grid cell also shows the
+  // department name, but only when the degree level is PhD.
   const departmentName = sp.department?.department_name ?? ''
   const universityRaw = sp.department?.faculty?.university?.university_name ?? ''
   // The stored university name usually reads «تعلیم و تربیه کابل» — always
@@ -89,7 +88,7 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
     WHATSAPP: s.contact_information,
     PROVINCE_DARI: s.province_dari || s.province_english || '',
     PROVINCE_ENGLISH: s.province_english || s.province_dari || '',
-    DEGREE_FIELD: degreeName,
+    DEGREE_FIELD: degree?.level === 'phd' ? departmentName : '',
     BIRTHPLACE_DARI: s.birthplace_dari || s.birthplace || '',
     BIRTHPLACE_ENGLISH: s.birthplace_english || '',
     ADMISSION_YEAR: s.admission_year,
