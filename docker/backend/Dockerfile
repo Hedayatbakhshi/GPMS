@@ -28,12 +28,19 @@ COPY . .
 # least-privilege `gpms_app` user because Laravel loads .env with
 # precedence over container env vars and the template defaults point
 # nowhere inside the container.
+#
+# public/storage: the repo's committed symlink targets a host-absolute path
+# (/home/.../backend/storage/app/public) and is therefore broken inside the
+# container — delete it and let storage:link recreate one that points at
+# /app/storage/app/public, so Laravel can serve uploaded files under /storage.
 RUN cp .env.example .env \
     && sed -i 's|^DB_HOST=.*|DB_HOST=db|' .env \
     && sed -i 's|^DB_PORT=.*|DB_PORT=3306|' .env \
     && sed -i 's|^DB_USERNAME=.*|DB_USERNAME=gpms_app|' .env \
     && sed -i 's|^DB_PASSWORD=.*|DB_PASSWORD=change_me_app_pw|' .env \
     && php artisan key:generate \
+    && rm -f public/storage \
+    && php artisan storage:link \
     && php artisan config:cache \
     && composer dump-autoload --optimize --no-interaction
 

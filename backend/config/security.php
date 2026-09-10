@@ -29,6 +29,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Trusted reverse proxies (SEC)
+    |--------------------------------------------------------------------------
+    |
+    | Comma-separated IPs/CIDRs of proxies whose X-Forwarded-* headers may be
+    | trusted for the client IP and scheme. Behind the production Nginx
+    | frontend this must list the Docker network range so the audit trail and
+    | the rate limiters see the real client IP instead of the proxy's; left
+    | EMPTY by default so native/dev setups (no proxy) ignore X-Forwarded-*
+    | entirely. Wired in AppServiceProvider::configureTrustedProxies() —
+    | read via config() so it survives config caching.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
+    /*
+    |--------------------------------------------------------------------------
     | Production-only configuration (SEC)
     |--------------------------------------------------------------------------
     |

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->guardProductionConfiguration();
+        $this->configureTrustedProxies();
 
         // Brute-force protection (SEC): the login limiter is keyed by both
         // username and origin IP so credential stuffing from a single IP is
@@ -68,6 +70,35 @@ class AppServiceProvider extends ServiceProvider
                     ], 429);
                 });
         });
+    }
+
+    /**
+     * Trust the configured reverse proxy IPs/CIDRs (SEC), so the origin IP
+     * recorded in the audit trail and used for rate limiting is the real
+     * client, not the proxy. Configured from config/security.php
+     * (TRUSTED_PROXIES, empty by default) and applied here rather than in
+     * bootstrap/app.php's withMiddleware(): that callback runs while the
+     * kernel is being resolved, BEFORE the configuration is bootstrapped, so
+     * reading config()/env() there would always see nothing.
+     *
+     * Only X-Forwarded-For (client IP) and X-Forwarded-Proto (scheme, used
+     * for HSTS) are honored. The Host header is not taken from the proxy —
+     * Nginx already forwards the real one — so a forwarded host can never
+     * override it.
+     */
+    private function configureTrustedProxies(): void
+    {
+        $proxies = array_values(array_filter(
+            array_map('trim', explode(',', (string) config('security.trusted_proxies', ''))),
+            fn (string $proxy) => $proxy !== '',
+        ));
+
+        if ($proxies === []) {
+            return; // No proxy configured — X-Forwarded-* is ignored (default).
+        }
+
+        TrustProxies::at($proxies);
+        TrustProxies::withHeaders(Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
     }
 
     /**
