@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isPhoneNumberLike, toWesternDigits } from '../utils/validation'
+import { isPhoneNumberLike, toNumericInput, toWesternDigits } from '../utils/validation'
 
 describe('isPhoneNumberLike', () => {
   it('accepts empty and null values (fields are optional)', () => {
@@ -45,5 +45,31 @@ describe('toWesternDigits', () => {
     expect(toWesternDigits('0700 123')).toBe('0700 123')
     expect(toWesternDigits(null)).toBeNull()
     expect(toWesternDigits(undefined)).toBeUndefined()
+  })
+})
+
+describe('toNumericInput', () => {
+  it('strips letters and symbols so they never register in the field', () => {
+    expect(toNumericInput('abc')).toBe('')
+    expect(toNumericInput('12a3!')).toBe('123')
+    expect(toNumericInput('3-5')).toBe('35')
+    expect(toNumericInput('')).toBe('')
+  })
+
+  it('keeps digits only by default (integer fields: theory/practical hours)', () => {
+    expect(toNumericInput('12')).toBe('12')
+    expect(toNumericInput('3.5')).toBe('35')
+  })
+
+  it('allows a single decimal point for decimal fields (credit hours)', () => {
+    expect(toNumericInput('3.5', { decimal: true })).toBe('3.5')
+    expect(toNumericInput('3.5.7', { decimal: true })).toBe('3.57')
+    expect(toNumericInput('a3.5!', { decimal: true })).toBe('3.5')
+  })
+
+  it('converts Persian/Arabic-Indic digits before sanitising', () => {
+    expect(toNumericInput('۳.۵', { decimal: true })).toBe('3.5')
+    expect(toNumericInput('۱۲')).toBe('12')
+    expect(toNumericInput('٧٠', { decimal: true })).toBe('70')
   })
 })

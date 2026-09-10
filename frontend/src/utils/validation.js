@@ -27,3 +27,19 @@ export function toWesternDigits(value) {
     .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
 }
+
+/**
+ * Numeric-field sanitiser for typed input: converts Persian/Arabic-Indic
+ * digits to Western digits, then strips anything that is not a digit or
+ * (for decimal fields) a single `.`. The result is what the user "meant"
+ * to type — letters and symbols never register in the field at all.
+ */
+export function toNumericInput(value, { decimal = false } = {}) {
+  const western = toWesternDigits(value ?? '')
+  let cleaned = decimal ? western.replace(/[^\d.]/g, '') : western.replace(/\D/g, '')
+  if (decimal) {
+    const firstDot = cleaned.indexOf('.')
+    if (firstDot !== -1) cleaned = cleaned.slice(0, firstDot + 1) + cleaned.slice(firstDot + 1).replace(/\./g, '')
+  }
+  return cleaned
+}

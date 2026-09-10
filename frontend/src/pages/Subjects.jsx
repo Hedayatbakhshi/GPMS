@@ -11,7 +11,7 @@ import Modal from '../components/Modal'
 import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
-import { toWesternDigits } from '../utils/validation'
+import { toNumericInput, toWesternDigits } from '../utils/validation'
 import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = {
@@ -300,7 +300,7 @@ export default function Subjects() {
                   dir="ltr"
                   inputMode="decimal"
                   value={form.credit_hours}
-                  onChange={(e) => setForm((f) => ({ ...f, credit_hours: toWesternDigits(e.target.value) }))}
+                  onChange={(e) => setForm((f) => ({ ...f, credit_hours: toNumericInput(e.target.value, { decimal: true }) }))}
                 />
               </Field>
             </div>
@@ -311,7 +311,7 @@ export default function Subjects() {
                   dir="ltr"
                   inputMode="numeric"
                   value={form.theory_hours}
-                  onChange={(e) => setForm((f) => ({ ...f, theory_hours: toWesternDigits(e.target.value) }))}
+                  onChange={(e) => setForm((f) => ({ ...f, theory_hours: toNumericInput(e.target.value) }))}
                 />
               </Field>
               <Field label={t('fields.practicalHours')}>
@@ -320,7 +320,7 @@ export default function Subjects() {
                   dir="ltr"
                   inputMode="numeric"
                   value={form.practical_hours}
-                  onChange={(e) => setForm((f) => ({ ...f, practical_hours: toWesternDigits(e.target.value) }))}
+                  onChange={(e) => setForm((f) => ({ ...f, practical_hours: toNumericInput(e.target.value) }))}
                 />
               </Field>
             </div>
