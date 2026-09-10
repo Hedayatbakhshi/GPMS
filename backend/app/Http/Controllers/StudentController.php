@@ -9,6 +9,7 @@ use App\Services\OrgScopeService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 class StudentController extends Controller
@@ -41,9 +42,10 @@ class StudentController extends Controller
             ->with(['studentPrograms.department', 'studentPrograms.degree']);
 
         if ($request->filled('search')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', "%{$request->input('search')}%")
-                    ->orWhere('registration_number', 'like', "%{$request->input('search')}%");
+            $search = $this->escapeLike($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('registration_number', 'like', "%{$search}%");
             });
         }
         if ($request->filled('department_id')) {
@@ -117,13 +119,15 @@ class StudentController extends Controller
             'emergency_contact_address'   => ['nullable', 'string', 'max:500'],
             'gender'                      => ['nullable', 'string', 'max:20'],
             'registration_number'         => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9.\/\-]+$/', 'unique:students,registration_number'],
+            // SEC: the photo is validated by CONTENT — `image` and `mimes`
+            // inspect the file's real bytes (finfo), never the client-supplied
+            // name. Allowed: jpg, jpeg, png, gif, webp up to 5 MB.
+            'photo'                       => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
         ]);
 
         // Handle photo upload
         if ($request->hasFile('photo')) {
-            $file = $request->file('photo');
-            $filename = 'student_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $data['photo_path'] = $file->storeAs('students', $filename, 'public');
+            $data['photo_path'] = $this->storeStudentPhoto($request->file('photo'), 'student_'.time().'_'.uniqid());
         }
         unset($data['photo']);
 
@@ -211,6 +215,9 @@ class StudentController extends Controller
             'emergency_contact_phone'     => ['sometimes', 'nullable', 'string', 'max:50'],
             'emergency_contact_address'   => ['sometimes', 'nullable', 'string', 'max:500'],
             'gender'                      => ['sometimes', 'nullable', 'string', 'max:20'],
+            // SEC: same content-based photo rules as store() (jpg/jpeg/png/
+            // gif/webp, 5 MB) — validated on every replacement too.
+            'photo'                       => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
         ]);
 
         // Handle photo upload
@@ -219,9 +226,7 @@ class StudentController extends Controller
             if ($student->photo_path) {
                 Storage::disk('public')->delete($student->photo_path);
             }
-            $file = $request->file('photo');
-            $filename = 'student_' . $student->student_id . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $data['photo_path'] = $file->storeAs('students', $filename, 'public');
+            $data['photo_path'] = $this->storeStudentPhoto($request->file('photo'), 'student_'.$student->student_id.'_'.time());
         } elseif ($request->boolean('remove_photo') && $student->photo_path) {
             // Explicit removal from the edit form: delete the stored file
             // and clear the path so the photo does not come back.
@@ -255,6 +260,19 @@ class StudentController extends Controller
         ActivityLogger::log($request->user(), 'student.delete', "student:{$student->student_id}", "Deleted student {$student->name}");
 
         return $this->success([], 'Student deleted');
+    }
+
+    /**
+     * SEC: persist a validated student photo under a fully server-generated
+     * name (`{prefix}.{content-derived-extension}`). The extension comes from
+     * the file's DETECTED content type (UploadedFile::extension() → finfo),
+     * so a client cannot smuggle a `.php`/`.phtml` name or a mismatched
+     * extension onto the disk. The human-readable original filename is
+     * deliberately discarded.
+     */
+    private function storeStudentPhoto(UploadedFile $file, string $prefix): string
+    {
+        return $file->storeAs('students', $prefix.'.'.$file->extension(), 'public');
     }
 
     /**

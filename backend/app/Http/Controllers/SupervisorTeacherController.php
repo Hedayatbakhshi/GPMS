@@ -25,7 +25,7 @@ class SupervisorTeacherController extends Controller
             ->with('department');
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', "%{$request->input('search')}%");
+            $query->where('name', 'like', '%'.$this->escapeLike($request->input('search')).'%');
         }
         if ($request->filled('department_id')) {
             $query->where('department_id', $request->integer('department_id'));

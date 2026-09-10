@@ -1,0 +1,32 @@
+# ============================================================================
+#  SEC: uploaded user content (student photos) must never execute.
+#  This directory is served verbatim by Apache in production (public/storage
+#  is a symlink here), so disable every script handler and force a
+#  conservative Content-Type. Files are additionally stored with
+#  content-derived, server-generated extensions (StudentController), so a
+#  `.php` name can never reach the disk in the first place — this file is
+#  defense in depth for that layer, not a replacement for it.
+#  (Nginx ignores .htaccess; there, serve storage via a location block that
+#  never passes PHP to a fastcgi handler.)
+# ============================================================================
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+
+# Kill every PHP/script handler for this directory tree.
+<IfModule mod_actions.c>
+    RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .phps .cgi .pl .py
+    RemoveType .php .phtml
+</IfModule>
+
+# Never let MultiViews negotiate a PHP variant from an image request.
+Options -MultiViews -Indexes
+
+# Script handlers are removed above; everything else keeps the normal
+# Apache MIME mapping (extensions are server-generated from real file
+# content, so they are trustworthy). nosniff stops any content-type
+# confusion without breaking <img> display.
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

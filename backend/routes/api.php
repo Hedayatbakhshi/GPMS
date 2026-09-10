@@ -56,8 +56,12 @@ Route::get('/auth/me', [AuthController::class, 'me'])->middleware(['auth:sanctum
 // Public, signature-gated file download used by WhatsApp/native share links.
 // The HMAC signature + expiry in the URL authorize access without a login.
 // This route sits OUTSIDE the auth middleware group — access is purely
-// signature-gated (see ProposalController::sharedDownload).
-Route::get('/share/proposals/{proposal}/{type}', [ProposalController::class, 'sharedDownload']);
+// signature-gated (see ProposalController::sharedDownload). SEC: it is also
+// per-IP rate limited ('share' limiter) so the public endpoint cannot be
+// hammered for signature/ID enumeration; the HMAC validation itself is
+// unchanged.
+Route::get('/share/proposals/{proposal}/{type}', [ProposalController::class, 'sharedDownload'])
+    ->middleware('throttle:share');
 
 /*
  * Authenticated group: every route below requires:

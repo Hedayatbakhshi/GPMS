@@ -26,7 +26,7 @@ class FacultyController extends Controller
             ->with('university');
 
         if ($request->filled('search')) {
-            $query->where('faculty_name', 'like', "%{$request->input('search')}%");
+            $query->where('faculty_name', 'like', '%'.$this->escapeLike($request->input('search')).'%');
         }
         if ($request->filled('university_id')) {
             $query->where('university_id', $request->integer('university_id'));

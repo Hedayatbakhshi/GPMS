@@ -22,14 +22,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->guardProductionConfiguration();
+
         // Brute-force protection (SEC): the login limiter is keyed by both
         // username and origin IP so credential stuffing from a single IP is
         // throttled without locking out every user behind a shared NAT. The
-        // default is 5 attempts/minute/IP — tune via env if needed.
+        // default is 5 attempts/minute/IP — tune via config/security.php.
         RateLimiter::for('login', function (Request $request) {
             $key = ($request->input('username') ?: 'guest').'|'.$request->ip();
 
-            return Limit::perMinute((int) env('LOGIN_THROTTLE_PER_MINUTE', 5))
+            return Limit::perMinute((int) config('security.throttle.login_per_minute', 5))
                 ->by($key)
                 ->response(function () {
                     return response()->json([
@@ -46,8 +48,73 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             $key = $request->user()?->user_id ?? $request->ip();
 
-            return Limit::perMinute((int) env('API_THROTTLE_PER_MINUTE', 600))
+            return Limit::perMinute((int) config('security.throttle.api_per_minute', 600))
                 ->by((string) $key);
         });
+
+        // Share-link limiter (SEC): the public /share/proposals/{id}/{type}
+        // endpoint is signature-gated but unauthenticated, so without a
+        // throttle it would be a free oracle for guessing valid URLs. Per-IP
+        // ceiling keeps normal one-click sharing (a handful of requests)
+        // unaffected while blunting automated enumeration. Default 30/min.
+        RateLimiter::for('share', function (Request $request) {
+            return Limit::perMinute((int) config('security.throttle.share_per_minute', 30))
+                ->by('share|'.$request->ip())
+                ->response(function () {
+                    return response()->json([
+                        'success' => false,
+                        'message' => __('Too many requests. Please try again later.'),
+                        'errors'  => [],
+                    ], 429);
+                });
+        });
+    }
+
+    /**
+     * Production boot guard (SEC): refuse to serve web requests while a
+     * production deployment is still running with unsafe configuration —
+     * APP_DEBUG=true exposes stack traces, SQL, file paths and config in
+     * error pages, and localhost CORS origins would let dev frontends call
+     * a production API. Both checks read config(), so they stay correct
+     * even when the configuration is cached (env() would be stale then).
+     *
+     * Console contexts (migrate, provision-db, schedule:work) pass through:
+     * blocking them would break deployments without adding protection, since
+     * nothing they print is served to a browser. Local development is never
+     * affected — the guard only runs with APP_ENV=production.
+     */
+    private function guardProductionConfiguration(): void
+    {
+        if (config('app.env') !== 'production' || app()->runningInConsole()) {
+            return;
+        }
+
+        if (config('app.debug')) {
+            abort(500, 'Server configuration error: debug mode must be disabled in production.');
+        }
+
+        if (config('security.block_localhost_cors_in_production', true)
+            && $this->corsUsesLocalhostOrigins()) {
+            abort(500, 'Server configuration error: CORS_ALLOWED_ORIGINS must not contain localhost origins in production.');
+        }
+    }
+
+    /**
+     * True when any configured allowed CORS origin is a localhost/127.0.0.1
+     * URL — the development default that must never ship to production.
+     */
+    private function corsUsesLocalhostOrigins(): bool
+    {
+        $origins = (array) config('cors.allowed_origins', []);
+
+        foreach ($origins as $origin) {
+            $host = parse_url((string) $origin, PHP_URL_HOST);
+
+            if (in_array($host, ['localhost', '127.0.0.1', '[::1]', '::1'], true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

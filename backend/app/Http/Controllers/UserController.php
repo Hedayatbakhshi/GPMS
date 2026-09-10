@@ -80,7 +80,8 @@ class UserController extends Controller
         }
 
         if ($request->filled('search')) {
-            $query->where('username', 'like', "%{$request->input('search')}%");
+            $search = $this->escapeLike($request->input('search'));
+            $query->where('username', 'like', "%{$search}%");
         }
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));

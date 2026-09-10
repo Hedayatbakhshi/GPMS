@@ -37,7 +37,7 @@ class ProposalController extends Controller
             $query->where('student_program_id', $request->integer('student_program_id'));
         }
         if ($request->filled('search')) {
-            $query->where('title', 'like', "%{$request->input('search')}%");
+            $query->where('title', 'like', '%'.$this->escapeLike($request->input('search')).'%');
         }
 
         return $this->success(
@@ -306,7 +306,11 @@ class ProposalController extends Controller
 
     private function storeNamed(string $dir, UploadedFile $file, string $prefix): string
     {
-        $extension = $file->getClientOriginalExtension() ?: $file->guessExtension();
+        // SEC: derive the stored extension from the file's DETECTED content
+        // type (the store() rules already validated it as pdf/doc/docx), not
+        // from the client-supplied name. Falls back to a neutral extension
+        // only if the content type cannot be guessed at all.
+        $extension = $file->guessExtension() ?: 'bin';
         $baseName = $this->sanitizeFileName(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'file';
 
         return Storage::disk('local')->putFileAs($dir, $file, $prefix.'_'.$baseName.'.'.$extension);

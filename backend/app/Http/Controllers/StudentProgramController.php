@@ -49,8 +49,9 @@ class StudentProgramController extends Controller
             $query->where('degree_id', $request->integer('degree_id'));
         }
         if ($request->filled('search')) {
-            $query->whereHas('student', fn ($q) => $q->where('name', 'like', "%{$request->input('search')}%")
-                ->orWhere('registration_number', 'like', "%{$request->input('search')}%"));
+            $search = $this->escapeLike($request->input('search'));
+            $query->whereHas('student', fn ($q) => $q->where('name', 'like', "%{$search}%")
+                ->orWhere('registration_number', 'like', "%{$search}%"));
         }
 
         return $this->success(

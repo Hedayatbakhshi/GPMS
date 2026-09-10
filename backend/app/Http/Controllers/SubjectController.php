@@ -37,8 +37,8 @@ class SubjectController extends Controller
         }
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('subject_name', 'like', "%{$request->input('search')}%")
-                    ->orWhere('subject_code', 'like', "%{$request->input('search')}%");
+                $q->where('subject_name', 'like', '%'.$this->escapeLike($request->input('search')).'%')
+                    ->orWhere('subject_code', 'like', '%'.$this->escapeLike($request->input('search')).'%');
             });
         }
 

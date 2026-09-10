@@ -21,10 +21,16 @@ services:
       # Root is given a password and locked to the container's socket only.
       # The application connects as the least-privilege `gpms_app` user,
       # which MariaDB restricts to the gpms database.
-      MARIADB_ROOT_PASSWORD: change_me_root_pw
+      #
+      # SEC: credentials are parameterized — override GPMS_DB_ROOT_PASSWORD /
+      # GPMS_DB_PASSWORD in the environment (or a .env file next to this
+      # compose file, git-ignored). The literals below are placeholder
+      # defaults for throwaway local dev only; docker-compose.prod.yml makes
+      # real values REQUIRED for production and never stores them here.
+      MARIADB_ROOT_PASSWORD: ${GPMS_DB_ROOT_PASSWORD:-change_me_root_pw}
       MARIADB_DATABASE: gpms
       MARIADB_USER: gpms_app
-      MARIADB_PASSWORD: change_me_app_pw
+      MARIADB_PASSWORD: ${GPMS_DB_PASSWORD:-change_me_app_pw}
     volumes:
       # Schema and data come from Laravel migrations + app:provision-db in the
       # backend container; this volume persists the data across restarts.
@@ -49,7 +55,8 @@ services:
       DB_PORT: 3306
       DB_DATABASE: gpms
       DB_USERNAME: gpms_app
-      DB_PASSWORD: change_me_app_pw
+      # Must match MARIADB_PASSWORD above (same parameterized variable).
+      DB_PASSWORD: ${GPMS_DB_PASSWORD:-change_me_app_pw}
     volumes:
       # database/seed.sql is outside the backend build context; mount it so
       # `app:provision-db` can seed a fresh database (DatabaseSeeder checks
@@ -83,12 +90,13 @@ services:
       DB_PORT: 3306
       DB_DATABASE: gpms
       DB_USERNAME: gpms_app
-      DB_PASSWORD: change_me_app_pw
+      # Must match MARIADB_PASSWORD above (same parameterized variable).
+      DB_PASSWORD: ${GPMS_DB_PASSWORD:-change_me_app_pw}
       # backup.sh reads these to reach the DB over the compose network
       GPMS_DB_HOST: db
       GPMS_DB_PORT: 3306
       GPMS_DB_USER: gpms_app
-      GPMS_DB_PASS: change_me_app_pw
+      GPMS_DB_PASS: ${GPMS_DB_PASSWORD:-change_me_app_pw}
       GPMS_DB_NAME: gpms
       GPMS_BACKUP_KEEP: "14"
     volumes:

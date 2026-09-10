@@ -18,7 +18,7 @@ class DegreeController extends Controller
         $query = Degree::query();
 
         if ($request->filled('search')) {
-            $query->where('degree_name', 'like', "%{$request->input('search')}%");
+            $query->where('degree_name', 'like', '%'.$this->escapeLike($request->input('search')).'%');
         }
 
         $degrees = $query->orderBy('degree_name')->paginate((int) $request->input('per_page', 15));

@@ -44,7 +44,7 @@ class DefenseController extends Controller
         }
 
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search = $this->escapeLike($request->input('search'));
             $query->whereHas('studentProgram.student', function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%");
             });

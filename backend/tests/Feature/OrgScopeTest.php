@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Department;
+use App\Models\DefenseEvaluation;
 use App\Models\EducationalPlan;
 use App\Models\Faculty;
 use App\Models\Library;
 use App\Models\Proposal;
+use App\Models\ResearchProgressReport;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\StudentProgram;
@@ -298,8 +300,10 @@ class OrgScopeTest extends BaseTestCase
                 'department_name' => 'Forbidden department',
             ])->assertForbidden();
             $this->withToken($token)->postJson('/api/student-programs', [
-                'student_id' => $tenant['student']->student_id,
-                'registration_number' => $tenant['student']->registration_number,
+                // Un-enrolled student + fresh registration number: validation
+                // passes, so the 403 below proves the scope check ran.
+                'student_id' => $tenant['student2']->student_id,
+                'registration_number' => 'ENROLL-'.uniqid(),
                 'department_id' => $tenant['department']->department_id,
                 'degree_id' => 1,
                 'educational_plan_id' => $tenant['plan']->educational_plan_id,
@@ -314,6 +318,37 @@ class OrgScopeTest extends BaseTestCase
                 'library_type' => 'university',
                 'university_id' => $tenant['university']->university_id,
             ])->assertForbidden();
+
+            // IDOR-style single-record requests on defense-evaluations and
+            // progress-reports must be denied for out-of-scope IDs too.
+            $defense = DefenseEvaluation::create([
+                'student_program_id' => $tenant['program']->student_program_id,
+                'max_score' => 100,
+            ]);
+            $report = ResearchProgressReport::create([
+                'student_program_id' => $tenant['program']->student_program_id,
+                'report_date' => now()->toDateString(),
+            ]);
+
+            try {
+                $this->withToken($token)->getJson('/api/defense-evaluations/'.$defense->defense_evaluation_id)
+                    ->assertForbidden();
+                $this->withToken($token)->putJson('/api/defense-evaluations/'.$defense->defense_evaluation_id, [
+                    'defense_date' => '2026-01-01',
+                ])->assertForbidden();
+                $this->withToken($token)->postJson('/api/defense-evaluations/'.$defense->defense_evaluation_id.'/scores', [
+                    'criterion_id' => 1,
+                    'score' => 1,
+                ])->assertForbidden();
+                $this->withToken($token)->getJson('/api/progress-reports/'.$report->progress_report_id)
+                    ->assertForbidden();
+                $this->withToken($token)->putJson('/api/progress-reports/'.$report->progress_report_id, [
+                    'remarks' => 'Forbidden edit',
+                ])->assertForbidden();
+            } finally {
+                $defense->delete();
+                $report->delete();
+            }
 
             $ownLibrary = Library::create([
                 'library_name' => 'Scope move test '.uniqid(),
@@ -397,6 +432,14 @@ class OrgScopeTest extends BaseTestCase
             'registration_number' => "OTHER-{$suffix}",
             'name' => "Other Student {$suffix}",
         ]);
+        // A second, not-yet-enrolled student so the tenant-boundary test can
+        // POST an enrollment that passes input validation and therefore
+        // actually reaches the authorization check (an enrolled student
+        // fails the student_id uniqueness rule with 422 before scope runs).
+        $student2 = Student::create([
+            'registration_number' => "OTHER2-{$suffix}",
+            'name' => "Other Unenrolled Student {$suffix}",
+        ]);
         $program = StudentProgram::create([
             'student_id' => $student->student_id,
             'department_id' => $department->department_id,
@@ -414,7 +457,7 @@ class OrgScopeTest extends BaseTestCase
             'university_id' => $university->university_id,
         ]);
 
-        return compact('university', 'faculty', 'department', 'plan', 'teacher', 'student', 'program', 'proposal', 'library');
+        return compact('university', 'faculty', 'department', 'plan', 'teacher', 'student', 'student2', 'program', 'proposal', 'library');
     }
 
     /** @param array<string, object> $tenant */
@@ -423,6 +466,7 @@ class OrgScopeTest extends BaseTestCase
         $tenant['proposal']->delete();
         $tenant['program']->delete();
         $tenant['student']->delete();
+        $tenant['student2']->delete();
         $tenant['teacher']->delete();
         $tenant['plan']->delete();
         $tenant['library']->delete();

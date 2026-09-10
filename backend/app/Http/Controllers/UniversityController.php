@@ -24,7 +24,7 @@ class UniversityController extends Controller
             ->whereIn('university_id', OrgScopeService::allowedUniversityIds($user));
 
         if ($request->filled('search')) {
-            $query->where('university_name', 'like', "%{$request->input('search')}%");
+            $query->where('university_name', 'like', '%'.$this->escapeLike($request->input('search')).'%');
         }
 
         $universities = $query->orderBy('university_name')->paginate((int) $request->input('per_page', 15));

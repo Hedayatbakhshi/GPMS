@@ -36,9 +36,10 @@ class ResearchProgressReportController extends Controller
             $query->where('approval_status', $request->input('approval_status'));
         }
         if ($request->filled('search')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('supervisor_opinion', 'like', "%{$request->input('search')}%")
-                    ->orWhere('remarks', 'like', "%{$request->input('search')}%");
+            $search = $this->escapeLike($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('supervisor_opinion', 'like', "%{$search}%")
+                    ->orWhere('remarks', 'like', "%{$search}%");
             });
         }
 

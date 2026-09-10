@@ -33,7 +33,10 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        $csp = (string) env('CSP_HEADER', "default-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
+        // SEC: CSP is read from config (not env()) so it stays correct when
+        // the configuration is cached — production caches config at boot,
+        // where env() would return null. See config/security.php.
+        $csp = (string) config('security.csp_header', '');
         if ($csp !== '') {
             $response->headers->set('Content-Security-Policy', $csp);
         }

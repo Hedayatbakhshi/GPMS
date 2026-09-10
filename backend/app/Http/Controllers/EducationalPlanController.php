@@ -23,7 +23,7 @@ class EducationalPlanController extends Controller
             $query->where('department_id', $request->integer('department_id'));
         }
         if ($request->filled('search')) {
-            $query->where('plan_name', 'like', "%{$request->input('search')}%");
+            $query->where('plan_name', 'like', '%'.$this->escapeLike($request->input('search')).'%');
         }
 
         $plans = $query->orderBy('plan_name')->paginate((int) $request->input('per_page', 15));

@@ -37,8 +37,8 @@ class CommitmentFormController extends Controller
         if ($request->filled('search')) {
             $term = $request->input('search');
             $query->whereHas('studentProgram.student', function ($q) use ($term) {
-                $q->where('name', 'like', "%{$term}%")
-                    ->orWhere('registration_number', 'like', "%{$term}%");
+                $q->where('name', 'like', '%'.$this->escapeLike($term).'%')
+                    ->orWhere('registration_number', 'like', '%'.$this->escapeLike($term).'%');
             });
         }
 

@@ -83,6 +83,7 @@ class ActivityLogController extends Controller
         if ($request->filled('search')) {
             $term = $request->input('search');
             $query->where(function ($q) use ($term) {
+                $term = $this->escapeLike($term);
                 $q->where('action', 'like', "%{$term}%")
                     ->orWhere('affected_record', 'like', "%{$term}%")
                     ->orWhere('description', 'like', "%{$term}%")

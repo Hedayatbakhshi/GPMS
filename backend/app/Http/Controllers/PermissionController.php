@@ -19,7 +19,7 @@ class PermissionController extends Controller
         $query = Permission::query();
 
         if ($request->filled('search')) {
-            $query->where('permission_name', 'like', "%{$request->input('search')}%");
+            $query->where('permission_name', 'like', '%'.$this->escapeLike($request->input('search')).'%');
         }
 
         $permissions = $query->orderBy('permission_id')->paginate((int) $request->input('per_page', 100));

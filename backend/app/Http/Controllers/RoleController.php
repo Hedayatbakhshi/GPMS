@@ -22,7 +22,7 @@ class RoleController extends Controller
         $query = Role::query()->withCount('permissions');
 
         if ($request->filled('search')) {
-            $query->where('role_name', 'like', "%{$request->input('search')}%");
+            $query->where('role_name', 'like', '%'.$this->escapeLike($request->input('search')).'%');
         }
 
         $roles = $query->orderBy('role_id')->paginate((int) $request->input('per_page', 15));

@@ -26,7 +26,7 @@ class DepartmentController extends Controller
             ->with('faculty');
 
         if ($request->filled('search')) {
-            $query->where('department_name', 'like', "%{$request->input('search')}%");
+            $query->where('department_name', 'like', '%'.$this->escapeLike($request->input('search')).'%');
         }
         if ($request->filled('faculty_id')) {
             $query->where('faculty_id', $request->integer('faculty_id'));
