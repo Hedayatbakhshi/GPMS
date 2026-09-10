@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 
 /**
  * Automatically logs the user out after `timeoutMs` of real inactivity
- * (default 20 minutes — silent, no warning).
+ * (default 10 minutes — silent, no warning).
  *
  * Inactivity is tracked through a shared localStorage heartbeat so the whole
  * app counts as active as long as ANY tab is being used: a stale/background
@@ -17,9 +17,9 @@ import { useEffect, useRef } from 'react'
  *
  * @param {boolean}   enabled   - Only active when the user is logged in.
  * @param {Function}  onLogout  - Call to clear the session (e.g. AuthContext.logout).
- * @param {number}    timeoutMs - Inactivity threshold in ms (default 20 min).
+ * @param {number}    timeoutMs - Inactivity threshold in ms (default 10 min).
  */
-export default function useInactivityLogout(enabled, onLogout, timeoutMs = 20 * 60 * 1000) {
+export default function useInactivityLogout(enabled, onLogout, timeoutMs = 10 * 60 * 1000) {
   const lastWriteRef = useRef(0)
 
   useEffect(() => {
@@ -47,12 +47,20 @@ export default function useInactivityLogout(enabled, onLogout, timeoutMs = 20 * 
       try {
         lastActivity = Number(localStorage.getItem('gpms:last-activity')) || 0
       } catch {
-        /* fall through to in-tab clock below */
+        /* heartbeat unreadable — treated as missing, bootstrapped below */
+      }
+      // No heartbeat yet (fresh session, cleared key, blocked storage):
+      // record one and skip the check, so a just-started session is never
+      // logged out immediately. The poll itself MUST NOT refresh an existing
+      // heartbeat — only the activity events may extend the session, or an
+      // idle tab would stay logged in forever.
+      if (!lastActivity) {
+        lastWriteRef.current = 0
+        heartbeat()
+        return
       }
       if (Date.now() - lastActivity > timeoutMs) {
         onLogout()
-      } else {
-        heartbeat()
       }
     }
 

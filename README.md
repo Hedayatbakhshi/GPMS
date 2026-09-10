@@ -147,7 +147,7 @@ minutes). Configure via `TOKEN_EXPIRY_MINUTES` in `backend/.env`.
 | --- | --- |
 | **Token lifetime** | Set `TOKEN_EXPIRY_MINUTES` in `.env` (default 60 min) |
 | **Expiry check** | Server-side — backend rejects expired tokens with 401 |
-| **Inactivity logout** | Frontend auto-logs out after 20 min of no interaction |
+| **Inactivity logout** | Frontend auto-logs out after 10 min of no interaction |
 | **Session restore** | On page reload, `/auth/me` validates the token; 401 clears session |
 | **User notification** | Toast message shown when session expires |
 

@@ -51,7 +51,7 @@ export function AuthProvider({ children }) {
     if (broadcast) broadcastLogout()
   }, [])
 
-  // Auto-logout after 20 minutes of inactivity (silent, no warning). The
+  // Auto-logout after 10 minutes of inactivity (silent, no warning). The
   // heartbeat is shared across tabs — see useInactivityLogout.
   useInactivityLogout(Boolean(token), clearSession)
 
