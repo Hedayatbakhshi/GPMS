@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { api, SESSION_CLEAR_EVENT, UNAUTHORIZED_EVENT } from '../api/client'
+import { api, SESSION_CLEAR_EVENT, UNAUTHORIZED_EVENT, REMOTE_LOGOUT_EVENT, broadcastLogout } from '../api/client'
 import useInactivityLogout from '../hooks/useInactivityLogout'
 
 const AuthContext = createContext(null)
@@ -23,11 +23,18 @@ export function AuthProvider({ children }) {
   const [initializing, setInitializing] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
   const [justLoggedIn, setJustLoggedIn] = useState(false)
   const skipRestore = useRef(false)
+  // When THIS tab's session was established (login / successful restore).
+  // Cross-tab logout announcements older than this belong to a previous
+  // session (rapid logout → login, or a tab waking from sleep after a
+  // re-login) and are ignored, so a stale event can never terminate the
+  // current session. In-memory only — no persistent state.
+  const sessionStartRef = useRef(0)
 
-  const clearSession = useCallback(() => {
+  const clearSession = useCallback(({ broadcast = true } = {}) => {
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(USER_KEY)
     localStorage.removeItem('gpms_last_route')
+    sessionStartRef.current = 0
     setToken(null)
     setUser(null)
     setRoles([])
@@ -36,6 +43,12 @@ export function AuthProvider({ children }) {
     // dashboard stats) to drop entries belonging to the signed-out user so a
     // different account never sees stale data.
     window.dispatchEvent(new CustomEvent(SESSION_CLEAR_EVENT))
+    // Cross-tab logout sync: announce the session end to every other tab.
+    // The message contains only {type, tabId, ts} — never a token or user
+    // data — and is a notification only: other tabs run their own
+    // clearSession(). Suppressed (broadcast:false) when this clear was itself
+    // triggered by a remote logout / storage fallback so events never loop.
+    if (broadcast) broadcastLogout()
   }, [])
 
   // Auto-logout after 20 minutes of inactivity (silent, no warning). The
@@ -71,6 +84,11 @@ export function AuthProvider({ children }) {
     }
 
     refreshUser()
+      .then(() => {
+        // Session (re)established — cross-tab logout announcements older
+        // than this point belong to a previous session and are ignored.
+        sessionStartRef.current = Date.now()
+      })
       .catch(clearSession)
       .finally(() => setInitializing(false))
   }, [token, clearSession, refreshUser])
@@ -84,6 +102,47 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized)
   }, [clearSession])
 
+  // Cross-tab session end (logout in another tab). Two complementary paths:
+  //   1. BroadcastChannel (primary) — REMOTE_LOGOUT_EVENT, dispatched by the
+  //      api client when another tab announces {type:'logout', tabId, ts}.
+  //   2. browser `storage` event (fallback when the channel is unavailable) —
+  //      the shared gpms_token was REMOVED by the other tab. Only a removal
+  //      counts (never a login write), and only while no newer token has
+  //      been written since, so a rapid re-login is not logged out by a
+  //      stale removal event.
+  // Both are notifications only: this tab runs its own clearSession() against
+  // its own state and caches (SESSION_CLEAR_EVENT wipes memory + sessionStorage).
+  // No polling, no extra API requests, no cache refreshes.
+  const tokenRef = useRef(token)
+  tokenRef.current = token
+  useEffect(() => {
+    function handleRemoteLogout(e) {
+      if (!tokenRef.current) return // already logged out here — nothing to do
+      const ts = e.detail?.ts ?? 0
+      // An announcement older than this tab's session start belongs to a
+      // previous session (rapid logout → login, sleeping tab waking after a
+      // re-login) — it must not terminate the current one.
+      if (ts > 0 && ts < sessionStartRef.current) return
+      clearSession({ broadcast: false })
+    }
+
+    function handleStorage(e) {
+      if (e.key !== TOKEN_KEY || e.newValue !== null) return // only token removal
+      if (!tokenRef.current) return
+      // A newer token may have been written since (re-login in another tab) —
+      // the removal then no longer describes the current session.
+      if (localStorage.getItem(TOKEN_KEY) !== null) return
+      clearSession({ broadcast: false })
+    }
+
+    window.addEventListener(REMOTE_LOGOUT_EVENT, handleRemoteLogout)
+    window.addEventListener('storage', handleStorage)
+    return () => {
+      window.removeEventListener(REMOTE_LOGOUT_EVENT, handleRemoteLogout)
+      window.removeEventListener('storage', handleStorage)
+    }
+  }, [clearSession])
+
   const login = useCallback(async (username, password) => {
     const res = await api('/auth/login', { method: 'POST', body: { username, password } })
     const d = res.data
@@ -91,6 +150,7 @@ export function AuthProvider({ children }) {
     const u = { ...(d.user ?? {}), organization: d.organization ?? null }
     localStorage.setItem(USER_KEY, JSON.stringify(u))
     skipRestore.current = true
+    sessionStartRef.current = Date.now()
     setToken(d.token)
     setUser(u)
     setRoles(d.roles ?? [])

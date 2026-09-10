@@ -22,6 +22,12 @@ export const UNAUTHORIZED_EVENT = 'gpms:unauthorized'
 // so existing importers stay unchanged.
 export { SESSION_CLEAR_EVENT }
 
+// Dispatched in THIS tab when another tab announces a session end over the
+// BroadcastChannel (cross-tab logout sync). The detail carries only { ts } —
+// no token or user data. AuthContext listens and runs its own clearSession():
+// the message is a notification, never authority.
+export const REMOTE_LOGOUT_EVENT = 'gpms:remote-logout'
+
 // Dispatched after every successful write (POST/PUT/DELETE) with the changed
 // resource in `detail.resource` (e.g. '/students', '/users'). Consumers —
 // the CRUD list cache, cached option lists, mounted list pages — drop stale
@@ -109,6 +115,16 @@ function initDataChannel() {
       const data = e.data
       if (!data || typeof data !== 'object') return
       if (data.tabId === TAB_ID) return // the echo of our own write — already handled
+      // Cross-tab session end (SEC): another tab logged out, hit a 401, or
+      // the session expired. The message carries only {type, tabId, ts} — no
+      // token or user data — and is a notification only: AuthContext still
+      // clears this tab's own state and caches itself.
+      if (data.type === 'logout') {
+        window.dispatchEvent(
+          new CustomEvent(REMOTE_LOGOUT_EVENT, { detail: { ts: typeof data.ts === 'number' ? data.ts : 0 } }),
+        )
+        return
+      }
       const resources = Array.isArray(data.resources) ? data.resources : []
       for (const resource of resources) {
         if (typeof resource !== 'string' || !resource.startsWith('/')) continue
@@ -139,6 +155,25 @@ function broadcastDataChanged(resources) {
     ch.postMessage({ tabId: TAB_ID, resources })
   } catch {
     /* channel blocked — same-tab handling still applies */
+  }
+}
+
+/**
+ * Announce a session end to every other tab (cross-tab logout sync). The
+ * payload is intentionally minimal — {type, tabId, ts} — with no token,
+ * user, or other sensitive data; it is a notification only, never authority.
+ * Each receiving tab independently clears its own state and caches. When
+ * BroadcastChannel is unavailable this is a no-op and other tabs fall back
+ * to the shared-localStorage `storage` event on gpms_token removal (handled
+ * in AuthContext).
+ */
+export function broadcastLogout() {
+  const ch = initDataChannel()
+  if (!ch) return
+  try {
+    ch.postMessage({ type: 'logout', tabId: TAB_ID, ts: Date.now() })
+  } catch {
+    /* channel blocked — the storage-event fallback still applies */
   }
 }
 
