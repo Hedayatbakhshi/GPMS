@@ -96,10 +96,18 @@ export default function Users() {
     loadOrgOptions(level)
   }
 
+  // Best-effort refresh: the scope write already happened, so a failure here
+  // (e.g. removing the only shared org row makes the actor fall out of the
+  // target's scope) must not surface as an error for an operation that
+  // actually succeeded — the modal just keeps its current org rows.
   async function refreshOrganizations() {
     if (!editing) return
-    const res = await api(`/users/${editing.user_id}`)
-    setEditing((prev) => (prev ? { ...prev, organizations: res.data.organizations ?? [] } : prev))
+    try {
+      const res = await api(`/users/${editing.user_id}`)
+      setEditing((prev) => (prev ? { ...prev, organizations: res.data.organizations ?? [] } : prev))
+    } catch {
+      /* scope edit succeeded; the follow-up fetch is optional */
+    }
   }
 
   async function assignOrganization() {
@@ -117,7 +125,7 @@ export default function Users() {
       await resyncIfSelf(editing.user_id)
       setOrgValue('')
     } catch (err) {
-      setOrgError(err.message)
+      setOrgError(translateError(err, t))
     } finally {
       setOrgBusy(false)
     }
@@ -130,10 +138,19 @@ export default function Users() {
     try {
       await api(`/users/${editing.user_id}/organizations/${org.user_organization_id}`, { method: 'DELETE' })
       toast.success(t('crud.updated'))
+      // Drop the removed scope row locally so the label disappears right
+      // away — the follow-up fetch may legitimately fail (removing the only
+      // shared row puts the user out of the actor's scope), but the delete
+      // itself already succeeded.
+      setEditing((prev) =>
+        prev
+          ? { ...prev, organizations: (prev.organizations ?? []).filter((o) => o.user_organization_id !== org.user_organization_id) }
+          : prev,
+      )
       await refreshOrganizations()
       await resyncIfSelf(editing.user_id)
     } catch (err) {
-      setOrgError(err.message)
+      setOrgError(translateError(err, t))
     } finally {
       setOrgBusy(false)
     }
