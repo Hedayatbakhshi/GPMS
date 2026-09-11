@@ -3,6 +3,7 @@ import { CalendarDays, X } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import { formatCalendarDate, resolveCalendar } from '../utils/calendars'
 import WheelDatePicker from './WheelDatePicker'
+import Tooltip from './Tooltip'
 
 /**
  * Date input backed by the calendar-aware wheel picker. The stored value
@@ -41,15 +42,16 @@ export default function DateField({ value, onChange, className = '', placeholder
         {/* Optional fields get a × button to clear the date; required
             fields can't be cleared since they must always have a value. */}
         {value && !required && (
-          <button
-            type="button"
-            onClick={() => onChange('')}
-            className="shrink-0 rounded-full p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-rose-500 dark:hover:bg-neutral-700"
-            aria-label={t('crud.clearSelection')}
-            title={t('crud.clearSelection')}
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+          <Tooltip content={t('crud.clearSelection')}>
+            <button
+              type="button"
+              onClick={() => onChange('')}
+              className="shrink-0 rounded-full p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-rose-500 dark:hover:bg-neutral-700"
+              aria-label={t('crud.clearSelection')}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </Tooltip>
         )}
       </div>
       {/* The wheel picker auto-detects the calendar from the active

@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
@@ -232,18 +233,21 @@ export default function Participants() {
       className: 'w-24 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <button
-            onClick={() => printOfficialForm(row)}
-            className="btn-ghost p-2"
-            aria-label={t('forms.print')}
-            title={t('forms.print')}
-          >
-            <Printer className="h-4 w-4" />
-          </button>
-          {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
+          <Tooltip content={t('forms.print')}>
+            <button
+              onClick={() => printOfficialForm(row)}
+              className="btn-ghost p-2"
+              aria-label={t('forms.print')}
+            >
+              <Printer className="h-4 w-4" />
             </button>
+          </Tooltip>
+          {canUpdate && (
+            <Tooltip content={t('crud.edit')}>
+              <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')}>
+                <Pencil className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
       ),
@@ -464,22 +468,24 @@ export default function Participants() {
                               <WorkflowStatusBadge status={p.confirmation_status ?? 'pending'} />
                               {canUpdate && (
                                 <>
-                                  <button
-                                    onClick={() => setEditingParticipant({ ...p })}
-                                    className="btn-ghost p-1.5"
-                                    aria-label={t('crud.edit')}
-                                    title={t('crud.edit')}
-                                  >
-                                    <Pencil className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button
-                                    onClick={() => setRemoving(p)}
-                                    className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
-                                    aria-label={t('crud.delete')}
-                                    title={t('crud.delete')}
-                                  >
-                                    <X className="h-3.5 w-3.5" />
-                                  </button>
+                                  <Tooltip content={t('crud.edit')}>
+                                    <button
+                                      onClick={() => setEditingParticipant({ ...p })}
+                                      className="btn-ghost p-1.5"
+                                      aria-label={t('crud.edit')}
+                                    >
+                                      <Pencil className="h-3.5 w-3.5" />
+                                    </button>
+                                  </Tooltip>
+                                  <Tooltip content={t('crud.delete')}>
+                                    <button
+                                      onClick={() => setRemoving(p)}
+                                      className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                                      aria-label={t('crud.delete')}
+                                    >
+                                      <X className="h-3.5 w-3.5" />
+                                    </button>
+                                  </Tooltip>
                                 </>
                               )}
                             </div>

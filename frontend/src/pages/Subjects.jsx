@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader } from '../components/ui'
@@ -168,9 +169,11 @@ export default function Subjects() {
       render: (row) => (
         <div className="flex justify-end gap-1">
           {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.edit')}>
+              <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')}>
+                <Pencil className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
       ),

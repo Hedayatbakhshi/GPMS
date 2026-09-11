@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
+import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { degreeLabel } from '../utils/degrees'
@@ -235,19 +236,22 @@ export default function Committees() {
       render: (row) => (
         <div className="flex justify-end gap-1">
           {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.edit')}>
+              <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')}>
+                <Pencil className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
           {canDelete && (
-            <button
-              onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
-              aria-label={t('crud.delete')}
-              title={t('crud.delete')}
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.delete')}>
+              <button
+                onClick={() => setDeleting(row)}
+                className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                aria-label={t('crud.delete')}
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
       ),
@@ -425,14 +429,16 @@ export default function Committees() {
                       value={m.section}
                       onChange={(e) => setMembers((prev) => prev.map((x, j) => (j === i ? { ...x, section: e.target.value } : x)))}
                     />
-                      <button
-                        type="button"
-                        onClick={() => setMembers((prev) => prev.filter((_, j) => j !== i))}
-                        className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
-                        aria-label={t('crud.delete')}
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
+                      <Tooltip content={t('crud.delete')}>
+                        <button
+                          type="button"
+                          onClick={() => setMembers((prev) => prev.filter((_, j) => j !== i))}
+                          className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                          aria-label={t('crud.delete')}
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </Tooltip>
                     </div>
                   )
                 })}
@@ -465,15 +471,17 @@ export default function Committees() {
                     >
                       {m.supervisor_teacher?.name ?? `#${m.supervisor_teacher_id}`}
                       {m.role ? <span className="text-brand-500">· {m.role}</span> : null}
-                      <button
-                        type="button"
-                        onClick={() => removeMember(m)}
-                        disabled={nestedBusy}
-                        className="rounded-full p-0.5 transition hover:bg-brand-100 dark:hover:bg-brand-900"
-                        aria-label={t('crud.delete')}
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
+                      <Tooltip content={t('crud.delete')}>
+                        <button
+                          type="button"
+                          onClick={() => removeMember(m)}
+                          disabled={nestedBusy}
+                          className="rounded-full p-0.5 transition hover:bg-brand-100 dark:hover:bg-brand-900"
+                          aria-label={t('crud.delete')}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </Tooltip>
                     </span>
                   ))}
                 </div>

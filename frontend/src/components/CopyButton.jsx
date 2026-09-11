@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
+import Tooltip from './Tooltip'
 
 /**
  * Small copy-to-clipboard button for codes (registration numbers, subject
@@ -41,14 +42,15 @@ export default function CopyButton({ value, className = '' }) {
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      className={`inline-flex shrink-0 items-center justify-center rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-neutral-800 dark:hover:text-brand-400 ${className}`}
-      aria-label={t('crud.copy')}
-      title={copied ? t('crud.copied') : t('crud.copy')}
-    >
-      {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-    </button>
+    <Tooltip content={copied ? t('crud.copied') : t('crud.copy')}>
+      <button
+        type="button"
+        onClick={handleCopy}
+        className={`inline-flex shrink-0 items-center justify-center rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-neutral-800 dark:hover:text-brand-400 ${className}`}
+        aria-label={t('crud.copy')}
+      >
+        {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+      </button>
+    </Tooltip>
   )
 }

@@ -9,6 +9,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
+import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
@@ -243,22 +244,22 @@ export default function Proposals() {
         <div className="flex items-center justify-center gap-1 whitespace-nowrap">
           {row.pdf_path && (
             <span className="inline-flex items-center gap-0.5">
-              <button
-                type="button"
-                onClick={() => openPreview(row, 'pdf')}
-                disabled={!canView}
-                className="rounded-lg p-1 text-slate-400 transition hover:bg-brand-50 hover:text-brand-600 disabled:cursor-default disabled:opacity-60 dark:hover:bg-brand-950/50 dark:hover:text-brand-300"
-                aria-label={t('crud.preview')}
-                title={canView ? t('crud.preview') : undefined}
-              >
-                <Eye className="h-3.5 w-3.5" />
-              </button>
+              <Tooltip content={canView ? t('crud.preview') : null}>
+                <button
+                  type="button"
+                  onClick={() => openPreview(row, 'pdf')}
+                  disabled={!canView}
+                  className="rounded-lg p-1 text-slate-400 transition hover:bg-brand-50 hover:text-brand-600 disabled:cursor-default disabled:opacity-60 dark:hover:bg-brand-950/50 dark:hover:text-brand-300"
+                  aria-label={t('crud.preview')}
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                </button>
+              </Tooltip>
               <button
                 type="button"
                 onClick={() => handleDownload(row, 'pdf')}
                 disabled={!canView}
                 className="badge cursor-pointer bg-rose-50 text-rose-700 transition hover:bg-rose-100 disabled:cursor-default disabled:opacity-60 dark:bg-rose-950/60 dark:text-rose-400 dark:hover:bg-rose-950/80"
-                title={canView ? t('crud.downloadFile') : undefined}
               >
                 PDF ↓
               </button>
@@ -267,22 +268,22 @@ export default function Proposals() {
           )}
           {row.word_path && (
             <span className="inline-flex items-center gap-0.5">
-              <button
-                type="button"
-                onClick={() => openPreview(row, 'word')}
-                disabled={!canView}
-                className="rounded-lg p-1 text-slate-400 transition hover:bg-brand-50 hover:text-brand-600 disabled:cursor-default disabled:opacity-60 dark:hover:bg-brand-950/50 dark:hover:text-brand-300"
-                aria-label={t('crud.preview')}
-                title={canView ? t('crud.preview') : undefined}
-              >
-                <Eye className="h-3.5 w-3.5" />
-              </button>
+              <Tooltip content={canView ? t('crud.preview') : null}>
+                <button
+                  type="button"
+                  onClick={() => openPreview(row, 'word')}
+                  disabled={!canView}
+                  className="rounded-lg p-1 text-slate-400 transition hover:bg-brand-50 hover:text-brand-600 disabled:cursor-default disabled:opacity-60 dark:hover:bg-brand-950/50 dark:hover:text-brand-300"
+                  aria-label={t('crud.preview')}
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                </button>
+              </Tooltip>
               <button
                 type="button"
                 onClick={() => handleDownload(row, 'word')}
                 disabled={!canView}
                 className="badge cursor-pointer bg-sky-50 text-sky-700 transition hover:bg-sky-100 disabled:cursor-default disabled:opacity-60 dark:bg-sky-950/60 dark:text-sky-400 dark:hover:bg-sky-950/80"
-                title={canView ? t('crud.downloadFile') : undefined}
               >
                 Word ↓
               </button>
@@ -310,19 +311,22 @@ export default function Proposals() {
       render: (row) => (
         <div className="flex justify-end gap-1">
           {canCreate && (
-            <button
-              onClick={() => openVersion(row)}
-              className="btn-ghost p-2"
-              aria-label={t('fields.replaceFiles')}
-              title={t('fields.replaceFiles')}
-            >
-              <FileUp className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('fields.replaceFiles')}>
+              <button
+                onClick={() => openVersion(row)}
+                className="btn-ghost p-2"
+                aria-label={t('fields.replaceFiles')}
+              >
+                <FileUp className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
           {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.edit')}>
+              <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')}>
+                <Pencil className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
       ),

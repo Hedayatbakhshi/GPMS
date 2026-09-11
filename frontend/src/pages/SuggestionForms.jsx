@@ -11,6 +11,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
+import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBadge } from '../components/ui'
@@ -246,28 +247,32 @@ export default function SuggestionForms() {
       className: 'w-28 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <button
-            onClick={() => printSuggestionForm(row)}
-            className="btn-ghost p-2"
-            aria-label="Print"
-            title="Print form"
-          >
-            <Printer className="h-4 w-4" />
-          </button>
-          {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
+          <Tooltip content="Print form">
+            <button
+              onClick={() => printSuggestionForm(row)}
+              className="btn-ghost p-2"
+              aria-label="Print"
+            >
+              <Printer className="h-4 w-4" />
             </button>
+          </Tooltip>
+          {canUpdate && (
+            <Tooltip content={t('crud.edit')}>
+              <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')}>
+                <Pencil className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
           {canDelete && (
-            <button
-              onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
-              aria-label={t('crud.delete')}
-              title={t('crud.delete')}
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.delete')}>
+              <button
+                onClick={() => setDeleting(row)}
+                className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                aria-label={t('crud.delete')}
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
       ),
@@ -425,14 +430,16 @@ export default function SuggestionForms() {
                     }
                   />
                   {form.topics.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setForm((f) => ({ ...f, topics: f.topics.filter((_, j) => j !== i) }))}
-                      className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
-                      aria-label={t('crud.delete')}
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
+                    <Tooltip content={t('crud.delete')}>
+                      <button
+                        type="button"
+                        onClick={() => setForm((f) => ({ ...f, topics: f.topics.filter((_, j) => j !== i) }))}
+                        className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                        aria-label={t('crud.delete')}
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </Tooltip>
                   )}
                 </div>
               ))}
@@ -482,14 +489,16 @@ export default function SuggestionForms() {
                         </option>
                       ))}
                   </select>
-                  <button
-                    type="button"
-                    onClick={() => setForm((f) => ({ ...f, supervisors: f.supervisors.filter((_, j) => j !== i) }))}
-                    className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
-                    aria-label={t('crud.delete')}
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+                  <Tooltip content={t('crud.delete')}>
+                    <button
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, supervisors: f.supervisors.filter((_, j) => j !== i) }))}
+                      className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                      aria-label={t('crud.delete')}
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </Tooltip>
                 </div>
               ))}
             </div>

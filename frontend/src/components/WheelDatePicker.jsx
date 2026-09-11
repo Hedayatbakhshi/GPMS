@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom'
 import { Check, X } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
+import Tooltip from './Tooltip'
 import {
   calendarMonthLength,
   calendarMonthName,
@@ -314,21 +315,25 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
       <div className="relative flex min-h-full items-end justify-center p-3 sm:items-center sm:p-6">
       <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-800/90">
         <div className="flex items-center justify-between">
-          <button
-            onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
-            aria-label={labelsAll.cancel}
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <Tooltip content={labelsAll.cancel}>
+            <button
+              onClick={onClose}
+              className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
+              aria-label={labelsAll.cancel}
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </Tooltip>
           <h3 className="text-sm font-semibold text-slate-800 dark:text-neutral-200">{labelsAll.title}</h3>
-          <button
-            onClick={done}
-            className="rounded-xl p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50"
-            aria-label={labelsAll.done}
-          >
-            <Check className="h-5 w-5" />
-          </button>
+          <Tooltip content={labelsAll.done}>
+            <button
+              onClick={done}
+              className="rounded-xl p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50"
+              aria-label={labelsAll.done}
+            >
+              <Check className="h-5 w-5" />
+            </button>
+          </Tooltip>
         </div>
 
         {/* Calendar toggle — auto by language, or force Gregorian / Shamsi /

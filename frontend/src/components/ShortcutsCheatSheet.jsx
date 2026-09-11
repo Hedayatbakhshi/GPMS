@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Keyboard, X } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
+import Tooltip from './Tooltip'
 
 function Kbd({ children }) {
   return (
@@ -57,13 +58,15 @@ export default function ShortcutsCheatSheet({ open, onClose }) {
             </span>
             {t('shortcuts.title')}
           </h2>
-          <button
-            onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-neutral-800 dark:hover:text-slate-200"
-            aria-label={t('shortcuts.close')}
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <Tooltip content={t('shortcuts.close')}>
+            <button
+              onClick={onClose}
+              className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-neutral-800 dark:hover:text-slate-200"
+              aria-label={t('shortcuts.close')}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </Tooltip>
         </div>
 
         <ul tabIndex={0} onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }} className="max-h-[60vh] overflow-y-auto p-3 outline-none">

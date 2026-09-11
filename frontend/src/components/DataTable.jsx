@@ -218,7 +218,6 @@ export default function DataTable({
                   ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
                   : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
               }`}
-              title={dense ? t('crud.comfortable') : t('crud.compact')}
               aria-pressed={dense}
             >
               <Rows3 className="h-3.5 w-3.5" />

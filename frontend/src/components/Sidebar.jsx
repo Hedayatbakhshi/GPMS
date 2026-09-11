@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useEdgeAutoScroll } from '../hooks/useEdgeAutoScroll'
 import { NAV_SECTIONS } from './nav'
+import Tooltip from './Tooltip'
 
 const WIDTH_KEY = 'gpms_sidebar_width'
 export const MIN_W = 80 // icon rail
@@ -443,26 +444,27 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
             a modern tab. It lives outside the aside (which clips at its
             rounded border) so it can extend past the edge. Drag it to
             resize; a plain click collapses to the icon rail / expands back. */}
-        <button
-          onPointerDown={onHandlePointerDown}
-          onPointerMove={onHandlePointerMove}
-          onPointerUp={onHandlePointerEnd}
-          onPointerCancel={onHandlePointerCancel}
-          onClick={onHandleClick}
-          className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm shadow-slate-900/5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
-            handleOpen
-              ? 'translate-x-0'
-              : '-translate-x-[calc(100%+2rem)] pointer-events-none opacity-0 invisible rtl:translate-x-[calc(100%+2rem)]'
-          } ${
-            dragging
-              ? 'cursor-col-resize scale-105 border-brand-400 bg-brand-50 text-brand-600 dark:border-brand-500 dark:bg-brand-950/60 dark:text-brand-300'
-              : 'cursor-col-resize'
-          }`}
-          aria-label={handleOpen ? t('common.collapseMenu') : t('common.expandMenu')}
-          title={t('common.resizeHint')}
-        >
-          <HandleIcon className={`h-4 w-4 ${iconSpin ? 'icon-morph' : ''}`} />
-        </button>
+        <Tooltip content={t('common.resizeHint')}>
+          <button
+            onPointerDown={onHandlePointerDown}
+            onPointerMove={onHandlePointerMove}
+            onPointerUp={onHandlePointerEnd}
+            onPointerCancel={onHandlePointerCancel}
+            onClick={onHandleClick}
+            className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm shadow-slate-900/5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
+              handleOpen
+                ? 'translate-x-0'
+                : '-translate-x-[calc(100%+2rem)] pointer-events-none opacity-0 invisible rtl:translate-x-[calc(100%+2rem)]'
+            } ${
+              dragging
+                ? 'cursor-col-resize scale-105 border-brand-400 bg-brand-50 text-brand-600 dark:border-brand-500 dark:bg-brand-950/60 dark:text-brand-300'
+                : 'cursor-col-resize'
+            }`}
+            aria-label={handleOpen ? t('common.collapseMenu') : t('common.expandMenu')}
+          >
+            <HandleIcon className={`h-4 w-4 ${iconSpin ? 'icon-morph' : ''}`} />
+          </button>
+        </Tooltip>
       </div>
     </>
   )

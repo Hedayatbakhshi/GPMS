@@ -9,6 +9,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import ConfirmDialog from '../components/ConfirmDialog'
 import DataTable from '../components/DataTable'
+import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { openPrintWindow } from '../utils/officialForms'
@@ -258,32 +259,35 @@ export default function CommitmentForms() {
       className: 'w-24 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <button
-            onClick={() => printForm(row)}
-            className="btn-ghost p-2"
-            aria-label={t('forms.print')}
-            title={t('forms.print')}
-          >
-            <Printer className="h-4 w-4" />
-          </button>
+          <Tooltip content={t('forms.print')}>
+            <button
+              onClick={() => printForm(row)}
+              className="btn-ghost p-2"
+              aria-label={t('forms.print')}
+            >
+              <Printer className="h-4 w-4" />
+            </button>
+          </Tooltip>
           {canUpdate && (
             <>
-              <button
-                onClick={() => openEdit(row)}
-                className="btn-ghost p-2"
-                aria-label={t('crud.edit')}
-                title={t('crud.edit')}
-              >
-                <Pencil className="h-4 w-4" />
-              </button>
-              <button
-                onClick={() => setDeleting(row)}
-                className="btn-ghost p-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                aria-label={t('crud.delete')}
-                title={t('crud.delete')}
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
+              <Tooltip content={t('crud.edit')}>
+                <button
+                  onClick={() => openEdit(row)}
+                  className="btn-ghost p-2"
+                  aria-label={t('crud.edit')}
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip content={t('crud.delete')}>
+                <button
+                  onClick={() => setDeleting(row)}
+                  className="btn-ghost p-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                  aria-label={t('crud.delete')}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </Tooltip>
             </>
           )}
         </div>
@@ -454,9 +458,11 @@ export default function CommitmentForms() {
               <span className="text-sm font-semibold text-slate-700 dark:text-neutral-200">
                 {t('pages.commitmentForms.conditions')}
               </span>
-              <button type="button" onClick={addClause} disabled={!Array.isArray(settingsForm.clauses)} className="btn-ghost p-1.5" aria-label={t('pages.commitmentForms.addCondition')}>
-                <Plus className="h-4 w-4" />
-              </button>
+              <Tooltip content={t('pages.commitmentForms.addCondition')}>
+                <button type="button" onClick={addClause} disabled={!Array.isArray(settingsForm.clauses)} className="btn-ghost p-1.5" aria-label={t('pages.commitmentForms.addCondition')}>
+                  <Plus className="h-4 w-4" />
+                </button>
+              </Tooltip>
             </div>
             {(settingsForm.clauses ?? []).map((clause, i) => (
               <div key={i} className="flex items-start gap-2">
@@ -467,14 +473,16 @@ export default function CommitmentForms() {
                   onChange={(e) => setClause(i, e.target.value)}
                   placeholder={`${t('pages.commitmentForms.condition')} ${i + 1}`}
                 />
-                <button
-                  type="button"
-                  onClick={() => removeClause(i)}
-                  className="btn-ghost p-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                  aria-label={t('pages.commitmentForms.removeCondition')}
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <Tooltip content={t('pages.commitmentForms.removeCondition')}>
+                  <button
+                    type="button"
+                    onClick={() => removeClause(i)}
+                    className="btn-ghost p-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                    aria-label={t('pages.commitmentForms.removeCondition')}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </Tooltip>
               </div>
             ))}
           </div>

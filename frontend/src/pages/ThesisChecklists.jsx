@@ -13,6 +13,7 @@ import DateField from '../components/DateField'
 import YearField from '../components/YearField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { translateError } from '../utils/translateError'
 import { gregorianYearToCalendar } from '../utils/calendars'
@@ -479,54 +480,60 @@ export default function ThesisChecklists() {
       className: 'w-32 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <button
-            onClick={async () => {
-              const sp = row.student_program ?? {}
-              const st = sp.student ?? {}
-              const dept = sp.department ?? {}
-              const fac = dept.faculty ?? {}
-              const uni = fac.university ?? {}
-              // Fetch this checklist's answers from the API
-              let answers = {}
-              try {
-                const res = await api(`/checklists/${row.checklist_id}`)
-                ;(res.data.answers ?? []).forEach((x) => {
-                  answers[x.question_id] = x.answer
+          <Tooltip content={t('crud.print')}>
+            <button
+              onClick={async () => {
+                const sp = row.student_program ?? {}
+                const st = sp.student ?? {}
+                const dept = sp.department ?? {}
+                const fac = dept.faculty ?? {}
+                const uni = fac.university ?? {}
+                // Fetch this checklist's answers from the API
+                let answers = {}
+                try {
+                  const res = await api(`/checklists/${row.checklist_id}`)
+                  ;(res.data.answers ?? []).forEach((x) => {
+                    answers[x.question_id] = x.answer
+                  })
+                } catch { /* use empty answers */ }
+                const html = buildChecklistTemplateHtml({
+                  studentData: {
+                    name: [st.name, st.last_name].filter(Boolean).join(' '),
+                    father_name: st.father_name ?? '',
+                    department: dept.department_name ?? '',
+                    faculty: fac.faculty_name ?? '',
+                    university: uni.university_name ?? '',
+                    graduation_year: graduationYearForPrint(row.graduation_year, effectiveCalendar),
+                  },
+                  categories,
+                  questions,
+                  answers,
                 })
-              } catch { /* use empty answers */ }
-              const html = buildChecklistTemplateHtml({
-                studentData: {
-                  name: [st.name, st.last_name].filter(Boolean).join(' '),
-                  father_name: st.father_name ?? '',
-                  department: dept.department_name ?? '',
-                  faculty: fac.faculty_name ?? '',
-                  university: uni.university_name ?? '',
-                  graduation_year: graduationYearForPrint(row.graduation_year, effectiveCalendar),
-                },
-                categories,
-                questions,
-                answers,
-              })
-              openPrintWindow(html)
-            }}
-            className="btn-ghost p-2" aria-label={t('crud.print')} title={t('crud.print')}
-          >
-            <Printer className="h-4 w-4" />
-          </button>
-          {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
+                openPrintWindow(html)
+              }}
+              className="btn-ghost p-2" aria-label={t('crud.print')}
+            >
+              <Printer className="h-4 w-4" />
             </button>
+          </Tooltip>
+
+          {canUpdate && (
+            <Tooltip content={t('crud.edit')}>
+              <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')}>
+                <Pencil className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
           {canDelete && (
-            <button
-              onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
-              aria-label={t('crud.delete')}
-              title={t('crud.delete')}
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.delete')}>
+              <button
+                onClick={() => setDeleting(row)}
+                className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                aria-label={t('crud.delete')}
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
       ),
@@ -833,15 +840,16 @@ export default function ThesisChecklists() {
                       {/* Category header */}
                       <div className="w-full flex items-center gap-2 px-4 py-3 bg-slate-50 hover:bg-slate-100 dark:bg-neutral-800/60 dark:hover:bg-neutral-800 transition-colors text-start">
                         {catObj && (
-                          <button
-                            type="button"
-                            onPointerDown={(e) => startCatDrag(e, g.key, e.currentTarget.closest('[data-cat-key]'))}
-                            className="cursor-grab active:cursor-grabbing touch-none p-0.5 text-slate-300 hover:text-slate-500 dark:text-neutral-600 dark:hover:text-neutral-400 transition-colors"
-                            aria-label={t('crud.dragToReorder')}
-                            title={t('crud.dragToReorder')}
-                          >
-                            <GripVertical className="h-4 w-4" />
-                          </button>
+                          <Tooltip content={t('crud.dragToReorder')}>
+                            <button
+                              type="button"
+                              onPointerDown={(e) => startCatDrag(e, g.key, e.currentTarget.closest('[data-cat-key]'))}
+                              className="cursor-grab active:cursor-grabbing touch-none p-0.5 text-slate-300 hover:text-slate-500 dark:text-neutral-600 dark:hover:text-neutral-400 transition-colors"
+                              aria-label={t('crud.dragToReorder')}
+                            >
+                              <GripVertical className="h-4 w-4" />
+                            </button>
+                          </Tooltip>
                         )}
                         <button type="button" onClick={() => toggleCategory(g.key ?? '__none__')} className="flex items-center gap-2 flex-1 text-start">
                           {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400 shrink-0" /> : <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />}
@@ -873,24 +881,26 @@ export default function ThesisChecklists() {
                         {!isEditingCat && catObj && (canUpdate || canDelete) && (
                           <div className="flex shrink-0 items-center gap-0.5">
                             {canUpdate && (
-                            <button
-                              onClick={() => setEditingCategory({ ...catObj })}
-                              className="btn-ghost p-1"
-                              aria-label={t('crud.edit')}
-                              title={t('crud.edit')}
-                            >
-                              <Pencil className="h-3 w-3" />
-                            </button>
+                            <Tooltip content={t('crud.edit')}>
+                              <button
+                                onClick={() => setEditingCategory({ ...catObj })}
+                                className="btn-ghost p-1"
+                                aria-label={t('crud.edit')}
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </button>
+                            </Tooltip>
                             )}
                             {canDelete && (
-                            <button
-                              onClick={() => setRemovingCategory(catObj)}
-                              className="p-1 text-rose-500 hover:bg-rose-50 rounded-lg transition dark:hover:bg-rose-950/40"
-                              aria-label={t('crud.delete')}
-                              title={t('crud.delete')}
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </button>
+                            <Tooltip content={t('crud.delete')}>
+                              <button
+                                onClick={() => setRemovingCategory(catObj)}
+                                className="p-1 text-rose-500 hover:bg-rose-50 rounded-lg transition dark:hover:bg-rose-950/40"
+                                aria-label={t('crud.delete')}
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </button>
+                            </Tooltip>
                             )}
                           </div>
                         )}
@@ -947,24 +957,26 @@ export default function ThesisChecklists() {
                                     {(canUpdate || canDelete) && (
                                     <div className="flex shrink-0 items-center gap-1">
                                       {canUpdate && (
-                                      <button
-                                        onClick={() => setEditingQuestion({ ...q, category_id: q.category?.category_id ?? null })}
-                                        className="btn-ghost p-1.5"
-                                        aria-label={t('crud.edit')}
-                                        title={t('crud.edit')}
-                                      >
-                                        <Pencil className="h-3.5 w-3.5" />
-                                      </button>
+                                      <Tooltip content={t('crud.edit')}>
+                                        <button
+                                          onClick={() => setEditingQuestion({ ...q, category_id: q.category?.category_id ?? null })}
+                                          className="btn-ghost p-1.5"
+                                          aria-label={t('crud.edit')}
+                                        >
+                                          <Pencil className="h-3.5 w-3.5" />
+                                        </button>
+                                      </Tooltip>
                                       )}
                                       {canDelete && (
-                                      <button
-                                        onClick={() => setRemovingQuestion(q)}
-                                        className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
-                                        aria-label={t('crud.delete')}
-                                        title={t('crud.delete')}
-                                      >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                      </button>
+                                      <Tooltip content={t('crud.delete')}>
+                                        <button
+                                          onClick={() => setRemovingQuestion(q)}
+                                          className="p-1.5 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                                          aria-label={t('crud.delete')}
+                                        >
+                                          <Trash2 className="h-3.5 w-3.5" />
+                                        </button>
+                                      </Tooltip>
                                       )}
                                     </div>
                                     )}

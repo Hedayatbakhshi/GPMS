@@ -11,6 +11,7 @@ import DataTable from '../components/DataTable'
 import { bulkDelete } from '../utils/bulkActions'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import Tooltip from '../components/Tooltip'
 import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader, StatusBadge } from '../components/ui'
 import { translateError } from '../utils/translateError'
@@ -363,33 +364,37 @@ export default function Users() {
       render: (row) => (
         <div className="flex justify-end gap-1">
           {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.edit')}>
+              <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')}>
+                <Pencil className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
           {canUpdate && row.username !== me?.username && (
-            <button
-              onClick={() => handleToggleStatus(row)}
-              className={`p-2 rounded-lg transition ${
-                row.status === 'active'
-                  ? 'text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40'
-                  : 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
-              }`}
-              aria-label={row.status === 'active' ? t('crud.disable') : t('crud.enable')}
-              title={row.status === 'active' ? t('crud.disable') : t('crud.enable')}
-            >
-              <Power className="h-4 w-4" />
-            </button>
+            <Tooltip content={row.status === 'active' ? t('crud.disable') : t('crud.enable')}>
+              <button
+                onClick={() => handleToggleStatus(row)}
+                className={`p-2 rounded-lg transition ${
+                  row.status === 'active'
+                    ? 'text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                    : 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                }`}
+                aria-label={row.status === 'active' ? t('crud.disable') : t('crud.enable')}
+              >
+                <Power className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
           {canDelete && row.username !== me?.username && (
-            <button
-              onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
-              aria-label={t('crud.delete')}
-              title={t('crud.delete')}
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.delete')}>
+              <button
+                onClick={() => setDeleting(row)}
+                className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                aria-label={t('crud.delete')}
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
       ),
@@ -606,15 +611,17 @@ export default function Users() {
                         className="inline-flex items-center gap-1 rounded-full bg-sky-50 py-1 pe-1.5 ps-3 text-xs font-medium text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
                       >
                         {orgName(org)}
-                        <button
-                          type="button"
-                          onClick={() => removeOrganization(org)}
-                          disabled={orgBusy}
-                          className="rounded-full p-0.5 transition hover:bg-sky-100 dark:hover:bg-sky-900"
-                          aria-label={t('crud.delete')}
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
+                        <Tooltip content={t('crud.delete')}>
+                          <button
+                            type="button"
+                            onClick={() => removeOrganization(org)}
+                            disabled={orgBusy}
+                            className="rounded-full p-0.5 transition hover:bg-sky-100 dark:hover:bg-sky-900"
+                            aria-label={t('crud.delete')}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </Tooltip>
                       </span>
                     ))}
                   </div>
@@ -671,15 +678,17 @@ export default function Users() {
                     className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pe-1.5 ps-3 text-xs font-medium text-brand-700 dark:bg-brand-950/60 dark:text-brand-300"
                   >
                     {tRole(r.role_name)}
-                    <button
-                      type="button"
-                      onClick={() => removeRole(r.role_id)}
-                      disabled={assigning}
-                      className="rounded-full p-0.5 transition hover:bg-brand-100 dark:hover:bg-brand-900"
-                      aria-label={t('crud.delete')}
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
+                    <Tooltip content={t('crud.delete')}>
+                      <button
+                        type="button"
+                        onClick={() => removeRole(r.role_id)}
+                        disabled={assigning}
+                        className="rounded-full p-0.5 transition hover:bg-brand-100 dark:hover:bg-brand-900"
+                        aria-label={t('crud.delete')}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </Tooltip>
                   </span>
                 ))}
               </div>

@@ -27,6 +27,7 @@ import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { buildDefenseFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
@@ -615,23 +616,28 @@ export default function DefenseEvaluations() {
       className: 'w-24 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <button
-            onClick={() => printOfficialForm(row)}
-            className="btn-ghost p-2"
-            aria-label={t('forms.print')}
-            title={t('forms.print')}
-          >
-            <Printer className="h-4 w-4" />
-          </button>
-          {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
+          <Tooltip content={t('forms.print')}>
+            <button
+              onClick={() => printOfficialForm(row)}
+              className="btn-ghost p-2"
+              aria-label={t('forms.print')}
+            >
+              <Printer className="h-4 w-4" />
             </button>
+          </Tooltip>
+          {canUpdate && (
+            <Tooltip content={t('crud.edit')}>
+              <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')}>
+                <Pencil className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
           {canDelete && (
-            <button onClick={() => handleDelete(row)} className="btn-ghost p-2 text-rose-500 hover:text-rose-700" aria-label={t('crud.delete')} title={t('crud.delete')}>
-              <Trash2 className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.delete')}>
+              <button onClick={() => handleDelete(row)} className="btn-ghost p-2 text-rose-500 hover:text-rose-700" aria-label={t('crud.delete')}>
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
       ),
@@ -1121,12 +1127,16 @@ export default function DefenseEvaluations() {
                             autoFocus
                             aria-label={t('fields.category')}
                           />
-                          <button type="submit" disabled={criterionBusy || !categoryDraft.trim()} className="btn-primary px-2.5 py-1 text-xs" aria-label={t('crud.save')} title={t('crud.save')}>
-                            <Check className="h-3.5 w-3.5" />
-                          </button>
-                          <button type="button" onClick={() => setEditingCategory(null)} className="btn-ghost px-2 py-1 text-xs" aria-label={t('crud.cancel')} title={t('crud.cancel')}>
-                            <X className="h-3.5 w-3.5" />
-                          </button>
+                          <Tooltip content={t('crud.save')}>
+                            <button type="submit" disabled={criterionBusy || !categoryDraft.trim()} className="btn-primary px-2.5 py-1 text-xs" aria-label={t('crud.save')}>
+                              <Check className="h-3.5 w-3.5" />
+                            </button>
+                          </Tooltip>
+                          <Tooltip content={t('crud.cancel')}>
+                            <button type="button" onClick={() => setEditingCategory(null)} className="btn-ghost px-2 py-1 text-xs" aria-label={t('crud.cancel')}>
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </Tooltip>
                         </form>
                       ) : (
                         <button type="button" onClick={() => toggleCategory(cat)} className="flex items-center gap-2 flex-1 text-start">
@@ -1135,19 +1145,20 @@ export default function DefenseEvaluations() {
                         </button>
                       )}
                       {canManageCriteria && cat !== '—' && editingCategory !== cat && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            setCategoryDraft(cat)
-                            setEditingCategory(cat)
-                          }}
-                          className="btn-ghost p-1.5"
-                          aria-label={t('crud.edit')}
-                          title={t('crud.edit')}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
+                        <Tooltip content={t('crud.edit')}>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setCategoryDraft(cat)
+                              setEditingCategory(cat)
+                            }}
+                            className="btn-ghost p-1.5"
+                            aria-label={t('crud.edit')}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                        </Tooltip>
                       )}
                       <span className="text-xs font-semibold text-slate-600 dark:text-neutral-400 tabular-nums">
                         {formatNumber(catTotal)} {t('fields.maximumScore')}
@@ -1224,22 +1235,24 @@ export default function DefenseEvaluations() {
                                     {c.maximum_score}
                                   </div>
                                   <div className="col-span-3 flex items-center justify-end gap-1">
-                                    <button
-                                      onClick={() => setEditingCriterion({ ...c })}
-                                      className="btn-ghost p-1.5"
-                                      aria-label={t('crud.edit')}
-                                      title={t('crud.edit')}
-                                    >
-                                      <Pencil className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
-                                      onClick={() => setRemovingCriterion(c)}
-                                      className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition dark:hover:bg-rose-950/40"
-                                      aria-label={t('crud.delete')}
-                                      title={t('crud.delete')}
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
+                                    <Tooltip content={t('crud.edit')}>
+                                      <button
+                                        onClick={() => setEditingCriterion({ ...c })}
+                                        className="btn-ghost p-1.5"
+                                        aria-label={t('crud.edit')}
+                                      >
+                                        <Pencil className="h-3.5 w-3.5" />
+                                      </button>
+                                    </Tooltip>
+                                    <Tooltip content={t('crud.delete')}>
+                                      <button
+                                        onClick={() => setRemovingCriterion(c)}
+                                        className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition dark:hover:bg-rose-950/40"
+                                        aria-label={t('crud.delete')}
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    </Tooltip>
                                   </div>
                                 </div>
                               )}

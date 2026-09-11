@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom'
 import { Check, X } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
+import Tooltip from './Tooltip'
 import { calendarYearToGregorian, gregorianYearToCalendar, resolveCalendar, toLocalDigits } from '../utils/calendars'
 
 const rootFontPx =
@@ -233,13 +234,17 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
       <div className="relative flex min-h-full items-end justify-center p-3 sm:items-center sm:p-6">
       <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-800/90">
         <div className="flex items-center justify-between">
-          <button onClick={() => setOpen(false)} aria-label={t('dash.periodPickerCancel')} className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800">
-            <X className="h-5 w-5" />
-          </button>
+          <Tooltip content={t('dash.periodPickerCancel')}>
+            <button onClick={() => setOpen(false)} aria-label={t('dash.periodPickerCancel')} className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800">
+              <X className="h-5 w-5" />
+            </button>
+          </Tooltip>
           <h3 className="text-sm font-semibold text-slate-800 dark:text-neutral-200">{yearLabel}</h3>
-          <button onClick={done} aria-label={t('dash.periodPickerDone')} className="rounded-xl p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50">
-            <Check className="h-5 w-5" />
-          </button>
+          <Tooltip content={t('dash.periodPickerDone')}>
+            <button onClick={done} aria-label={t('dash.periodPickerDone')} className="rounded-xl p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50">
+              <Check className="h-5 w-5" />
+            </button>
+          </Tooltip>
         </div>
 
         {/* Calendar toggle — sliding segmented control */}

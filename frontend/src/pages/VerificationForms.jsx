@@ -10,6 +10,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
+import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { buildVerificationFormHtml, openPrintWindow } from '../utils/officialForms'
@@ -230,18 +231,21 @@ export default function VerificationForms() {
       className: 'w-20 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <button
-            onClick={() => printOfficialForm(row)}
-            className="btn-ghost p-2"
-            aria-label={t('forms.print')}
-            title={t('forms.print')}
-          >
-            <Printer className="h-4 w-4" />
-          </button>
-          {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
+          <Tooltip content={t('forms.print')}>
+            <button
+              onClick={() => printOfficialForm(row)}
+              className="btn-ghost p-2"
+              aria-label={t('forms.print')}
+            >
+              <Printer className="h-4 w-4" />
             </button>
+          </Tooltip>
+          {canUpdate && (
+            <Tooltip content={t('crud.edit')}>
+              <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')}>
+                <Pencil className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
       ),

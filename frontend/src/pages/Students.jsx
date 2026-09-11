@@ -15,6 +15,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import DateField from '../components/DateField'
 import YearField from '../components/YearField'
+import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { parseGregorian, toCalendarParts, fromCalendarParts, gregorianToIso } from '../utils/calendars'
 import { AFGHANISTAN_PROVINCES_DARI, AFGHANISTAN_PROVINCES_ENGLISH } from '../utils/provinces'
@@ -404,28 +405,32 @@ export default function Students() {
       className: 'w-28 text-end',
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <button
-            onClick={() => printStudentForm(row)}
-            className="btn-ghost p-2"
-            aria-label={t('crud.print')}
-            title={t('crud.print')}
-          >
-            <Printer className="h-4 w-4" />
-          </button>
-          {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
+          <Tooltip content={t('crud.print')}>
+            <button
+              onClick={() => printStudentForm(row)}
+              className="btn-ghost p-2"
+              aria-label={t('crud.print')}
+            >
+              <Printer className="h-4 w-4" />
             </button>
+          </Tooltip>
+          {canUpdate && (
+            <Tooltip content={t('crud.edit')}>
+              <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')}>
+                <Pencil className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
           {canDelete && (
-            <button
-              onClick={() => setDeleting(row)}
-              className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
-              aria-label={t('crud.delete')}
-              title={t('crud.delete')}
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.delete')}>
+              <button
+                onClick={() => setDeleting(row)}
+                className="p-2 text-rose-500 transition hover:bg-rose-50 rounded-lg dark:hover:bg-rose-950/40"
+                aria-label={t('crud.delete')}
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
       ),

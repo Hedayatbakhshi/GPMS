@@ -9,6 +9,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
+import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
@@ -164,7 +165,6 @@ export default function ReceivingDocuments() {
             onClick={() => handleDownload(row)}
             disabled={!canView}
             className="badge cursor-pointer bg-brand-50 text-brand-700 transition hover:bg-brand-100 disabled:cursor-default disabled:opacity-60 dark:bg-brand-950/60 dark:text-brand-300 dark:hover:bg-brand-950/80"
-            title={canView ? t('crud.downloadFile') : undefined}
           >
             <FileUp className="h-3 w-3" />
             {String(row.file_path).split('/').pop()} ↓
@@ -190,14 +190,18 @@ export default function ReceivingDocuments() {
       render: (row) => (
         <div className="flex justify-end gap-1">
           {canUpdate && (
-            <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')} title={t('crud.edit')}>
-              <Pencil className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.edit')}>
+              <button onClick={() => openEdit(row)} className="btn-ghost p-2" aria-label={t('crud.edit')}>
+                <Pencil className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
           {canView && (
-            <button onClick={() => printDocument(row)} className="btn-ghost p-2" aria-label={t('crud.print')} title={t('crud.print')}>
-              <Printer className="h-4 w-4" />
-            </button>
+            <Tooltip content={t('crud.print')}>
+              <button onClick={() => printDocument(row)} className="btn-ghost p-2" aria-label={t('crud.print')}>
+                <Printer className="h-4 w-4" />
+              </button>
+            </Tooltip>
           )}
         </div>
       ),
