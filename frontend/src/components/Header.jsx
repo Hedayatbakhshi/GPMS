@@ -2,20 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Building2, ChevronDown, LogOut, Menu, Search, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { useTheme } from '../context/ThemeContext'
 import { useLanguage } from '../context/LanguageContext'
 import ApprovalBell from './ApprovalBell'
 import LanguageSwitcher from './LanguageSwitcher'
 import ThemeSwitch from './ThemeSwitch'
 import CalendarSwitcher from './CalendarSwitcher'
+import Tooltip from './Tooltip'
 
 // Logout is an iPhone-style "slide to power off": drag the knob across the
 // track to sign out; releasing early springs it back (accidental-click
 // protection).
 
-export default function Header({ onMenuClick, onSearchClick, entrance = false }) {
+export default function Header({ onMenuClick, menuOpen = false, onSearchClick, entrance = false }) {
   const { user, roles, logout } = useAuth()
-  const { theme } = useTheme()
   const { t, tRole, dir } = useLanguage()
   const navigate = useNavigate()
   const [userOpen, setUserOpen] = useState(false)
@@ -52,13 +51,15 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
 
   return (
     <header ref={rootRef} className={`${entrance ? 'header-entrance' : ''} glass-edge glass-edge-glow sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-2xl px-4 lg:top-4 lg:mx-0 print:hidden`}>
-      <button
-        onClick={onMenuClick}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-slate-500 backdrop-blur-md transition hover:bg-white/25 hover:text-slate-700 dark:border-white/10 dark:text-neutral-400 dark:hover:bg-white/15 dark:hover:text-neutral-200"
-        aria-label="Toggle sidebar"
-      >
-        <Menu className="h-4.5 w-4.5" />
-      </button>
+      <Tooltip content={menuOpen ? t('common.collapseMenu') : t('common.expandMenu')}>
+        <button
+          onClick={onMenuClick}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-slate-500 backdrop-blur-md transition hover:bg-white/25 hover:text-slate-700 dark:border-white/10 dark:text-neutral-400 dark:hover:bg-white/15 dark:hover:text-neutral-200"
+          aria-label="Toggle sidebar"
+        >
+          <Menu className="h-4.5 w-4.5" />
+        </button>
+      </Tooltip>
 
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-slate-800 dark:text-neutral-200">
@@ -80,21 +81,22 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
       </div>
 
       {/* Global search */}
-      <button
-        onClick={() => {
-          setUserOpen(false)
-          onSearchClick()
-        }}
-        className="flex h-9 items-center gap-1.5 rounded-full bg-slate-100 px-4 text-slate-500 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
-        aria-label={t('header.search')}
-        title={`${t('header.search')} (/ )`}
-      >
-        <Search className="h-4 w-4" />
-        <span className="hidden text-xs lg:inline">{t('header.search')}</span>
-        <kbd className="hidden rounded border border-slate-300 bg-white px-1 text-[10px] font-semibold text-slate-400 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-400 md:inline">
-          /
-        </kbd>
-      </button>
+      <Tooltip content={`${t('header.search')} ( / )`}>
+        <button
+          onClick={() => {
+            setUserOpen(false)
+            onSearchClick()
+          }}
+          className="flex h-9 items-center gap-1.5 rounded-full bg-slate-100 px-4 text-slate-500 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
+          aria-label={t('header.search')}
+        >
+          <Search className="h-4 w-4" />
+          <span className="hidden text-xs lg:inline">{t('header.search')}</span>
+          <kbd className="hidden rounded border border-slate-300 bg-white px-1 text-[10px] font-semibold text-slate-400 dark:border-neutral-600 dark:bg-neutral-700 dark:text-neutral-400 md:inline">
+            /
+          </kbd>
+        </button>
+      </Tooltip>
 
       {/* Approval bell */}
       <div>
@@ -121,7 +123,8 @@ export default function Header({ onMenuClick, onSearchClick, entrance = false })
       {/* Theme switch */}
       <div className="flex items-center gap-1.5">
         <ThemeSwitch
-          title={theme === 'dark' ? 'Switch to light mode (Shift+T)' : 'Switch to dark mode (Shift+T)'}
+          title={`${t('shortcuts.theme')} (Shift+T)`}
+          ariaLabel={t('shortcuts.theme')}
         />
       </div>
 

@@ -41,6 +41,36 @@
   --font-dari: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Tooltip (Radix) — subtle fade/slide, ~100–150ms. Tokens here make Tailwind
+ * emit animate-gpms-tip-in / animate-gpms-tip-out, applied by
+ * components/Tooltip.jsx on the content's data-state. */
+@theme {
+  --animate-gpms-tip-in: gpms-tip-in 120ms ease-out;
+  --animate-gpms-tip-out: gpms-tip-out 100ms ease-in;
+
+  @keyframes gpms-tip-in {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes gpms-tip-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+  }
+}
+
 /* Dari and Pashto render better with Arabic-script fonts + slightly larger
  * line height. Applied automatically when the document language changes. */
 html[lang='fa'],

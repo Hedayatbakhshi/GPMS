@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
+import Tooltip from './Tooltip'
 
 const KNOB_PAD = 2 // px of track padding around the knob (matches CSS)
 const DRAG_THRESHOLD = 4 // px of movement before a press counts as a drag
@@ -12,7 +13,7 @@ const DRAG_THRESHOLD = 4 // px of movement before a press counts as a drag
 // style temporarily overrides it, and on release CSS springs the knob to the
 // resting position of the (possibly new) theme. Keeps the .theme-toggle-btn
 // class so the Shift+T shortcut and disc view-transition origin keep working.
-export default function ThemeSwitch({ title }) {
+export default function ThemeSwitch({ title, ariaLabel = 'Toggle theme' }) {
   const { theme, toggle } = useTheme()
   const btnRef = useRef(null)
   const dragRef = useRef(null) // live drag state (see startDrag)
@@ -135,27 +136,28 @@ export default function ThemeSwitch({ title }) {
   const previewClass = dragDark === null ? '' : dragDark ? 'theme-preview-dark' : 'theme-preview-light'
 
   return (
-    <button
-      ref={btnRef}
-      onClick={onClick}
-      onPointerDown={startDrag}
-      onPointerMove={moveDrag}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      onLostPointerCapture={endDrag}
-      className={`theme-toggle-btn ${previewClass}`.trim()}
-      role="switch"
-      aria-checked={theme === 'dark'}
-      aria-label="Toggle theme"
-      title={title}
-    >
-      <span className="theme-switch-knob">
-        {/* Icon box is sized in CSS to fill the knob exactly (100%) — the
-            lucide glyph's internal stroke padding is what provides the
-            breathing room, so no visible unfilled place remains. */}
-        <Sun className="theme-switch-icon theme-switch-sun" />
-        <Moon className="theme-switch-icon theme-switch-moon" />
-      </span>
-    </button>
+    <Tooltip content={title || undefined}>
+      <button
+        ref={btnRef}
+        onClick={onClick}
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
+        className={`theme-toggle-btn ${previewClass}`.trim()}
+        role="switch"
+        aria-checked={theme === 'dark'}
+        aria-label={ariaLabel}
+      >
+        <span className="theme-switch-knob">
+          {/* Icon box is sized in CSS to fill the knob exactly (100%) — the
+              lucide glyph's internal stroke padding is what provides the
+              breathing room, so no visible unfilled place remains. */}
+          <Sun className="theme-switch-icon theme-switch-sun" />
+          <Moon className="theme-switch-icon theme-switch-moon" />
+        </span>
+      </button>
+    </Tooltip>
   )
 }

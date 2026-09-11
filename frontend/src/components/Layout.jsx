@@ -202,7 +202,7 @@ export default function Layout() {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header onMenuClick={() => setSidebarOpen((o) => !o)} onSearchClick={() => setPaletteOpen(true)} entrance={shellEntrance} />
+        <Header onMenuClick={() => setSidebarOpen((o) => !o)} menuOpen={sidebarOpen} onSearchClick={() => setPaletteOpen(true)} entrance={shellEntrance} />
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
           {/* NOT keyed by pathname: keeping this div mounted means the

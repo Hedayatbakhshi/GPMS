@@ -19,6 +19,17 @@ Object.defineProperty(window, 'matchMedia', {
   value: matchMediaDefault,
 })
 
+// jsdom has no ResizeObserver, but Radix UI primitives (Tooltip and friends)
+// instantiate one. Radix feature-detects nothing here, so a no-op class keeps
+// those components mountable in tests; layout measurement is not asserted.
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}
+
 // The vitest jsdom environment runs with an opaque origin, where jsdom's own
 // localStorage is unavailable (SecurityError), and Node 22+ also shadows the
 // global with a disabled experimental `localStorage`. Provide a minimal
