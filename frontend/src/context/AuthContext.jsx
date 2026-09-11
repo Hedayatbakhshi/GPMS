@@ -1,6 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { api, SESSION_CLEAR_EVENT, UNAUTHORIZED_EVENT, REMOTE_LOGOUT_EVENT, broadcastLogout } from '../api/client'
 import useInactivityLogout from '../hooks/useInactivityLogout'
+import { idleDebugEnabled } from '../utils/activityHeartbeat'
+
+const logSession = (reason, detail = '') => {
+  if (idleDebugEnabled()) console.debug('[auth] session cleared —', reason, detail)
+}
 
 const AuthContext = createContext(null)
 
@@ -30,7 +35,8 @@ export function AuthProvider({ children }) {
   // current session. In-memory only — no persistent state.
   const sessionStartRef = useRef(0)
 
-  const clearSession = useCallback(({ broadcast = true } = {}) => {
+  const clearSession = useCallback(({ broadcast = true, reason = 'manual' } = {}) => {
+    logSession('clearSession', `— reason=${reason}`)
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(USER_KEY)
     localStorage.removeItem('gpms_last_route')
@@ -51,9 +57,21 @@ export function AuthProvider({ children }) {
     if (broadcast) broadcastLogout()
   }, [])
 
-  // Auto-logout after 10 minutes of inactivity (silent, no warning). The
-  // heartbeat is shared across tabs — see useInactivityLogout.
-  useInactivityLogout(Boolean(token), clearSession)
+  // Keep-alive ping for the idle manager: a cheap authenticated GET that
+  // slides the backend token's expiry (auth.extend). The idle manager calls
+  // it only while the user is genuinely active, so long interaction bursts
+  // with no natural API traffic (reading a preview, typing a long form)
+  // cannot end in a 401 mid-work.
+  const keepAlive = useCallback(() => {
+    api('/auth/me').catch(() => {
+      /* a failed ping is handled by the normal 401 path if it was real */
+    })
+  }, [])
+
+  // Auto-logout after 10 minutes of genuine inactivity (silent, no warning),
+  // decided against the shared activity heartbeat — never a login-time
+  // timer. keepAlive keeps the backend token warm only while active.
+  useInactivityLogout(Boolean(token), clearSession, { keepAlive })
 
   // Re-fetch the signed-in user's record (fields, roles, permissions, org
   // scope) from /auth/me and update both the context and the persisted
@@ -89,14 +107,14 @@ export function AuthProvider({ children }) {
         // than this point belong to a previous session and are ignored.
         sessionStartRef.current = Date.now()
       })
-      .catch(clearSession)
+      .catch(() => clearSession({ reason: 'restore-failed' }))
       .finally(() => setInitializing(false))
   }, [token, clearSession, refreshUser])
 
   // Any 401 from the API clears the session (SEC-044).
   useEffect(() => {
     function handleUnauthorized() {
-      clearSession()
+      clearSession({ reason: 'unauthorized-401' })
     }
     window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized)
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized)
@@ -123,7 +141,7 @@ export function AuthProvider({ children }) {
       // previous session (rapid logout → login, sleeping tab waking after a
       // re-login) — it must not terminate the current one.
       if (ts > 0 && ts < sessionStartRef.current) return
-      clearSession({ broadcast: false })
+      clearSession({ broadcast: false, reason: 'remote-logout' })
     }
 
     function handleStorage(e) {
@@ -132,7 +150,7 @@ export function AuthProvider({ children }) {
       // A newer token may have been written since (re-login in another tab) —
       // the removal then no longer describes the current session.
       if (localStorage.getItem(TOKEN_KEY) !== null) return
-      clearSession({ broadcast: false })
+      clearSession({ broadcast: false, reason: 'remote-logout-storage' })
     }
 
     window.addEventListener(REMOTE_LOGOUT_EVENT, handleRemoteLogout)
@@ -166,7 +184,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Ignore — session is cleared below regardless
     }
-    clearSession()
+    clearSession({ reason: 'user-logout' })
   }, [token, clearSession])
 
   const hasPermission = useCallback((perm) => permissions.includes(perm), [permissions])

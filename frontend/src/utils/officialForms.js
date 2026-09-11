@@ -566,6 +566,18 @@ export function openPrintWindow(html) {
   let w = lastPrintWindow && !lastPrintWindow.closed ? lastPrintWindow : window.open('', 'gpms-print', features)
   if (!w) return false
   lastPrintWindow = w
+  // Reviewing the printed form in this popup is genuine session activity:
+  // the opener tab is hidden and its own listeners never see the scroll /
+  // pointer events happening here, so they are forwarded to the shared
+  // activity heartbeat (same origin, same localStorage) to keep the session
+  // alive. One-time wiring per window (the popup is reused across prints).
+  if (!w._gpmsActivityWired) {
+    w._gpmsActivityWired = true
+    const forward = () => touchActivity()
+    ;['pointermove', 'pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart'].forEach((ev) =>
+      w.document.addEventListener(ev, forward, true),
+    )
+  }
   w.document.open()
   w.document.write(html)
   w.document.close()

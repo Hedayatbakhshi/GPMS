@@ -83,7 +83,7 @@ beforeEach(() => {
 })
 
 function authApi() {
-  mockApi((url) => {
+  return mockApi((url) => {
     if (String(url).includes('/auth/me')) return { body: ME }
     if (String(url).includes('/auth/logout')) return { body: { success: true, data: {} } }
     if (String(url).includes('/widgets')) return { body: LIST_ENVELOPE }
@@ -136,8 +136,23 @@ async function sendRemoteLogout(ts = Date.now(), tabId = 'tab-a', { awaitClear =
   const remote = remoteTab()
   await act(async () => {
     remote.postMessage({ type: 'logout', tabId, ts })
-    // BroadcastChannel delivery is a task — let it flush.
-    await new Promise((r) => setTimeout(r, 15))
+    // BroadcastChannel delivery is a task — wait until it flushed (the
+    // token is only still present when the message was truly remote, i.e.
+    // not from this tab; a fixed sleep was flaky under load).
+    await new Promise((resolve) => {
+      const t = setInterval(() => {
+        if (localStorage.getItem('gpms_token') === null) {
+          clearInterval(t)
+          resolve()
+        }
+      }, 5)
+      // Hard cap so a genuine no-op (already logged out / ignored message)
+      // still proceeds to the assertions below.
+      setTimeout(() => {
+        clearInterval(t)
+        resolve()
+      }, 1000)
+    })
   })
   if (awaitClear && localStorage.getItem('gpms_token') !== null) {
     // Deterministic completion signal: the receiving tab's clearSession
@@ -173,7 +188,7 @@ describe('cross-tab logout (BroadcastChannel)', () => {
 
   it('clears the in-memory CRUD cache after a remote logout', async () => {
     seedSession()
-    authApi()
+    const fetchMock = authApi()
 
     const first = renderHarness()
     await waitFor(() => expect(screen.getByTestId('crud').textContent).toBe('rows:1'))
@@ -184,6 +199,14 @@ describe('cross-tab logout (BroadcastChannel)', () => {
     // listener is the one receiving the remote event.
     const second = renderHarness()
     expect(screen.getByTestId('crud').textContent).toBe('rows:1')
+
+    // The remote logout's ts must postdate this provider's session start
+    // (set when its /auth/me restore resolves) — an older ts is correctly
+    // ignored as a previous session's stale message. Wait for that restore
+    // before posting, instead of racing it.
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/auth/me')).length).toBeGreaterThanOrEqual(2),
+    )
 
     await sendRemoteLogout()
     second.unmount()
@@ -250,7 +273,9 @@ describe('cross-tab logout (BroadcastChannel)', () => {
     await act(async () => {
       window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT))
       remote.postMessage({ type: 'logout', tabId: 'tab-a', ts: Date.now() })
-      await new Promise((r) => setTimeout(r, 15))
+      // Wait for the token removal (the 401 clears it synchronously) instead
+      // of a fixed sleep — see sendRemoteLogout.
+      await waitFor(() => expect(localStorage.getItem('gpms_token')).toBeNull())
     })
 
     expect(screen.queryByTestId('dash')).not.toBeInTheDocument()
