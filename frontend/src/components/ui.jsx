@@ -13,7 +13,10 @@ export function PageHeader({ title, subtitle, actions }) {
   )
 }
 
+const ACTIVE_KEY = { active: 'fields.active', inactive: 'fields.inactive' }
+
 export function StatusBadge({ status }) {
+  const { t } = useLanguage()
   const active = status === 'active' || status === true || status === 'yes'
   return (
     <span
@@ -24,7 +27,7 @@ export function StatusBadge({ status }) {
       }`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-      {status}
+      {t(ACTIVE_KEY[status] ?? status)}
     </span>
   )
 }
