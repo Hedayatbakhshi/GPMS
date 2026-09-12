@@ -12,13 +12,6 @@ class LocationOfPresentation extends Model
 
     protected $fillable = [
         'location_name',
-        'issued_date',
+        'remarks',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'issued_date' => 'date',
-        ];
-    }
 }

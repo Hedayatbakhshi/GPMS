@@ -7,6 +7,7 @@ import {
   ChevronUp,
   GripVertical,
   ListChecks,
+  MapPin,
   Pencil,
   Plus,
   Printer,
@@ -92,6 +93,15 @@ export default function DefenseEvaluations() {
   const [manageError, setManageError] = useState(null)
   const [criterionBusy, setCriterionBusy] = useState(false)
   const [removeBusy, setRemoveBusy] = useState(false)
+
+  // Manage presentation-locations state
+  const [manageLocationsOpen, setManageLocationsOpen] = useState(false)
+  const [locationDraft, setLocationDraft] = useState({ location_name: '', remarks: '' })
+  const [editingLocation, setEditingLocation] = useState(null)
+  const [removingLocation, setRemovingLocation] = useState(null)
+  const [locationsError, setLocationsError] = useState(null)
+  const [locationBusy, setLocationBusy] = useState(false)
+  const [locationRemoveBusy, setLocationRemoveBusy] = useState(false)
   const [expandedCategories, setExpandedCategories] = useState(new Set())
   const [editingCategory, setEditingCategory] = useState(null) // category name being renamed
   const [categoryDraft, setCategoryDraft] = useState('')
@@ -103,9 +113,18 @@ export default function DefenseEvaluations() {
   const dragOriginRef = useRef(null)
 
   useEffect(() => {
-    api('/locations-of-presentation').then((res) => setLocations(res.data ?? [])).catch(() => {})
+    loadLocations()
     loadCriteria()
   }, [])
+
+  async function loadLocations() {
+    try {
+      const res = await api('/locations-of-presentation')
+      setLocations(res.data ?? [])
+    } catch {
+      setLocations([])
+    }
+  }
 
   async function loadCriteria() {
     try {
@@ -540,6 +559,78 @@ export default function DefenseEvaluations() {
     window.addEventListener('pointerup', onUp)
   }
 
+  // ---- manage presentation locations ----
+
+  function openManageLocations() {
+    setLocationDraft({ location_name: '', remarks: '' })
+    setEditingLocation(null)
+    setRemovingLocation(null)
+    setLocationsError(null)
+    loadLocations()
+    setManageLocationsOpen(true)
+  }
+
+  async function addLocation() {
+    const name = locationDraft.location_name.trim()
+    if (!name) return
+    setLocationBusy(true)
+    setLocationsError(null)
+    try {
+      await api('/locations-of-presentation', {
+        method: 'POST',
+        body: {
+          location_name: name,
+          remarks: locationDraft.remarks.trim() || null,
+        },
+      })
+      toast.success(t('crud.created'))
+      setLocationDraft({ location_name: '', remarks: '' })
+      await loadLocations()
+    } catch (err) {
+      setLocationsError(translateError(err, t))
+    } finally {
+      setLocationBusy(false)
+    }
+  }
+
+  async function saveLocation(e) {
+    e.preventDefault()
+    if (!editingLocation?.location_name?.trim()) return
+    setLocationBusy(true)
+    setLocationsError(null)
+    try {
+      await api(`/locations-of-presentation/${editingLocation.location_id}`, {
+        method: 'PUT',
+        body: {
+          location_name: editingLocation.location_name.trim(),
+          remarks: editingLocation.remarks?.trim() || null,
+        },
+      })
+      toast.success(t('crud.updated'))
+      setEditingLocation(null)
+      await loadLocations()
+    } catch (err) {
+      setLocationsError(translateError(err, t))
+    } finally {
+      setLocationBusy(false)
+    }
+  }
+
+  async function handleRemoveLocation() {
+    if (!removingLocation) return
+    setLocationRemoveBusy(true)
+    try {
+      await api(`/locations-of-presentation/${removingLocation.location_id}`, { method: 'DELETE' })
+      toast.success(t('crud.deleted'))
+    } catch (err) {
+      toast.error(translateError(err, t))
+    } finally {
+      setRemovingLocation(null)
+      setLocationRemoveBusy(false)
+      await loadLocations()
+    }
+  }
+
   // Group criteria by category for manage criteria UI
   const groupedCriteria = (() => {
     const sorted = [...criteria].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
@@ -723,6 +814,12 @@ export default function DefenseEvaluations() {
               <button onClick={openManage} className="btn-primary">
                 <ListChecks className="h-4 w-4" />
                 {t('pages.defenseEvaluations.manageCriteria')}
+              </button>
+            )}
+            {canManageCriteria && (
+              <button onClick={openManageLocations} className="btn-ghost">
+                <MapPin className="h-4 w-4" />
+                {t('pages.defenseEvaluations.manageLocations')}
               </button>
             )}
             {canCreate && (
@@ -1317,6 +1414,143 @@ export default function DefenseEvaluations() {
 
         </div>
       </Modal>
+
+      {/* ============ MANAGE LOCATIONS MODAL ============ */}
+      <Modal
+        open={manageLocationsOpen}
+        onClose={() => setManageLocationsOpen(false)}
+        title={t('pages.defenseEvaluations.manageLocations')}
+        wide
+      >
+        <div className="space-y-5">
+          <FormError message={locationsError} />
+
+          {/* Add location form */}
+          <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
+              <MapPin className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+              {t('pages.defenseEvaluations.addLocation')}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                addLocation()
+              }}
+              className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+            >
+              <input
+                className="input py-2 text-sm"
+                placeholder={t('fields.locationName')}
+                value={locationDraft.location_name}
+                onChange={(e) => setLocationDraft((d) => ({ ...d, location_name: e.target.value }))}
+                aria-label={t('fields.locationName')}
+              />
+              <input
+                className="input py-2 text-sm"
+                placeholder={t('fields.remarks')}
+                value={locationDraft.remarks}
+                onChange={(e) => setLocationDraft((d) => ({ ...d, remarks: e.target.value }))}
+                aria-label={t('fields.remarks')}
+              />
+              <button type="submit" disabled={locationBusy || !locationDraft.location_name.trim()} className="btn-primary py-2 text-sm">
+                <Plus className="h-4 w-4" />
+                {t('pages.defenseEvaluations.addLocation')}
+              </button>
+            </form>
+          </div>
+
+          {/* Locations list */}
+          <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-neutral-700">
+            {locations.length === 0 ? (
+              <p className="px-4 py-6 text-center text-sm text-slate-500 dark:text-neutral-500">{t('crud.noResults')}</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-slate-50 text-xs text-slate-600 dark:bg-neutral-800/60 dark:text-neutral-300">
+                    <th className="px-4 py-2.5 text-start font-semibold">{t('fields.locationName')}</th>
+                    <th className="px-4 py-2.5 text-start font-semibold">{t('fields.remarks')}</th>
+                    <th className="px-4 py-2.5" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {locations.map((loc) => {
+                    if (editingLocation?.location_id === loc.location_id) {
+                      return (
+                        <tr key={loc.location_id} className="border-t border-slate-100 dark:border-neutral-800">
+                          <td colSpan={3} className="px-4 py-2.5">
+                            <form onSubmit={saveLocation} className="grid grid-cols-1 items-center gap-2 sm:grid-cols-3">
+                              <input
+                                className="input py-1.5 text-sm"
+                                value={editingLocation.location_name}
+                                onChange={(e) => setEditingLocation((v) => ({ ...v, location_name: e.target.value }))}
+                                aria-label={t('fields.locationName')}
+                              />
+                              <input
+                                className="input py-1.5 text-sm"
+                                value={editingLocation.remarks ?? ''}
+                                onChange={(e) => setEditingLocation((prev) => ({ ...prev, remarks: e.target.value }))}
+                                aria-label={t('fields.remarks')}
+                              />
+                              <div className="flex gap-2">
+                                <button type="submit" disabled={locationBusy || !editingLocation.location_name.trim()} className="btn-primary py-1.5 text-xs">
+                                  {t('crud.save')}
+                                </button>
+                                <button type="button" onClick={() => setEditingLocation(null)} className="btn-ghost py-1.5 text-xs">
+                                  {t('crud.cancel')}
+                                </button>
+                              </div>
+                            </form>
+                          </td>
+                        </tr>
+                      )
+                    }
+                    return (
+                      <tr key={loc.location_id} className="border-t border-slate-100 transition-colors hover:bg-slate-50/70 dark:border-neutral-800 dark:hover:bg-neutral-800/40">
+                        <td className="px-4 py-2.5 text-slate-700 dark:text-neutral-200">{loc.location_name}</td>
+                        <td className="px-4 py-2.5 text-slate-600 dark:text-neutral-400">
+                          {loc.remarks ?? '—'}
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <div className="flex justify-end gap-1">
+                            <Tooltip content={t('crud.edit')}>
+                              <button
+                                type="button"
+                                onClick={() => setEditingLocation({ ...loc, remarks: loc.remarks ?? '' })}
+                                className="btn-ghost p-2"
+                                aria-label={t('crud.edit')}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </button>
+                            </Tooltip>
+                            <Tooltip content={t('crud.delete')}>
+                              <button
+                                type="button"
+                                onClick={() => setRemovingLocation(loc)}
+                                className="btn-ghost p-2 text-rose-500"
+                                aria-label={t('crud.delete')}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </Tooltip>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(removingLocation)}
+        onClose={() => setRemovingLocation(null)}
+        onConfirm={handleRemoveLocation}
+        busy={locationRemoveBusy}
+      />
 
       <ConfirmDialog
         open={Boolean(removingCriterion)}

@@ -395,8 +395,8 @@ INSERT IGNORE INTO constants (constant_id, constant_name) VALUES
   (1, 'Research Proposal'),
   (2, 'Research Report');
 
-INSERT IGNORE INTO locations_of_presentation (location_id, location_name, issued_date) VALUES
-  (1, 'Main Hall — Faculty of Computer Science', '2026-01-01');
+INSERT IGNORE INTO locations_of_presentation (location_id, location_name, remarks) VALUES
+  (1, 'Main Hall — Faculty of Computer Science', NULL);
 
 INSERT IGNORE INTO evaluation_criteria (criterion_id, criterion_name, maximum_score, description) VALUES
   (1, 'Research Content',         12.00, 'Originality, depth and quality of the research'),

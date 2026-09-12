@@ -217,6 +217,9 @@ Route::middleware(['auth:sanctum', 'auth.extend', 'throttle:api'])->group(functi
     Route::put('evaluation-criteria/{evaluationCriterion}', [ReferenceDataController::class, 'updateCriterion'])->middleware('permission:criterion.update');
     Route::delete('evaluation-criteria/{evaluationCriterion}', [ReferenceDataController::class, 'destroyCriterion'])->middleware('permission:criterion.update');
     Route::get('locations-of-presentation', [ReferenceDataController::class, 'locations'])->middleware('permission:defense.view');
+    Route::post('locations-of-presentation', [ReferenceDataController::class, 'storeLocation'])->middleware('permission:criterion.update');
+    Route::put('locations-of-presentation/{locationOfPresentation}', [ReferenceDataController::class, 'updateLocation'])->middleware('permission:criterion.update');
+    Route::delete('locations-of-presentation/{locationOfPresentation}', [ReferenceDataController::class, 'destroyLocation'])->middleware('permission:criterion.update');
 
     // ---- 13. DOCUMENT MANAGEMENT API (FR-162..186) ----
     Route::get('receiving-documents', [ReceivingDocumentController::class, 'index'])->middleware('permission:receiving-document.view');

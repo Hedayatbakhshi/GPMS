@@ -180,6 +180,65 @@ class ReferenceDataController extends Controller
         return $this->success(LocationOfPresentation::orderBy('location_name')->get(), 'Locations retrieved');
     }
 
+    /** POST /locations-of-presentation — add a presentation location. */
+    public function storeLocation(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'location_name' => ['required', 'string', 'min:2', 'max:255'],
+            'remarks'       => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $location = LocationOfPresentation::create([
+            'location_name' => $data['location_name'],
+            'remarks'       => $data['remarks'] ?? null,
+        ]);
+
+        ActivityLogger::log($request->user(), 'location.create', "location:{$location->location_id}", "Created presentation location {$location->location_name}");
+
+        return $this->success(['id' => $location->location_id], 'Location created', 201);
+    }
+
+    /** PUT /locations-of-presentation/{locationOfPresentation} */
+    public function updateLocation(Request $request, LocationOfPresentation $locationOfPresentation): JsonResponse
+    {
+        $data = $request->validate([
+            'location_name' => ['sometimes', 'required', 'string', 'min:2', 'max:255'],
+            'remarks'       => ['sometimes', 'nullable', 'string', 'max:2000'],
+        ]);
+
+        // array_key_exists (not array_filter) so an explicit null remarks
+        // actually clears the column.
+        $payload = [];
+        if (array_key_exists('location_name', $data)) {
+            $payload['location_name'] = $data['location_name'];
+        }
+        if (array_key_exists('remarks', $data)) {
+            $payload['remarks'] = $data['remarks'];
+        }
+
+        $locationOfPresentation->update($payload);
+
+        ActivityLogger::log($request->user(), 'location.update', "location:{$locationOfPresentation->location_id}", "Updated presentation location {$locationOfPresentation->location_name}");
+
+        return $this->success(['id' => $locationOfPresentation->location_id], 'Location updated');
+    }
+
+    /**
+     * DELETE /locations-of-presentation/{locationOfPresentation}
+     *
+     * Existing defense evaluations reference the location with
+     * ON DELETE SET NULL, so deleting one only clears the link on past
+     * evaluations — nothing else is affected.
+     */
+    public function destroyLocation(Request $request, LocationOfPresentation $locationOfPresentation): JsonResponse
+    {
+        ActivityLogger::log($request->user(), 'location.delete', "location:{$locationOfPresentation->location_id}", "Deleted presentation location {$locationOfPresentation->location_name}");
+
+        $locationOfPresentation->delete();
+
+        return $this->success([], 'Location deleted');
+    }
+
     /** GET /constants */
     public function constants(): JsonResponse
     {
