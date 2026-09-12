@@ -14,6 +14,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import Tooltip from '../components/Tooltip'
 import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader, StatusBadge } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 
 const EMPTY = { username: '', email: '', password: '', status: 'active', role_ids: [] }
@@ -521,14 +522,19 @@ export default function Users() {
             />
           </Field>
           <Field label={t('fields.status')}>
-            <select
-              className="input"
+            <Combobox
+              options={[
+                { value: 'active', label: t('fields.active') },
+                { value: 'inactive', label: t('fields.inactive') },
+              ]}
               value={form.status}
-              onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-            >
-              <option value="active">{t('fields.active')}</option>
-              <option value="inactive">{t('fields.inactive')}</option>
-            </select>
+              onChange={(v) => setForm((f) => ({ ...f, status: v }))}
+              placeholder={t('fields.status')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('fields.status')}
+              searchable={false}
+            />
           </Field>
 
           {!editing && ORG_LEVELS.some((l) => hasPermission(l.perm)) && (
@@ -539,32 +545,33 @@ export default function Users() {
               </div>
               <p className="mb-3 text-xs text-slate-500 dark:text-neutral-500">{t('pages.users.scopeHint')}</p>
               <div className="flex flex-wrap items-center gap-2">
-                <select
-                  className="input py-1.5 text-sm"
-                  value={orgLevel}
-                  onChange={(e) => onOrgLevelChange(e.target.value)}
-                >
-                  {ORG_LEVELS.filter((l) => hasPermission(l.perm)).map((l) => (
-                    <option key={l.level} value={l.level}>
-                      {t(`fields.${l.level}`)}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  className="input py-1.5 text-sm"
-                  value={orgValue}
-                  onChange={(e) => setOrgValue(e.target.value)}
-                >
-                  <option value="">{t('fields.selectOption')}…</option>
-                  {orgOptions.map((o) => (
-                    <option
-                      key={o[ORG_LEVELS.find((l) => l.level === orgLevel)?.idKey]}
-                      value={o[ORG_LEVELS.find((l) => l.level === orgLevel)?.idKey]}
-                    >
-                      {o[ORG_LEVELS.find((l) => l.level === orgLevel)?.nameKey]}
-                    </option>
-                  ))}
-                </select>
+                <div className="w-40">
+                  <Combobox
+                    options={ORG_LEVELS.filter((l) => hasPermission(l.perm)).map((l) => ({
+                      value: l.level,
+                      label: t(`fields.${l.level}`),
+                    }))}
+                    value={orgLevel}
+                    onChange={onOrgLevelChange}
+                    placeholder={t('fields.selectOption')}
+                    searchPlaceholder={t('crud.search')}
+                    emptyMessage={t('crud.noResults')}
+                    searchable={false}
+                  />
+                </div>
+                <div className="w-48">
+                  <Combobox
+                    options={orgOptions.map((o) => {
+                      const level = ORG_LEVELS.find((l) => l.level === orgLevel)
+                      return { value: String(o[level?.idKey]), label: o[level?.nameKey] }
+                    })}
+                    value={orgValue}
+                    onChange={setOrgValue}
+                    placeholder={`${t('fields.selectOption')}…`}
+                    searchPlaceholder={t('crud.search')}
+                    emptyMessage={t('crud.noResults')}
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -643,31 +650,35 @@ export default function Users() {
                     ))}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      className="input py-1.5 text-sm"
-                      value={orgLevel}
-                      onChange={(e) => onOrgLevelChange(e.target.value)}
-                      disabled={orgBusy}
-                    >
-                      {ORG_LEVELS.filter((l) => hasPermission(l.perm)).map((l) => (
-                        <option key={l.level} value={l.level}>
-                          {t(`fields.${l.level}`)}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      className="input py-1.5 text-sm"
-                      value={orgValue}
-                      onChange={(e) => setOrgValue(e.target.value)}
-                      disabled={orgBusy}
-                    >
-                      <option value="">{t('fields.selectOption')}…</option>
-                      {orgOptions.map((o) => (
-                        <option key={o[ORG_LEVELS.find((l) => l.level === orgLevel)?.idKey]} value={o[ORG_LEVELS.find((l) => l.level === orgLevel)?.idKey]}>
-                          {o[ORG_LEVELS.find((l) => l.level === orgLevel)?.nameKey]}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="w-40">
+                      <Combobox
+                        options={ORG_LEVELS.filter((l) => hasPermission(l.perm)).map((l) => ({
+                          value: l.level,
+                          label: t(`fields.${l.level}`),
+                        }))}
+                        value={orgLevel}
+                        onChange={onOrgLevelChange}
+                        placeholder={t('fields.selectOption')}
+                        searchPlaceholder={t('crud.search')}
+                        emptyMessage={t('crud.noResults')}
+                        searchable={false}
+                        disabled={orgBusy}
+                      />
+                    </div>
+                    <div className="w-48">
+                      <Combobox
+                        options={orgOptions.map((o) => {
+                          const level = ORG_LEVELS.find((l) => l.level === orgLevel)
+                          return { value: String(o[level?.idKey]), label: o[level?.nameKey] }
+                        })}
+                        value={orgValue}
+                        onChange={setOrgValue}
+                        placeholder={`${t('fields.selectOption')}…`}
+                        searchPlaceholder={t('crud.search')}
+                        emptyMessage={t('crud.noResults')}
+                        disabled={orgBusy}
+                      />
+                    </div>
                     <button
                       type="button"
                       onClick={assignOrganization}
@@ -711,21 +722,22 @@ export default function Users() {
               </div>
               {unassignedRoles.length > 0 && (
                 <div className="mt-3 flex items-center gap-2">
-                  <select
-                    className="input py-1.5 text-sm"
-                    value=""
-                    onChange={(e) => {
-                      if (e.target.value) assignRole(Number(e.target.value))
-                    }}
-                    disabled={assigning}
-                  >
-                    <option value="">{t('fields.assignRole')}…</option>
-                    {unassignedRoles.map((r) => (
-                      <option key={r.role_id} value={r.role_id}>
-                        {tRole(r.role_name)}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="w-48">
+                    <Combobox
+                      options={[
+                        { value: '', label: `${t('fields.assignRole')}…` },
+                        ...unassignedRoles.map((r) => ({ value: String(r.role_id), label: tRole(r.role_name) })),
+                      ]}
+                      value=""
+                      onChange={(v) => {
+                        if (v) assignRole(Number(v))
+                      }}
+                      placeholder={`${t('fields.assignRole')}…`}
+                      searchPlaceholder={t('crud.search')}
+                      emptyMessage={t('crud.noResults')}
+                      disabled={assigning}
+                    />
+                  </div>
                 </div>
               )}
             </div>

@@ -12,6 +12,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import DataTable from '../components/DataTable'
 import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { toWesternDigits } from '../utils/validation'
 import { useOptions } from '../hooks/useOptions'
@@ -63,6 +64,9 @@ export default function Libraries() {
   })
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [librarians, setLibrarians] = useState([])
@@ -125,6 +129,7 @@ export default function Libraries() {
     setLibrarians([])
     setLibrarianForm(EMPTY_LIBRARIAN)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -140,6 +145,7 @@ export default function Libraries() {
     setLibrarians([])
     setLibrarianForm(EMPTY_LIBRARIAN)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
     try {
       await loadLibrarians(row.library_id, reqId)
@@ -152,6 +158,15 @@ export default function Libraries() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the messages under each field.
+    const ownerKey = form.library_type === 'faculty' ? 'faculty_id' : 'university_id'
+    const missing = ['library_type', ownerKey].filter((k) => !form[k])
+    if (missing.length) {
+      setFieldErrors(Object.fromEntries(missing.map((k) => [k, t('validation.required')])))
+      setSaving(false)
+      return
+    }
     const payload = {
       library_name: form.library_name,
       library_type: form.library_type,
@@ -312,16 +327,22 @@ export default function Libraries() {
                 aria-label={t('crud.search')}
               />
             </div>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              aria-label={t('fields.libraryType')}
-            >
-              <option value="">{t('fields.libraryType')}</option>
-              <option value="faculty">{t('fields.typeFaculty')}</option>
-              <option value="university">{t('fields.typeUniversity')}</option>
-            </select>
+            <div className="w-40">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.libraryType') },
+                  { value: 'faculty', label: t('fields.typeFaculty') },
+                  { value: 'university', label: t('fields.typeUniversity') },
+                ]}
+                value={typeFilter}
+                onChange={setTypeFilter}
+                placeholder={t('fields.libraryType')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.libraryType')}
+                searchable={false}
+              />
+            </div>
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -376,47 +397,62 @@ export default function Libraries() {
                 required
               />
             </Field>
-            <Field label={t('fields.libraryType')} required>
-              <select
-                className="input"
+            <Field label={t('fields.libraryType')} required error={fieldErrors.library_type}>
+              <Combobox
+                options={[
+                  { value: 'faculty', label: t('fields.typeFaculty') },
+                  { value: 'university', label: t('fields.typeUniversity') },
+                ]}
                 value={form.library_type}
-                onChange={(e) => setForm((f) => ({ ...f, library_type: e.target.value }))}
-              >
-                <option value="faculty">{t('fields.typeFaculty')}</option>
-                <option value="university">{t('fields.typeUniversity')}</option>
-              </select>
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, library_type: v }))
+                  setFieldErrors((fe) => ({ ...fe, library_type: undefined }))
+                }}
+                placeholder={t('fields.selectOption')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.libraryType')}
+                searchable={false}
+                invalid={Boolean(fieldErrors.library_type)}
+              />
             </Field>
             {form.library_type === 'faculty' ? (
-              <Field label={t('fields.faculty')} required>
-                <select
-                  className="input"
+              <Field label={t('fields.faculty')} required error={fieldErrors.faculty_id}>
+                <Combobox
+                  options={faculties.map((x) => ({
+                    value: String(x.faculty_id),
+                    label: x.faculty_name,
+                  }))}
                   value={form.faculty_id}
-                  onChange={(e) => setForm((f) => ({ ...f, faculty_id: e.target.value }))}
-                  required
-                >
-                  <option value="">{t('fields.selectFaculty')}</option>
-                  {faculties.map((x) => (
-                    <option key={x.faculty_id} value={x.faculty_id}>
-                      {x.faculty_name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => {
+                    setForm((f) => ({ ...f, faculty_id: v }))
+                    setFieldErrors((fe) => ({ ...fe, faculty_id: undefined }))
+                  }}
+                  placeholder={t('fields.selectFaculty')}
+                  searchPlaceholder={t('crud.search')}
+                  emptyMessage={t('crud.noResults')}
+                  aria-label={t('fields.faculty')}
+                  invalid={Boolean(fieldErrors.faculty_id)}
+                />
               </Field>
             ) : (
-              <Field label={t('fields.university')} required>
-                <select
-                  className="input"
+              <Field label={t('fields.university')} required error={fieldErrors.university_id}>
+                <Combobox
+                  options={universities.map((x) => ({
+                    value: String(x.university_id),
+                    label: x.university_name,
+                  }))}
                   value={form.university_id}
-                  onChange={(e) => setForm((f) => ({ ...f, university_id: e.target.value }))}
-                  required
-                >
-                  <option value="">{t('fields.selectUniversity')}</option>
-                  {universities.map((x) => (
-                    <option key={x.university_id} value={x.university_id}>
-                      {x.university_name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => {
+                    setForm((f) => ({ ...f, university_id: v }))
+                    setFieldErrors((fe) => ({ ...fe, university_id: undefined }))
+                  }}
+                  placeholder={t('fields.selectUniversity')}
+                  searchPlaceholder={t('crud.search')}
+                  emptyMessage={t('crud.noResults')}
+                  aria-label={t('fields.university')}
+                  invalid={Boolean(fieldErrors.university_id)}
+                />
               </Field>
             )}
           </div>

@@ -13,6 +13,7 @@ import DateField from '../components/DateField'
 import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
 
@@ -41,6 +42,9 @@ export default function DocumentApprovals() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
 
   const canApprove = hasPermission('document.approve')
 
@@ -75,6 +79,7 @@ export default function DocumentApprovals() {
     setForm(EMPTY)
     setLibrarians([])
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -88,6 +93,7 @@ export default function DocumentApprovals() {
       remarks: row.remarks ?? '',
     })
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
     // While the approval is pending the library/librarian can be corrected —
     // load the librarians of the assigned library so the pickers work.
@@ -102,6 +108,19 @@ export default function DocumentApprovals() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the messages under each field.
+    const missing = []
+    if (!editing && !form.receiving_document_id) missing.push('receiving_document_id')
+    if ((!editing || editing.status === 'pending')) {
+      if (!form.library_id) missing.push('library_id')
+      if (!form.librarian_id) missing.push('librarian_id')
+    }
+    if (missing.length) {
+      setFieldErrors(Object.fromEntries(missing.map((k) => [k, t('validation.required')])))
+      setSaving(false)
+      return
+    }
     try {
       if (editing) {
         const payload = {
@@ -225,19 +244,24 @@ export default function DocumentApprovals() {
                 aria-label={t('crud.search')}
               />
             </div>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.status ?? ''}
-              onChange={(e) => crud.setFilter('status', e.target.value)}
-              aria-label={t('fields.status')}
-            >
-              <option value="">{t('fields.status')}</option>
-              {STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {t(s === 'pending' ? 'fields.statusPending' : s === 'approved' ? 'fields.statusApproved' : 'fields.statusRejected')}
-                </option>
-              ))}
-            </select>
+            <div className="w-40">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.status') },
+                  ...STATUS_OPTIONS.map((s) => ({
+                    value: s,
+                    label: t(s === 'pending' ? 'fields.statusPending' : s === 'approved' ? 'fields.statusApproved' : 'fields.statusRejected'),
+                  })),
+                ]}
+                value={crud.filters.status ?? ''}
+                onChange={(v) => crud.setFilter('status', v)}
+                placeholder={t('fields.status')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.status')}
+                searchable={false}
+              />
+            </div>
             {canApprove && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -279,20 +303,23 @@ export default function DocumentApprovals() {
           <FormError message={formError} />
 
           {!editing && (
-            <Field label={t('fields.receivingDocument')} required>
-              <select
-                className="input"
+            <Field label={t('fields.receivingDocument')} required error={fieldErrors.receiving_document_id}>
+              <Combobox
+                options={documents.map((d) => ({
+                  value: String(d.receiving_document_id),
+                  label: [d.student_program?.student?.name, d.student_program?.student?.registration_number].filter(Boolean).join(' — '),
+                }))}
                 value={form.receiving_document_id}
-                onChange={(e) => setForm((f) => ({ ...f, receiving_document_id: e.target.value }))}
-                required
-              >
-                <option value="">{t('fields.selectReceivingDocument')}</option>
-                {documents.map((d) => (
-                  <option key={d.receiving_document_id} value={d.receiving_document_id}>
-                    {d.student_program?.student?.name} — {d.student_program?.student?.registration_number}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, receiving_document_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, receiving_document_id: undefined }))
+                }}
+                placeholder={t('fields.selectReceivingDocument')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.receivingDocument')}
+                invalid={Boolean(fieldErrors.receiving_document_id)}
+              />
             </Field>
           )}
 
@@ -301,55 +328,61 @@ export default function DocumentApprovals() {
               the record is still pending. */}
           {(!editing || editing.status === 'pending') && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t('fields.library')} required>
-                <select
-                  className="input"
+              <Field label={t('fields.library')} required error={fieldErrors.library_id}>
+                <Combobox
+                  options={libraries.map((l) => ({
+                    value: String(l.library_id),
+                    label: l.library_name,
+                  }))}
                   value={form.library_id}
-                  onChange={(e) => onLibraryChange(e.target.value)}
-                  required
-                >
-                  <option value="">{t('fields.selectLibrary')}</option>
-                  {libraries.map((l) => (
-                    <option key={l.library_id} value={l.library_id}>
-                      {l.library_name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => {
+                    onLibraryChange(v)
+                    setFieldErrors((fe) => ({ ...fe, library_id: undefined }))
+                  }}
+                  placeholder={t('fields.selectLibrary')}
+                  searchPlaceholder={t('crud.search')}
+                  emptyMessage={t('crud.noResults')}
+                  aria-label={t('fields.library')}
+                  invalid={Boolean(fieldErrors.library_id)}
+                />
               </Field>
-              <Field label={t('fields.librarian')} required>
-                <select
-                  className="input"
+              <Field label={t('fields.librarian')} required error={fieldErrors.librarian_id}>
+                <Combobox
+                  options={librarians.map((l) => ({
+                    value: String(l.librarian_id),
+                    label: l.librarian_name,
+                  }))}
                   value={form.librarian_id}
-                  onChange={(e) => setForm((f) => ({ ...f, librarian_id: e.target.value }))}
-                  required
+                  onChange={(v) => {
+                    setForm((f) => ({ ...f, librarian_id: v }))
+                    setFieldErrors((fe) => ({ ...fe, librarian_id: undefined }))
+                  }}
+                  placeholder={form.library_id ? t('fields.selectLibrarian') : t('pages.documentApprovals.selectLibraryFirst')}
+                  searchPlaceholder={t('crud.search')}
+                  emptyMessage={t('crud.noResults')}
+                  aria-label={t('fields.librarian')}
+                  invalid={Boolean(fieldErrors.librarian_id)}
                   disabled={!form.library_id}
-                >
-                  <option value="">
-                    {form.library_id ? t('fields.selectLibrarian') : t('pages.documentApprovals.selectLibraryFirst')}
-                  </option>
-                  {librarians.map((l) => (
-                    <option key={l.librarian_id} value={l.librarian_id}>
-                      {l.librarian_name}
-                    </option>
-                  ))}
-                </select>
+                />
               </Field>
             </div>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t('fields.status')}>
-              <select
-                className="input"
+              <Combobox
+                options={STATUS_OPTIONS.map((s) => ({
+                  value: s,
+                  label: t(s === 'pending' ? 'fields.statusPending' : s === 'approved' ? 'fields.statusApproved' : 'fields.statusRejected'),
+                }))}
                 value={form.status}
-                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-              >
-                {STATUS_OPTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {t(s === 'pending' ? 'fields.statusPending' : s === 'approved' ? 'fields.statusApproved' : 'fields.statusRejected')}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setForm((f) => ({ ...f, status: v }))}
+                placeholder={t('fields.status')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.status')}
+                searchable={false}
+              />
             </Field>
             <Field label={t('fields.approvalDate')}>
               <DateField

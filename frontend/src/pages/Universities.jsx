@@ -12,6 +12,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader, StatusBadge } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 
 const EMPTY = { university_name: '', address: '', status: 'active' }
@@ -211,14 +212,19 @@ export default function Universities() {
             />
           </Field>
           <Field label={t('fields.status')}>
-            <select
-              className="input"
+            <Combobox
+              options={[
+                { value: 'active', label: t('fields.active') },
+                { value: 'inactive', label: t('fields.inactive') },
+              ]}
               value={form.status}
-              onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-            >
-              <option value="active">{t('fields.active')}</option>
-              <option value="inactive">{t('fields.inactive')}</option>
-            </select>
+              onChange={(v) => setForm((f) => ({ ...f, status: v }))}
+              placeholder={t('fields.status')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('fields.status')}
+              searchable={false}
+            />
           </Field>
         </form>
       </Modal>

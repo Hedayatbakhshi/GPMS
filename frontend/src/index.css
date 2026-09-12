@@ -132,19 +132,19 @@ body {
 /* ---------- reusable component classes ---------- */
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 transition-all duration-150 hover:bg-brand-700 hover:shadow-md active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-[11px] bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 transition-all duration-150 hover:bg-brand-700 hover:shadow-md active:scale-[0.98] focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold text-slate-600 transition-all duration-150 hover:bg-slate-200/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-neutral-300 dark:hover:bg-neutral-800;
+    @apply inline-flex items-center justify-center gap-2 rounded-[11px] px-5 py-2.5 text-sm font-semibold text-slate-600 transition-all duration-150 hover:bg-slate-200/70 focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25 disabled:cursor-not-allowed disabled:opacity-60 dark:text-neutral-300 dark:hover:bg-neutral-800;
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-rose-700 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-[11px] bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-rose-700 hover:shadow-md focus:outline-none focus-visible:ring-1 focus-visible:ring-rose-400/25 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .input {
-    @apply w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/40 dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200 dark:placeholder:text-neutral-500;
+    @apply w-full rounded-[11px] border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/25 dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200 dark:placeholder:text-neutral-500;
   }
 
   .label {
@@ -215,7 +215,17 @@ select:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgb(99 102 241 / 0.35);
+  box-shadow: 0 0 0 1px rgb(99 102 241 / 0.25);
+}
+
+/* The search input inside a Command/Combobox popup is auto-focused when the
+   panel opens, which would paint the global input ring as a hard rectangle
+   inside the rounded panel (same problem the .di-input rule below solves
+   for the command palette). The open panel itself is the focus indicator
+   there, so suppress the inner ring. */
+[data-slot='command-input']:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 /* ---------- Autofill (login + any input) ----------
@@ -315,7 +325,7 @@ input:-webkit-autofill:focus {
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -1565,6 +1575,25 @@ header.glass-edge:hover::before,
   }
 }
 
+/* Manual dropdown panels (header user menu, calendar switcher, table column
+   picker) — subtle fade + slide entrance matching the Radix combobox popover
+   (animate-in fade-in slide-in-from-top-2 ≈ 150ms). Entrance-only: these
+   panels unmount when closed. */
+.dropdown-panel {
+  animation: dropdown-panel-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dropdown-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .switcher-indicator {
     transition: none;
@@ -1572,7 +1601,8 @@ header.glass-edge:hover::before,
 
   .lang-popover,
   .notification-panel,
-  .notification-panel-out {
+  .notification-panel-out,
+  .dropdown-panel {
     animation: none;
   }
 }

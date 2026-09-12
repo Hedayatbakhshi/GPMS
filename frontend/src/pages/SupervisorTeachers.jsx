@@ -12,6 +12,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { toWesternDigits } from '../utils/validation'
 import { useOptions } from '../hooks/useOptions'
@@ -61,6 +62,9 @@ export default function SupervisorTeachers() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
 
@@ -72,6 +76,7 @@ export default function SupervisorTeachers() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -95,6 +100,13 @@ export default function SupervisorTeachers() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!editing && !form.department_id) {
+      setFieldErrors({ department_id: t('validation.required') })
+      setSaving(false)
+      return
+    }
     const payload = {
       department_id: Number(form.department_id),
       name: form.name,
@@ -251,19 +263,23 @@ export default function SupervisorTeachers() {
                 aria-label={t('crud.search')}
               />
             </div>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.department_id ?? ''}
-              onChange={(e) => crud.setFilter('department_id', e.target.value)}
-              aria-label={t('fields.department')}
-            >
-              <option value="">{t('fields.department')}</option>
-              {departments.map((d) => (
-                <option key={d.department_id} value={d.department_id}>
-                  {d.department_name}
-                </option>
-              ))}
-            </select>
+            <div className="w-44">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.department') },
+                  ...departments.map((d) => ({
+                    value: String(d.department_id),
+                    label: d.department_name,
+                  })),
+                ]}
+                value={crud.filters.department_id ?? ''}
+                onChange={(v) => crud.setFilter('department_id', v)}
+                placeholder={t('fields.department')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.department')}
+              />
+            </div>
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -319,32 +335,34 @@ export default function SupervisorTeachers() {
             />
           </Field>
           <Field label={t('fields.gender')}>
-            <select
-              className="input"
+            <Combobox
+              options={[
+                { value: '', label: t('fields.selectGender') },
+                ...Object.entries(GENDERS).map(([value, key]) => ({ value, label: t(key) })),
+              ]}
               value={form.gender}
-              onChange={(e) => setForm((f) => ({ ...f, gender: e.target.value }))}
-            >
-              <option value="">{t('fields.selectGender')}</option>
-              {Object.entries(GENDERS).map(([value, key]) => (
-                <option key={value} value={value}>
-                  {t(key)}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setForm((f) => ({ ...f, gender: v }))}
+              placeholder={t('fields.selectGender')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('fields.gender')}
+              searchable={false}
+            />
           </Field>
           <Field label={t('fields.academicDegree')}>
-            <select
-              className="input"
+            <Combobox
+              options={[
+                { value: '', label: t('fields.selectOption') },
+                ...Object.entries(ACADEMIC_DEGREES).map(([value, key]) => ({ value, label: t(key) })),
+              ]}
               value={form.academic_degree}
-              onChange={(e) => setForm((f) => ({ ...f, academic_degree: e.target.value }))}
-            >
-              <option value="">{t('fields.selectOption')}</option>
-              {Object.entries(ACADEMIC_DEGREES).map(([value, key]) => (
-                <option key={value} value={value}>
-                  {t(key)}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setForm((f) => ({ ...f, academic_degree: v }))}
+              placeholder={t('fields.selectOption')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('fields.academicDegree')}
+              searchable={false}
+            />
           </Field>
           <Field label={t('fields.specialization')}>
             <input
@@ -354,20 +372,23 @@ export default function SupervisorTeachers() {
             />
           </Field>
           {!editing && (
-            <Field label={t('fields.department')} required>
-              <select
-                className="input"
+            <Field label={t('fields.department')} required error={fieldErrors.department_id}>
+              <Combobox
+                options={departments.map((d) => ({
+                  value: String(d.department_id),
+                  label: d.department_name,
+                }))}
                 value={form.department_id}
-                onChange={(e) => setForm((f) => ({ ...f, department_id: e.target.value }))}
-                required
-              >
-                <option value="">{t('fields.selectDepartment')}</option>
-                {departments.map((d) => (
-                  <option key={d.department_id} value={d.department_id}>
-                    {d.department_name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, department_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, department_id: undefined }))
+                }}
+                placeholder={t('fields.selectDepartment')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.department')}
+                invalid={Boolean(fieldErrors.department_id)}
+              />
             </Field>
           )}
           {editing && (
@@ -376,18 +397,19 @@ export default function SupervisorTeachers() {
             </p>
           )}
           <Field label={t('fields.academicRank')}>
-            <select
-              className="input"
+            <Combobox
+              options={[
+                { value: '', label: t('fields.selectAcademicRank') },
+                ...ACADEMIC_RANKS.map((r) => ({ value: r, label: rankLabel(r, t) })),
+              ]}
               value={form.academic_rank}
-              onChange={(e) => setForm((f) => ({ ...f, academic_rank: e.target.value }))}
-            >
-              <option value="">{t('fields.selectAcademicRank')}</option>
-              {ACADEMIC_RANKS.map((r) => (
-                <option key={r} value={r}>
-                  {rankLabel(r, t)}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setForm((f) => ({ ...f, academic_rank: v }))}
+              placeholder={t('fields.selectAcademicRank')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('fields.academicRank')}
+              searchable={false}
+            />
           </Field>
           <Field label={t('fields.contactInformation')}>
             <input

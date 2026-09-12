@@ -94,7 +94,7 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
           <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>
           <button
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
+            className="rounded-[11px] p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
             aria-label="Close"
           >
             <X className="h-5 w-5" />

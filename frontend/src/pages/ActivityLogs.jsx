@@ -5,6 +5,7 @@ import { useCrud } from '../hooks/useCrud'
 import { useLanguage } from '../context/LanguageContext'
 import DataTable from '../components/DataTable'
 import { PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 
 /** Pretty-print an action code: "student.update" → "student · update". */
 function actionParts(action) {
@@ -238,19 +239,20 @@ export default function ActivityLogs() {
             aria-label={t('crud.search')}
           />
         </div>
-        <select
-          className="input w-auto py-2 text-sm"
-          value={crud.filters.action ?? ''}
-          onChange={(e) => crud.setFilter('action', e.target.value)}
-          aria-label={t('fields.action')}
-        >
-          <option value="">{t('activity.allActions')}</option>
-          {actions.map((a) => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </select>
+        <div className="w-48">
+          <Combobox
+            options={[
+              { value: '', label: t('activity.allActions') },
+              ...actions.map((a) => ({ value: a, label: a })),
+            ]}
+            value={crud.filters.action ?? ''}
+            onChange={(v) => crud.setFilter('action', v)}
+            placeholder={t('activity.allActions')}
+            searchPlaceholder={t('crud.search')}
+            emptyMessage={t('crud.noResults')}
+            aria-label={t('fields.action')}
+          />
+        </div>
       </div>
 
       <DataTable

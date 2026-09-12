@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -8,6 +8,12 @@ import { AuthProvider } from '../context/AuthContext'
 import { ToastProvider } from '../context/ToastContext'
 import { LanguageProvider } from '../context/LanguageContext'
 import { mockApi, seedSession } from './utils'
+
+// cmdk calls Element.prototype.scrollIntoView when an item is selected;
+// jsdom does not implement it.
+beforeAll(() => {
+  Element.prototype.scrollIntoView = () => {}
+})
 
 const ME = {
   success: true,
@@ -77,10 +83,17 @@ function renderStudents() {
   )
 }
 
-/** The <input>/<select> a Field renders under its <label> inside the dialog. */
+/** The input or combobox trigger a Field renders under its <label> inside the dialog. */
 function fieldControl(dialog, labelText) {
   const label = within(dialog).getAllByText(labelText).find((el) => el.tagName === 'LABEL')
-  return label.closest('div').querySelector('input, select')
+  return label.closest('div').querySelector('input, button[role="combobox"]')
+}
+
+/** Open the combobox under `label` and pick the option with the given label. */
+async function pickCombobox(user, dialog, labelText, optionLabel) {
+  await user.click(fieldControl(dialog, labelText))
+  const listbox = await screen.findByRole('listbox')
+  await user.click(within(listbox).getByRole('option', { name: optionLabel }))
 }
 
 describe('StudentPrograms registration number (moved from Students form)', () => {
@@ -116,7 +129,7 @@ describe('StudentPrograms registration number (moved from Students form)', () =>
     const dialog = screen.getByRole('dialog', { name: 'Enroll Student' })
 
     // Picking a student fills the Registration Number input with their number.
-    await user.selectOptions(fieldControl(dialog, 'Student'), '1')
+    await pickCombobox(user, dialog, 'Student', 'Ahmad — STU-2026-0001')
     const regNumber = fieldControl(dialog, 'Registration Number')
     expect(regNumber.value).toBe('STU-2026-0001')
     // Manual entry is mandatory — the number is never generated.
@@ -126,14 +139,13 @@ describe('StudentPrograms registration number (moved from Students form)', () =>
     await user.clear(regNumber)
     await user.type(regNumber, 'STU-2026-0009')
 
-    await user.selectOptions(fieldControl(dialog, 'Department'), '1')
-    await user.selectOptions(fieldControl(dialog, 'Degree'), '1')
+    await pickCombobox(user, dialog, 'Department', 'Computer Science')
+    await pickCombobox(user, dialog, 'Degree', "Master's")
     // The plan options load only after a department is picked.
-    const planSelect = fieldControl(dialog, 'Educational Plan')
     await waitFor(() => {
-      expect(within(planSelect).getAllByRole('option').some((o) => o.value === '1')).toBe(true)
+      expect(fieldControl(dialog, 'Educational Plan').textContent).not.toBe('')
     })
-    await user.selectOptions(planSelect, '1')
+    await pickCombobox(user, dialog, 'Educational Plan', 'Plan 2026')
 
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 

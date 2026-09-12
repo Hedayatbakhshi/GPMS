@@ -37,7 +37,7 @@ export default function CalendarSwitcher() {
             <Tooltip content={`${t('calendar.label')}: ${t(labelKey)}`}>
                 <button
                     onClick={() => setOpen((o) => !o)}
-                    className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white/60 px-2 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 dark:hover:bg-neutral-700"
+                    className="flex items-center gap-1.5 rounded-[11px] border border-slate-200 bg-white/60 px-2 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 dark:hover:bg-neutral-700"
                     aria-label={t('calendar.label')}
                     aria-haspopup="menu"
                     aria-expanded={open}
@@ -51,7 +51,7 @@ export default function CalendarSwitcher() {
             {open && (
                 <div
                     role="menu"
-                    className="absolute end-0 top-full z-30 mt-1 w-52 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800"
+                    className="dropdown-panel absolute end-0 top-full z-30 mt-1 w-52 overflow-hidden rounded-[11px] border border-slate-200 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800"
                 >
                     {[
                         {key: 'auto', labelKey: 'calendar.auto'},
@@ -67,7 +67,7 @@ export default function CalendarSwitcher() {
                                 setCalendar(c.key)
                                 setOpen(false)
                             }}
-                            className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-start text-sm text-slate-700 transition hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-700"
+                            className="flex w-full items-center justify-between gap-2 rounded-[11px] px-3 py-2 text-start text-sm text-slate-700 transition hover:bg-slate-100 dark:text-neutral-200 dark:hover:bg-neutral-700"
                         >
                             <span>{t(c.labelKey)}</span>
                             {calendar === c.key && <Check className="h-4 w-4 text-brand-600 dark:text-brand-400"/>}

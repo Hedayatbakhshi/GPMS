@@ -12,6 +12,7 @@ import DataTable from '../components/DataTable'
 import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { openPrintWindow } from '../utils/officialForms'
 import { buildCommitmentFormHtml, commitmentDocumentDefaults } from '../utils/commitmentFormPrint'
 import { translateError } from '../utils/translateError'
@@ -37,6 +38,9 @@ export default function CommitmentForms() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
 
   const canCreate = hasPermission('commitment.create')
   const canUpdate = hasPermission('commitment.update')
@@ -131,6 +135,7 @@ export default function CommitmentForms() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -145,6 +150,7 @@ export default function CommitmentForms() {
       verified: Boolean(row.verified),
     })
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -152,6 +158,13 @@ export default function CommitmentForms() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!form.student_program_id) {
+      setFieldErrors({ student_program_id: t('validation.required') })
+      setSaving(false)
+      return
+    }
     const payload = {
       student_program_id: Number(form.student_program_id),
       father_name: form.father_name || null,
@@ -312,16 +325,22 @@ export default function CommitmentForms() {
                 aria-label={t('crud.search')}
               />
             </div>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.verified ?? ''}
-              onChange={(e) => crud.setFilter('verified', e.target.value)}
-              aria-label={t('pages.commitmentForms.verified')}
-            >
-              <option value="">{t('pages.commitmentForms.verified')}</option>
-              <option value="1">{t('pages.commitmentForms.verified')}</option>
-              <option value="0">{t('pages.commitmentForms.notVerified')}</option>
-            </select>
+            <div className="w-40">
+              <Combobox
+                options={[
+                  { value: '', label: t('pages.commitmentForms.verified') },
+                  { value: '1', label: t('pages.commitmentForms.verified') },
+                  { value: '0', label: t('pages.commitmentForms.notVerified') },
+                ]}
+                value={crud.filters.verified ?? ''}
+                onChange={(v) => crud.setFilter('verified', v)}
+                placeholder={t('pages.commitmentForms.verified')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('pages.commitmentForms.verified')}
+                searchable={false}
+              />
+            </div>
             {canManage && (
               <button onClick={openSettings} className="btn-primary">
                 <Settings2 className="h-4 w-4" />
@@ -370,21 +389,24 @@ export default function CommitmentForms() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.studentProgram')} required>
-              <select
-                className="input"
+            <Field label={t('fields.studentProgram')} required error={fieldErrors.student_program_id}>
+              <Combobox
+                options={programs.map((p) => ({
+                  value: String(p.student_program_id),
+                  label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
+                }))}
                 value={form.student_program_id}
-                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
-                required
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, student_program_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, student_program_id: undefined }))
+                }}
+                placeholder={t('fields.selectStudentProgram')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.studentProgram')}
+                invalid={Boolean(fieldErrors.student_program_id)}
                 disabled={Boolean(editing)}
-              >
-                <option value="">{t('fields.selectStudentProgram')}</option>
-                {programs.map((p) => (
-                  <option key={p.student_program_id} value={p.student_program_id}>
-                    {p.student?.name} — {p.student?.registration_number}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
             <Field label={t('fields.degree')}>
               <input
@@ -410,16 +432,21 @@ export default function CommitmentForms() {
             </Field>
           </div>
           <Field label={t('pages.commitmentForms.verified')}>
-            <select
-              className="input"
+            <Combobox
+              options={[
+                { value: '0', label: t('pages.commitmentForms.notVerified') },
+                { value: '1', label: t('pages.commitmentForms.verified') },
+              ]}
               value={form.verified ? '1' : '0'}
-              onChange={(e) => setForm((f) => ({ ...f, verified: e.target.value === '1' }))}
-            >
-              <option value="0">{t('pages.commitmentForms.notVerified')}</option>
-              <option value="1">{t('pages.commitmentForms.verified')}</option>
-            </select>
+              onChange={(v) => setForm((f) => ({ ...f, verified: v === '1' }))}
+              placeholder={t('pages.commitmentForms.verified')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('pages.commitmentForms.verified')}
+              searchable={false}
+            />
           </Field>
-          <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
+          <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
             {t('pages.commitmentForms.snapshotHint')}
           </p>
         </form>
@@ -443,7 +470,7 @@ export default function CommitmentForms() {
       >
         <form onSubmit={saveSettings} className="space-y-4">
           <FormError message={settingsError} />
-          <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
+          <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
             {t('pages.commitmentForms.manageHint')}
           </p>
           <Field label={t('pages.commitmentForms.documentTitle')}>

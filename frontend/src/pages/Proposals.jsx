@@ -12,6 +12,7 @@ import DateField from '../components/DateField'
 import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
 
@@ -52,6 +53,9 @@ export default function Proposals() {
   const [modalOpen, setModalOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   // Document preview modal state
   const [preview, setPreview] = useState(null) // { url, name, type, row }
   const [previewBusy, setPreviewBusy] = useState(false)
@@ -115,6 +119,7 @@ export default function Proposals() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -133,6 +138,7 @@ export default function Proposals() {
     setEditing(row)
     setForm({ student_program_id: row.student_program_id, title: proposalTopicOf(row), pdf: null, word: null, registration_date: row.registration_date ?? '' })
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -140,6 +146,13 @@ export default function Proposals() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!editing && !form.student_program_id) {
+      setFieldErrors({ student_program_id: t('validation.required') })
+      setSaving(false)
+      return
+    }
     try {
       if (editing) {
         // Editing only changes metadata (title, date) — files are not
@@ -392,20 +405,23 @@ export default function Proposals() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           {!editing && (
-            <Field label={t('fields.studentProgram')} required>
-              <select
-                className="input"
+            <Field label={t('fields.studentProgram')} required error={fieldErrors.student_program_id}>
+              <Combobox
+                options={eligiblePrograms.map((p) => ({
+                  value: String(p.student_program_id),
+                  label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
+                }))}
                 value={form.student_program_id}
-                onChange={(e) => handleProgramChange(e.target.value)}
-                required
-              >
-                <option value="">{t('fields.selectStudentProgram')}</option>
-                {eligiblePrograms.map((p) => (
-                  <option key={p.student_program_id} value={p.student_program_id}>
-                    {p.student?.name} — {p.student?.registration_number}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => {
+                  handleProgramChange(v)
+                  setFieldErrors((fe) => ({ ...fe, student_program_id: undefined }))
+                }}
+                placeholder={t('fields.selectStudentProgram')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.studentProgram')}
+                invalid={Boolean(fieldErrors.student_program_id)}
+              />
             </Field>
           )}
           <Field label={t('fields.topic')} required>

@@ -13,6 +13,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 
 const EMPTY = { level: '', description: '' }
@@ -32,6 +33,9 @@ export default function Degrees() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
 
@@ -46,6 +50,7 @@ export default function Degrees() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -60,6 +65,13 @@ export default function Degrees() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!form.level) {
+      setFieldErrors({ level: t('validation.required') })
+      setSaving(false)
+      return
+    }
     try {
       if (editing) {
         await crud.update(editing.degree_id, form)
@@ -195,18 +207,24 @@ export default function Degrees() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
-          <Field label={t('fields.degree')} required>
-            <select
-              className="input"
+          <Field label={t('fields.degree')} required error={fieldErrors.level}>
+            <Combobox
+              options={[
+                { value: 'masters', label: t('fields.levelMasters') },
+                { value: 'phd', label: t('fields.levelPhd') },
+              ]}
               value={form.level}
-              onChange={(e) => setForm((f) => ({ ...f, level: e.target.value }))}
-              required
+              onChange={(v) => {
+                setForm((f) => ({ ...f, level: v }))
+                setFieldErrors((fe) => ({ ...fe, level: undefined }))
+              }}
+              placeholder={t('fields.selectDegree')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('fields.degree')}
+              searchable={false}
               disabled={Boolean(editing) && !canUpdate}
-            >
-              <option value="">{t('fields.selectDegree')}</option>
-              <option value="masters">{t('fields.levelMasters')}</option>
-              <option value="phd">{t('fields.levelPhd')}</option>
-            </select>
+            />
           </Field>
           <Field label={t('fields.description')}>
             <textarea

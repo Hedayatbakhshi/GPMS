@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext'
 import DataTable from '../components/DataTable'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
 
@@ -59,6 +60,13 @@ export default function Semesters() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!form.class_id) {
+      setFieldErrors({ class_id: t('validation.required') })
+      setSaving(false)
+      return
+    }
     try {
       await crud.create({ class_id: Number(form.class_id), semester_number: Number(form.semester_number) })
       toast.success(t('crud.created'))
@@ -115,19 +123,23 @@ export default function Semesters() {
         subtitle={t('pages.semesters.subtitle')}
         actions={
           <>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.class_id ?? ''}
-              onChange={(e) => crud.setFilter('class_id', e.target.value)}
-              aria-label={t('fields.class')}
-            >
-              <option value="">{t('fields.class')}</option>
-              {classes.map((c) => (
-                <option key={c.class_id} value={c.class_id}>
-                  {c.class_name}
-                </option>
-              ))}
-            </select>
+            <div className="w-44">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.class') },
+                  ...classes.map((c) => ({
+                    value: String(c.class_id),
+                    label: c.class_name,
+                  })),
+                ]}
+                value={crud.filters.class_id ?? ''}
+                onChange={(v) => crud.setFilter('class_id', v)}
+                placeholder={t('fields.class')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.class')}
+              />
+            </div>
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -170,20 +182,23 @@ export default function Semesters() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
-          <Field label={t('fields.class')} required>
-            <select
-              className="input"
+          <Field label={t('fields.class')} required error={fieldErrors.class_id}>
+            <Combobox
+              options={classes.map((c) => ({
+                value: String(c.class_id),
+                label: [c.class_name, c.educational_plan?.plan_name].filter(Boolean).join(' — '),
+              }))}
               value={form.class_id}
-              onChange={(e) => setForm((f) => ({ ...f, class_id: e.target.value, semester_number: '' }))}
-              required
-            >
-              <option value="">{t('fields.selectClass')}</option>
-              {classes.map((c) => (
-                <option key={c.class_id} value={c.class_id}>
-                  {c.class_name} — {c.educational_plan?.plan_name ?? ''}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => {
+                setForm((f) => ({ ...f, class_id: v, semester_number: '' }))
+                setFieldErrors((fe) => ({ ...fe, class_id: undefined }))
+              }}
+              placeholder={t('fields.selectClass')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('fields.class')}
+              invalid={Boolean(fieldErrors.class_id)}
+            />
           </Field>
           {Boolean(form.class_id) && (
             <>

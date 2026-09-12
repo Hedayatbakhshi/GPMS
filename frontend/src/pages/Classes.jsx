@@ -10,6 +10,7 @@ import DataTable from '../components/DataTable'
 import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
 
@@ -32,6 +33,9 @@ export default function Classes() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
 
   const canCreate = hasPermission('class.create')
   const canUpdate = hasPermission('class.update')
@@ -40,6 +44,7 @@ export default function Classes() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -47,6 +52,7 @@ export default function Classes() {
     setEditing(row)
     setForm({ educational_plan_id: row.educational_plan_id, class_name: row.class_name, year: String(row.year ?? 1) })
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -54,6 +60,14 @@ export default function Classes() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the messages under each field.
+    const missing = ['educational_plan_id', 'year'].filter((k) => !form[k])
+    if (missing.length) {
+      setFieldErrors(Object.fromEntries(missing.map((k) => [k, t('validation.required')])))
+      setSaving(false)
+      return
+    }
     const payload = { class_name: form.class_name, educational_plan_id: Number(form.educational_plan_id), year: Number(form.year) }
     try {
       if (editing) {
@@ -131,19 +145,23 @@ export default function Classes() {
         subtitle={t('pages.classes.subtitle')}
         actions={
           <>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.educational_plan_id ?? ''}
-              onChange={(e) => crud.setFilter('educational_plan_id', e.target.value)}
-              aria-label={t('fields.educationalPlan')}
-            >
-              <option value="">{t('fields.educationalPlan')}</option>
-              {plans.map((p) => (
-                <option key={p.educational_plan_id} value={p.educational_plan_id}>
-                  {p.plan_name}
-                </option>
-              ))}
-            </select>
+            <div className="w-44">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.educationalPlan') },
+                  ...plans.map((p) => ({
+                    value: String(p.educational_plan_id),
+                    label: p.plan_name,
+                  })),
+                ]}
+                value={crud.filters.educational_plan_id ?? ''}
+                onChange={(v) => crud.setFilter('educational_plan_id', v)}
+                placeholder={t('fields.educationalPlan')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.educationalPlan')}
+              />
+            </div>
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -182,21 +200,24 @@ export default function Classes() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
-          <Field label={t('fields.educationalPlan')} required>
-            <select
-              className="input"
+          <Field label={t('fields.educationalPlan')} required error={fieldErrors.educational_plan_id}>
+            <Combobox
+              options={plans.map((p) => ({
+                value: String(p.educational_plan_id),
+                label: p.plan_name,
+              }))}
               value={form.educational_plan_id}
-              onChange={(e) => setForm((f) => ({ ...f, educational_plan_id: e.target.value }))}
-              required
+              onChange={(v) => {
+                setForm((f) => ({ ...f, educational_plan_id: v }))
+                setFieldErrors((fe) => ({ ...fe, educational_plan_id: undefined }))
+              }}
+              placeholder={t('fields.selectPlan')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('fields.educationalPlan')}
+              invalid={Boolean(fieldErrors.educational_plan_id)}
               disabled={Boolean(editing)}
-            >
-              <option value="">{t('fields.selectPlan')}</option>
-              {plans.map((p) => (
-                <option key={p.educational_plan_id} value={p.educational_plan_id}>
-                  {p.plan_name}
-                </option>
-              ))}
-            </select>
+            />
           </Field>
           <Field label={t('fields.className')} required>
             <input
@@ -206,17 +227,24 @@ export default function Classes() {
               required
             />
           </Field>
-          <Field label={t('fields.year')} required>
-            <select
-              className="input"
+          <Field label={t('fields.year')} required error={fieldErrors.year}>
+            <Combobox
+              options={[
+                { value: '1', label: t('fields.firstYear') },
+                { value: '2', label: t('fields.secondYear') },
+              ]}
               value={form.year}
-              onChange={(e) => setForm((f) => ({ ...f, year: e.target.value }))}
-              required
-            >
-              <option value="">{t('fields.selectYear')}</option>
-              <option value="1">{t('fields.firstYear')}</option>
-              <option value="2">{t('fields.secondYear')}</option>
-            </select>
+              onChange={(v) => {
+                setForm((f) => ({ ...f, year: v }))
+                setFieldErrors((fe) => ({ ...fe, year: undefined }))
+              }}
+              placeholder={t('fields.selectYear')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('fields.year')}
+              searchable={false}
+              invalid={Boolean(fieldErrors.year)}
+            />
           </Field>
         </form>
       </Modal>

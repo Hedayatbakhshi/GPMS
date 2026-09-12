@@ -106,7 +106,7 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-24' }) {
       aria-label={ariaLabel}
       aria-activedescendant={`${ariaLabel}-${aligned}`}
     >
-      <div className="pointer-events-none absolute inset-x-0 rounded-xl bg-brand-600/10 dark:bg-brand-400/10" style={{ top: centerY, height: ROW_H }} />
+      <div className="pointer-events-none absolute inset-x-0 rounded-[11px] bg-brand-600/10 dark:bg-brand-400/10" style={{ top: centerY, height: ROW_H }} />
       <ul
         className="absolute inset-x-0 flex flex-col items-center"
         style={{
@@ -209,7 +209,7 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg py-0.5 text-start outline-none"
+          className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-[11px] py-0.5 text-start outline-none"
           aria-haspopup="dialog"
         >
           <span className={`truncate ${value ? '' : 'text-slate-500 dark:text-neutral-500'}`}>{display}</span>
@@ -235,13 +235,13 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
       <div className="relative w-full max-w-sm rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl dark:border-neutral-700 dark:bg-neutral-800/90">
         <div className="flex items-center justify-between">
           <Tooltip content={t('dash.periodPickerCancel')}>
-            <button onClick={() => setOpen(false)} aria-label={t('dash.periodPickerCancel')} className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800">
+            <button onClick={() => setOpen(false)} aria-label={t('dash.periodPickerCancel')} className="rounded-[11px] p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800">
               <X className="h-5 w-5" />
             </button>
           </Tooltip>
           <h3 className="text-sm font-semibold text-slate-800 dark:text-neutral-200">{yearLabel}</h3>
           <Tooltip content={t('dash.periodPickerDone')}>
-            <button onClick={done} aria-label={t('dash.periodPickerDone')} className="rounded-xl p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50">
+            <button onClick={done} aria-label={t('dash.periodPickerDone')} className="rounded-[11px] p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50">
               <Check className="h-5 w-5" />
             </button>
           </Tooltip>

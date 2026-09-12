@@ -30,6 +30,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { buildDefenseFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
 import { toWesternDigits } from '../utils/validation'
@@ -76,6 +77,9 @@ export default function DefenseEvaluations() {
     setModalOpen(false)
   })
   const [saving, setSaving] = useState(false)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState(null)
   const detailReqRef = useRef(0)
 
@@ -143,6 +147,7 @@ export default function DefenseEvaluations() {
     setScores({})
     setThesisScores([''])
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -159,6 +164,7 @@ export default function DefenseEvaluations() {
     setScores({})
     setThesisScores([''])
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
     try {
       const res = await api(`/defense-evaluations/${row.defense_evaluation_id}`)
@@ -211,6 +217,13 @@ export default function DefenseEvaluations() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!form.student_program_id) {
+      setFieldErrors({ student_program_id: t('validation.required') })
+      setSaving(false)
+      return
+    }
     const payload = {
       student_program_id: Number(form.student_program_id),
       location_id: form.location_id ? Number(form.location_id) : null,
@@ -664,7 +677,7 @@ export default function DefenseEvaluations() {
         const s = row.student_program?.student
         return (
           <div className="flex items-center justify-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
               <Award className="h-4.5 w-4.5" />
             </span>
             <div>
@@ -800,16 +813,22 @@ export default function DefenseEvaluations() {
                 aria-label={t('crud.search')}
               />
             </div>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.status ?? ''}
-              onChange={(e) => crud.setFilter('status', e.target.value)}
-              aria-label={t('fields.status')}
-            >
-              <option value="">{t('fields.status')}</option>
-              <option value="pending">{t('fields.statusPending')}</option>
-              <option value="completed">{t('fields.statusApproved')}</option>
-            </select>
+            <div className="w-40">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.status') },
+                  { value: 'pending', label: t('fields.statusPending') },
+                  { value: 'completed', label: t('fields.statusApproved') },
+                ]}
+                value={crud.filters.status ?? ''}
+                onChange={(v) => crud.setFilter('status', v)}
+                placeholder={t('fields.status')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.status')}
+                searchable={false}
+              />
+            </div>
             {canManageCriteria && (
               <button onClick={openManage} className="btn-primary">
                 <ListChecks className="h-4 w-4" />
@@ -863,35 +882,41 @@ export default function DefenseEvaluations() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.studentProgram')} required>
-              <select
-                className="input"
+            <Field label={t('fields.studentProgram')} required error={fieldErrors.student_program_id}>
+              <Combobox
+                options={programs.map((p) => ({
+                  value: String(p.student_program_id),
+                  label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
+                }))}
                 value={form.student_program_id}
-                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
-                required
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, student_program_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, student_program_id: undefined }))
+                }}
+                placeholder={t('fields.selectStudentProgram')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.studentProgram')}
+                invalid={Boolean(fieldErrors.student_program_id)}
                 disabled={Boolean(editing)}
-              >
-                <option value="">{t('fields.selectStudentProgram')}</option>
-                {programs.map((p) => (
-                  <option key={p.student_program_id} value={p.student_program_id}>
-                    {p.student?.name} — {p.student?.registration_number}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
             <Field label={t('fields.location')}>
-              <select
-                className="input"
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.selectLocation') },
+                  ...locations.map((l) => ({
+                    value: String(l.location_id),
+                    label: l.location_name,
+                  })),
+                ]}
                 value={form.location_id}
-                onChange={(e) => setForm((f) => ({ ...f, location_id: e.target.value }))}
-              >
-                <option value="">{t('fields.selectLocation')}</option>
-                {locations.map((l) => (
-                  <option key={l.location_id} value={l.location_id}>
-                    {l.location_name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setForm((f) => ({ ...f, location_id: v }))}
+                placeholder={t('fields.selectLocation')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.location')}
+              />
             </Field>
             <Field label={t('fields.defenseDate')}>
               <DateField
@@ -900,15 +925,20 @@ export default function DefenseEvaluations() {
               />
             </Field>
             <Field label={t('fields.chairmanVerification')}>
-              <select
-                className="input"
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.selectOption') },
+                  { value: 'VERIFIED', label: t('fields.verified') || 'VERIFIED' },
+                  { value: 'NOT_VERIFIED', label: t('fields.notVerified') || 'NOT_VERIFIED' },
+                ]}
                 value={form.chairman_verification}
-                onChange={(e) => setForm((f) => ({ ...f, chairman_verification: e.target.value }))}
-              >
-                <option value="">{t('fields.selectOption')}</option>
-                <option value="VERIFIED">{t('fields.verified') || 'VERIFIED'}</option>
-                <option value="NOT_VERIFIED">{t('fields.notVerified') || 'NOT_VERIFIED'}</option>
-              </select>
+                onChange={(v) => setForm((f) => ({ ...f, chairman_verification: v }))}
+                placeholder={t('fields.selectOption')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.chairmanVerification')}
+                searchable={false}
+              />
             </Field>
           </div>
 
@@ -917,7 +947,7 @@ export default function DefenseEvaluations() {
           </Field>
 
           {!editing && (
-            <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
+            <p className="rounded-[11px] bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
               {t('pages.defenseEvaluations.verifyFirst')}
             </p>
           )}
@@ -977,7 +1007,7 @@ export default function DefenseEvaluations() {
                                   dir="ltr"
                                   lang="en"
                                   inputMode="decimal"
-                                  className={`w-20 px-2 py-1.5 border-2 rounded-lg text-center text-sm tabular-nums transition-colors
+                                  className={`w-20 px-2 py-1.5 border-2 rounded-[11px] text-center text-sm tabular-nums transition-colors
                                     focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200
                                     dark:bg-neutral-800 dark:text-white dark:border-neutral-600
                                     ${overMax ? 'border-red-400 bg-red-50 dark:bg-red-950/30' : 'border-slate-200 dark:border-neutral-600'}`}
@@ -1029,7 +1059,7 @@ export default function DefenseEvaluations() {
                                     dir="ltr"
                                     lang="en"
                                     inputMode="decimal"
-                                    className={`w-20 px-2 py-1.5 border-2 rounded-lg text-center text-sm tabular-nums transition-colors
+                                    className={`w-20 px-2 py-1.5 border-2 rounded-[11px] text-center text-sm tabular-nums transition-colors
                                       focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200
                                       dark:bg-neutral-800 dark:text-white dark:border-neutral-600
                                       ${invalid ? 'border-red-400 bg-red-50 dark:bg-red-950/30' : 'border-slate-200 dark:border-neutral-600'}`}
@@ -1077,7 +1107,7 @@ export default function DefenseEvaluations() {
                         <span
                           key={lvl.key}
                           dir="rtl"
-                          className={`inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold transition-all
+                          className={`inline-flex items-center px-3 py-1 rounded-[11px] text-xs font-bold transition-all
                             ${isActive ? 'bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-900' : 'bg-slate-200 text-slate-500 dark:bg-neutral-700 dark:text-neutral-400'}`}
                         >
                           {lvl.label}
@@ -1132,7 +1162,7 @@ export default function DefenseEvaluations() {
                     type="button"
                     onClick={() => setDefenseStatus('pending')}
                     disabled={saving}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                    className="flex w-full items-center justify-center gap-2 rounded-[11px] border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 dark:hover:bg-neutral-800"
                   >
                     <RotateCcw className="h-4 w-4" />
                     {saving ? t('crud.saving') : t('pages.defenseEvaluations.markAsPending')}
@@ -1142,7 +1172,7 @@ export default function DefenseEvaluations() {
                     type="button"
                     onClick={completeDefense}
                     disabled={saving}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950/80"
+                    className="flex w-full items-center justify-center gap-2 rounded-[11px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950/80"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                     {saving ? t('fields.completing') : t('fields.complete')}
@@ -1208,7 +1238,7 @@ export default function DefenseEvaluations() {
           </div>
 
           {/* Max total summary (categories only) */}
-          <div dir="ltr" className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-2.5 dark:bg-neutral-800/60">
+          <div dir="ltr" className="flex items-center justify-between rounded-[11px] bg-slate-50 px-4 py-2.5 dark:bg-neutral-800/60">
             <span className="text-sm text-slate-600 dark:text-neutral-400">
               {t('fields.totalScore')} ({t('fields.category')}):
             </span>
@@ -1380,7 +1410,7 @@ export default function DefenseEvaluations() {
                                     <Tooltip content={t('crud.delete')}>
                                       <button
                                         onClick={() => setRemovingCriterion(c)}
-                                        className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition dark:hover:bg-rose-950/40"
+                                        className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-[11px] transition dark:hover:bg-rose-950/40"
                                         aria-label={t('crud.delete')}
                                       >
                                         <Trash2 className="h-3.5 w-3.5" />

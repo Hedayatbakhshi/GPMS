@@ -68,10 +68,10 @@ function renderApprovals() {
   )
 }
 
-/** The <select> a Field renders under its <label> inside the dialog, or null. */
-function fieldSelect(dialog, labelText) {
+/** The combobox trigger a Field renders under its <label> inside the dialog, or null. */
+function fieldCombobox(dialog, labelText) {
   const label = within(dialog).queryAllByText(labelText).find((el) => el.tagName === 'LABEL')
-  return label ? label.closest('div').querySelector('select') : null
+  return label ? label.closest('div').querySelector('button') : null
 }
 
 describe('DocumentApprovals — library/librarian editable only while pending', () => {
@@ -103,8 +103,8 @@ describe('DocumentApprovals — library/librarian editable only while pending', 
     await user.click(await screen.findByRole('button', { name: 'Edit' }))
     const dialog = screen.getByRole('dialog', { name: 'Edit Approval' })
 
-    const library = fieldSelect(dialog, 'Library')
-    const librarian = fieldSelect(dialog, 'Librarian')
+    const library = fieldCombobox(dialog, 'Library')
+    const librarian = fieldCombobox(dialog, 'Librarian')
     expect(library).toBeTruthy()
     expect(librarian).toBeTruthy()
 
@@ -140,8 +140,8 @@ describe('DocumentApprovals — library/librarian editable only while pending', 
     await user.click(await screen.findByRole('button', { name: 'Edit' }))
     const dialog = screen.getByRole('dialog', { name: 'Edit Approval' })
 
-    expect(fieldSelect(dialog, 'Library')).toBeNull()
-    expect(fieldSelect(dialog, 'Librarian')).toBeNull()
+    expect(fieldCombobox(dialog, 'Library')).toBeNull()
+    expect(fieldCombobox(dialog, 'Librarian')).toBeNull()
 
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     await waitFor(() => {

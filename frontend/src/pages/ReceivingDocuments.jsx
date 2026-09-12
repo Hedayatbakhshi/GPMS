@@ -12,6 +12,7 @@ import DateField from '../components/DateField'
 import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { buildReceivingDocumentPrintHtml, openPrintWindow } from '../utils/receivingDocumentsPrint'
 import { useOptions } from '../hooks/useOptions'
@@ -35,6 +36,9 @@ export default function ReceivingDocuments() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
 
   const canCreate = hasPermission('receiving-document.create')
   const canUpdate = hasPermission('receiving-document.update')
@@ -64,6 +68,7 @@ export default function ReceivingDocuments() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -76,6 +81,7 @@ export default function ReceivingDocuments() {
       remarks: row.remarks ?? '',
     })
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -87,6 +93,13 @@ export default function ReceivingDocuments() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!editing && !form.student_program_id) {
+      setFieldErrors({ student_program_id: t('validation.required') })
+      setSaving(false)
+      return
+    }
     try {
       if (editing) {
         await crud.update(editing.receiving_document_id, {
@@ -260,21 +273,24 @@ export default function ReceivingDocuments() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.studentProgram')} required>
-              <select
-                className="input"
+            <Field label={t('fields.studentProgram')} required error={fieldErrors.student_program_id}>
+              <Combobox
+                options={programs.map((p) => ({
+                  value: String(p.student_program_id),
+                  label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
+                }))}
                 value={form.student_program_id}
-                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
-                required
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, student_program_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, student_program_id: undefined }))
+                }}
+                placeholder={t('fields.selectStudentProgram')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.studentProgram')}
+                invalid={Boolean(fieldErrors.student_program_id)}
                 disabled={Boolean(editing)}
-              >
-                <option value="">{t('fields.selectStudentProgram')}</option>
-                {programs.map((p) => (
-                  <option key={p.student_program_id} value={p.student_program_id}>
-                    {p.student?.name} — {p.student?.registration_number}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
             <Field label={t('fields.receivedDate')}>
               <DateField

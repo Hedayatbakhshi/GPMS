@@ -192,7 +192,7 @@ export default function DataTable({
     <div className="card card-entrance overflow-hidden">
       {/* Toolbar: column visibility + density toggle */}
       {showToolbar && (
-        <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-2 dark:border-neutral-800">
+        <div className="flex items-center justify-between gap-2 px-4 py-2">
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500 dark:text-neutral-500">
               {tableId && columns.length > 0
@@ -213,7 +213,7 @@ export default function DataTable({
           <div className="flex items-center gap-1">
             <button
               onClick={toggleDensity}
-              className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 rounded-[11px] px-2.5 py-1.5 text-xs font-medium transition ${
                 dense
                   ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
                   : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
@@ -227,7 +227,7 @@ export default function DataTable({
               <div className="relative" ref={colsRef}>
                 <button
                   onClick={() => setColsOpen((o) => !o)}
-                  className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 rounded-[11px] px-2.5 py-1.5 text-xs font-medium transition ${
                     colsOpen
                       ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
                       : 'text-slate-500 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'
@@ -239,11 +239,11 @@ export default function DataTable({
                   {t('crud.columns')}
                 </button>
                 {colsOpen && (
-                  <div className="absolute end-0 top-full z-20 mt-1 max-h-72 w-56 overflow-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+                  <div className="dropdown-panel absolute end-0 top-full z-20 mt-1 max-h-72 w-56 overflow-auto rounded-[11px] border border-slate-200 bg-white p-1.5 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
                     {columns.map((col) => (
                       <label
                         key={col.key}
-                        className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50 dark:text-neutral-300 dark:hover:bg-neutral-700/60"
+                        className="flex cursor-pointer items-center gap-2 rounded-[11px] px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50 dark:text-neutral-300 dark:hover:bg-neutral-700/60"
                       >
                         <input
                           type="checkbox"
@@ -274,7 +274,7 @@ export default function DataTable({
                 key={action.key}
                 onClick={() => runBulk(action)}
                 disabled={bulkBusy}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
+                className={`inline-flex items-center gap-1.5 rounded-[11px] px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
                   action.variant === 'danger'
                     ? 'bg-rose-600 text-white hover:bg-rose-700'
                     : 'bg-brand-600 text-white hover:bg-brand-700'
@@ -286,7 +286,7 @@ export default function DataTable({
             ))}
             <button
               onClick={() => setSelected(new Set())}
-              className="inline-flex items-center gap-1 rounded-xl px-2 py-1.5 text-xs text-brand-700 transition hover:bg-brand-100/70 dark:text-brand-300 dark:hover:bg-brand-950/40"
+              className="inline-flex items-center gap-1 rounded-[11px] px-2 py-1.5 text-xs text-brand-700 transition hover:bg-brand-100/70 dark:text-brand-300 dark:hover:bg-brand-950/40"
               aria-label={t('crud.clearSelection')}
             >
               <X className="h-3.5 w-3.5" />
@@ -305,7 +305,7 @@ export default function DataTable({
           <thead
             className={
               sticky
-                ? 'sticky top-0 z-10 bg-[#EEF2FF]/95 shadow-[0_1px_0_0] shadow-slate-200 backdrop-blur dark:bg-[#262626]/95 dark:shadow-neutral-800'
+                ? 'sticky top-0 z-10 bg-[#EEF2FF]/95 backdrop-blur dark:bg-[#262626]/95'
                 : ''
             }
           >

@@ -13,6 +13,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { degreeLabel } from '../utils/degrees'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import YearField from '../components/YearField'
 import { useOptions } from '../hooks/useOptions'
@@ -64,6 +65,9 @@ export default function Committees() {
   })
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   const [nestedBusy, setNestedBusy] = useState(false)
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
@@ -88,6 +92,7 @@ export default function Committees() {
     setDetail(null)
     setMemberForm(EMPTY_MEMBER)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -104,6 +109,7 @@ export default function Committees() {
     setDetail(null)
     setMemberForm(EMPTY_MEMBER)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
     try {
       await loadDetail(row.committee_id, reqId)
@@ -116,6 +122,14 @@ export default function Committees() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the messages under each field.
+    const missing = ['department_id', 'degree_id'].filter((k) => !form[k])
+    if (missing.length) {
+      setFieldErrors(Object.fromEntries(missing.map((k) => [k, t('validation.required')])))
+      setSaving(false)
+      return
+    }
     const base = {
       committee_name: form.committee_name,
       department_id: Number(form.department_id),
@@ -265,29 +279,39 @@ export default function Committees() {
         subtitle={t('pages.committees.subtitle')}
         actions={
           <>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.department_id ?? ''}
-              onChange={(e) => crud.setFilter('department_id', e.target.value)}
-              aria-label={t('fields.department')}
-            >
-              <option value="">{t('fields.department')}</option>
-              {departments.map((d) => (
-                <option key={d.department_id} value={d.department_id}>
-                  {d.department_name}
-                </option>
-              ))}
-            </select>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.status ?? ''}
-              onChange={(e) => crud.setFilter('status', e.target.value)}
-              aria-label={t('fields.status')}
-            >
-              <option value="">{t('fields.status')}</option>
-              <option value="active">{t('fields.active')}</option>
-              <option value="inactive">{t('fields.inactive')}</option>
-            </select>
+            <div className="w-44">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.department') },
+                  ...departments.map((d) => ({
+                    value: String(d.department_id),
+                    label: d.department_name,
+                  })),
+                ]}
+                value={crud.filters.department_id ?? ''}
+                onChange={(v) => crud.setFilter('department_id', v)}
+                placeholder={t('fields.department')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.department')}
+              />
+            </div>
+            <div className="w-36">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.status') },
+                  { value: 'active', label: t('fields.active') },
+                  { value: 'inactive', label: t('fields.inactive') },
+                ]}
+                value={crud.filters.status ?? ''}
+                onChange={(v) => crud.setFilter('status', v)}
+                placeholder={t('fields.status')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.status')}
+                searchable={false}
+              />
+            </div>
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -346,43 +370,59 @@ export default function Committees() {
                 westernDigits
               />
             </Field>
-            <Field label={t('fields.department')} required>
-              <select
-                className="input"
+            <Field label={t('fields.department')} required error={fieldErrors.department_id}>
+              <Combobox
+                options={departments.map((d) => ({
+                  value: String(d.department_id),
+                  label: d.department_name,
+                }))}
                 value={form.department_id}
-                onChange={(e) => setForm((f) => ({ ...f, department_id: e.target.value }))}
-                required
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, department_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, department_id: undefined }))
+                }}
+                placeholder={t('fields.selectDepartment')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.department')}
+                invalid={Boolean(fieldErrors.department_id)}
                 disabled={Boolean(editing)}
-              >
-                <option value="">{t('fields.selectDepartment')}</option>
-                {departments.map((d) => (
-                  <option key={d.department_id} value={d.department_id}>
-                    {d.department_name}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
-            <Field label={t('fields.degree')} required>
-              <select
-                className="input"
+            <Field label={t('fields.degree')} required error={fieldErrors.degree_id}>
+              <Combobox
+                options={degrees.map((d) => ({
+                  value: String(d.degree_id),
+                  label: degreeLabel(d, t),
+                }))}
                 value={form.degree_id}
-                onChange={(e) => setForm((f) => ({ ...f, degree_id: e.target.value }))}
-                required
-              >
-                <option value="">{t('fields.selectDegree')}</option>
-                {degrees.map((d) => (
-                  <option key={d.degree_id} value={d.degree_id}>
-                    {degreeLabel(d, t)}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, degree_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, degree_id: undefined }))
+                }}
+                placeholder={t('fields.selectDegree')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.degree')}
+                searchable={false}
+                invalid={Boolean(fieldErrors.degree_id)}
+              />
             </Field>
           </div>
           <Field label={t('fields.status')}>
-            <select className="input" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}>
-              <option value="active">{t('fields.active')}</option>
-              <option value="inactive">{t('fields.inactive')}</option>
-            </select>
+            <Combobox
+              options={[
+                { value: 'active', label: t('fields.active') },
+                { value: 'inactive', label: t('fields.inactive') },
+              ]}
+              value={form.status}
+              onChange={(v) => setForm((f) => ({ ...f, status: v }))}
+              placeholder={t('fields.status')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('fields.status')}
+              searchable={false}
+            />
           </Field>
 
           {!editing && (
@@ -396,27 +436,28 @@ export default function Committees() {
                   const picked = members.map((x) => String(x.supervisor_teacher_id)).filter(Boolean)
                   return (
                     <div key={i} className="flex flex-wrap items-center gap-2">
-                      <select
-                        className="input min-w-40 flex-1 py-2 text-sm"
-                        value={m.supervisor_teacher_id}
-                        onChange={(e) =>
-                          setMembers((prev) => prev.map((x, j) => (j === i ? { ...x, supervisor_teacher_id: e.target.value } : x)))
-                        }
-                        aria-label={t('fields.supervisorTeacher')}
-                      >
-                        <option value="">{t('fields.selectSupervisor')}</option>
-                        {teachers
-                          .filter(
-                            (x) =>
-                              String(x.supervisor_teacher_id) === String(m.supervisor_teacher_id) ||
-                              !picked.includes(String(x.supervisor_teacher_id)),
-                          )
-                          .map((x) => (
-                            <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
-                              {x.name}
-                            </option>
-                          ))}
-                      </select>
+                      <div className="min-w-40 flex-1">
+                        <Combobox
+                          options={[
+                            { value: '', label: t('fields.selectSupervisor') },
+                            ...teachers
+                              .filter(
+                                (x) =>
+                                  String(x.supervisor_teacher_id) === String(m.supervisor_teacher_id) ||
+                                  !picked.includes(String(x.supervisor_teacher_id)),
+                              )
+                              .map((x) => ({ value: String(x.supervisor_teacher_id), label: x.name })),
+                          ]}
+                          value={m.supervisor_teacher_id}
+                          onChange={(v) =>
+                            setMembers((prev) => prev.map((x, j) => (j === i ? { ...x, supervisor_teacher_id: v } : x)))
+                          }
+                          placeholder={t('fields.selectSupervisor')}
+                          searchPlaceholder={t('crud.search')}
+                          emptyMessage={t('crud.noResults')}
+                          aria-label={t('fields.supervisorTeacher')}
+                        />
+                      </div>
                     <input
                       className="input w-32 py-2 text-sm"
                       placeholder={t('fields.role')}
@@ -480,19 +521,20 @@ export default function Committees() {
                   ))}
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <select
-                    className="input min-w-40 flex-1 py-2 text-sm"
-                    value={memberForm.supervisor_teacher_id}
-                    onChange={(e) => setMemberForm((f) => ({ ...f, supervisor_teacher_id: e.target.value }))}
-                    aria-label={t('fields.supervisorTeacher')}
-                  >
-                    <option value="">{t('fields.selectSupervisor')}</option>
-                    {teachers.map((x) => (
-                      <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
-                        {x.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="min-w-40 flex-1">
+                    <Combobox
+                      options={[
+                        { value: '', label: t('fields.selectSupervisor') },
+                        ...teachers.map((x) => ({ value: String(x.supervisor_teacher_id), label: x.name })),
+                      ]}
+                      value={memberForm.supervisor_teacher_id}
+                      onChange={(v) => setMemberForm((f) => ({ ...f, supervisor_teacher_id: v }))}
+                      placeholder={t('fields.selectSupervisor')}
+                      searchPlaceholder={t('crud.search')}
+                      emptyMessage={t('crud.noResults')}
+                      aria-label={t('fields.supervisorTeacher')}
+                    />
+                  </div>
                   <input
                     className="input w-32 py-2 text-sm"
                     placeholder={t('fields.role')}

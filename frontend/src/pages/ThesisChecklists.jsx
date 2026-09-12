@@ -15,6 +15,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { gregorianYearToCalendar } from '../utils/calendars'
 import { buildChecklistTemplateHtml, openPrintWindow } from '../utils/officialForms'
@@ -54,6 +55,9 @@ export default function ThesisChecklists() {
   const dirty = useDirtyModalForm(form, modalOpen)
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
@@ -95,6 +99,7 @@ export default function ThesisChecklists() {
     setForm(EMPTY)
     setAnswers({})
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -123,6 +128,13 @@ export default function ThesisChecklists() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!form.student_program_id) {
+      setFieldErrors({ student_program_id: t('validation.required') })
+      setSaving(false)
+      return
+    }
     const payload = {
       student_program_id: Number(form.student_program_id),
       graduation_year: form.graduation_year ? Number(form.graduation_year) : null,
@@ -557,16 +569,22 @@ export default function ThesisChecklists() {
                 aria-label={t('crud.search')}
               />
             </div>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.status ?? ''}
-              onChange={(e) => crud.setFilter('status', e.target.value)}
-              aria-label={t('fields.status')}
-            >
-              <option value="">{t('fields.status')}</option>
-              <option value="draft">{t('fields.statusDraft')}</option>
-              <option value="completed">{t('fields.statusCompleted')}</option>
-            </select>
+            <div className="w-40">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.status') },
+                  { value: 'draft', label: t('fields.statusDraft') },
+                  { value: 'completed', label: t('fields.statusCompleted') },
+                ]}
+                value={crud.filters.status ?? ''}
+                onChange={(v) => crud.setFilter('status', v)}
+                placeholder={t('fields.status')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.status')}
+                searchable={false}
+              />
+            </div>
             {canUpdate && (
               <button onClick={openManage} className="btn-primary">
                 <ListChecks className="h-4 w-4" />
@@ -613,21 +631,24 @@ export default function ThesisChecklists() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.studentProgram')} required>
-              <select
-                className="input"
+            <Field label={t('fields.studentProgram')} required error={fieldErrors.student_program_id}>
+              <Combobox
+                options={programs.map((p) => ({
+                  value: String(p.student_program_id),
+                  label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
+                }))}
                 value={form.student_program_id}
-                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
-                required
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, student_program_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, student_program_id: undefined }))
+                }}
+                placeholder={t('fields.selectStudentProgram')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.studentProgram')}
+                invalid={Boolean(fieldErrors.student_program_id)}
                 disabled={Boolean(editing)}
-              >
-                <option value="">{t('fields.selectStudentProgram')}</option>
-                {programs.map((p) => (
-                  <option key={p.student_program_id} value={p.student_program_id}>
-                    {p.student?.name} — {p.student?.registration_number}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
             <Field label={t('fields.graduationYear')}>
               <YearField
@@ -773,17 +794,18 @@ export default function ThesisChecklists() {
                 onChange={(e) => setQuestionDraft(e.target.value)}
                 aria-label={t('pages.checklists.addQuestion')}
               />
-              <select
-                className="input py-2 text-sm"
+              <Combobox
+                options={[
+                  { value: '', label: t('pages.checklists.uncategorized') },
+                  ...categories.map((c) => ({ value: String(c.category_id), label: c.category_name })),
+                ]}
                 value={questionCategory}
-                onChange={(e) => setQuestionCategory(e.target.value)}
+                onChange={setQuestionCategory}
+                placeholder={t('pages.checklists.uncategorized')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
                 aria-label={t('fields.category')}
-              >
-                <option value="">{t('pages.checklists.uncategorized')}</option>
-                {categories.map((c) => (
-                  <option key={c.category_id} value={c.category_id}>{c.category_name}</option>
-                ))}
-              </select>
+              />
               <button type="submit" disabled={questionBusy || !questionDraft.trim()} className="btn-primary py-2 text-sm">
                 <Plus className="h-4 w-4" />
                 {t('pages.checklists.addQuestion')}
@@ -918,22 +940,23 @@ export default function ThesisChecklists() {
                                 <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-bold text-slate-500 dark:bg-neutral-700 dark:text-neutral-400">{qi + 1}</span>
                                 {isEditing ? (
                                   <form onSubmit={saveQuestion} className="grid grid-cols-1 gap-2 sm:grid-cols-[12rem_1fr_auto]">
-                                    <select
-                                      className="input py-2 text-sm"
+                                    <Combobox
+                                      options={[
+                                        { value: '', label: t('pages.checklists.uncategorized') },
+                                        ...categories.map((c) => ({ value: String(c.category_id), label: c.category_name })),
+                                      ]}
                                       value={editingQuestion.category_id ?? ''}
-                                      onChange={(e) =>
-                                        setEditingQuestion((v) => ({
-                                          ...v,
-                                          category_id: e.target.value === '' ? null : Number(e.target.value),
+                                      onChange={(v) =>
+                                        setEditingQuestion((v2) => ({
+                                          ...v2,
+                                          category_id: v === '' ? null : Number(v),
                                         }))
                                       }
                                       aria-label={t('fields.category')}
-                                    >
-                                      <option value="">{t('pages.checklists.uncategorized')}</option>
-                                      {categories.map((c) => (
-                                        <option key={c.category_id} value={c.category_id}>{c.category_name}</option>
-                                      ))}
-                                    </select>
+                                      placeholder={t('pages.checklists.uncategorized')}
+                                      searchPlaceholder={t('crud.search')}
+                                      emptyMessage={t('crud.noResults')}
+                                    />
                                     <input
                                       className="input min-w-0 py-2 text-sm"
                                       value={editingQuestion.question_text}

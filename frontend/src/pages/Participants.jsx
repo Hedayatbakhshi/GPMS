@@ -12,6 +12,7 @@ import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { openPrintWindow } from '../utils/officialForms'
 import { buildParticipantsFormHtml } from '../utils/participantsFormPrint'
 import { translateError } from '../utils/translateError'
@@ -42,6 +43,9 @@ export default function Participants() {
     setModalOpen(false)
   })
   const [saving, setSaving] = useState(false)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState(null)
   const [removing, setRemoving] = useState(null)
   const [removeBusy, setRemoveBusy] = useState(false)
@@ -64,6 +68,7 @@ export default function Participants() {
     setForm({ student_program_id: '' })
     setParticipants([])
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -102,6 +107,13 @@ export default function Participants() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!form.student_program_id) {
+      setFieldErrors({ student_program_id: t('validation.required') })
+      setSaving(false)
+      return
+    }
     try {
       await crud.create({ student_program_id: Number(form.student_program_id) })
       toast.success(t('crud.created'))
@@ -318,20 +330,23 @@ export default function Participants() {
           <FormError message={formError} />
 
           {!editing && (
-            <Field label={t('fields.studentProgram')} required>
-              <select
-                className="input"
+            <Field label={t('fields.studentProgram')} required error={fieldErrors.student_program_id}>
+              <Combobox
+                options={programs.map((p) => ({
+                  value: String(p.student_program_id),
+                  label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
+                }))}
                 value={form.student_program_id}
-                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
-                required
-              >
-                <option value="">{t('fields.selectStudentProgram')}</option>
-                {programs.map((p) => (
-                  <option key={p.student_program_id} value={p.student_program_id}>
-                    {p.student?.name} — {p.student?.registration_number}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, student_program_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, student_program_id: undefined }))
+                }}
+                placeholder={t('fields.selectStudentProgram')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.studentProgram')}
+                invalid={Boolean(fieldErrors.student_program_id)}
+              />
             </Field>
           )}
 
@@ -447,24 +462,27 @@ export default function Participants() {
                               </p>
                             </div>
                             <div className="flex items-center gap-2">
-                              <select
-                                className="input w-auto py-1.5 text-xs"
-                                value={p.confirmation_status ?? 'pending'}
-                                onChange={(e) => setConfirmation(p, e.target.value)}
-                                aria-label={t('fields.confirmationStatus')}
-                              >
-                                {CONFIRMATION_OPTIONS.map((s) => (
-                                  <option key={s} value={s}>
-                                    {t(
+                              <div className="w-36">
+                                <Combobox
+                                  options={CONFIRMATION_OPTIONS.map((s) => ({
+                                    value: s,
+                                    label: t(
                                       s === 'pending'
                                         ? 'fields.statusPending'
                                         : s === 'confirmed'
                                           ? 'fields.statusConfirmed'
                                           : 'fields.statusNotConfirmed',
-                                    )}
-                                  </option>
-                                ))}
-                              </select>
+                                    ),
+                                  }))}
+                                  value={p.confirmation_status ?? 'pending'}
+                                  onChange={(v) => setConfirmation(p, v)}
+                                  placeholder={t('fields.confirmationStatus')}
+                                  searchPlaceholder={t('crud.search')}
+                                  emptyMessage={t('crud.noResults')}
+                                  aria-label={t('fields.confirmationStatus')}
+                                  searchable={false}
+                                />
+                              </div>
                               <WorkflowStatusBadge status={p.confirmation_status ?? 'pending'} />
                               {canUpdate && (
                                 <>

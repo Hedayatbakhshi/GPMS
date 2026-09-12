@@ -54,12 +54,12 @@ export function RouteSkeleton({ className = '' }) {
           <Skeleton className="h-7 w-48" />
           <Skeleton className="mt-2 h-4 w-64 max-w-full" />
         </div>
-        <Skeleton className="h-10 w-40 rounded-xl" />
+        <Skeleton className="h-10 w-40 rounded-[11px]" />
       </div>
       <div className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2 dark:border-neutral-800">
           <Skeleton className="h-3.5 w-24" />
-          <Skeleton className="h-8 w-28 rounded-xl" />
+          <Skeleton className="h-8 w-28 rounded-[11px]" />
         </div>
         <div className="divide-y divide-slate-100 dark:divide-neutral-800">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -73,7 +73,7 @@ export function RouteSkeleton({ className = '' }) {
         </div>
         <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 dark:border-neutral-800">
           <Skeleton className="h-3.5 w-32" />
-          <Skeleton className="h-8 w-40 rounded-xl" />
+          <Skeleton className="h-8 w-40 rounded-[11px]" />
         </div>
       </div>
     </div>

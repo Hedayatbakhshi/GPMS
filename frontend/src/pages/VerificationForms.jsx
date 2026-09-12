@@ -13,6 +13,7 @@ import DateField from '../components/DateField'
 import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { buildVerificationFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
@@ -41,6 +42,9 @@ export default function VerificationForms() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   const [refereeBusy, setRefereeBusy] = useState(false)
 
   const canCreate = hasPermission('verification.create')
@@ -57,6 +61,7 @@ export default function VerificationForms() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -71,6 +76,7 @@ export default function VerificationForms() {
       suggested_supervisor_verification: row.suggested_supervisor_verification ?? '',
     })
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -78,6 +84,13 @@ export default function VerificationForms() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!form.student_program_id) {
+      setFieldErrors({ student_program_id: t('validation.required') })
+      setSaving(false)
+      return
+    }
     const payload = {
       student_program_id: Number(form.student_program_id),
       verification_date: form.verification_date || null,
@@ -293,17 +306,23 @@ export default function VerificationForms() {
                 aria-label={t('crud.search')}
               />
             </div>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.status ?? ''}
-              onChange={(e) => crud.setFilter('status', e.target.value)}
-              aria-label={t('fields.status')}
-            >
-              <option value="">{t('fields.status')}</option>
-              <option value="pending">{t('fields.statusPending')}</option>
-              <option value="verified">{t('fields.statusVerified')}</option>
-              <option value="rejected">{t('fields.statusRejected')}</option>
-            </select>
+            <div className="w-40">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.status') },
+                  { value: 'pending', label: t('fields.statusPending') },
+                  { value: 'verified', label: t('fields.statusVerified') },
+                  { value: 'rejected', label: t('fields.statusRejected') },
+                ]}
+                value={crud.filters.status ?? ''}
+                onChange={(v) => crud.setFilter('status', v)}
+                placeholder={t('fields.status')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.status')}
+                searchable={false}
+              />
+            </div>
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -344,21 +363,24 @@ export default function VerificationForms() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.studentProgram')} required>
-              <select
-                className="input"
+            <Field label={t('fields.studentProgram')} required error={fieldErrors.student_program_id}>
+              <Combobox
+                options={programs.map((p) => ({
+                  value: String(p.student_program_id),
+                  label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
+                }))}
                 value={form.student_program_id}
-                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
-                required
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, student_program_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, student_program_id: undefined }))
+                }}
+                placeholder={t('fields.selectStudentProgram')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.studentProgram')}
+                invalid={Boolean(fieldErrors.student_program_id)}
                 disabled={Boolean(editing)}
-              >
-                <option value="">{t('fields.selectStudentProgram')}</option>
-                {programs.map((p) => (
-                  <option key={p.student_program_id} value={p.student_program_id}>
-                    {p.student?.name} — {p.student?.registration_number}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
             <Field label={t('fields.verificationDate')}>
               <DateField
@@ -373,22 +395,36 @@ export default function VerificationForms() {
               />
             </Field>
             <Field label={t('fields.status')}>
-              <select className="input" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}>
-                <option value="pending">{t('fields.statusPending')}</option>
-                <option value="verified">{t('fields.statusVerified')}</option>
-                <option value="rejected">{t('fields.statusRejected')}</option>
-              </select>
+              <Combobox
+                options={[
+                  { value: 'pending', label: t('fields.statusPending') },
+                  { value: 'verified', label: t('fields.statusVerified') },
+                  { value: 'rejected', label: t('fields.statusRejected') },
+                ]}
+                value={form.status}
+                onChange={(v) => setForm((f) => ({ ...f, status: v }))}
+                placeholder={t('fields.status')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.status')}
+                searchable={false}
+              />
             </Field>
             <Field label={t('fields.suggestedSupervisorVerification')}>
-              <select
-                className="input"
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.selectOption') },
+                  { value: 'VERIFIED', label: t('fields.verified') || 'VERIFIED' },
+                  { value: 'NOT_VERIFIED', label: t('fields.notVerified') || 'NOT_VERIFIED' },
+                ]}
                 value={form.suggested_supervisor_verification}
-                onChange={(e) => setForm((f) => ({ ...f, suggested_supervisor_verification: e.target.value }))}
-              >
-                <option value="">{t('fields.selectOption')}</option>
-                <option value="VERIFIED">{t('fields.verified') || 'VERIFIED'}</option>
-                <option value="NOT_VERIFIED">{t('fields.notVerified') || 'NOT_VERIFIED'}</option>
-              </select>
+                onChange={(v) => setForm((f) => ({ ...f, suggested_supervisor_verification: v }))}
+                placeholder={t('fields.selectOption')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.suggestedSupervisorVerification')}
+                searchable={false}
+              />
             </Field>
           </div>
           <Field label={t('fields.suggestedTopic')}>
@@ -437,21 +473,26 @@ export default function VerificationForms() {
                 ))}
               </div>
               {availableTeachers.length > 0 && (
-                <select
-                  className="input mt-3 py-1.5 text-sm"
-                  value=""
-                  onChange={(e) => {
-                    if (e.target.value) addReferee(Number(e.target.value))
-                  }}
-                  disabled={refereeBusy}
-                >
-                  <option value="">{t('fields.addReferee')}…</option>
-                  {availableTeachers.map((x) => (
-                    <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
-                      {x.name}
-                    </option>
-                  ))}
-                </select>
+                <div className="mt-3">
+                  <Combobox
+                    options={[
+                      { value: '', label: `${t('fields.addReferee')}…` },
+                      ...availableTeachers.map((x) => ({
+                        value: String(x.supervisor_teacher_id),
+                        label: x.name,
+                      })),
+                    ]}
+                    value=""
+                    onChange={(v) => {
+                      if (v) addReferee(Number(v))
+                    }}
+                    placeholder={`${t('fields.addReferee')}…`}
+                    searchPlaceholder={t('crud.search')}
+                    emptyMessage={t('crud.noResults')}
+                    aria-label={t('fields.addReferee')}
+                    disabled={refereeBusy}
+                  />
+                </div>
               )}
             </div>
           )}

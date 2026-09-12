@@ -11,6 +11,7 @@ import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { toNumericInput, toWesternDigits } from '../utils/validation'
 import { useOptions } from '../hooks/useOptions'
@@ -40,6 +41,9 @@ export default function Subjects() {
   const [modalOpen, setModalOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
 
   const canCreate = hasPermission('subject.create')
   const canUpdate = hasPermission('subject.update')
@@ -52,6 +56,7 @@ export default function Subjects() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -88,6 +93,13 @@ export default function Subjects() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!form.semester_id) {
+      setFieldErrors({ semester_id: t('validation.required') })
+      setSaving(false)
+      return
+    }
     try {
       if (editing) {
         await crud.update(editing.subject_id, payload())
@@ -203,19 +215,23 @@ export default function Subjects() {
                 aria-label={t('crud.search')}
               />
             </div>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.semester_id ?? ''}
-              onChange={(e) => crud.setFilter('semester_id', e.target.value)}
-              aria-label={t('fields.semester')}
-            >
-              <option value="">{t('fields.semester')}</option>
-              {semesters.map((s) => (
-                <option key={s.semester_id} value={s.semester_id}>
-                  {t('fields.semester')} {s.semester_number} — {s.class?.class_name ?? ''}
-                </option>
-              ))}
-            </select>
+            <div className="w-52">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.semester') },
+                  ...semesters.map((s) => ({
+                    value: String(s.semester_id),
+                    label: `${t('fields.semester')} ${s.semester_number} — ${s.class?.class_name ?? ''}`,
+                  })),
+                ]}
+                value={crud.filters.semester_id ?? ''}
+                onChange={(v) => crud.setFilter('semester_id', v)}
+                placeholder={t('fields.semester')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.semester')}
+              />
+            </div>
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -256,21 +272,24 @@ export default function Subjects() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.semester')} required>
-              <select
-                className="input"
+            <Field label={t('fields.semester')} required error={fieldErrors.semester_id}>
+              <Combobox
+                options={semesters.map((s) => ({
+                  value: String(s.semester_id),
+                  label: `${t('fields.semester')} ${s.semester_number} — ${s.class?.class_name ?? ''}`,
+                }))}
                 value={form.semester_id}
-                onChange={(e) => setForm((f) => ({ ...f, semester_id: e.target.value }))}
-                required
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, semester_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, semester_id: undefined }))
+                }}
+                placeholder={t('fields.selectSemester')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.semester')}
+                invalid={Boolean(fieldErrors.semester_id)}
                 disabled={Boolean(editing)}
-              >
-                <option value="">{t('fields.selectSemester')}</option>
-                {semesters.map((s) => (
-                  <option key={s.semester_id} value={s.semester_id}>
-                    {t('fields.semester')} {s.semester_number} — {s.class?.class_name ?? ''}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
             <Field label={t('fields.subjectCode')} required>
               <input
@@ -291,17 +310,16 @@ export default function Subjects() {
             </Field>
             <div className="grid grid-cols-2 gap-4">
               <Field label={t('fields.subjectType')}>
-                <select
-                  className="input"
+                <Combobox
+                  options={SUBJECT_TYPES.map((s) => ({ value: s, label: typeLabel(s) }))}
                   value={form.subject_type}
-                  onChange={(e) => setForm((f) => ({ ...f, subject_type: e.target.value }))}
-                >
-                  {SUBJECT_TYPES.map((s) => (
-                    <option key={s} value={s}>
-                      {typeLabel(s)}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => setForm((f) => ({ ...f, subject_type: v }))}
+                  placeholder={t('fields.subjectType')}
+                  searchPlaceholder={t('crud.search')}
+                  emptyMessage={t('crud.noResults')}
+                  aria-label={t('fields.subjectType')}
+                  searchable={false}
+                />
               </Field>
               <Field label={t('fields.creditHours')}>
                 <input

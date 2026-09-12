@@ -352,7 +352,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
         {/* Brand — mobile drawer only; on desktop the standalone brand
             island sits above this sidebar in the layout column. */}
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5 dark:border-neutral-800 lg:hidden">
-          <span className="shell-element-enter flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/30">
+          <span className="shell-element-enter flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/30">
             <GraduationCap className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -361,7 +361,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
           </div>
           <button
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-neutral-800"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-neutral-800"
             aria-label="Close menu"
           >
             <X className="h-5 w-5" />

@@ -13,6 +13,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import Tooltip from '../components/Tooltip'
 import DateField from '../components/DateField'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
 
@@ -37,6 +38,9 @@ export default function CommitteeOpinions() {
   const [modalOpen, setModalOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   const [deleting, setDeleting] = useState(null)
 
   // Related data for dropdowns
@@ -71,6 +75,7 @@ export default function CommitteeOpinions() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -86,6 +91,7 @@ export default function CommitteeOpinions() {
       chairman_verification: row.chairman_verification ?? '',
     })
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -93,6 +99,14 @@ export default function CommitteeOpinions() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the messages under each field.
+    const missing = ['suggestion_form_id', 'committee_id'].filter((k) => !form[k])
+    if (missing.length) {
+      setFieldErrors(Object.fromEntries(missing.map((k) => [k, t('validation.required')])))
+      setSaving(false)
+      return
+    }
     try {
       const payload = {
         suggestion_form_id: form.suggestion_form_id,
@@ -257,66 +271,78 @@ export default function CommitteeOpinions() {
           <FormError message={formError} />
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.suggestionForm')} required>
-              <select
-                className="input"
+            <Field label={t('fields.suggestionForm')} required error={fieldErrors.suggestion_form_id}>
+              <Combobox
+                options={suggestionForms.map((sf) => ({
+                  value: String(sf.suggestion_form_id),
+                  label: sf.student_program?.student?.name ?? String(sf.suggestion_form_id),
+                }))}
                 value={form.suggestion_form_id}
-                onChange={(e) => setForm((f) => ({ ...f, suggestion_form_id: e.target.value }))}
-                required
-              >
-                <option value="">{t('fields.selectOption')}</option>
-                {suggestionForms.map((sf) => (
-                  <option key={sf.suggestion_form_id} value={sf.suggestion_form_id}>
-                    {sf.student_program?.student?.name ?? sf.suggestion_form_id}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, suggestion_form_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, suggestion_form_id: undefined }))
+                }}
+                placeholder={t('fields.selectOption')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.suggestionForm')}
+                invalid={Boolean(fieldErrors.suggestion_form_id)}
+              />
             </Field>
 
-            <Field label={t('fields.committee')} required>
-              <select
-                className="input"
+            <Field label={t('fields.committee')} required error={fieldErrors.committee_id}>
+              <Combobox
+                options={committees.map((c) => ({
+                  value: String(c.committee_id),
+                  label: c.committee_name,
+                }))}
                 value={form.committee_id}
-                onChange={(e) => setForm((f) => ({ ...f, committee_id: e.target.value }))}
-                required
-              >
-                <option value="">{t('fields.selectOption')}</option>
-                {committees.map((c) => (
-                  <option key={c.committee_id} value={c.committee_id}>
-                    {c.committee_name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, committee_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, committee_id: undefined }))
+                }}
+                placeholder={t('fields.selectOption')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.committee')}
+                invalid={Boolean(fieldErrors.committee_id)}
+              />
             </Field>
 
             <Field label={t('fields.topic')}>
-              <select
-                className="input"
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.selectOption') },
+                  ...topics.map((tp) => ({
+                    value: String(tp.suggested_topic_id),
+                    label: tp.topic_name,
+                  })),
+                ]}
                 value={form.approved_topic_id}
-                onChange={(e) => setForm((f) => ({ ...f, approved_topic_id: e.target.value }))}
-              >
-                <option value="">{t('fields.selectOption')}</option>
-                {topics.map((t) => (
-                  <option key={t.suggested_topic_id} value={t.suggested_topic_id}>
-                    {t.topic_name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setForm((f) => ({ ...f, approved_topic_id: v }))}
+                placeholder={t('fields.selectOption')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.topic')}
+              />
             </Field>
 
             <Field label={t('fields.supervisorTeacher')}>
-              <select
-                className="input"
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.selectOption') },
+                  ...supervisors.map((s) => ({
+                    value: String(s.suggested_supervisor_id),
+                    label: s.supervisor_teacher?.name ?? String(s.suggested_supervisor_id),
+                  })),
+                ]}
                 value={form.approved_supervisor_id}
-                onChange={(e) => setForm((f) => ({ ...f, approved_supervisor_id: e.target.value }))}
-              >
-                <option value="">{t('fields.selectOption')}</option>
-                {supervisors.map((s) => (
-                  <option key={s.suggested_supervisor_id} value={s.suggested_supervisor_id}>
-                    {s.supervisor_teacher?.name ?? s.suggested_supervisor_id}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setForm((f) => ({ ...f, approved_supervisor_id: v }))}
+                placeholder={t('fields.selectOption')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.supervisorTeacher')}
+              />
             </Field>
 
             <Field label={t('fields.decisionDate')}>
@@ -327,15 +353,20 @@ export default function CommitteeOpinions() {
             </Field>
 
             <Field label={t('fields.chairmanVerification')}>
-              <select
-                className="input"
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.selectOption') },
+                  { value: 'VERIFIED', label: t('fields.verified') || 'VERIFIED' },
+                  { value: 'NOT_VERIFIED', label: t('fields.notVerified') || 'NOT_VERIFIED' },
+                ]}
                 value={form.chairman_verification}
-                onChange={(e) => setForm((f) => ({ ...f, chairman_verification: e.target.value }))}
-              >
-                <option value="">{t('fields.selectOption')}</option>
-                <option value="VERIFIED">{t('fields.verified') || 'VERIFIED'}</option>
-                <option value="NOT_VERIFIED">{t('fields.notVerified') || 'NOT_VERIFIED'}</option>
-              </select>
+                onChange={(v) => setForm((f) => ({ ...f, chairman_verification: v }))}
+                placeholder={t('fields.selectOption')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.chairmanVerification')}
+                searchable={false}
+              />
             </Field>
           </div>
 

@@ -253,11 +253,11 @@ export default function CommandPalette({ open, onClose }) {
                           data-active={idx === active}
                           onMouseEnter={() => setActive(idx)}
                           onClick={() => select(flat[idx])}
-                          className={`relative z-0 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition ${
+                          className={`relative z-0 flex w-full items-center gap-3 rounded-[11px] px-3 py-2.5 text-start transition ${
                             idx === active ? 'bg-brand-50 dark:bg-brand-950/60' : 'hover:bg-slate-50 dark:hover:bg-neutral-800/60'
                           }`}
                         >
-                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] ${
                             idx === active ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'
                           }`}>
                             <RowIcon className="h-4 w-4" />

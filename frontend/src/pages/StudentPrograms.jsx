@@ -14,6 +14,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { degreeLabel } from '../utils/degrees'
 import { toWesternDigits } from '../utils/validation'
 import { translateError } from '../utils/translateError'
@@ -92,6 +93,9 @@ export default function StudentPrograms() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
 
@@ -167,6 +171,7 @@ export default function StudentPrograms() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -189,6 +194,7 @@ export default function StudentPrograms() {
       section: row.section ?? '',
     })
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -196,6 +202,14 @@ export default function StudentPrograms() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the messages under each field.
+    const missing = ['student_id', 'department_id', 'degree_id', 'educational_plan_id'].filter((k) => !form[k])
+    if (missing.length) {
+      setFieldErrors(Object.fromEntries(missing.map((k) => [k, t('validation.required')])))
+      setSaving(false)
+      return
+    }
     const payload = {
       ...form,
       student_id: Number(form.student_id),
@@ -364,18 +378,24 @@ export default function StudentPrograms() {
                 aria-label={t('crud.search')}
               />
             </div>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.academic_status ?? ''}
-              onChange={(e) => crud.setFilter('academic_status', e.target.value)}
-              aria-label={t('fields.academicStatus')}
-            >
-              <option value="">{t('fields.academicStatus')}</option>
-              <option value="active">{t('fields.active')}</option>
-              <option value="suspended">{t('fields.suspended')}</option>
-              <option value="graduated">{t('fields.graduated')}</option>
-              <option value="withdrawn">{t('fields.withdrawn')}</option>
-            </select>
+            <div className="w-44">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.academicStatus') },
+                  { value: 'active', label: t('fields.active') },
+                  { value: 'suspended', label: t('fields.suspended') },
+                  { value: 'graduated', label: t('fields.graduated') },
+                  { value: 'withdrawn', label: t('fields.withdrawn') },
+                ]}
+                value={crud.filters.academic_status ?? ''}
+                onChange={(v) => crud.setFilter('academic_status', v)}
+                placeholder={t('fields.academicStatus')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.academicStatus')}
+                searchable={false}
+              />
+            </div>
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -416,21 +436,24 @@ export default function StudentPrograms() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.student')} required>
-              <select
-                className="input"
+            <Field label={t('fields.student')} required error={fieldErrors.student_id}>
+              <Combobox
+                options={students.map((s) => ({
+                  value: String(s.student_id),
+                  label: [s.name, s.registration_number].filter(Boolean).join(' — '),
+                }))}
                 value={form.student_id}
-                onChange={(e) => setField('student_id', e.target.value)}
-                required
+                onChange={(v) => {
+                  setField('student_id', v)
+                  setFieldErrors((fe) => ({ ...fe, student_id: undefined }))
+                }}
+                placeholder={t('fields.selectStudent')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.student')}
+                invalid={Boolean(fieldErrors.student_id)}
                 disabled={Boolean(editing)}
-              >
-                <option value="">{t('fields.selectStudent')}</option>
-                {students.map((s) => (
-                  <option key={s.student_id} value={s.student_id}>
-                    {s.name} — {s.registration_number}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
             <Field label={t('fields.registrationNumber')} required>
               <input
@@ -457,96 +480,110 @@ export default function StudentPrograms() {
                 onChange={(e) => setField('phd_concours_id', toWesternDigits(e.target.value))}
               />
             </Field>
-            <Field label={t('fields.department')} required>
-              <select
-                className="input"
+            <Field label={t('fields.department')} required error={fieldErrors.department_id}>
+              <Combobox
+                options={departments.map((d) => ({
+                  value: String(d.department_id),
+                  label: d.department_name,
+                }))}
                 value={form.department_id}
-                onChange={(e) => setField('department_id', e.target.value)}
-                required
-              >
-                <option value="">{t('fields.selectDepartment')}</option>
-                {departments.map((d) => (
-                  <option key={d.department_id} value={d.department_id}>
-                    {d.department_name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => {
+                  setField('department_id', v)
+                  setFieldErrors((fe) => ({ ...fe, department_id: undefined }))
+                }}
+                placeholder={t('fields.selectDepartment')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.department')}
+                invalid={Boolean(fieldErrors.department_id)}
+              />
             </Field>
-            <Field label={t('fields.degree')} required>
-              <select
-                className="input"
+            <Field label={t('fields.degree')} required error={fieldErrors.degree_id}>
+              <Combobox
+                options={degrees.map((d) => ({
+                  value: String(d.degree_id),
+                  label: degreeLabel(d, t),
+                }))}
                 value={form.degree_id}
-                onChange={(e) => setField('degree_id', e.target.value)}
-                required
-              >
-                <option value="">{t('fields.selectDegree')}</option>
-                {degrees.map((d) => (
-                  <option key={d.degree_id} value={d.degree_id}>
-                    {degreeLabel(d, t)}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => {
+                  setField('degree_id', v)
+                  setFieldErrors((fe) => ({ ...fe, degree_id: undefined }))
+                }}
+                placeholder={t('fields.selectDegree')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.degree')}
+                searchable={false}
+                invalid={Boolean(fieldErrors.degree_id)}
+              />
             </Field>
-            <Field label={t('fields.educationalPlan')} required>
-              <select
-                className="input"
+            <Field label={t('fields.educationalPlan')} required error={fieldErrors.educational_plan_id}>
+              <Combobox
+                options={plans.map((p) => ({
+                  value: String(p.educational_plan_id),
+                  label: p.plan_name,
+                }))}
                 value={form.educational_plan_id}
-                onChange={(e) => setField('educational_plan_id', e.target.value)}
-                required
-              >
-                <option value="">{t('fields.selectPlan')}</option>
-                {plans.map((p) => (
-                  <option key={p.educational_plan_id} value={p.educational_plan_id}>
-                    {p.plan_name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => {
+                  setField('educational_plan_id', v)
+                  setFieldErrors((fe) => ({ ...fe, educational_plan_id: undefined }))
+                }}
+                placeholder={t('fields.selectPlan')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.educationalPlan')}
+                invalid={Boolean(fieldErrors.educational_plan_id)}
+              />
             </Field>
             <Field label={t('fields.class')}>
-              <select
-                className="input"
+              <Combobox
+                options={[
+                  ...(form.educational_plan_id ? [] : [{ value: '', label: t('fields.selectPlanFirst') }]),
+                  ...classes.map((c) => ({ value: String(c.class_id), label: c.class_name })),
+                ]}
                 value={form.class_id}
-                onChange={(e) => setField('class_id', e.target.value)}
+                onChange={(v) => setField('class_id', v)}
+                placeholder={form.educational_plan_id ? t('fields.selectClass') : t('fields.selectPlanFirst')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.class')}
                 disabled={!form.educational_plan_id}
-              >
-                <option value="">
-                  {form.educational_plan_id ? t('fields.selectClass') : t('fields.selectPlanFirst')}
-                </option>
-                {classes.map((c) => (
-                  <option key={c.class_id} value={c.class_id}>
-                    {c.class_name}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
             <Field label={t('fields.semester')}>
-              <select
-                className="input"
+              <Combobox
+                options={[
+                  ...(form.class_id ? [] : [{ value: '', label: t('fields.selectClassFirst') }]),
+                  ...semesters.map((s) => ({
+                    value: String(s.semester_id),
+                    label: `${t('fields.semester')} ${s.semester_number}`,
+                  })),
+                ]}
                 value={form.semester_id}
-                onChange={(e) => setField('semester_id', e.target.value)}
+                onChange={(v) => setField('semester_id', v)}
+                placeholder={form.class_id ? t('fields.selectSemester') : t('fields.selectClassFirst')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.semester')}
                 disabled={!form.class_id}
-              >
-                <option value="">
-                  {form.class_id ? t('fields.selectSemester') : t('fields.selectClassFirst')}
-                </option>
-                {semesters.map((s) => (
-                  <option key={s.semester_id} value={s.semester_id}>
-                    {t('fields.semester')} {s.semester_number}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
             <Field label={t('fields.academicStatus')}>
-              <select
-                className="input"
+              <Combobox
+                options={[
+                  { value: 'active', label: t('fields.active') },
+                  { value: 'suspended', label: t('fields.suspended') },
+                  { value: 'graduated', label: t('fields.graduated') },
+                  { value: 'withdrawn', label: t('fields.withdrawn') },
+                ]}
                 value={form.academic_status}
-                onChange={(e) => setField('academic_status', e.target.value)}
-              >
-                <option value="active">{t('fields.active')}</option>
-                <option value="suspended">{t('fields.suspended')}</option>
-                <option value="graduated">{t('fields.graduated')}</option>
-                <option value="withdrawn">{t('fields.withdrawn')}</option>
-              </select>
+                onChange={(v) => setField('academic_status', v)}
+                placeholder={t('fields.academicStatus')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.academicStatus')}
+                searchable={false}
+              />
             </Field>
             <Field label={t('fields.startDate')}>
               <DateField

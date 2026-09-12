@@ -169,7 +169,7 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
     >
       {/* Selected-row highlight band (behind the list) */}
       <div
-        className="pointer-events-none absolute inset-x-0 rounded-xl bg-brand-600/10 dark:bg-brand-400/10"
+        className="pointer-events-none absolute inset-x-0 rounded-[11px] bg-brand-600/10 dark:bg-brand-400/10"
         style={{ top: centerY, height: ROW_H }}
       />
       <ul
@@ -318,7 +318,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
           <Tooltip content={labelsAll.cancel}>
             <button
               onClick={onClose}
-              className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
+              className="rounded-[11px] p-1.5 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
               aria-label={labelsAll.cancel}
             >
               <X className="h-5 w-5" />
@@ -328,7 +328,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
           <Tooltip content={labelsAll.done}>
             <button
               onClick={done}
-              className="rounded-xl p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50"
+              className="rounded-[11px] p-1.5 text-brand-600 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-950/50"
               aria-label={labelsAll.done}
             >
               <Check className="h-5 w-5" />

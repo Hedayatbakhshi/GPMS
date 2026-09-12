@@ -31,7 +31,7 @@ export default function DateField({ value, onChange, className = '', placeholder
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg py-0.5 text-start outline-none"
+          className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-[11px] py-0.5 text-start outline-none"
           aria-haspopup="dialog"
         >
           <span className={`truncate ${value ? '' : 'text-slate-500 dark:text-neutral-500'}`}>

@@ -17,6 +17,7 @@ import DateField from '../components/DateField'
 import YearField from '../components/YearField'
 import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { parseGregorian, toCalendarParts, fromCalendarParts, gregorianToIso } from '../utils/calendars'
 import { AFGHANISTAN_PROVINCES_DARI, AFGHANISTAN_PROVINCES_ENGLISH } from '../utils/provinces'
 import { translateError } from '../utils/translateError'
@@ -547,11 +548,20 @@ export default function Students() {
                   <Field label={t('fields.fatherName')}><input className="input" value={form.father_name} onChange={(e) => update('father_name', e.target.value)} /></Field>
                   <Field label={t('fields.grandfatherName')}><input className="input" value={form.grandfather_name} onChange={(e) => update('grandfather_name', e.target.value)} /></Field>
                   <Field label={t('fields.gender')}>
-                    <select className="input" value={form.gender} onChange={(e) => update('gender', e.target.value)}>
-                      <option value="">{t('fields.selectGender')}</option>
-                      <option value="ذکور">{t('fields.genderMale')}</option>
-                      <option value="اناث">{t('fields.genderFemale')}</option>
-                    </select>
+                    <Combobox
+                      options={[
+                        { value: '', label: t('fields.selectGender') },
+                        { value: 'ذکور', label: t('fields.genderMale') },
+                        { value: 'اناث', label: t('fields.genderFemale') },
+                      ]}
+                      value={form.gender}
+                      onChange={(v) => update('gender', v)}
+                      placeholder={t('fields.selectGender')}
+                      searchPlaceholder={t('crud.search')}
+                      emptyMessage={t('crud.noResults')}
+                      aria-label={t('fields.gender')}
+                      searchable={false}
+                    />
                   </Field>
                 </div>
               </Section>
@@ -576,35 +586,42 @@ export default function Students() {
                   <Field label={t('fields.birthplaceDari')}><input className="input" value={form.birthplace_dari} onChange={(e) => update('birthplace_dari', e.target.value)} /></Field>
                   <Field label={t('fields.birthplaceEnglish')}><input className="input" dir="ltr" value={form.birthplace_english} onChange={(e) => update('birthplace_english', e.target.value)} /></Field>
                   <Field label={t('fields.provinceDari')}>
-                    <select
-                      className="input"
+                    <Combobox
+                      options={[
+                        { value: '', label: '—' },
+                        ...AFGHANISTAN_PROVINCES_DARI.map((p) => ({ value: p, label: p })),
+                      ]}
                       value={form.province_dari}
-                      onChange={(e) => {
-                        const value = e.target.value
-                        const idx = AFGHANISTAN_PROVINCES_DARI.indexOf(value)
-                        update('province_dari', value)
+                      onChange={(v) => {
+                        const idx = AFGHANISTAN_PROVINCES_DARI.indexOf(v)
+                        update('province_dari', v)
                         update('province_english', idx >= 0 ? AFGHANISTAN_PROVINCES_ENGLISH[idx] : '')
                       }}
-                    >
-                      <option value="">—</option>
-                      {AFGHANISTAN_PROVINCES_DARI.map((p) => <option key={p} value={p}>{p}</option>)}
-                    </select>
+                      placeholder='—'
+                      searchPlaceholder={t('crud.search')}
+                      emptyMessage={t('crud.noResults')}
+                      aria-label={t('fields.provinceDari')}
+                    />
                   </Field>
                   <Field label={t('fields.provinceEnglish')}>
-                    <select
-                      className="input"
-                      dir="ltr"
-                      value={form.province_english}
-                      onChange={(e) => {
-                        const value = e.target.value
-                        const idx = AFGHANISTAN_PROVINCES_ENGLISH.indexOf(value)
-                        update('province_english', value)
-                        update('province_dari', idx >= 0 ? AFGHANISTAN_PROVINCES_DARI[idx] : '')
-                      }}
-                    >
-                      <option value="">—</option>
-                      {AFGHANISTAN_PROVINCES_ENGLISH.map((p) => <option key={p} value={p}>{p}</option>)}
-                    </select>
+                    <div dir="ltr">
+                      <Combobox
+                        options={[
+                          { value: '', label: '—' },
+                          ...AFGHANISTAN_PROVINCES_ENGLISH.map((p) => ({ value: p, label: p })),
+                        ]}
+                        value={form.province_english}
+                        onChange={(v) => {
+                          const idx = AFGHANISTAN_PROVINCES_ENGLISH.indexOf(v)
+                          update('province_english', v)
+                          update('province_dari', idx >= 0 ? AFGHANISTAN_PROVINCES_DARI[idx] : '')
+                        }}
+                        placeholder='—'
+                        searchPlaceholder={t('crud.search')}
+                        emptyMessage={t('crud.noResults')}
+                        aria-label={t('fields.provinceEnglish')}
+                      />
+                    </div>
                   </Field>
                 </div>
               </Section>

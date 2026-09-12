@@ -54,7 +54,7 @@ export default function Header({ onMenuClick, menuOpen = false, onSearchClick, e
       <Tooltip content={menuOpen ? t('common.collapseMenu') : t('common.expandMenu')}>
         <button
           onClick={onMenuClick}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-slate-500 backdrop-blur-md transition hover:bg-white/25 hover:text-slate-700 dark:border-white/10 dark:text-neutral-400 dark:hover:bg-white/15 dark:hover:text-neutral-200"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] border border-white/20 bg-white/10 text-slate-500 backdrop-blur-md transition hover:bg-white/25 hover:text-slate-700 dark:border-white/10 dark:text-neutral-400 dark:hover:bg-white/15 dark:hover:text-neutral-200"
           aria-label="Toggle sidebar"
         >
           <Menu className="h-4.5 w-4.5" />
@@ -150,7 +150,7 @@ export default function Header({ onMenuClick, menuOpen = false, onSearchClick, e
         </button>
 
         {userOpen && (
-          <div className="absolute end-0 top-full z-30 mt-1 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+          <div className="dropdown-panel absolute end-0 top-full z-30 mt-1 w-56 overflow-hidden rounded-[11px] border border-slate-200 bg-white shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
             <div className="border-b border-slate-100 px-4 py-3 dark:border-neutral-700">
               <p className="text-sm font-semibold text-slate-800 dark:text-neutral-100">{user?.username}</p>
               <div className="mt-1.5 flex flex-wrap gap-1">

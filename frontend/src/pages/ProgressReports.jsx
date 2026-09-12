@@ -12,6 +12,7 @@ import DateField from '../components/DateField'
 import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { buildProgressReportFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
@@ -37,6 +38,9 @@ export default function ProgressReports() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
 
   const canCreate = hasPermission('progress-report.create')
   const canUpdate = hasPermission('progress-report.update')
@@ -45,6 +49,7 @@ export default function ProgressReports() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -58,6 +63,7 @@ export default function ProgressReports() {
       remarks: row.remarks ?? '',
     })
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -65,6 +71,13 @@ export default function ProgressReports() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!form.student_program_id) {
+      setFieldErrors({ student_program_id: t('validation.required') })
+      setSaving(false)
+      return
+    }
     const payload = {
       student_program_id: Number(form.student_program_id),
       report_date: form.report_date,
@@ -214,19 +227,21 @@ export default function ProgressReports() {
                 aria-label={t('crud.search')}
               />
             </div>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.approval_status ?? ''}
-              onChange={(e) => crud.setFilter('approval_status', e.target.value)}
-              aria-label={t('fields.approvalStatus')}
-            >
-              <option value="">{t('fields.approvalStatus')}</option>
-              {APPROVAL_STATUS.map((s) => (
-                <option key={s} value={s}>
-                  {statusLabel[s]}
-                </option>
-              ))}
-            </select>
+            <div className="w-44">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.approvalStatus') },
+                  ...APPROVAL_STATUS.map((s) => ({ value: s, label: statusLabel[s] })),
+                ]}
+                value={crud.filters.approval_status ?? ''}
+                onChange={(v) => crud.setFilter('approval_status', v)}
+                placeholder={t('fields.approvalStatus')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.approvalStatus')}
+                searchable={false}
+              />
+            </div>
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -267,21 +282,24 @@ export default function ProgressReports() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.studentProgram')} required>
-              <select
-                className="input"
+            <Field label={t('fields.studentProgram')} required error={fieldErrors.student_program_id}>
+              <Combobox
+                options={programs.map((p) => ({
+                  value: String(p.student_program_id),
+                  label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
+                }))}
                 value={form.student_program_id}
-                onChange={(e) => setForm((f) => ({ ...f, student_program_id: e.target.value }))}
-                required
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, student_program_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, student_program_id: undefined }))
+                }}
+                placeholder={t('fields.selectStudentProgram')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.studentProgram')}
+                invalid={Boolean(fieldErrors.student_program_id)}
                 disabled={Boolean(editing)}
-              >
-                <option value="">{t('fields.selectStudentProgram')}</option>
-                {programs.map((p) => (
-                  <option key={p.student_program_id} value={p.student_program_id}>
-                    {p.student?.name} — {p.student?.registration_number}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
             <Field label={t('fields.reportDate')} required>
               <DateField
@@ -300,17 +318,16 @@ export default function ProgressReports() {
           </Field>
           {editing && (
             <Field label={t('fields.approvalStatus')}>
-              <select
-                className="input"
+              <Combobox
+                options={APPROVAL_STATUS.map((s) => ({ value: s, label: statusLabel[s] }))}
                 value={form.approval_status}
-                onChange={(e) => setForm((f) => ({ ...f, approval_status: e.target.value }))}
-              >
-                {APPROVAL_STATUS.map((s) => (
-                  <option key={s} value={s}>
-                    {statusLabel[s]}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setForm((f) => ({ ...f, approval_status: v }))}
+                placeholder={t('fields.approvalStatus')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.approvalStatus')}
+                searchable={false}
+              />
             </Field>
           )}
           <Field label={t('forms.progressReport.summaryTitle')}>

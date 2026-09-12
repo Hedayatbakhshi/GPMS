@@ -13,6 +13,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Tooltip from '../components/Tooltip'
 import { Field, FormError, PageHeader, StatusBadge } from '../components/ui'
+import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 
 export default function Faculties() {
@@ -38,6 +39,9 @@ export default function Faculties() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  // Field-level errors for comboboxes (trigger is a button; native `required`
+  // validation can't fire for them).
+  const [fieldErrors, setFieldErrors] = useState({})
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
 
@@ -49,6 +53,7 @@ export default function Faculties() {
     setEditing(null)
     setForm({ university_id: universities[0]?.university_id ?? '', faculty_name: '', status: 'active' })
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
@@ -56,10 +61,17 @@ export default function Faculties() {
     setEditing(row)
     setForm({ university_id: row.university_id, faculty_name: row.faculty_name, status: row.status })
     setFormError(null)
+    setFieldErrors({})
     setModalOpen(true)
   }
 
   async function handleSave(e) {
+    // Combobox fields can't use native `required` validation (the trigger is a
+    // button), so validate here and surface the message under the field.
+    if (!editing && !form.university_id) {
+      setFieldErrors({ university_id: t('validation.required') })
+      return
+    }
     e.preventDefault()
     setSaving(true)
     setFormError(null)
@@ -161,19 +173,23 @@ export default function Faculties() {
                 aria-label={t('crud.search')}
               />
             </div>
-            <select
-              className="input w-auto py-2 text-sm"
-              value={crud.filters.university_id ?? ''}
-              onChange={(e) => crud.setFilter('university_id', e.target.value)}
-              aria-label={t('fields.university')}
-            >
-              <option value="">{t('fields.university')}</option>
-              {universities.map((u) => (
-                <option key={u.university_id} value={u.university_id}>
-                  {u.university_name}
-                </option>
-              ))}
-            </select>
+            <div className="w-44">
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.university') },
+                  ...universities.map((u) => ({
+                    value: String(u.university_id),
+                    label: u.university_name,
+                  })),
+                ]}
+                value={crud.filters.university_id ?? ''}
+                onChange={(v) => crud.setFilter('university_id', v)}
+                placeholder={t('fields.university')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.university')}
+              />
+            </div>
             {canCreate && (
               <button onClick={openCreate} className="btn-primary">
                 <Plus className="h-4 w-4" />
@@ -213,20 +229,23 @@ export default function Faculties() {
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
           {!editing && (
-            <Field label={t('fields.university')} required>
-              <select
-                className="input"
+            <Field label={t('fields.university')} required error={fieldErrors.university_id}>
+              <Combobox
+                options={universities.map((u) => ({
+                  value: String(u.university_id),
+                  label: u.university_name,
+                }))}
                 value={form.university_id}
-                onChange={(e) => setForm((f) => ({ ...f, university_id: e.target.value }))}
-                required
-              >
-                <option value="">{t('fields.selectUniversity')}</option>
-                {universities.map((u) => (
-                  <option key={u.university_id} value={u.university_id}>
-                    {u.university_name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => {
+                  setForm((f) => ({ ...f, university_id: v }))
+                  setFieldErrors((fe) => ({ ...fe, university_id: undefined }))
+                }}
+                placeholder={t('fields.selectUniversity')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.university')}
+                invalid={Boolean(fieldErrors.university_id)}
+              />
             </Field>
           )}
           <Field label={t('fields.facultyName')} required>
@@ -238,14 +257,19 @@ export default function Faculties() {
             />
           </Field>
           <Field label={t('fields.status')}>
-            <select
-              className="input"
+            <Combobox
+              options={[
+                { value: 'active', label: t('fields.active') },
+                { value: 'inactive', label: t('fields.inactive') },
+              ]}
               value={form.status}
-              onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-            >
-              <option value="active">{t('fields.active')}</option>
-              <option value="inactive">{t('fields.inactive')}</option>
-            </select>
+              onChange={(v) => setForm((f) => ({ ...f, status: v }))}
+              placeholder={t('fields.status')}
+              searchPlaceholder={t('crud.search')}
+              emptyMessage={t('crud.noResults')}
+              aria-label={t('fields.status')}
+              searchable={false}
+            />
           </Field>
         </form>
       </Modal>
