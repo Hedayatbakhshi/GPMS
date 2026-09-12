@@ -394,7 +394,7 @@ export default function DataTable({
                       </td>
                     )}
                     {visibleColumns.map((col) => (
-                      <td key={col.key} className={`${tdClass} align-middle text-slate-700 dark:text-neutral-300 ${col.className ?? ''}`}>
+                      <td key={col.key} className={`${tdClass} align-middle font-medium text-slate-700 dark:text-neutral-300 ${col.className ?? ''}`}>
                         {col.render ? col.render(row) : row[col.key] ?? '—'}
                       </td>
                     ))}
