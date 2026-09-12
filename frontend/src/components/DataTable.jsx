@@ -326,7 +326,7 @@ export default function DataTable({
               {visibleColumns.map((col) => (
                 <th
                   key={col.key}
-                  className={`${thClass} text-[0.8rem] font-black uppercase tracking-wider text-slate-700 dark:text-neutral-300 ${col.className ?? ''} ${col.sortable ? 'cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
+                  className={`${thClass} text-[0.8rem] font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 ${col.className ?? ''} ${col.sortable ? 'cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
                   onClick={col.sortable ? () => toggleSort(col) : undefined}
                   aria-sort={col.sortable && sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
                 >

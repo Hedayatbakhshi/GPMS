@@ -2,7 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "sonner/dist/styles.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans-arabic";
 
 /* Class-based dark mode (FR-216): toggling .dark on <html> switches themes. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -42,7 +43,7 @@
   --color-neutral-950: #1c1c1c;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-dari: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-dari: 'Noto Sans Arabic Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Tooltip (Radix) — subtle fade/slide, ~100–150ms. Tokens here make Tailwind
@@ -87,12 +88,19 @@ html[lang='ps'] body {
   letter-spacing: 0 !important;
 }
 
+/* Sonner toasts render in a portal outside <html>, so the lang-based
+   font-family rule doesn't reach them. Apply explicitly. */
+html[lang='fa'] .toaster,
+html[lang='ps'] .toaster {
+  font-family: var(--font-dari);
+}
+
 html {
   font-family: var(--font-sans);
   /* Global scale: 17px root (default 16) grows every rem-based text size
    * ~6% — sidebar links 14→15px, card numbers 24→25.5px — while keeping
    * proportions and layout intact. Lower to 16.5 for a subtler bump. */
-  font-size: 17px;
+  font-size: 16px;
   scroll-behavior: smooth;
 }
 
@@ -2201,7 +2209,7 @@ html[dir='rtl'] .nav-domino {
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: 'Inter Variable', sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
