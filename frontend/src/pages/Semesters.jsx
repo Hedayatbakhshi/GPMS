@@ -43,6 +43,7 @@ export default function Semesters() {
   const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
+  const [fieldErrors, setFieldErrors] = useState({})
 
   const canCreate = hasPermission('semester.create')
 

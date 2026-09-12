@@ -305,11 +305,11 @@ export default function DataTable({
           <thead
             className={
               sticky
-                ? 'sticky top-0 z-10 bg-[#EEF2FF]/95 backdrop-blur dark:bg-[#262626]/95'
+                ? 'sticky top-0 z-10 backdrop-blur dark:bg-[#262626]/95'
                 : ''
             }
           >
-            <tr className="border-b border-slate-200 bg-[#EEF2FF] dark:border-neutral-800 dark:bg-neutral-800/50">
+            <tr className="dark:bg-neutral-800/50">
               {selectable && (
                 <th className={`${thClass} w-10 text-center`}>
                   <input
@@ -326,7 +326,7 @@ export default function DataTable({
               {visibleColumns.map((col) => (
                 <th
                   key={col.key}
-                  className={`${thClass} text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-neutral-400 ${col.className ?? ''} ${col.sortable ? 'cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
+                  className={`${thClass} text-[0.8rem] font-black uppercase tracking-wider text-slate-700 dark:text-neutral-300 ${col.className ?? ''} ${col.sortable ? 'cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
                   onClick={col.sortable ? () => toggleSort(col) : undefined}
                   aria-sort={col.sortable && sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
                 >
@@ -378,7 +378,7 @@ export default function DataTable({
                 return (
                   <tr
                     key={key || i}
-                    className={`border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/70 dark:border-neutral-800 dark:hover:bg-neutral-800/40 ${
+                    className={`border-b border-slate-200 transition-colors last:border-0 hover:bg-slate-50/70 dark:border-neutral-800 dark:hover:bg-neutral-800/40 ${
                       selected.has(key) ? 'bg-brand-50/50 dark:bg-brand-950/25' : ''
                     }`}
                   >
@@ -408,7 +408,7 @@ export default function DataTable({
 
       {/* Pagination */}
       {!loading && !error && meta && meta.total > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-neutral-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <p className="text-xs text-slate-600 dark:text-neutral-400">
             {t('crud.total')
               .replace('{from}', formatNumber(meta.from))
