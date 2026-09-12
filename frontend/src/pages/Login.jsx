@@ -22,7 +22,7 @@ export default function Login() {
   if (initializing) {
     // Session is being restored — avoid flashing the form to logged-in users.
     return (
-      <div className="login-shell flex min-h-screen items-center justify-center bg-[#F1F5F9] dark:bg-[#0B1120]">
+      <div className="login-shell flex min-h-screen items-center justify-center bg-[#F1F5F9] dark:bg-[#242424]">
         <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
       </div>
     )
@@ -56,7 +56,7 @@ export default function Login() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F1F5F9] px-4 py-10 dark:bg-[#0B1120]">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F1F5F9] px-4 py-10 dark:bg-[#242424]">
       {/* Floating gradient blobs — soft, slow-drifting orbs that give the
           background a living, breathing feel. pointer-events:none so they
           never intercept clicks. */}

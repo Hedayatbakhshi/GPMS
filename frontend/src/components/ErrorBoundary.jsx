@@ -8,7 +8,7 @@ function ErrorScreen({ error, onReset }) {
   const { t } = useLanguage()
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-surface px-4 text-center dark:bg-[#101218]">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-surface px-4 text-center dark:bg-[#242424]">
       {/* Soft rose/brand backdrop blobs */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-rose-200/40 blur-3xl dark:bg-rose-900/20" />

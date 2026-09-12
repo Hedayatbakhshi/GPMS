@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
 
 /* Class-based dark mode (FR-216): toggling .dark on <html> switches themes. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -20,22 +23,22 @@
   /* Light-mode page surface — soft periwinkle lavender */
   --color-surface: #E6E8FA;
 
-  /* Dark-side neutral ramp — cool graphite (Option A): the dark theme
-     lives almost entirely on neutral utilities while light mode uses slate
-     and white, so remapping this one ramp restyles all of dark mode.
-     Blue-charcoal undertone echoes the periwinkle/indigo brand identity
-     instead of the warm grey of the default ramp. */
-  --color-neutral-50: #f4f5f9;
-  --color-neutral-100: #e9ebf3;
-  --color-neutral-200: #dde1eb;
-  --color-neutral-300: #c3c9d8;
-  --color-neutral-400: #a6adbb;
-  --color-neutral-500: #7e8598;
-  --color-neutral-600: #565d6e;
-  --color-neutral-700: #2c313e;
-  --color-neutral-800: #20242f;
-  --color-neutral-900: #171b25;
-  --color-neutral-950: #0e1118;
+  /* Dark-side neutral ramp — warm graphite anchored on #242424: the dark
+     theme lives almost entirely on neutral utilities while light mode uses
+     slate and white, so remapping this one ramp restyles all of dark mode.
+     Pure-neutral grey keeps the requested #242424 page surface clean and
+     freed from the old blue-charcoal undertone. */
+  --color-neutral-50: #f7f7f7;
+  --color-neutral-100: #ededed;
+  --color-neutral-200: #e2e2e2;
+  --color-neutral-300: #d2d2d2;
+  --color-neutral-400: #a8a8a8;
+  --color-neutral-500: #828282;
+  --color-neutral-600: #5f5f5f;
+  --color-neutral-700: #3d3d3d;
+  --color-neutral-800: #2e2e2e;
+  --color-neutral-900: #242424;
+  --color-neutral-950: #1c1c1c;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-dari: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -93,7 +96,7 @@ html {
 }
 
 body {
-  @apply bg-surface text-slate-800 antialiased dark:bg-[#101218] dark:text-neutral-200;
+  @apply bg-surface text-slate-800 antialiased dark:bg-[#242424] dark:text-neutral-200;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
 }
 
@@ -115,6 +118,15 @@ body {
   a[href] {
     cursor: pointer;
   }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }
 
 /* ---------- reusable component classes ---------- */
@@ -132,7 +144,7 @@ body {
   }
 
   .input {
-    @apply w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/40 dark:border-neutral-700 dark:bg-[#13151C] dark:text-neutral-200 dark:placeholder:text-neutral-500;
+    @apply w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/40 dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200 dark:placeholder:text-neutral-500;
   }
 
   .label {
@@ -206,8 +218,6 @@ textarea:focus-visible {
   box-shadow: 0 0 0 3px rgb(99 102 241 / 0.35);
 }
 
-
-
 /* ---------- Autofill (login + any input) ----------
    Browsers paint autofilled inputs with their default yellow/blue, which
    clashes with the frosted white cards. Match the input's own surface
@@ -225,9 +235,9 @@ input:-webkit-autofill:focus {
 .dark input:-webkit-autofill,
 .dark input:-webkit-autofill:hover,
 .dark input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #13151C inset;
-  -webkit-text-fill-color: rgb(221 225 235); /* neutral-200 (cool graphite) */
-  caret-color: rgb(221 225 235);
+  -webkit-box-shadow: 0 0 0 1000px #1f1f1f inset;
+  -webkit-text-fill-color: rgb(226 226 226); /* neutral-200 (warm graphite) */
+  caret-color: rgb(226 226 226);
 }
 
 /* Subtle scrollbars */
@@ -282,6 +292,38 @@ input:-webkit-autofill:focus {
     0 6px 16px rgba(40, 50, 75, 0.04),
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 0 rgba(80, 90, 120, 0.03);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
@@ -293,6 +335,37 @@ input:-webkit-autofill:focus {
     0 6px 20px rgba(0, 0, 0, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
     inset 0 -1px 0 rgba(255, 255, 255, 0.02);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @keyframes vt-disc-reveal {
@@ -431,8 +504,8 @@ input:-webkit-autofill:focus {
 }
 
 .dark .theme-toggle-btn {
-  border-color: rgb(82 82 82); /* neutral-600 */
-  background: rgb(38 38 38); /* neutral-800 */
+  border-color: rgb(95 95 95); /* neutral-600 */
+  background: rgb(46 46 46); /* neutral-800 */
 }
 
 /* Sliding knob — springy cubic-bezier overshoots past the stop then settles;
@@ -460,7 +533,7 @@ input:-webkit-autofill:focus {
 
 .dark .theme-switch-knob {
   inset-inline-start: calc(100% - (1.75rem - 4px) - 2px);
-  background: rgb(64 64 64); /* neutral-700 */
+  background: rgb(61 61 61); /* neutral-700 */
 }
 
 /* Sun / Moon icons inside the knob — crossfade + spin on switch.
@@ -526,7 +599,7 @@ input:-webkit-autofill:focus {
    while dragging. Declared after the .dark rules so the light preview wins
    when dragging back toward light in dark mode. */
 .theme-preview-dark .theme-switch-knob {
-  background: rgb(64 64 64); /* neutral-700 */
+  background: rgb(61 61 61); /* neutral-700 */
 }
 
 .theme-preview-light .theme-switch-knob {
@@ -685,8 +758,6 @@ input:-webkit-autofill:focus {
     transition: none;
   }
 }
-
-
 
 /* ---------- Brand entrance — static, no animation ---------- */
 
@@ -930,7 +1001,6 @@ html:not(.shell-entering) .card-entrance,
 html:not(.shell-entering) .dashboard-card-entrance {
   animation: none !important;
 }
-
 
 @keyframes dashboard-card-in {
   0% {
@@ -1287,8 +1357,6 @@ div.brand-entrance p {
   }
 }
 
-
-
 /* ---------- Hover aurora (header + brand island) ----------
    A brand-tinted gradient that sweeps across glass chrome while the
    pointer hovers it. It lives in a ::before overlay with z-index:-1 so it
@@ -1439,10 +1507,6 @@ header.glass-edge:hover::before,
   }
 }
 
-
-
-
-
 .dark .switcher-indicator {
   background: rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
@@ -1522,7 +1586,6 @@ header.glass-edge:hover::before,
     background: none;
   }
 }
-
 
 /* ---------- Skeleton loaders ----------
    Shimmer: a soft gradient tile glides across the base fill. The base
@@ -1680,8 +1743,6 @@ header.glass-edge:hover::before,
     animation: none;
   }
 }
-
-
 
 /* ---------- Shining glass cards ----------*/
 /* Subtle pulsing shine effect on glass cards. Uses brand purple gradient for the accent. Disabled for reduced motion. */
@@ -2005,8 +2066,6 @@ header.glass-edge:hover::before,
   animation-delay: 1.3s;
 }
 
-
-
 @keyframes shell-in {
   0% {
     opacity: 0;
@@ -2107,4 +2166,47 @@ html[dir='rtl'] .nav-domino {
   .sidebar-row-enter {
     animation: none;
   }
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
