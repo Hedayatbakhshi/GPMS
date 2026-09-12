@@ -16,7 +16,7 @@ import { translateError } from '../utils/translateError'
 import { buildReceivingDocumentPrintHtml, openPrintWindow } from '../utils/receivingDocumentsPrint'
 import { useOptions } from '../hooks/useOptions'
 
-const EMPTY = { student_program_id: '', teacher_id: '', file: null, received_date: '', remarks: '' }
+const EMPTY = { student_program_id: '', file: null, received_date: '', remarks: '' }
 
 export default function ReceivingDocuments() {
   const { t , formatDate } = useLanguage()
@@ -25,9 +25,7 @@ export default function ReceivingDocuments() {
 
   const crud = useCrud('/receiving-documents')
   const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
-  const { env: teachersEnv } = useOptions('/supervisor-teachers?per_page=500')
   const programs = programsEnv?.data?.data ?? []
-  const teachers = teachersEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -73,7 +71,6 @@ export default function ReceivingDocuments() {
     setEditing(row)
     setForm({
       student_program_id: row.student_program_id,
-      teacher_id: row.teacher_id ?? '',
       file: null,
       received_date: row.received_date ? String(row.received_date).slice(0, 10) : '',
       remarks: row.remarks ?? '',
@@ -93,7 +90,6 @@ export default function ReceivingDocuments() {
     try {
       if (editing) {
         await crud.update(editing.receiving_document_id, {
-          teacher_id: form.teacher_id ? Number(form.teacher_id) : null,
           received_date: form.received_date || null,
           remarks: form.remarks || null,
         })
@@ -102,7 +98,6 @@ export default function ReceivingDocuments() {
       } else {
         const fd = new FormData()
         fd.append('student_program_id', String(form.student_program_id))
-        if (form.teacher_id) fd.append('teacher_id', String(form.teacher_id))
         if (form.received_date) fd.append('received_date', form.received_date)
         if (form.remarks) fd.append('remarks', form.remarks)
         if (form.file) fd.append('file', form.file)
@@ -277,20 +272,6 @@ export default function ReceivingDocuments() {
                 {programs.map((p) => (
                   <option key={p.student_program_id} value={p.student_program_id}>
                     {p.student?.name} — {p.student?.registration_number}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label={t('fields.supervisorTeacher')}>
-              <select
-                className="input"
-                value={form.teacher_id}
-                onChange={(e) => setForm((f) => ({ ...f, teacher_id: e.target.value }))}
-              >
-                <option value="">{t('fields.selectSupervisor')}</option>
-                {teachers.map((x) => (
-                  <option key={x.supervisor_teacher_id} value={x.supervisor_teacher_id}>
-                    {x.name}
                   </option>
                 ))}
               </select>

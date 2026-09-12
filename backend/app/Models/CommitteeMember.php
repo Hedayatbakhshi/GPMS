@@ -17,7 +17,6 @@ class CommitteeMember extends Model
         'committee_id',
         'supervisor_teacher_id',
         'role',
-        'section',
     ];
 
     public function committee(): BelongsTo

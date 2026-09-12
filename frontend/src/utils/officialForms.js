@@ -374,6 +374,7 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
     </table>
 
     <table class="info">
+      <tr><td class="k" style="width:30%">${esc(t('fields.researchType'))}</td><td>${esc(report?.research_type ?? '—')}</td></tr>
       <tr><td class="k" style="width:30%">${esc(t('forms.progressReport.summaryTitle'))}</td><td>${esc(report?.remarks ?? '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.supervisorOpinion'))}</td><td>${esc(report?.supervisor_opinion ?? '—')}</td></tr>
     </table>

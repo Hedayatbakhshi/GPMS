@@ -200,6 +200,10 @@ class StudentProgramController extends Controller
             // the registration number: any letter/digit/punctuation string,
             // never auto-generated, and not allowed to repeat across programs.
             'concours_id'           => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9.\/\-]+$/', 'unique:student_programs,concours_id,' . ($except?->student_program_id ?? 'NULL') . ',student_program_id'],
+            // The ID کانکور دوکتورا is the PhD counterpart of concours_id:
+            // same registrar-entered free-form format and uniqueness rule,
+            // scoped to the PhD concours column.
+            'phd_concours_id'       => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9.\/\-]+$/', 'unique:student_programs,phd_concours_id,' . ($except?->student_program_id ?? 'NULL') . ',student_program_id'],
             // The registration number is a students-table attribute assigned
             // manually here by the registrar (never system-generated): it
             // encodes the degree program, and the uniqueness check must

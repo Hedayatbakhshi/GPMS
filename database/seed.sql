@@ -340,7 +340,7 @@ INSERT IGNORE INTO semesters (semester_id, class_id, semester_number) VALUES
   (1, 1, 1),
   (2, 1, 2);
 
-INSERT IGNORE INTO subjects (subject_id, semester_id, subject_code, subject_name, credit_hours, subject_type, theory_hours, practical_hours, book_information) VALUES
+INSERT IGNORE INTO subjects (subject_id, semester_id, subject_code, subject_name, credit_hours, subject_type, theory_hours, practical_hours, remarks) VALUES
   (1, 1, 'CS501', 'Advanced Algorithms',         3.0, 'asasi',    3, 0, 'Introduction to Algorithms, 4th Ed.'),
   (2, 1, 'CS502', 'Research Methodology',         3.0, 'asasi',    3, 0, 'Research Methods for Graduate Studies'),
   (3, 2, 'CS601', 'Machine Learning',             3.0, 'ekhtesasi',     2, 2, 'Pattern Recognition and Machine Learning');

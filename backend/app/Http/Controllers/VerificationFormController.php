@@ -44,10 +44,11 @@ class VerificationFormController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'student_program_id' => ['required', 'integer', 'exists:student_programs,student_program_id'],
-            'verification_date'  => ['nullable', 'date'],
-            'defense_date'       => ['nullable', 'date'],
-            'remarks'            => ['nullable', 'string'],
+            'student_program_id'                => ['required', 'integer', 'exists:student_programs,student_program_id'],
+            'verification_date'                 => ['nullable', 'date'],
+            'suggested_supervisor_verification' => ['nullable', 'in:VERIFIED,NOT_VERIFIED'],
+            'defense_date'                      => ['nullable', 'date'],
+            'remarks'                           => ['nullable', 'string'],
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
@@ -87,10 +88,11 @@ class VerificationFormController extends Controller
         }
 
         $data = $request->validate([
-            'verification_date' => ['sometimes', 'nullable', 'date'],
-            'status'            => ['sometimes', 'in:pending,verified,rejected'],
-            'defense_date'      => ['sometimes', 'nullable', 'date'],
-            'remarks'           => ['sometimes', 'nullable', 'string'],
+            'verification_date'                 => ['sometimes', 'nullable', 'date'],
+            'status'                            => ['sometimes', 'in:pending,verified,rejected'],
+            'suggested_supervisor_verification' => ['sometimes', 'nullable', 'in:VERIFIED,NOT_VERIFIED'],
+            'defense_date'                      => ['sometimes', 'nullable', 'date'],
+            'remarks'                           => ['sometimes', 'nullable', 'string'],
         ]);
 
         $verificationForm->update($data);

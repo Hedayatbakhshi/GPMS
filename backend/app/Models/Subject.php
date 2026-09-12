@@ -19,7 +19,7 @@ class Subject extends Model
         'subject_type',
         'theory_hours',
         'practical_hours',
-        'book_information',
+        'remarks',
     ];
 
     public function semester(): BelongsTo

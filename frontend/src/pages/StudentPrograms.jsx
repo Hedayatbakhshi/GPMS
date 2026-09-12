@@ -54,6 +54,7 @@ const EMPTY = {
   student_id: '',
   registration_number: '',
   concours_id: '',
+  phd_concours_id: '',
   department_id: '',
   degree_id: '',
   educational_plan_id: '',
@@ -175,6 +176,7 @@ export default function StudentPrograms() {
       student_id: row.student_id,
       registration_number: row.student?.registration_number ?? '',
       concours_id: row.concours_id ?? '',
+      phd_concours_id: row.phd_concours_id ?? '',
       department_id: row.department_id,
       degree_id: row.degree_id,
       educational_plan_id: row.educational_plan_id,
@@ -202,6 +204,8 @@ export default function StudentPrograms() {
       // The ID کانکور ماستری is a separate registrar-entered identifier —
       // never generated, never confused with the registration number.
       concours_id: form.concours_id || null,
+      // The PhD کانکور ID is the doctorate-level counterpart of the above.
+      phd_concours_id: form.phd_concours_id || null,
       department_id: Number(form.department_id),
       degree_id: Number(form.degree_id),
       educational_plan_id: Number(form.educational_plan_id),
@@ -443,6 +447,14 @@ export default function StudentPrograms() {
                 dir="ltr"
                 value={form.concours_id}
                 onChange={(e) => setField('concours_id', toWesternDigits(e.target.value))}
+              />
+            </Field>
+            <Field label={t('fields.phdConcoursId')}>
+              <input
+                className="input"
+                dir="ltr"
+                value={form.phd_concours_id}
+                onChange={(e) => setField('phd_concours_id', toWesternDigits(e.target.value))}
               />
             </Field>
             <Field label={t('fields.department')} required>

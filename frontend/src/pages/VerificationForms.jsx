@@ -17,7 +17,7 @@ import { buildVerificationFormHtml, openPrintWindow } from '../utils/officialFor
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
 
-const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '', status: 'pending' }
+const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '', status: 'pending', suggested_supervisor_verification: '' }
 
 export default function VerificationForms() {
   const { t, formatDate, effectiveCalendar } = useLanguage()
@@ -68,6 +68,7 @@ export default function VerificationForms() {
       defense_date: row.defense_date ? String(row.defense_date).slice(0, 10) : '',
       remarks: row.remarks ?? '',
       status: row.status ?? 'pending',
+      suggested_supervisor_verification: row.suggested_supervisor_verification ?? '',
     })
     setFormError(null)
     setModalOpen(true)
@@ -83,6 +84,7 @@ export default function VerificationForms() {
       defense_date: form.defense_date || null,
       remarks: form.remarks || null,
       status: form.status,
+      suggested_supervisor_verification: form.suggested_supervisor_verification || null,
     }
     try {
       if (editing) {
@@ -158,6 +160,12 @@ export default function VerificationForms() {
   const refereeIds = new Set((editing?.referees ?? []).map((r) => r.supervisor_teacher_id))
   const availableTeachers = teachers.filter((x) => !refereeIds.has(x.supervisor_teacher_id))
 
+  const verificationLabel = (v) => {
+    if (v === 'VERIFIED') return t('fields.verified') || 'VERIFIED'
+    if (v === 'NOT_VERIFIED') return t('fields.notVerified') || 'NOT_VERIFIED'
+    return '—'
+  }
+
   // موضوع پیشنهادی comes from the student program (FK) — shown read-only.
   const selectedProgram = programs.find((p) => String(p.student_program_id) === String(form.student_program_id))
   const selectedTopic = selectedProgram?.suggested_topic?.topic_name ?? ''
@@ -216,6 +224,22 @@ export default function VerificationForms() {
       header: t('fields.status'),
       className: 'text-center',
       render: (row) => <WorkflowStatusBadge status={row.status} />,
+    },
+    {
+      key: 'suggested_supervisor_verification',
+      header: t('fields.suggestedSupervisorVerification'),
+      className: 'text-center',
+      render: (row) => (
+        <span
+          className={`badge ${
+            row.suggested_supervisor_verification === 'VERIFIED'
+              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+              : 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'
+          }`}
+        >
+          {verificationLabel(row.suggested_supervisor_verification)}
+        </span>
+      ),
     },
     {
       key: 'defense_date',
@@ -353,6 +377,17 @@ export default function VerificationForms() {
                 <option value="pending">{t('fields.statusPending')}</option>
                 <option value="verified">{t('fields.statusVerified')}</option>
                 <option value="rejected">{t('fields.statusRejected')}</option>
+              </select>
+            </Field>
+            <Field label={t('fields.suggestedSupervisorVerification')}>
+              <select
+                className="input"
+                value={form.suggested_supervisor_verification}
+                onChange={(e) => setForm((f) => ({ ...f, suggested_supervisor_verification: e.target.value }))}
+              >
+                <option value="">{t('fields.selectOption')}</option>
+                <option value="VERIFIED">{t('fields.verified') || 'VERIFIED'}</option>
+                <option value="NOT_VERIFIED">{t('fields.notVerified') || 'NOT_VERIFIED'}</option>
               </select>
             </Field>
           </div>

@@ -57,7 +57,7 @@ class SubjectController extends Controller
             'subject_type'     => ['sometimes', 'in:asasi,ekhtesasi,pohantoon_shamul,hama_shamul'],
             'theory_hours'     => ['sometimes', 'nullable', 'integer', 'min:0'],
             'practical_hours'  => ['sometimes', 'nullable', 'integer', 'min:0'],
-            'book_information' => ['sometimes', 'nullable', 'string'],
+            'remarks'          => ['sometimes', 'nullable', 'string'],
         ]);
 
         $semester = Semester::find($data['semester_id']);
@@ -99,7 +99,7 @@ class SubjectController extends Controller
             'subject_type'     => ['sometimes', 'in:asasi,ekhtesasi,pohantoon_shamul,hama_shamul'],
             'theory_hours'     => ['sometimes', 'nullable', 'integer', 'min:0'],
             'practical_hours'  => ['sometimes', 'nullable', 'integer', 'min:0'],
-            'book_information' => ['sometimes', 'nullable', 'string'],
+            'remarks'          => ['sometimes', 'nullable', 'string'],
         ]);
 
         try {

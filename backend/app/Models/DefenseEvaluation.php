@@ -20,6 +20,7 @@ class DefenseEvaluation extends Model
         'max_score',
         'final_grade',
         'status',
+        'chairman_verification',
     ];
 
     protected function casts(): array

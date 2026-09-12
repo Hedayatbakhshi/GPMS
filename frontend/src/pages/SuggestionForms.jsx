@@ -17,7 +17,21 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBadge } from '../components/ui'
 import { useOptions } from '../hooks/useOptions'
 
-const EMPTY = { student_program_id: '', submission_date: '', research_type: '', status: 'draft', topics: [{ topic_name: '' }], supervisors: [] }
+const EMPTY = {
+  student_program_id: '',
+  registration_date: '',
+  student_verification: '',
+  research_type: '',
+  status: 'draft',
+  topics: [{ topic_name: '' }],
+  supervisors: [],
+}
+
+// Student-verification outcomes (stored as raw enum values).
+const VERIFICATION_OPTIONS = [
+  ['VERIFIED', 'fields.verified'],
+  ['NOT_VERIFIED', 'fields.notVerified'],
+]
 
 // Statuses that can be moved through by hand.
 const MANUAL_STATUS_OPTIONS = [
@@ -84,7 +98,8 @@ export default function SuggestionForms() {
     setEditing(row)
     setForm({
       student_program_id: row.student_program_id,
-      submission_date: row.submission_date ?? '',
+      registration_date: row.registration_date ?? '',
+      student_verification: row.student_verification ?? '',
       research_type: row.research_type ?? '',
       status: row.status,
       topics: (row.topics ?? []).length ? row.topics.map((tp) => ({ topic_name: tp.topic_name })) : [{ topic_name: '' }],
@@ -108,7 +123,8 @@ export default function SuggestionForms() {
     }
     const payload = {
       student_program_id: Number(form.student_program_id),
-      submission_date: form.submission_date || null,
+      registration_date: form.registration_date || null,
+      student_verification: form.student_verification || null,
       research_type: form.research_type || null,
       status: form.status,
       topics,
@@ -234,11 +250,33 @@ export default function SuggestionForms() {
       render: (row) => <WorkflowStatusBadge status={row.status} />,
     },
     {
+      key: 'verification',
+      header: t('fields.studentVerification'),
+      className: 'text-center',
+      render: (row) => {
+        const v = row.student_verification
+        if (!v) return <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
+        const verified = v === 'VERIFIED'
+        return (
+          <span
+            className={`badge ${
+              verified
+                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400'
+            }`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${verified ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+            {t(verified ? 'fields.verified' : 'fields.notVerified')}
+          </span>
+        )
+      },
+    },
+    {
       key: 'date',
-      header: t('fields.submissionDate'),
+      header: t('fields.registrationDate'),
       className: 'text-center',
       render: (row) => (
-        <span className="text-xs text-slate-600 dark:text-neutral-400">{formatDate(row.submission_date)}</span>
+        <span className="text-xs text-slate-600 dark:text-neutral-400">{formatDate(row.registration_date)}</span>
       ),
     },
     {
@@ -379,11 +417,25 @@ export default function SuggestionForms() {
               </select>
             </Field>
           </div>
-          <Field label={t('fields.submissionDate')}>
+          <Field label={t('fields.registrationDate')}>
             <DateField
-              value={form.submission_date}
-              onChange={(v) => setForm((f) => ({ ...f, submission_date: v }))}
+              value={form.registration_date}
+              onChange={(v) => setForm((f) => ({ ...f, registration_date: v }))}
             />
+          </Field>
+          <Field label={t('fields.studentVerification')}>
+            <select
+              className="input"
+              value={form.student_verification}
+              onChange={(e) => setForm((f) => ({ ...f, student_verification: e.target.value }))}
+            >
+              <option value="">{t('fields.selectOption')}</option>
+              {VERIFICATION_OPTIONS.map(([val, key]) => (
+                <option key={val} value={val}>
+                  {t(key)}
+                </option>
+              ))}
+            </select>
           </Field>
           <Field label={t('fields.researchType')}>
             <select

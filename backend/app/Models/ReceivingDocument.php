@@ -14,13 +14,15 @@ class ReceivingDocument extends Model
 
     protected $fillable = [
         'student_program_id',
-        'teacher_id',
         'file_path',
         'received_date',
         'department_head_sign_date',
         'supervisor_sign_date',
         'remarks',
     ];
+
+    /** `teacher` is derived from the student program — kept in the payload. */
+    protected $appends = ['teacher'];
 
     protected function casts(): array
     {
@@ -36,9 +38,14 @@ class ReceivingDocument extends Model
         return $this->belongsTo(StudentProgram::class, 'student_program_id');
     }
 
-    public function teacher(): BelongsTo
+    /**
+     * The supervisor teacher is NOT stored on this document any more (review
+     * notes #13) — it is read through the student program so it can never
+     * drift from the program's assigned supervisor.
+     */
+    public function getTeacherAttribute(): ?SupervisorTeacher
     {
-        return $this->belongsTo(SupervisorTeacher::class, 'teacher_id');
+        return $this->studentProgram?->supervisorTeacher;
     }
 
     public function approvals(): HasMany

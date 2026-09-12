@@ -23,7 +23,7 @@ const EMPTY = {
   subject_type: 'asasi',
   theory_hours: '',
   practical_hours: '',
-  book_information: '',
+  remarks: '',
 }
 const SUBJECT_TYPES = ['asasi', 'ekhtesasi', 'pohantoon_shamul', 'hama_shamul']
 
@@ -65,7 +65,7 @@ export default function Subjects() {
       subject_type: row.subject_type ?? 'asasi',
       theory_hours: row.theory_hours ?? '',
       practical_hours: row.practical_hours ?? '',
-      book_information: row.book_information ?? '',
+      remarks: row.remarks ?? '',
     })
     setFormError(null)
     setModalOpen(true)
@@ -80,7 +80,7 @@ export default function Subjects() {
       subject_type: form.subject_type,
       theory_hours: form.theory_hours === '' ? null : Number(form.theory_hours),
       practical_hours: form.practical_hours === '' ? null : Number(form.practical_hours),
-      book_information: form.book_information || null,
+      remarks: form.remarks || null,
     }
   }
 
@@ -161,6 +161,12 @@ export default function Subjects() {
       header: t('fields.creditHours'),
       className: 'text-center',
       render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">{row.credit_hours ?? '—'}</span>,
+    },
+    {
+      key: 'total_hours',
+      header: t('fields.totalHours'),
+      className: 'text-center',
+      render: (row) => <span className="text-sm font-semibold tabular-nums text-slate-700 dark:text-neutral-200">{row.total_hours ?? '—'}</span>,
     },
     {
       key: 'actions',
@@ -328,11 +334,11 @@ export default function Subjects() {
               </Field>
             </div>
           </div>
-          <Field label={t('fields.bookInformation')}>
+          <Field label={t('fields.remarks')}>
             <textarea
               className="input min-h-20 resize-y"
-              value={form.book_information}
-              onChange={(e) => setForm((f) => ({ ...f, book_information: e.target.value }))}
+              value={form.remarks}
+              onChange={(e) => setForm((f) => ({ ...f, remarks: e.target.value }))}
             />
           </Field>
         </form>

@@ -16,8 +16,19 @@ import { translateError } from '../utils/translateError'
 import { toWesternDigits } from '../utils/validation'
 import { useOptions } from '../hooks/useOptions'
 
-const EMPTY = { department_id: '', name: '', academic_rank: '', contact_information: '' }
+const EMPTY = {
+  department_id: '',
+  name: '',
+  last_name: '',
+  gender: '',
+  academic_degree: '',
+  specialization: '',
+  academic_rank: '',
+  contact_information: '',
+}
 const ACADEMIC_RANKS = ['pohanyar', 'pohandoy', 'pohanwal', 'pohand']
+const GENDERS = { MALE: 'fields.genderMale', FEMALE: 'fields.genderFemale' }
+const ACADEMIC_DEGREES = { MASTER: 'fields.levelMasters', PHD: 'fields.levelPhd' }
 
 const rankLabel = (rank, t) =>
   t(
@@ -29,6 +40,9 @@ const rankLabel = (rank, t) =>
           ? 'fields.rankPohand'
           : 'fields.rankPohanyar',
   )
+
+const genderLabel = (gender, t) => t(GENDERS[gender] ?? gender)
+const academicDegreeLabel = (degree, t) => t(ACADEMIC_DEGREES[degree] ?? degree)
 
 export default function SupervisorTeachers() {
   const { t, formatNumber } = useLanguage()
@@ -66,6 +80,10 @@ export default function SupervisorTeachers() {
     setForm({
       department_id: row.department_id,
       name: row.name,
+      last_name: row.last_name ?? '',
+      gender: row.gender ?? '',
+      academic_degree: row.academic_degree ?? '',
+      specialization: row.specialization ?? '',
       academic_rank: row.academic_rank ?? '',
       contact_information: row.contact_information ?? '',
     })
@@ -80,6 +98,10 @@ export default function SupervisorTeachers() {
     const payload = {
       department_id: Number(form.department_id),
       name: form.name,
+      last_name: form.last_name || null,
+      gender: form.gender || null,
+      academic_degree: form.academic_degree || null,
+      specialization: form.specialization || null,
       academic_rank: form.academic_rank || null,
       contact_information: form.contact_information || null,
     }
@@ -88,6 +110,10 @@ export default function SupervisorTeachers() {
         // Update endpoint does not accept department changes.
         await crud.update(editing.supervisor_teacher_id, {
           name: form.name,
+          last_name: payload.last_name,
+          gender: payload.gender,
+          academic_degree: payload.academic_degree,
+          specialization: payload.specialization,
           academic_rank: payload.academic_rank,
           contact_information: payload.contact_information,
         })
@@ -136,10 +162,42 @@ export default function SupervisorTeachers() {
       ),
     },
     {
+      key: 'last_name',
+      header: t('fields.lastName'),
+      className: 'text-center',
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-400">{row.last_name ?? '—'}</span>,
+    },
+    {
       key: 'department',
       header: t('fields.department'),
       className: 'text-center',
       render: (row) => <span className="text-slate-600 dark:text-neutral-400">{row.department?.department_name ?? '—'}</span>,
+    },
+    {
+      key: 'gender',
+      header: t('fields.gender'),
+      className: 'text-center',
+      render: (row) => (
+        <span className="text-sm text-slate-600 dark:text-neutral-400">
+          {row.gender ? genderLabel(row.gender, t) : '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'academic_degree',
+      header: t('fields.academicDegree'),
+      className: 'text-center',
+      render: (row) => (
+        <span className="text-sm text-slate-600 dark:text-neutral-400">
+          {row.academic_degree ? academicDegreeLabel(row.academic_degree, t) : '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'specialization',
+      header: t('fields.specialization'),
+      className: 'text-center',
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-400">{row.specialization ?? '—'}</span>,
     },
     {
       key: 'contact',
@@ -251,6 +309,48 @@ export default function SupervisorTeachers() {
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
               required
+            />
+          </Field>
+          <Field label={t('fields.lastName')}>
+            <input
+              className="input"
+              value={form.last_name}
+              onChange={(e) => setForm((f) => ({ ...f, last_name: e.target.value }))}
+            />
+          </Field>
+          <Field label={t('fields.gender')}>
+            <select
+              className="input"
+              value={form.gender}
+              onChange={(e) => setForm((f) => ({ ...f, gender: e.target.value }))}
+            >
+              <option value="">{t('fields.selectGender')}</option>
+              {Object.entries(GENDERS).map(([value, key]) => (
+                <option key={value} value={value}>
+                  {t(key)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t('fields.academicDegree')}>
+            <select
+              className="input"
+              value={form.academic_degree}
+              onChange={(e) => setForm((f) => ({ ...f, academic_degree: e.target.value }))}
+            >
+              <option value="">{t('fields.selectOption')}</option>
+              {Object.entries(ACADEMIC_DEGREES).map(([value, key]) => (
+                <option key={value} value={value}>
+                  {t(key)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t('fields.specialization')}>
+            <input
+              className="input"
+              value={form.specialization}
+              onChange={(e) => setForm((f) => ({ ...f, specialization: e.target.value }))}
             />
           </Field>
           {!editing && (

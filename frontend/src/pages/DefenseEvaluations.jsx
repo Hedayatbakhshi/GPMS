@@ -34,7 +34,7 @@ import { translateError } from '../utils/translateError'
 import { toWesternDigits } from '../utils/validation'
 import { useOptions } from '../hooks/useOptions'
 
-const EMPTY = { student_program_id: '', location_id: '', defense_date: '' }
+const EMPTY = { student_program_id: '', location_id: '', defense_date: '', chairman_verification: '' }
 
 /** Performance scale from excellent down to fail — shown as level badges. */
 const GRADE_LEVELS = [
@@ -134,6 +134,7 @@ export default function DefenseEvaluations() {
       student_program_id: row.student_program_id,
       location_id: row.location_id ?? '',
       defense_date: row.defense_date ? String(row.defense_date).slice(0, 10) : '',
+      chairman_verification: row.chairman_verification ?? '',
     })
     setDetail(null)
     setScores({})
@@ -195,12 +196,14 @@ export default function DefenseEvaluations() {
       student_program_id: Number(form.student_program_id),
       location_id: form.location_id ? Number(form.location_id) : null,
       defense_date: form.defense_date || null,
+      chairman_verification: form.chairman_verification || null,
     }
     try {
       if (editing) {
         await crud.update(editing.defense_evaluation_id, {
           location_id: payload.location_id,
           defense_date: payload.defense_date,
+          chairman_verification: payload.chairman_verification,
           status: editing.status,
         })
         // The single Save also persists criteria + thesis scores — the scores
@@ -555,6 +558,12 @@ export default function DefenseEvaluations() {
   const templateTotal = maxTotal + THESIS_MAX
 
   // Table columns
+  const verificationLabel = (v) => {
+    if (v === 'VERIFIED') return t('fields.verified') || 'VERIFIED'
+    if (v === 'NOT_VERIFIED') return t('fields.notVerified') || 'NOT_VERIFIED'
+    return '—'
+  }
+
   const columns = [
     {
       key: 'student',
@@ -609,6 +618,22 @@ export default function DefenseEvaluations() {
       header: t('fields.status'),
       className: 'text-center',
       render: (row) => <WorkflowStatusBadge status={row.status} />,
+    },
+    {
+      key: 'chairman_verification',
+      header: t('fields.chairmanVerification'),
+      className: 'text-center',
+      render: (row) => (
+        <span
+          className={`badge ${
+            row.chairman_verification === 'VERIFIED'
+              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+              : 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'
+          }`}
+        >
+          {verificationLabel(row.chairman_verification)}
+        </span>
+      ),
     },
     {
       key: 'actions',
@@ -776,6 +801,17 @@ export default function DefenseEvaluations() {
                 value={form.defense_date}
                 onChange={(v) => setForm((f) => ({ ...f, defense_date: v }))}
               />
+            </Field>
+            <Field label={t('fields.chairmanVerification')}>
+              <select
+                className="input"
+                value={form.chairman_verification}
+                onChange={(e) => setForm((f) => ({ ...f, chairman_verification: e.target.value }))}
+              >
+                <option value="">{t('fields.selectOption')}</option>
+                <option value="VERIFIED">{t('fields.verified') || 'VERIFIED'}</option>
+                <option value="NOT_VERIFIED">{t('fields.notVerified') || 'NOT_VERIFIED'}</option>
+              </select>
             </Field>
           </div>
 

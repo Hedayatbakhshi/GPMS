@@ -49,7 +49,8 @@ class SuggestionController extends Controller
     {
         $data = $request->validate([
             'student_program_id'       => ['required', 'integer', 'exists:student_programs,student_program_id'],
-            'submission_date'          => ['nullable', 'date'],
+            'registration_date'        => ['nullable', 'date'],
+            'student_verification'     => ['nullable', 'in:VERIFIED,NOT_VERIFIED'],
             'research_type'            => ['nullable', 'string', 'max:255'],
             'status'                   => ['sometimes', 'in:draft,submitted,under_review,approved,rejected'],
             'topics'                   => ['nullable', 'array', 'min:1'],
@@ -64,10 +65,11 @@ class SuggestionController extends Controller
 
         try {
             $form = SuggestionForm::create([
-                'student_program_id' => $data['student_program_id'],
-                'submission_date'    => $data['submission_date'] ?? null,
-                'research_type'      => $data['research_type'] ?? null,
-                'status'             => $data['status'] ?? 'draft',
+                'student_program_id'   => $data['student_program_id'],
+                'registration_date'    => $data['registration_date'] ?? null,
+                'student_verification' => $data['student_verification'] ?? null,
+                'research_type'        => $data['research_type'] ?? null,
+                'status'               => $data['status'] ?? 'draft',
             ]);
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() === '23000') {
@@ -116,7 +118,8 @@ class SuggestionController extends Controller
         }
 
         $data = $request->validate([
-            'submission_date'          => ['sometimes', 'nullable', 'date'],
+            'registration_date'        => ['sometimes', 'nullable', 'date'],
+            'student_verification'     => ['sometimes', 'nullable', 'in:VERIFIED,NOT_VERIFIED'],
             'research_type'            => ['sometimes', 'nullable', 'string', 'max:255'],
             'status'                   => ['sometimes', 'in:draft,submitted,under_review,approved,rejected'],
             'topics'                   => ['sometimes', 'array'],
@@ -158,7 +161,10 @@ class SuggestionController extends Controller
         }
 
         $suggestionForm->update([
-            'submission_date' => $data['submission_date'] ?? $suggestionForm->submission_date,
+            'registration_date'    => $data['registration_date'] ?? $suggestionForm->registration_date,
+            'student_verification' => array_key_exists('student_verification', $data)
+                ? $data['student_verification']
+                : $suggestionForm->student_verification,
             'research_type'   => array_key_exists('research_type', $data)
                 ? $data['research_type']
                 : $suggestionForm->research_type,

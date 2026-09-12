@@ -16,7 +16,11 @@ class SupervisorTeacher extends Model
         'department_id',
         'user_id',
         'name',
+        'last_name',
+        'gender',
         'academic_rank',
+        'academic_degree',
+        'specialization',
         'contact_information',
     ];
 

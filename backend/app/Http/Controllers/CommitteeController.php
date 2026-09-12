@@ -53,7 +53,6 @@ class CommitteeController extends Controller
             'members'                 => ['nullable', 'array'],
             'members.*.supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
             'members.*.role'          => ['nullable', 'string', 'max:100'],
-            'members.*.section'       => ['nullable', 'string', 'max:100'],
         ]);
 
         if (! in_array($data['department_id'], OrgScopeService::allowedDepartmentIds($request->user()), true)) {
@@ -164,7 +163,6 @@ class CommitteeController extends Controller
         $data = $request->validate([
             'supervisor_teacher_id' => ['required', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
             'role'                  => ['nullable', 'string', 'max:100'],
-            'section'               => ['nullable', 'string', 'max:100'],
         ]);
 
         try {

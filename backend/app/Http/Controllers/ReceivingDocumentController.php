@@ -32,8 +32,10 @@ class ReceivingDocumentController extends Controller
                 'studentProgram.student',
                 'studentProgram.suggestedTopic',
                 'studentProgram.department.faculty.university',
+                // `teacher` is an appended accessor on the model, resolved
+                // from the program's supervisor — eager load the chain so it
+                // does not trigger an N+1.
                 'studentProgram.supervisorTeacher',
-                'teacher',
                 'approvals',
             ]);
 
@@ -51,7 +53,6 @@ class ReceivingDocumentController extends Controller
     {
         $data = $request->validate([
             'student_program_id' => ['required', 'integer', 'exists:student_programs,student_program_id'],
-            'teacher_id'         => ['nullable', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
             'file'               => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:20480'],
             'received_date'      => ['nullable', 'date'],
             'remarks'            => ['nullable', 'string'],
@@ -68,7 +69,6 @@ class ReceivingDocumentController extends Controller
 
         $document = ReceivingDocument::create([
             'student_program_id' => $data['student_program_id'],
-            'teacher_id'         => $data['teacher_id'] ?? null,
             'file_path'          => $filePath,
             'received_date'      => $data['received_date'] ?? null,
             'remarks'            => $data['remarks'] ?? null,
@@ -92,8 +92,8 @@ class ReceivingDocumentController extends Controller
                 'studentProgram.department',
                 'studentProgram.department.faculty',
                 'studentProgram.department.faculty.university',
+                // `teacher` is an appended accessor (see index()).
                 'studentProgram.supervisorTeacher',
-                'teacher',
                 'approvals.library',
                 'approvals.librarian',
             ]),
@@ -108,7 +108,6 @@ class ReceivingDocumentController extends Controller
         }
 
         $data = $request->validate([
-            'teacher_id'               => ['sometimes', 'nullable', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
             'received_date'            => ['sometimes', 'nullable', 'date'],
             'department_head_sign_date' => ['sometimes', 'nullable', 'date'],
             'supervisor_sign_date'     => ['sometimes', 'nullable', 'date'],

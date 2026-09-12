@@ -17,6 +17,7 @@ class VerificationForm extends Model
         'verification_date',
         'status',
         'defense_date',
+        'suggested_supervisor_verification',
         'remarks',
     ];
 

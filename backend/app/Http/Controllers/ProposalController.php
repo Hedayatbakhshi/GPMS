@@ -57,7 +57,7 @@ class ProposalController extends Controller
             'title'              => ['required', 'string', 'min:3', 'max:500', 'unique:proposals,title'],
             'pdf'                => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
             'word'               => ['nullable', 'file', 'mimes:doc,docx', 'max:20480'],
-            'submission_date'    => ['nullable', 'date'],
+            'registration_date'  => ['nullable', 'date'],
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
@@ -77,7 +77,7 @@ class ProposalController extends Controller
             'title'              => $data['title'],
             'pdf_path'           => $files['pdf'],
             'word_path'          => $files['word'],
-            'submission_date'    => $data['submission_date'] ?? null,
+            'registration_date'  => $data['registration_date'] ?? null,
             'version'            => 1,
         ]);
 
@@ -129,10 +129,10 @@ class ProposalController extends Controller
         }
 
         $proposal->update([
-            'title'           => $data['title'] ?? $proposal->title,
-            'pdf_path'        => $files['pdf'] ?? $proposal->pdf_path,
-            'word_path'       => $files['word'] ?? $proposal->word_path,
-            'submission_date' => now()->toDateString(),
+            'title'             => $data['title'] ?? $proposal->title,
+            'pdf_path'          => $files['pdf'] ?? $proposal->pdf_path,
+            'word_path'         => $files['word'] ?? $proposal->word_path,
+            'registration_date' => now()->toDateString(),
         ]);
 
         ActivityLogger::log($request->user(), 'proposal.update', "proposal:{$proposal->proposal_id}", 'Replaced proposal files');
@@ -156,8 +156,8 @@ class ProposalController extends Controller
         }
 
         $data = $request->validate([
-            'title'           => ['sometimes', 'string', 'min:3', 'max:500', 'unique:proposals,title,'.$proposal->proposal_id.',proposal_id'],
-            'submission_date' => ['sometimes', 'nullable', 'date'],
+            'title'             => ['sometimes', 'string', 'min:3', 'max:500', 'unique:proposals,title,'.$proposal->proposal_id.',proposal_id'],
+            'registration_date' => ['sometimes', 'nullable', 'date'],
         ]);
 
         $proposal->update($data);

@@ -14,15 +14,16 @@ class SuggestionForm extends Model
 
     protected $fillable = [
         'student_program_id',
-        'submission_date',
+        'registration_date',
         'research_type',
+        'student_verification',
         'status',
     ];
 
     protected function casts(): array
     {
         return [
-            'submission_date' => 'date',
+            'registration_date' => 'date',
         ];
     }
 

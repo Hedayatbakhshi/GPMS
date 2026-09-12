@@ -27,7 +27,7 @@ class ResearchProgressReportController extends Controller
             ->whereHas('studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['studentProgram.student', 'studentProgram.suggestedTopic']);
+            ->with(['studentProgram.student', 'studentProgram.suggestedTopic', 'studentProgram.suggestionForm']);
 
         if ($request->filled('student_program_id')) {
             $query->where('student_program_id', $request->integer('student_program_id'));
@@ -84,6 +84,8 @@ class ResearchProgressReportController extends Controller
             'studentProgram.class',
             'studentProgram.semester',
             'studentProgram.suggestedTopic',
+            // `research_type` is an appended accessor read from the form.
+            'studentProgram.suggestionForm',
         ]), 'Progress report retrieved');
     }
 

@@ -90,10 +90,6 @@ export default function ProgressReports() {
     }
   }
 
-  // موضوع پیشنهادی comes from the student program (FK) — shown read-only.
-  const selectedProgram = programs.find((p) => String(p.student_program_id) === String(form.student_program_id))
-  const selectedTopic = selectedProgram?.suggested_topic?.topic_name ?? ''
-
   async function printOfficialForm(row) {
     try {
       const res = await api(`/progress-reports/${row.progress_report_id}`)
@@ -138,6 +134,14 @@ export default function ProgressReports() {
         <span className="mx-auto block max-w-xs text-sm text-slate-600 dark:text-neutral-300">
           {row.student_program?.suggested_topic?.topic_name ?? '—'}
         </span>
+      ),
+    },
+    {
+      key: 'research_type',
+      header: t('fields.researchType'),
+      className: 'text-center',
+      render: (row) => (
+        <span className="text-sm text-slate-600 dark:text-neutral-400">{row.research_type ?? '—'}</span>
       ),
     },
     {
@@ -287,9 +291,6 @@ export default function ProgressReports() {
               />
             </Field>
           </div>
-          <Field label={t('fields.suggestedTopic')}>
-            <input className="input" value={selectedTopic} disabled aria-readonly />
-          </Field>
           <Field label={t('fields.supervisorOpinion')}>
             <textarea
               className="input min-h-20 resize-y"
@@ -312,7 +313,7 @@ export default function ProgressReports() {
               </select>
             </Field>
           )}
-          <Field label={t('fields.remarks')}>
+          <Field label={t('forms.progressReport.summaryTitle')}>
             <textarea
               className="input min-h-20 resize-y"
               value={form.remarks}

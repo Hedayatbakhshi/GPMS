@@ -18,7 +18,7 @@ import YearField from '../components/YearField'
 import { useOptions } from '../hooks/useOptions'
 
 const EMPTY = { committee_name: '', department_id: '', degree_id: '', academic_year: '', status: 'active' }
-const EMPTY_MEMBER = { supervisor_teacher_id: '', role: '', section: '' }
+const EMPTY_MEMBER = { supervisor_teacher_id: '', role: '' }
 
 function CommitteeStatusBadge({ status }) {
   const { t } = useLanguage()
@@ -423,12 +423,6 @@ export default function Committees() {
                       value={m.role}
                       onChange={(e) => setMembers((prev) => prev.map((x, j) => (j === i ? { ...x, role: e.target.value } : x)))}
                     />
-                    <input
-                      className="input w-28 py-2 text-sm"
-                      placeholder={t('fields.section')}
-                      value={m.section}
-                      onChange={(e) => setMembers((prev) => prev.map((x, j) => (j === i ? { ...x, section: e.target.value } : x)))}
-                    />
                       <Tooltip content={t('crud.delete')}>
                         <button
                           type="button"
@@ -504,12 +498,6 @@ export default function Committees() {
                     placeholder={t('fields.role')}
                     value={memberForm.role}
                     onChange={(e) => setMemberForm((f) => ({ ...f, role: e.target.value }))}
-                  />
-                  <input
-                    className="input w-28 py-2 text-sm"
-                    placeholder={t('fields.section')}
-                    value={memberForm.section}
-                    onChange={(e) => setMemberForm((f) => ({ ...f, section: e.target.value }))}
                   />
                   <button
                     type="button"

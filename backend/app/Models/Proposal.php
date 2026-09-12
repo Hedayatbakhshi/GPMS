@@ -17,14 +17,14 @@ class Proposal extends Model
         'title',
         'pdf_path',
         'word_path',
-        'submission_date',
+        'registration_date',
         'version',
     ];
 
     protected function casts(): array
     {
         return [
-            'submission_date' => 'date',
+            'registration_date' => 'date',
         ];
     }
 

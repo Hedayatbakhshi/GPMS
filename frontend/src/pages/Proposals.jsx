@@ -15,7 +15,7 @@ import { Field, FormError, PageHeader } from '../components/ui'
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
 
-const EMPTY = { student_program_id: '', title: '', pdf: null, word: null, submission_date: '' }
+const EMPTY = { student_program_id: '', title: '', pdf: null, word: null, registration_date: '' }
 
 // The proposal's topic comes from the committee-approved topic on the
 // student program's committee decision (decision_id FK). Only programs
@@ -131,7 +131,7 @@ export default function Proposals() {
 
   function openEdit(row) {
     setEditing(row)
-    setForm({ student_program_id: row.student_program_id, title: proposalTopicOf(row), pdf: null, word: null, submission_date: row.submission_date ?? '' })
+    setForm({ student_program_id: row.student_program_id, title: proposalTopicOf(row), pdf: null, word: null, registration_date: row.registration_date ?? '' })
     setFormError(null)
     setModalOpen(true)
   }
@@ -146,7 +146,7 @@ export default function Proposals() {
         // editable; use the version upload flow instead.
         await crud.update(editing.proposal_id, {
           title: form.title,
-          submission_date: form.submission_date || null,
+          registration_date: form.registration_date || null,
         })
         toast.success(t('crud.updated'))
         setModalOpen(false)
@@ -155,7 +155,7 @@ export default function Proposals() {
         const fd = new FormData()
         fd.append('student_program_id', String(form.student_program_id))
         fd.append('title', form.title)
-        if (form.submission_date) fd.append('submission_date', form.submission_date)
+        if (form.registration_date) fd.append('registration_date', form.registration_date)
         if (form.pdf) fd.append('pdf', form.pdf)
         if (form.word) fd.append('word', form.word)
         if (!form.pdf && !form.word) {
@@ -296,11 +296,11 @@ export default function Proposals() {
     },
     {
       key: 'date',
-      header: t('fields.submissionDate'),
+      header: t('fields.registrationDate'),
       className: 'text-center',
       render: (row) => (
         <span className="text-xs text-slate-600 dark:text-neutral-400">
-          {formatDate(row.submission_date)}
+          {formatDate(row.registration_date)}
         </span>
       ),
     },
@@ -442,10 +442,10 @@ export default function Proposals() {
               {rowLabel(editing)}
             </div>
           )}
-          <Field label={t('fields.submissionDate')}>
+          <Field label={t('fields.registrationDate')}>
             <DateField
-              value={form.submission_date}
-              onChange={(v) => setForm((f) => ({ ...f, submission_date: v }))}
+              value={form.registration_date}
+              onChange={(v) => setForm((f) => ({ ...f, registration_date: v }))}
             />
           </Field>
         </form>

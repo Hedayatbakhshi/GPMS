@@ -59,9 +59,10 @@ class DefenseController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'student_program_id' => ['required', 'integer', 'exists:student_programs,student_program_id'],
-            'location_id'        => ['nullable', 'integer', 'exists:locations_of_presentation,location_id'],
-            'defense_date'       => ['nullable', 'date'],
+            'student_program_id'  => ['required', 'integer', 'exists:student_programs,student_program_id'],
+            'location_id'         => ['nullable', 'integer', 'exists:locations_of_presentation,location_id'],
+            'chairman_verification' => ['nullable', 'in:VERIFIED,NOT_VERIFIED'],
+            'defense_date'        => ['nullable', 'date'],
         ]);
 
         if (! $this->programInScope($request->user(), $data['student_program_id'])) {
@@ -114,6 +115,7 @@ class DefenseController extends Controller
 
         $data = $request->validate([
             'location_id'  => ['sometimes', 'nullable', 'integer', 'exists:locations_of_presentation,location_id'],
+            'chairman_verification' => ['sometimes', 'nullable', 'in:VERIFIED,NOT_VERIFIED'],
             'defense_date' => ['sometimes', 'nullable', 'date'],
             'status'       => ['sometimes', 'in:pending,completed'],
         ]);

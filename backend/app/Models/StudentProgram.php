@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Central academic entity connecting a student to a graduate program
@@ -31,6 +32,7 @@ class StudentProgram extends Model
         'graduation_year',
         'section',
         'concours_id',
+        'phd_concours_id',
     ];
 
     protected function casts(): array
@@ -84,5 +86,11 @@ class StudentProgram extends Model
     public function committeeDecision(): BelongsTo
     {
         return $this->belongsTo(CommitteeDecision::class, 'decision_id');
+    }
+
+    /** The program's suggestion form (one per program, BR-016). */
+    public function suggestionForm(): HasOne
+    {
+        return $this->hasOne(SuggestionForm::class, 'student_program_id');
     }
 }

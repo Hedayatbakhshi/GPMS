@@ -209,7 +209,6 @@ class WorkflowTest extends BaseTestCase
         // 10. Receiving document + library approval (FR-162..186)
         $document = $this->apiPost('/api/receiving-documents', [
             'student_program_id' => $program,
-            'teacher_id'         => 1,
             'received_date'      => now()->toDateString(),
         ], $token)->assertStatus(201)->json('data.id');
 
