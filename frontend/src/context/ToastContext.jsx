@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useMemo } from 'react'
-import { toast as sonner } from 'sonner'
+import toast from 'react-hot-toast'
 
 const ToastContext = createContext(null)
 
 export function ToastProvider({ children }) {
   const push = useCallback(
     (type, message) => {
-      sonner[type](message)
+      toast[type](message)
     },
     [],
   )
@@ -16,7 +16,7 @@ export function ToastProvider({ children }) {
       push,
       success: (msg) => push('success', msg),
       error: (msg) => push('error', msg),
-      info: (msg) => push('info', msg),
+      info: (msg) => toast(msg, { icon: 'ℹ️' }),
     }),
     [push],
   )

@@ -1,53 +1,39 @@
-import { Toaster as Sonner } from "sonner";
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
-import { useTheme } from "../../context/ThemeContext"
-import { useLanguage } from "../../context/LanguageContext"
+import { Toaster as HotToaster } from "react-hot-toast";
+import { useTheme } from "../../context/ThemeContext";
 
-const Toaster = ({
-  ...props
-}) => {
-  const { theme = "light" } = useTheme()
-  const { dir = "ltr" } = useLanguage()
+const Toaster = () => {
+  const { theme = "light" } = useTheme();
 
   return (
-    <Sonner
-      theme={theme}
-      dir={dir}
-      position={dir === "rtl" ? "bottom-left" : "bottom-right"}
-      className="toaster group"
-      icons={{
-        success: (
-          <CircleCheckIcon className="size-4" />
-        ),
-        info: (
-          <InfoIcon className="size-4" />
-        ),
-        warning: (
-          <TriangleAlertIcon className="size-4" />
-        ),
-        error: (
-          <OctagonXIcon className="size-4" />
-        ),
-        loading: (
-          <Loader2Icon className="size-4 animate-spin" />
-        ),
-      }}
-      style={
-        {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "11px"
-        }
-      }
+    <HotToaster
+      position="top-right"
       toastOptions={{
-        classNames: {
-          toast: "cn-toast",
+        duration: 3000,
+        style: {
+          borderRadius: "11px",
+          background: theme === "dark" ? "#262626" : "#fff",
+          color: theme === "dark" ? "#e5e5e5" : "#1e293b",
+          fontSize: "0.875rem",
+          boxShadow: theme === "dark"
+            ? "0 4px 12px rgba(0,0,0,0.4)"
+            : "0 4px 12px rgba(0,0,0,0.08)",
+          border: theme === "dark" ? "1px solid #404040" : "1px solid #e2e8f0",
+        },
+        success: {
+          iconTheme: {
+            primary: "#10b981",
+            secondary: theme === "dark" ? "#262626" : "#fff",
+          },
+        },
+        error: {
+          iconTheme: {
+            primary: "#f43f5e",
+            secondary: theme === "dark" ? "#262626" : "#fff",
+          },
         },
       }}
-      {...props}
     />
   );
-}
+};
 
-export { Toaster }
+export { Toaster };

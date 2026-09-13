@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "sonner/dist/styles.css";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/noto-sans-arabic";
 
@@ -88,13 +87,6 @@ html[lang='ps'] body {
   letter-spacing: 0 !important;
 }
 
-/* Sonner toasts render in a portal outside <html>, so the lang-based
-   font-family rule doesn't reach them. Apply explicitly. */
-html[lang='fa'] .toaster,
-html[lang='ps'] .toaster {
-  font-family: var(--font-dari);
-}
-
 html {
   font-family: var(--font-sans);
   /* Global scale: 17px root (default 16) grows every rem-based text size
@@ -153,7 +145,7 @@ body {
   }
 
   .input {
-    @apply w-full rounded-[11px] border border-slate-300 bg-white px-3 py-1 text-[0.8rem] text-slate-800 shadow-sm transition placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/25 dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200 dark:placeholder:text-neutral-500;
+    @apply w-full rounded-[11px] border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/25 dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200 dark:placeholder:text-neutral-500;
   }
 
   .search-input {
