@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { FileUp, Inbox, Pencil, Plus, Search, Printer } from 'lucide-react'
-import { apiOptions, apiUpload, downloadFile } from '../api/client'
+import { Inbox, Pencil, Plus, Search, Printer } from 'lucide-react'
+import { apiOptions, apiUpload } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
@@ -43,15 +43,6 @@ export default function ReceivingDocuments() {
   const canCreate = hasPermission('receiving-document.create')
   const canUpdate = hasPermission('receiving-document.update')
   const canView = hasPermission('receiving-document.view')
-
-  async function handleDownload(row) {
-    try {
-      const original = String(row.file_path).split('/').pop()
-      await downloadFile(`/receiving-documents/${row.receiving_document_id}/download`, original || `receiving-document-${row.receiving_document_id}`)
-    } catch (err) {
-      toast.error(translateError(err, t))
-    }
-  }
 
   async function printDocument(row) {
     try {
@@ -163,25 +154,6 @@ export default function ReceivingDocuments() {
       render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-400">{row.teacher?.name ?? '—'}</span>,
     },
     {
-      key: 'file',
-      header: t('fields.file'),
-      className: 'text-center',
-      render: (row) =>
-        row.file_path ? (
-          <button
-            type="button"
-            onClick={() => handleDownload(row)}
-            disabled={!canView}
-            className="badge cursor-pointer bg-brand-50 text-brand-700 transition hover:bg-brand-100 disabled:cursor-default disabled:opacity-60 dark:bg-brand-950/60 dark:text-brand-300 dark:hover:bg-brand-950/80"
-          >
-            <FileUp className="h-3 w-3" />
-            {String(row.file_path).split('/').pop()} ↓
-          </button>
-        ) : (
-          <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
-        ),
-    },
-    {
       key: 'date',
       header: t('fields.receivedDate'),
       className: 'text-center',
@@ -229,7 +201,7 @@ export default function ReceivingDocuments() {
                 value={crud.search}
                 onChange={(e) => crud.setSearch(e.target.value)}
                 placeholder={t('crud.search')}
-                className="input ps-9 py-2 text-sm sm:w-48"
+                className="search-input ps-9"
                 aria-label={t('crud.search')}
               />
             </div>

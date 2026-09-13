@@ -220,7 +220,7 @@ export default function Roles() {
                 value={crud.search}
                 onChange={(e) => crud.setSearch(e.target.value)}
                 placeholder={t('crud.search')}
-                className="input ps-9 py-2 text-sm sm:w-56"
+                className="search-input ps-9"
                 aria-label={t('crud.search')}
               />
             </div>

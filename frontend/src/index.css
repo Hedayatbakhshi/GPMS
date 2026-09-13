@@ -141,19 +141,23 @@ body {
 /* ---------- reusable component classes ---------- */
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-[11px] bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 transition-all duration-150 hover:bg-brand-700 hover:shadow-md active:scale-[0.98] focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-[11px] bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-brand-600/20 transition-all duration-150 hover:bg-brand-700 hover:shadow-md active:scale-[0.98] focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-[11px] px-5 py-2.5 text-sm font-semibold text-slate-600 transition-all duration-150 hover:bg-slate-200/70 focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25 disabled:cursor-not-allowed disabled:opacity-60 dark:text-neutral-300 dark:hover:bg-neutral-800;
+    @apply inline-flex items-center justify-center gap-2 rounded-[11px] px-5 py-2 text-sm font-semibold text-slate-600 transition-all duration-150 hover:bg-slate-200/70 focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25 disabled:cursor-not-allowed disabled:opacity-60 dark:text-neutral-300 dark:hover:bg-neutral-800;
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-[11px] bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-rose-700 hover:shadow-md focus:outline-none focus-visible:ring-1 focus-visible:ring-rose-400/25 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-[11px] bg-rose-600 px-5 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-rose-700 hover:shadow-md focus:outline-none focus-visible:ring-1 focus-visible:ring-rose-400/25 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .input {
-    @apply w-full rounded-[11px] border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/25 dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200 dark:placeholder:text-neutral-500;
+    @apply w-full rounded-[11px] border border-slate-300 bg-white px-3 py-1 text-[0.8rem] text-slate-800 shadow-sm transition placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-400/25 dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200 dark:placeholder:text-neutral-500;
+  }
+
+  .search-input {
+    @apply w-full rounded-[11px] border border-transparent bg-white px-3 py-1 text-[0.8rem] text-slate-800 shadow-sm transition placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-brand-400/25 dark:bg-[#1f1f1f] dark:text-neutral-200 dark:placeholder:text-neutral-500;
   }
 
   .label {

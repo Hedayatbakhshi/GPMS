@@ -126,7 +126,7 @@ export default function Header({ onMenuClick, menuOpen = false, onSearchClick, e
             <ChevronDown className="hidden h-4 w-4 text-slate-400 md:block" />
           </button>
         </HoverCardTrigger>
-        <HoverCardContent align="end" sideOffset={8} className="w-64 p-0 rounded-[11px] bg-[#F0F1FF] border-0 shadow-xl">
+        <HoverCardContent align="end" sideOffset={8} className="w-64 p-0 rounded-[11px] bg-white dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 shadow-xl">
             {/* Profile header */}
             <div className="flex items-center gap-3 px-4 pt-4 pb-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm shadow-brand-600/30">
