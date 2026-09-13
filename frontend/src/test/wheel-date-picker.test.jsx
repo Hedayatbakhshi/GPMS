@@ -4,13 +4,13 @@ import userEvent from '@testing-library/user-event'
 import { LanguageProvider } from '../context/LanguageContext'
 import WheelDatePicker from '../components/WheelDatePicker'
 
-function renderPicker({ value = '2026-08-12', lang = 'en', onClose, onChange } = {}) {
+function renderPicker({ value = '2026-08-12', lang = 'en', onClose, onChange, calendar } = {}) {
   const close = onClose ?? vi.fn()
   const change = onChange ?? vi.fn()
   localStorage.setItem('gpms_lang', lang)
   render(
     <LanguageProvider>
-      <WheelDatePicker open value={value} onClose={close} onChange={change} />
+      <WheelDatePicker open value={value} onClose={close} onChange={change} calendar={calendar} />
     </LanguageProvider>,
   )
   return { onClose: close, onChange: change }
@@ -92,5 +92,28 @@ describe('WheelDatePicker calendar toggle', () => {
 
     expect(onChange).not.toHaveBeenCalled()
     expect(onClose).toHaveBeenCalled()
+  })
+})
+
+describe('WheelDatePicker locked calendar fields', () => {
+  // A field with an explicit calendar (e.g. the dedicated Shamsi and
+  // Gregorian birth-date inputs) owns that calendar, so its picker hides the
+  // toggle instead of offering the other calendars.
+  it('hides the toggle and stays Solar Hijri when calendar="shamsi"', () => {
+    renderPicker({ lang: 'en', calendar: 'shamsi' })
+
+    for (const name of ['Auto', 'Gregorian', 'Solar Hijri', 'Lunar Hijri']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+    }
+    expect(screen.getByText('21 Asad 1405')).toBeInTheDocument()
+    expect(screen.getByRole('listbox', { name: 'month' }).textContent).toContain('Asad')
+  })
+
+  it('hides the toggle and stays Gregorian when calendar="gregorian"', () => {
+    renderPicker({ lang: 'fa', calendar: 'gregorian' })
+
+    expect(screen.queryByRole('button', { name: 'شمسی' })).not.toBeInTheDocument()
+    expect(screen.getByText('۱۲ اگست ۲۰۲۶')).toBeInTheDocument()
+    expect(screen.getByRole('listbox', { name: 'month' }).textContent).not.toContain('اسد')
   })
 })

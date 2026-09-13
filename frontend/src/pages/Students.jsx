@@ -581,7 +581,7 @@ export default function Students() {
             if (section === 'birth') return (
               <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label={t('pages.students.dateOfBirthShamsi')}><DateField value={form.date_of_birth} onChange={(v) => update('date_of_birth', v)} /></Field>
+                  <Field label={t('pages.students.dateOfBirthShamsi')}><DateField value={form.date_of_birth} onChange={(v) => update('date_of_birth', v)} calendar="shamsi" /></Field>
                   <Field label={t('pages.students.dateOfBirthGregorian')}><DateField value={form.date_of_birth} onChange={(v) => update('date_of_birth', v)} calendar="gregorian" /></Field>
                   <Field label={t('fields.birthplaceDari')}><input className="input" value={form.birthplace_dari} onChange={(e) => update('birthplace_dari', e.target.value)} /></Field>
                   <Field label={t('fields.birthplaceEnglish')}><input className="input" dir="ltr" value={form.birthplace_english} onChange={(e) => update('birthplace_english', e.target.value)} /></Field>

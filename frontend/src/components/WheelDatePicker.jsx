@@ -207,12 +207,18 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
  * Shamsi) with a toggle in the header. The toggle updates the global
  * preference (via `onCalendarChange`, falling back to the app context), so
  * the chosen calendar applies everywhere dates are shown.
+ *
+ * A field that pins an explicit `calendar` is "locked": its picker shows
+ * that calendar only and the toggle is hidden, because the calendar is the
+ * field's identity (e.g. the side-by-side Shamsi and Gregorian birth-date
+ * fields each have their own dedicated input).
  */
 export default function WheelDatePicker({ open, value, onClose, onChange, labels = {}, calendar, onCalendarChange }) {
   const { t, lang, calendar: ctxCalendar, setCalendar, effectiveCalendar } = useLanguage()
 
   // Raw preference: an explicit prop wins, otherwise the app-level one.
   const pref = calendar ?? ctxCalendar
+  const locked = calendar !== undefined
   const effective = calendar !== undefined ? resolveCalendar(calendar, lang) : effectiveCalendar
   const changeCalendar = onCalendarChange ?? setCalendar
 
@@ -338,7 +344,10 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
 
         {/* Calendar toggle — auto by language, or force Gregorian / Shamsi /
             Qamari. A horizontal segmented control (iOS-style): segments share
-            the row width equally and the selected pill glides between them. */}
+            the row width equally and the selected pill glides between them.
+            Hidden for locked (explicit-calendar) fields, whose calendar is
+            not a choice. */}
+        {!locked && (
         <div
           role="group"
           aria-label={t('calendar.label')}
@@ -376,6 +385,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
             </button>
           ))}
         </div>
+        )}
 
         {/* Column headers */}
         <div className="mt-3 flex justify-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-500">
