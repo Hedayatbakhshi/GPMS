@@ -189,6 +189,68 @@ class RbacTest extends BaseTestCase
     }
 
     /**
+     * A user whose last organizational scope row was removed (or who was
+     * created without one) matches no scope predicate, so they would silently
+     * drop out of every scoped admin's list and become reachable only by the
+     * Super Admin. They must stay visible and manageable so the scope can be
+     * re-assigned.
+     */
+    public function test_scoped_admin_sees_and_can_manage_unscoped_user(): void
+    {
+        $token = $this->login('admin', 'admin123');
+
+        $unscoped = \App\Models\User::create([
+            'username'      => 'unscoped_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+
+        try {
+            $usernames = collect($this->withToken($token)->getJson('/api/users?per_page=1000')->json('data.data'))
+                ->pluck('username')->all();
+            $this->assertContains($unscoped->username, $usernames);
+
+            $this->withToken($token)->getJson('/api/users/'.$unscoped->user_id)->assertOk();
+            $this->withToken($token)->putJson('/api/users/'.$unscoped->user_id, [
+                'status' => 'inactive',
+            ])->assertOk();
+        } finally {
+            $unscoped->delete();
+        }
+    }
+
+    /**
+     * The unassigned fallback must not expose administrator accounts: an
+     * unscoped user holding an admin role stays hidden from — and
+     * unmanageable by — a university-scoped admin (SUPER ADMIN REQUIREMENT §1).
+     */
+    public function test_scoped_admin_does_not_see_unscoped_admin_account(): void
+    {
+        $token = $this->login('admin', 'admin123');
+
+        $unscopedAdmin = \App\Models\User::create([
+            'username'      => 'unscoped_admin_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+        $role = \App\Models\Role::where('role_name', 'University Admin')->first();
+        $unscopedAdmin->roles()->attach($role->role_id);
+
+        try {
+            $usernames = collect($this->withToken($token)->getJson('/api/users?per_page=1000')->json('data.data'))
+                ->pluck('username')->all();
+            $this->assertNotContains($unscopedAdmin->username, $usernames);
+
+            $this->withToken($token)->getJson('/api/users/'.$unscopedAdmin->user_id)
+                ->assertStatus(403);
+        } finally {
+            $unscopedAdmin->delete();
+        }
+    }
+
+    /**
      * A University Admin with NO organizational scope rows sees only themself
      * in the user list. Without scope rows the org filter must not degrade
      * into "anyone with an org row" — that would leak users from every

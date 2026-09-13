@@ -65,7 +65,15 @@ class UserController extends Controller
                                 $o->orWhereIn('department_id', $departmentIds);
                             }
                         });
-                    })->orWhere('users.user_id', $actor->user_id);
+                    })
+                        // Users with no organizational scope at all match no
+                        // scope predicate, so removing their last scope row
+                        // (or creating them without one) would drop them out
+                        // of every scoped admin's list — reachable only by
+                        // the Super Admin. Surface them to any scoped caller
+                        // so they can be re-assigned a scope.
+                        ->orWhereDoesntHave('organizations')
+                        ->orWhere('users.user_id', $actor->user_id);
                 }
             });
 
@@ -447,6 +455,11 @@ class UserController extends Controller
      * Whether the acting user may manage the target user. System scope sees
      * everyone; otherwise the target must share at least one university,
      * faculty or department with the actor (SUPER ADMIN REQUIREMENT §3, §5).
+     *
+     * A target with no organizational scope at all shares nothing by
+     * definition, so it is treated as claimable by any scoped actor. Without
+     * that fallback an account whose last scope row was removed (or that was
+     * created without one) becomes manageable only by the Super Admin.
      */
     private function canManage(User $actor, User $target): bool
     {
@@ -467,6 +480,13 @@ class UserController extends Controller
             OrgScopeService::allowedFacultyIds($actor),
             OrgScopeService::allowedDepartmentIds($actor),
         ];
+
+        $targetScoped = $targetIds[0] !== [] || $targetIds[1] !== [] || $targetIds[2] !== [];
+        if (! $targetScoped) {
+            // Only an actor who actually holds a scope may claim unassigned
+            // accounts — a user without scope still sees/manages only self.
+            return $actorIds[0] !== [] || $actorIds[1] !== [] || $actorIds[2] !== [];
+        }
 
         for ($i = 0; $i < count($targetIds); $i++) {
             if (array_intersect($targetIds[$i], $actorIds[$i]) !== []) {
