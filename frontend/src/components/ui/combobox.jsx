@@ -100,6 +100,9 @@ function Combobox({
 
 /* ── Popover items list (shared) ──────────────────────────────── */
 function PopoverList({ items, selectedKey, emptyMessage }) {
+  // Dynamically detect RTL
+  const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl"
+
   return (
     <ListBox
       items={items}
@@ -116,7 +119,7 @@ function PopoverList({ items, selectedKey, emptyMessage }) {
           id={item.id}
           textValue={item.textValue}
           isDisabled={item.isDisabled}
-          dir="rtl"
+          dir={isRtl ? "rtl" : "ltr"}
           className={cn(
             "cursor-default rounded-[8px] px-2.5 py-2 text-sm outline-none transition-colors w-full",
             "data-[focused]:bg-slate-100 data-[focused]:text-slate-900 dark:data-[focused]:bg-neutral-800 dark:data-[focused]:text-neutral-100",
@@ -124,12 +127,9 @@ function PopoverList({ items, selectedKey, emptyMessage }) {
             "data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
           )}
         >
-          {/* 
-            Removed justify-between. Now the text and icon are grouped together 
-            on the right side (in RTL), matching the trigger perfectly.
-          */}
           <span className="flex items-center gap-2.5 w-full">
-            <span className="truncate">{item.label}</span>
+            {/* text-start automatically aligns text to right in RTL, left in LTR */}
+            <span className="truncate flex-1 text-start">{item.label}</span>
             <span className="flex w-5 h-5 shrink-0 items-center justify-center">
               {item.icon ? (
                 item.icon
@@ -156,6 +156,7 @@ function SearchableCombobox({
 }) {
   const triggerRef = React.useRef(null)
   const [triggerWidth, setTriggerWidth] = React.useState(0)
+  const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl"
 
   React.useLayoutEffect(() => {
     if (triggerRef.current) {
@@ -179,7 +180,7 @@ function SearchableCombobox({
       >
         <Group
           ref={triggerRef}
-          dir="rtl"
+          dir={isRtl ? "rtl" : "ltr"}
           className={cn(
             "relative flex h-9 w-full items-center justify-between rounded-[11px] border border-slate-300 bg-white px-3 shadow-sm transition outline-none",
             "focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-400/25",
@@ -192,11 +193,12 @@ function SearchableCombobox({
             <Input
               placeholder={selected ? selected.label : placeholder}
               className={cn(
-                "w-full bg-transparent border-none text-sm text-slate-800 outline-none !ring-0 !shadow-none appearance-none text-right",
+                // pe-8 (padding-inline-end) to push text away from the chevron
+                "w-full bg-transparent border-none text-sm text-slate-800 outline-none !ring-0 !shadow-none appearance-none text-start pe-8",
                 "placeholder:text-slate-500 dark:text-neutral-200 dark:placeholder:text-neutral-500"
               )}
               style={{ boxShadow: 'none' }}
-              dir="auto"
+              // dir="auto" is removed so it strictly follows the parent's RTL/LTR direction
             />
             {selected?.icon && (
               <span className="shrink-0 flex w-5 h-5 items-center justify-center">
@@ -247,6 +249,7 @@ function NonSearchableCombobox({
 }) {
   const triggerRef = React.useRef(null)
   const [triggerWidth, setTriggerWidth] = React.useState(0)
+  const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl"
 
   React.useLayoutEffect(() => {
     if (triggerRef.current) {
@@ -269,7 +272,7 @@ function NonSearchableCombobox({
         <AriaButton
           ref={triggerRef}
           type="button"
-          dir="rtl"
+          dir={isRtl ? "rtl" : "ltr"}
           className={cn(
             "flex h-9 w-full items-center justify-between gap-2 rounded-[11px] border border-slate-300 bg-white px-3 text-sm shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25",
             "dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200 dark:hover:bg-neutral-800 dark:focus-visible:ring-brand-400/25",
@@ -277,7 +280,8 @@ function NonSearchableCombobox({
             invalid && "border-rose-400 ring-1 ring-rose-300/40 dark:border-rose-500/70 dark:ring-rose-500/30"
           )}
         >
-          <span className="flex items-center gap-2.5 truncate">
+          {/* pe-8 to the text container to push it away from the chevron */}
+          <span className="flex items-center gap-2.5 truncate pe-8">
             <span className="truncate">{selected ? selected.label : placeholder}</span>
             {selected?.icon && (
               <span className="shrink-0 flex w-5 h-5 items-center justify-center">
