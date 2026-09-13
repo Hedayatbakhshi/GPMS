@@ -23,7 +23,6 @@ const EMPTY = {
   last_name: '',
   gender: '',
   academic_degree: '',
-  specialization: '',
   academic_rank: '',
   contact_information: '',
 }
@@ -88,7 +87,6 @@ export default function SupervisorTeachers() {
       last_name: row.last_name ?? '',
       gender: row.gender ?? '',
       academic_degree: row.academic_degree ?? '',
-      specialization: row.specialization ?? '',
       academic_rank: row.academic_rank ?? '',
       contact_information: row.contact_information ?? '',
     })
@@ -113,7 +111,6 @@ export default function SupervisorTeachers() {
       last_name: form.last_name || null,
       gender: form.gender || null,
       academic_degree: form.academic_degree || null,
-      specialization: form.specialization || null,
       academic_rank: form.academic_rank || null,
       contact_information: form.contact_information || null,
     }
@@ -125,7 +122,6 @@ export default function SupervisorTeachers() {
           last_name: payload.last_name,
           gender: payload.gender,
           academic_degree: payload.academic_degree,
-          specialization: payload.specialization,
           academic_rank: payload.academic_rank,
           contact_information: payload.contact_information,
         })
@@ -204,12 +200,6 @@ export default function SupervisorTeachers() {
           {row.academic_degree ? academicDegreeLabel(row.academic_degree, t) : '—'}
         </span>
       ),
-    },
-    {
-      key: 'specialization',
-      header: t('fields.specialization'),
-      className: 'text-center',
-      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-400">{row.specialization ?? '—'}</span>,
     },
     {
       key: 'contact',
@@ -362,13 +352,6 @@ export default function SupervisorTeachers() {
               emptyMessage={t('crud.noResults')}
               aria-label={t('fields.academicDegree')}
               searchable={false}
-            />
-          </Field>
-          <Field label={t('fields.specialization')}>
-            <input
-              className="input"
-              value={form.specialization}
-              onChange={(e) => setForm((f) => ({ ...f, specialization: e.target.value }))}
             />
           </Field>
           {!editing && (

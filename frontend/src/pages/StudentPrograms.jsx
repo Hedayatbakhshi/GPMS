@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ClipboardList, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { ClipboardList, Pencil, Plus, Search, Trash2, Circle, Pause, GraduationCap, LogOut } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -382,10 +382,10 @@ export default function StudentPrograms() {
               <Combobox
                 options={[
                   { value: '', label: t('fields.academicStatus') },
-                  { value: 'active', label: t('fields.active') },
-                  { value: 'suspended', label: t('fields.suspended') },
-                  { value: 'graduated', label: t('fields.graduated') },
-                  { value: 'withdrawn', label: t('fields.withdrawn') },
+                  { value: 'active', label: t('fields.active'), icon: <Circle className="size-3.5 fill-emerald-500 text-emerald-500" /> },
+                  { value: 'suspended', label: t('fields.suspended'), icon: <Pause className="size-3.5 text-amber-500" /> },
+                  { value: 'graduated', label: t('fields.graduated'), icon: <GraduationCap className="size-3.5 text-sky-500" /> },
+                  { value: 'withdrawn', label: t('fields.withdrawn'), icon: <LogOut className="size-3.5 text-rose-500" /> },
                 ]}
                 value={crud.filters.academic_status ?? ''}
                 onChange={(v) => crud.setFilter('academic_status', v)}
@@ -571,10 +571,10 @@ export default function StudentPrograms() {
             <Field label={t('fields.academicStatus')}>
               <Combobox
                 options={[
-                  { value: 'active', label: t('fields.active') },
-                  { value: 'suspended', label: t('fields.suspended') },
-                  { value: 'graduated', label: t('fields.graduated') },
-                  { value: 'withdrawn', label: t('fields.withdrawn') },
+                  { value: 'active', label: t('fields.active'), icon: <Circle className="size-3.5 fill-emerald-500 text-emerald-500" /> },
+                  { value: 'suspended', label: t('fields.suspended'), icon: <Pause className="size-3.5 text-amber-500" /> },
+                  { value: 'graduated', label: t('fields.graduated'), icon: <GraduationCap className="size-3.5 text-sky-500" /> },
+                  { value: 'withdrawn', label: t('fields.withdrawn'), icon: <LogOut className="size-3.5 text-rose-500" /> },
                 ]}
                 value={form.academic_status}
                 onChange={(v) => setField('academic_status', v)}

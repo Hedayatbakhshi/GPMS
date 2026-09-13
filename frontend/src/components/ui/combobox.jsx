@@ -18,9 +18,11 @@ import {
 } from "@/components/ui/command"
 
 /**
- * Option shape: { value, label, disabled? } — value stays a string so ids
- * from the API (numbers) must be String()'d by the caller when building
- * options, and converted back on save if needed.
+ * Option shape: { value, label, icon?, disabled? }
+ * — value stays a string so ids from the API (numbers) must be String()'d
+ *   by the caller when building options.
+ * — icon is an optional React element (e.g. <Circle className="..." />) that
+ *   renders before the label in both the trigger and the dropdown list.
  */
 function Combobox({
   options = [],
@@ -31,12 +33,7 @@ function Combobox({
   emptyMessage = "No results found.",
   disabled = false,
   clearable = false,
-  /** Red border on the trigger — set from the page's fieldErrors so required
-   * comboboxes can mirror the native `:invalid` look of `.input` fields. */
   invalid = false,
-  /** Show the search input inside the panel. Keep it on for long lists
-   * (departments, students); turn it off for short ones (degrees, statuses)
-   * where the search box is just clutter. */
   searchable = true,
   name,
   id,
@@ -47,10 +44,8 @@ function Combobox({
   const selected = options.find((o) => String(o.value) === String(value))
 
   const handleSelect = (currentValue) => {
-    // cmdk returns value.toLowerCase() by default; match against the real
-    // option values so ids like "12" don't get lowercased on compare.
     const hit = options.find(
-      (o) => String(o.value).toLowerCase() === String(currentValue)
+      (o) => String(o.value).toLowerCase() === String(currentValue).toLowerCase()
     )
     if (!hit) return
     const isSame = String(hit.value) === String(value)
@@ -80,7 +75,8 @@ function Combobox({
             aria-invalid={invalid || undefined}
             {...rest}
           >
-            <span className="truncate">
+            <span className="flex items-center gap-2 truncate">
+              {selected?.icon && <span className="shrink-0">{selected.icon}</span>}
               {selected ? selected.label : placeholder}
             </span>
             <span className="flex items-center gap-1">
@@ -94,7 +90,6 @@ function Combobox({
                     e.stopPropagation()
                     e.preventDefault()
                     onChange?.("")
-                    // keep the popover open while clearing
                   }}
                 >
                   <X className="size-3.5" />
@@ -107,6 +102,9 @@ function Combobox({
         <PopoverContent
           className="w-(--radix-popover-trigger-width) p-0"
           align="start"
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => e.preventDefault()}
+          onInteractOutside={(e) => e.preventDefault()}
         >
           <Command>
             {searchable && <CommandInput placeholder={searchPlaceholder} />}
@@ -129,6 +127,7 @@ function Combobox({
                           : "opacity-0"
                       )}
                     />
+                    {option.icon && <span className="mr-1 shrink-0">{option.icon}</span>}
                     {option.label}
                   </CommandItem>
                 ))}

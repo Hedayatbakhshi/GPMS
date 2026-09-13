@@ -32,7 +32,9 @@ export default function Tooltip({
     // here keeps the component self-contained — no app-root wiring needed.
     <TooltipPrimitive.Provider>
       <TooltipPrimitive.Root delayDuration={delayDuration}>
-        <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+        <TooltipPrimitive.Trigger asChild>
+          <span onMouseUp={(e) => e.currentTarget.blur()}>{children}</span>
+        </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Content
             side={side}

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radix Toast Animations</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --card: #18181b;
+    --border: #27272a;
+    --text: #fafafa;
+    --muted: #a1a1aa;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 50% 0%, #27272a 0, transparent 35%),
+      var(--bg);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  .wrap {
+    width: min(900px, calc(100% - 32px));
+    text-align: center;
+  }
+
+  h1 { margin: 0 0 8px; font-size: 32px; }
+  .subtitle { color: var(--muted); margin-bottom: 32px; }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  button {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform .15s, background .15s, border-color .15s;
+  }
+
+  button:hover {
+    background: #27272a;
+    border-color: #3f3f46;
+    transform: translateY(-1px);
+  }
+
+  /* Toast viewport */
+  .toast-viewport {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: min(390px, calc(100vw - 32px));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 9999;
+    outline: none;
+  }
+
+  .toast {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    gap: 12px;
+    align-items: start;
+    padding: 15px 15px 15px 14px;
+    border: 1px solid #3f3f46;
+    border-radius: 14px;
+    background: rgba(24, 24, 27, .96);
+    box-shadow: 0 16px 40px rgba(0,0,0,.35);
+    backdrop-filter: blur(14px);
+    text-align: left;
+  }
+
+  .icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #27272a;
+    font-size: 17px;
+  }
+
+  .title { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+  .description { color: #a1a1aa; font-size: 13px; line-height: 1.4; }
+
+  .close {
+    border: 0;
+    background: transparent;
+    color: #a1a1aa;
+    padding: 2px 4px;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .close:hover { color: white; background: transparent; transform: none; }
+
+  /* Different Radix-style animation patterns */
+
+  /* 1 — Standard Radix Toast:
+     slide from the side, then reverse on exit */
+  .toast.standard {
+    animation: slideInRight .38s cubic-bezier(.16,1,.3,1) both;
+  }
+  .toast.standard[data-state="closed"] {
+    animation: swipeOutRight .28s cubic-bezier(.4,0,1,1) both;
+  }
+
+  /* 2 — Fade + scale */
+  .toast.scale {
+    animation: fadeScaleIn .32s cubic-bezier(.16,1,.3,1) both;
+  }
+  .toast.scale[data-state="closed"] {
+    animation: fadeScaleOut .2s ease both;
+  }
+
+  /* 3 — Spring/bouncy */
+  .toast.spring {
+    animation: springIn .65s cubic-bezier(.16,1,.3,1) both;
+  }
+  .toast.spring[data-state="closed"] {
+    animation: shrinkOut .22s ease both;
+  }
+
+  /* 4 — Bottom sheet style */
+  .toast.bottom {
+    animation: bottomIn .4s cubic-bezier(.16,1,.3,1) both;
+  }
+  .toast.bottom[data-state="closed"] {
+    animation: bottomOut .25s cubic-bezier(.4,0,1,1) both;
+  }
+
+  /* 5 — Blur reveal */
+  .toast.blur {
+    animation: blurIn .42s cubic-bezier(.16,1,.3,1) both;
+  }
+  .toast.blur[data-state="closed"] {
+    animation: blurOut .22s ease both;
+  }
+
+  /* 6 — iOS-like liquid pop */
+  .toast.liquid {
+    animation: liquidIn .55s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .toast.liquid[data-state="closed"] {
+    animation: liquidOut .25s cubic-bezier(.55,.06,.68,.19) both;
+  }
+
+  /* Progress bar */
+  .toast::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 100%;
+    background: currentColor;
+    opacity: .55;
+    transform-origin: left;
+    animation: progress 3.5s linear forwards;
+  }
+
+  .success { color: #4ade80; }
+  .error { color: #f87171; }
+  .warning { color: #facc15; }
+  .info { color: #60a5fa; }
+
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(calc(100% + 24px)); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes swipeOutRight {
+    to { opacity: 0; transform: translateX(calc(100% + 24px)); }
+  }
+
+  @keyframes fadeScaleIn {
+    from { opacity: 0; transform: translateY(8px) scale(.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes fadeScaleOut {
+    to { opacity: 0; transform: translateY(6px) scale(.96); }
+  }
+
+  @keyframes springIn {
+    0% { opacity: 0; transform: translateX(110%) scale(.85); }
+    65% { opacity: 1; transform: translateX(-8px) scale(1.015); }
+    100% { transform: translateX(0) scale(1); }
+  }
+
+  @keyframes shrinkOut {
+    to { opacity: 0; transform: scale(.9) translateX(30px); }
+  }
+
+  @keyframes bottomIn {
+    from { opacity: 0; transform: translateY(calc(100% + 30px)); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes bottomOut {
+    to { opacity: 0; transform: translateY(calc(100% + 30px)); }
+  }
+
+  @keyframes blurIn {
+    from { opacity: 0; filter: blur(10px); transform: translateX(35px) scale(.97); }
+    to { opacity: 1; filter: blur(0); transform: translateX(0) scale(1); }
+  }
+
+  @keyframes blurOut {
+    to { opacity: 0; filter: blur(8px); transform: translateX(25px) scale(.98); }
+  }
+
+  @keyframes liquidIn {
+    0% { opacity: 0; transform: translateX(100%) scale(.65); border-radius: 30px; }
+    55% { opacity: 1; transform: translateX(-9px) scale(1.04); border-radius: 17px; }
+    75% { transform: translateX(3px) scale(.985); }
+    100% { transform: translateX(0) scale(1); border-radius: 14px; }
+  }
+
+  @keyframes liquidOut {
+    to { opacity: 0; transform: translateX(100%) scale(.7); border-radius: 30px; }
+  }
+
+  @keyframes progress {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .toast-viewport {
+      right: 16px;
+      bottom: 16px;
+    }
+  }
+</style>
+</head>
+
+<body>
+  <main class="wrap">
+    <h1>Radix-style Toast Animations</h1>
+    <div class="subtitle">Try each animation and compare the entrance / exit motion.</div>
+
+    <div class="buttons">
+      <button onclick="showToast('standard')">Standard Slide</button>
+      <button onclick="showToast('scale')">Fade + Scale</button>
+      <button onclick="showToast('spring')">Spring</button>
+      <button onclick="showToast('bottom')">Bottom Sheet</button>
+      <button onclick="showToast('blur')">Blur Reveal</button>
+      <button onclick="showToast('liquid')">Liquid Pop</button>
+    </div>
+  </main>
+
+  <div class="toast-viewport" id="viewport" aria-live="polite"></div>
+
+<script>
+  const data = {
+    standard: { icon: "✓", title: "Saved successfully", desc: "Your changes have been saved.", type: "success" },
+    scale:    { icon: "✓", title: "Profile updated", desc: "Your profile information is now up to date.", type: "success" },
+    spring:   { icon: "⚡", title: "Fast animation", desc: "This toast uses a bouncy spring entrance.", type: "info" },
+    bottom:   { icon: "↓", title: "New notification", desc: "This one behaves more like a bottom sheet.", type: "info" },
+    blur:     { icon: "✦", title: "Blur reveal", desc: "A subtle glassy blur appears during entrance.", type: "info" },
+    liquid:   { icon: "●", title: "Liquid pop", desc: "A playful, elastic notification animation.", type: "success" }
+  };
+
+  function showToast(animation) {
+    const d = data[animation];
+    const toast = document.createElement("div");
+
+    toast.className = `toast ${animation} ${d.type}`;
+    toast.dataset.state = "open";
+    toast.setAttribute("role", "status");
+
+    toast.innerHTML = `
+      <div class="icon">${d.icon}</div>
+      <div>
+        <div class="title">${d.title}</div>
+        <div class="description">${d.desc}</div>
+      </div>
+      <button class="close" aria-label="Close">×</button>
+    `;
+
+    document.getElementById("viewport").appendChild(toast);
+
+    const remove = () => {
+      if (toast.dataset.state === "closed") return;
+      toast.dataset.state = "closed";
+      setTimeout(() => toast.remove(), 320);
+    };
+
+    toast.querySelector(".close").onclick = remove;
+    setTimeout(remove, 3500);
+  }
+</script>
+</body>
+</html>
