@@ -41,6 +41,7 @@ function Combobox({
   ...rest
 }) {
   const [open, setOpen] = React.useState(false)
+  const commandRef = React.useRef(null)
   const selected = options.find((o) => String(o.value) === String(value))
 
   const handleSelect = (currentValue) => {
@@ -102,11 +103,18 @@ function Combobox({
         <PopoverContent
           className="w-(--radix-popover-trigger-width) p-0"
           align="start"
-          onOpenAutoFocus={(e) => e.preventDefault()}
-          onCloseAutoFocus={(e) => e.preventDefault()}
-          onInteractOutside={(e) => e.preventDefault()}
+          onOpenAutoFocus={(e) => {
+            // No input to receive focus when searchable is off — put focus on the
+            // cmdk root itself so its ArrowUp/ArrowDown/Enter handler gets the keys.
+            if (!searchable) {
+              e.preventDefault()
+              commandRef.current?.focus()
+            }
+            // searchable: let Radix auto-focus the CommandInput (default behavior);
+            // keydowns on the input bubble to the cmdk root, so arrows work there too.
+          }}
         >
-          <Command>
+          <Command ref={commandRef}>
             {searchable && <CommandInput placeholder={searchPlaceholder} />}
             <CommandList>
               <CommandEmpty>{emptyMessage}</CommandEmpty>

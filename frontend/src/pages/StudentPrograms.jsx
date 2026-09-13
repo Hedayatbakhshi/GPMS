@@ -43,9 +43,15 @@ const STATUS_TEXT_KEYS = {
 
 export function AcademicStatusBadge({ status }) {
   const { t } = useLanguage()
+  const iconMap = {
+    active: <Circle className="h-3 w-3 fill-emerald-500 text-emerald-500" />,
+    suspended: <Pause className="h-3 w-3 text-amber-500" />,
+    graduated: <GraduationCap className="h-3 w-3 text-sky-500" />,
+    withdrawn: <LogOut className="h-3 w-3 text-rose-500" />,
+  }
   return (
     <span className={`badge ${STATUS_COLORS[status] ?? 'bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400'}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${DOT_COLORS[status] ?? 'bg-slate-400'}`} />
+      {iconMap[status] ?? <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />}
       {t(STATUS_TEXT_KEYS[status] ?? status)}
     </span>
   )

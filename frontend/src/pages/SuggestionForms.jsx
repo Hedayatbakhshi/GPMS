@@ -440,42 +440,44 @@ export default function SuggestionForms() {
               onChange={(v) => setForm((f) => ({ ...f, registration_date: v }))}
             />
           </Field>
-          <Field label={t('fields.studentVerification')}>
-            <Combobox
-              options={[
-                { value: '', label: t('fields.selectOption') },
-                ...VERIFICATION_OPTIONS.map(([val, key]) => ({ value: val, label: t(key) })),
-              ]}
-              value={form.student_verification}
-              onChange={(v) => setForm((f) => ({ ...f, student_verification: v }))}
-              placeholder={t('fields.selectOption')}
-              searchPlaceholder={t('crud.search')}
-              emptyMessage={t('crud.noResults')}
-              aria-label={t('fields.studentVerification')}
-              searchable={false}
-            />
-          </Field>
-          <Field label={t('fields.researchType')}>
-            <Combobox
-              options={[
-                { value: '', label: t('fields.selectOption') },
-                { value: 'کاربردی', label: t('fields.researchType.karborodi') },
-                { value: 'تحلیلی', label: t('fields.researchType.tahlili') },
-                { value: 'تجربی', label: t('fields.researchType.tajrobi') },
-                { value: 'کمی', label: t('fields.researchType.kami') },
-                { value: 'کمی و توصیفی', label: t('fields.researchType.kamiTawseifi') },
-                { value: 'کیفی', label: t('fields.researchType.kayfi') },
-                { value: 'کمی و کیفی', label: t('fields.researchType.kamiKayfi') },
-              ]}
-              value={form.research_type}
-              onChange={(v) => setForm((f) => ({ ...f, research_type: v }))}
-              placeholder={t('fields.selectOption')}
-              searchPlaceholder={t('crud.search')}
-              emptyMessage={t('crud.noResults')}
-              aria-label={t('fields.researchType')}
-              searchable={false}
-            />
-          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('fields.studentVerification')}>
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.selectOption') },
+                  ...VERIFICATION_OPTIONS.map(([val, key]) => ({ value: val, label: t(key) })),
+                ]}
+                value={form.student_verification}
+                onChange={(v) => setForm((f) => ({ ...f, student_verification: v }))}
+                placeholder={t('fields.selectOption')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.studentVerification')}
+                searchable={false}
+              />
+            </Field>
+            <Field label={t('fields.researchType')}>
+              <Combobox
+                options={[
+                  { value: '', label: t('fields.selectOption') },
+                  { value: 'کاربردی', label: t('fields.researchType.karborodi') },
+                  { value: 'تحلیلی', label: t('fields.researchType.tahlili') },
+                  { value: 'تجربی', label: t('fields.researchType.tajrobi') },
+                  { value: 'کمی', label: t('fields.researchType.kami') },
+                  { value: 'کمی و توصیفی', label: t('fields.researchType.kamiTawseifi') },
+                  { value: 'کیفی', label: t('fields.researchType.kayfi') },
+                  { value: 'کمی و کیفی', label: t('fields.researchType.kamiKayfi') },
+                ]}
+                value={form.research_type}
+                onChange={(v) => setForm((f) => ({ ...f, research_type: v }))}
+                placeholder={t('fields.selectOption')}
+                searchPlaceholder={t('crud.search')}
+                emptyMessage={t('crud.noResults')}
+                aria-label={t('fields.researchType')}
+                searchable={false}
+              />
+            </Field>
+          </div>
 
           {/* Topics */}
           <div>
