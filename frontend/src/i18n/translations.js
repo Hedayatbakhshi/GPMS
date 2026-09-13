@@ -1906,7 +1906,7 @@ export const translations = {
     'pages.students.phoneInvalid': 'فقط ارقام مجاز است — رقم، فاصله، خط تیره و یک + در آغاز',
 
     'pages.studentPrograms.title': 'برنامه‌های محصلان',
-    'pages.studentPrograms.subtitle': 'ثبت محصلان در برنامه‌های تحصیلات تکمیلی',
+    'pages.studentPrograms.subtitle': 'ثبت محصلان در سیستم مدیریتی برنامه های فوق لیسانس',
     'pages.studentPrograms.add': 'ثبت محصل',
     'pages.studentPrograms.edit': 'اصلاح برنامه',
     'pages.studentPrograms.deleteHint': 'برنامه‌ای که اسناد جریان کاری دارد قابل حذف نیست.',
@@ -3053,7 +3053,7 @@ export const translations = {
     'pages.students.sectionPhoto': 'عکس محصل',
     'pages.students.phoneInvalid': 'یوازې عددونه روا دي — عدد، تشه، خط تیره او یو + په پیل کې',
     'pages.studentPrograms.title': 'د محصلانو پروګرامونه',
-    'pages.studentPrograms.subtitle': 'محصلان په فارغ‌التحصیلۍ پروګرامونو کې نوملیکنه کړئ',
+    'pages.studentPrograms.subtitle': 'محصلان په ماستري پروګرامونو اداري سیسټم کې نوملیکنه کړئ',
     'pages.studentPrograms.add': 'محصل نوملیکنه کړئ',
     'pages.studentPrograms.edit': 'پروګرام سم کړئ',
     'pages.studentPrograms.deleteHint': 'هغه پروګرام چې کاري اسناد لري نه شي ړنګېدلی.',

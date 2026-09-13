@@ -72,7 +72,7 @@ function Combobox({
             aria-haspopup="listbox"
             disabled={disabled}
             className={cn(
-              "h-9 w-full justify-between px-3 font-normal",
+              "h-9 w-full justify-between px-3 font-normal shadow-sm",
               !selected && "text-muted-foreground",
               invalid && "border-rose-400 ring-1 ring-rose-300/40 dark:border-rose-500/70 dark:ring-rose-500/30",
               className
