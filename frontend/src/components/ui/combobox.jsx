@@ -1,21 +1,18 @@
 import * as React from "react"
-import { Check, ChevronsUpDown, X } from "lucide-react"
+import { Check, ChevronDown, X } from "lucide-react"
+import {
+  ComboBox,
+  Input,
+  Button as AriaButton,
+  Group,
+  Popover,
+  ListBox,
+  ListBoxItem,
+  Select,
+  SelectValue,
+} from "react-aria-components"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command"
 
 /**
  * Option shape: { value, label, icon?, disabled? }
@@ -29,7 +26,7 @@ function Combobox({
   value,
   onChange,
   placeholder = "Select…",
-  searchPlaceholder = "Search…",
+  _searchPlaceholder = "Search…",
   emptyMessage = "No results found.",
   disabled = false,
   clearable = false,
@@ -40,110 +37,281 @@ function Combobox({
   className,
   ...rest
 }) {
-  const [open, setOpen] = React.useState(false)
-  const commandRef = React.useRef(null)
   const selected = options.find((o) => String(o.value) === String(value))
 
-  const handleSelect = (currentValue) => {
-    const hit = options.find(
-      (o) => String(o.value).toLowerCase() === String(currentValue).toLowerCase()
-    )
-    if (!hit) return
-    const isSame = String(hit.value) === String(value)
-    const next = isSame ? "" : String(hit.value)
-    onChange?.(next)
-    setOpen(false)
+  const items = React.useMemo(
+    () =>
+      options.map((o) => ({
+        id: String(o.value),
+        label: o.label,
+        icon: o.icon,
+        isDisabled: !!o.disabled,
+        textValue: String(o.label),
+      })),
+    [options]
+  )
+
+  const selectedKey = value ? String(value) : null
+
+  const handleSelectionChange = (key) => {
+    if (key === null) {
+      onChange?.("")
+    } else {
+      onChange?.(String(key))
+    }
   }
 
+  if (searchable) {
+    return <SearchableCombobox
+      id={id}
+      items={items}
+      selectedKey={selectedKey}
+      selected={selected}
+      placeholder={placeholder}
+      emptyMessage={emptyMessage}
+      disabled={disabled}
+      clearable={clearable}
+      invalid={invalid}
+      name={name}
+      value={value}
+      className={className}
+      onSelectionChange={handleSelectionChange}
+      rest={rest}
+    />
+  }
+
+  return <NonSearchableCombobox
+    id={id}
+    items={items}
+    selectedKey={selectedKey}
+    selected={selected}
+    placeholder={placeholder}
+    emptyMessage={emptyMessage}
+    disabled={disabled}
+    clearable={clearable}
+    invalid={invalid}
+    name={name}
+    value={value}
+    className={className}
+    onSelectionChange={handleSelectionChange}
+    rest={rest}
+  />
+}
+
+/* ── Popover items list (shared) ──────────────────────────────── */
+function PopoverList({ items, selectedKey, emptyMessage }) {
   return (
-    <div className="relative w-full">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            id={id}
-            type="button"
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            aria-haspopup="listbox"
-            disabled={disabled}
-            className={cn(
-              "h-9 w-full justify-between px-3 font-normal shadow-sm",
-              !selected && "text-muted-foreground",
-              invalid && "border-rose-400 ring-1 ring-rose-300/40 dark:border-rose-500/70 dark:ring-rose-500/30",
-              className
-            )}
-            aria-invalid={invalid || undefined}
-            {...rest}
-          >
-            <span className="flex items-center gap-2 truncate">
-              {selected?.icon && <span className="shrink-0">{selected.icon}</span>}
-              {selected ? selected.label : placeholder}
-            </span>
-            <span className="flex items-center gap-1">
-              {clearable && selected && !disabled && (
-                <span
-                  role="button"
-                  tabIndex={-1}
-                  aria-label={`Clear ${selected.label}`}
-                  className="rounded-sm p-0.5 hover:bg-muted-foreground/20"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    e.preventDefault()
-                    onChange?.("")
-                  }}
-                >
-                  <X className="size-3.5" />
-                </span>
-              )}
-              <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
-            </span>
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent
-          className="w-(--radix-popover-trigger-width) p-0"
-          align="start"
-          onOpenAutoFocus={(e) => {
-            // No input to receive focus when searchable is off — put focus on the
-            // cmdk root itself so its ArrowUp/ArrowDown/Enter handler gets the keys.
-            if (!searchable) {
-              e.preventDefault()
-              commandRef.current?.focus()
-            }
-            // searchable: let Radix auto-focus the CommandInput (default behavior);
-            // keydowns on the input bubble to the cmdk root, so arrows work there too.
-          }}
+    <ListBox
+      items={items}
+      emptyState={
+        <div className="py-6 text-center text-sm text-slate-500 dark:text-neutral-400">
+          {emptyMessage}
+        </div>
+      }
+      className="max-h-72 overflow-y-auto p-1 outline-none"
+    >
+      {(item) => (
+        <ListBoxItem
+          key={item.id}
+          id={item.id}
+          textValue={item.textValue}
+          isDisabled={item.isDisabled}
+          dir="rtl"
+          className={cn(
+            "cursor-default rounded-[8px] px-2.5 py-2 text-sm outline-none transition-colors w-full",
+            "data-[focused]:bg-slate-100 data-[focused]:text-slate-900 dark:data-[focused]:bg-neutral-800 dark:data-[focused]:text-neutral-100",
+            "data-[selected]:bg-slate-100 data-[selected]:font-medium data-[selected]:text-slate-900 dark:data-[selected]:bg-neutral-800 dark:data-[selected]:text-neutral-100",
+            "data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+          )}
         >
-          <Command ref={commandRef}>
-            {searchable && <CommandInput placeholder={searchPlaceholder} />}
-            <CommandList>
-              <CommandEmpty>{emptyMessage}</CommandEmpty>
-              <CommandGroup>
-                {options.map((option) => (
-                  <CommandItem
-                    key={String(option.value)}
-                    value={String(option.value)}
-                    disabled={option.disabled}
-                    onSelect={() => handleSelect(String(option.value))}
-                    className="cursor-pointer"
-                  >
-                    <Check
-                      className={cn(
-                        "mr-2 size-4",
-                        String(option.value) === String(value)
-                          ? "opacity-100"
-                          : "opacity-0"
-                      )}
-                    />
-                    {option.icon && <span className="mr-1 shrink-0">{option.icon}</span>}
-                    {option.label}
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
+          {/* 
+            Removed justify-between. Now the text and icon are grouped together 
+            on the right side (in RTL), matching the trigger perfectly.
+          */}
+          <span className="flex items-center gap-2.5 w-full">
+            <span className="truncate">{item.label}</span>
+            <span className="flex w-5 h-5 shrink-0 items-center justify-center">
+              {item.icon ? (
+                item.icon
+              ) : (
+                <Check
+                  className={cn(
+                    "size-4",
+                    item.id === selectedKey ? "opacity-100 text-brand-600 dark:text-brand-400" : "opacity-0"
+                  )}
+                />
+              )}
+            </span>
+          </span>
+        </ListBoxItem>
+      )}
+    </ListBox>
+  )
+}
+
+/* ── Searchable: input trigger + popover listbox ───────────────── */
+function SearchableCombobox({
+  id, items, selectedKey, selected, placeholder, emptyMessage,
+  disabled, clearable, invalid, name, value, className, onSelectionChange, rest,
+}) {
+  const triggerRef = React.useRef(null)
+  const [triggerWidth, setTriggerWidth] = React.useState(0)
+
+  React.useLayoutEffect(() => {
+    if (triggerRef.current) {
+      setTriggerWidth(triggerRef.current.offsetWidth)
+    }
+  }, [])
+
+  return (
+    <div className={cn("relative w-full", className)}>
+      <ComboBox
+        id={id}
+        selectedKey={selectedKey}
+        onSelectionChange={onSelectionChange}
+        isDisabled={disabled}
+        isInvalid={invalid}
+        allowsEmptyCollection
+        shouldFocusWrap
+        menuTrigger="input"
+        className="w-full"
+        {...rest}
+      >
+        <Group
+          ref={triggerRef}
+          dir="rtl"
+          className={cn(
+            "relative flex h-9 w-full items-center justify-between rounded-[11px] border border-slate-300 bg-white px-3 shadow-sm transition outline-none",
+            "focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-400/25",
+            "dark:border-neutral-700 dark:bg-[#1f1f1f] dark:focus-within:border-brand-500 dark:focus-within:ring-brand-400/25",
+            "[&:has([data-invalid])]:border-rose-400 [&:has([data-invalid])]:ring-1 [&:has([data-invalid])]:ring-rose-300/40",
+            "dark:[&:has([data-invalid])]:border-rose-500/70 dark:[&:has([data-invalid])]:ring-rose-500/30"
+          )}
+        >
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <Input
+              placeholder={selected ? selected.label : placeholder}
+              className={cn(
+                "w-full bg-transparent border-none text-sm text-slate-800 outline-none !ring-0 !shadow-none appearance-none text-right",
+                "placeholder:text-slate-500 dark:text-neutral-200 dark:placeholder:text-neutral-500"
+              )}
+              style={{ boxShadow: 'none' }}
+              dir="auto"
+            />
+            {selected?.icon && (
+              <span className="shrink-0 flex w-5 h-5 items-center justify-center">
+                {selected.icon}
+              </span>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1">
+            {clearable && selected && !disabled && (
+              <AriaButton
+                type="button"
+                aria-label={`Clear ${selected.label}`}
+                className="rounded-sm p-0.5 text-slate-400 hover:text-slate-600 dark:text-neutral-500 dark:hover:text-neutral-300"
+                onPress={() => onSelectionChange(null)}
+              >
+                <X className="size-3.5" />
+              </AriaButton>
+            )}
+            <AriaButton
+              type="button"
+              className="p-0.5 text-slate-400 hover:text-slate-600 dark:text-neutral-500 dark:hover:text-neutral-300"
+            >
+              <ChevronDown className="size-4" />
+            </AriaButton>
+          </div>
+        </Group>
+
+        <Popover
+          className="z-50 overflow-hidden rounded-[11px] border border-slate-200 bg-white shadow-md dark:border-neutral-700 dark:bg-neutral-900"
+          style={{ width: triggerWidth || undefined }}
+          placement="bottom start"
+        >
+          <PopoverList items={items} selectedKey={selectedKey} emptyMessage={emptyMessage} />
+        </Popover>
+      </ComboBox>
+      {name && (
+        <input type="hidden" name={name} value={value ?? ""} readOnly />
+      )}
+    </div>
+  )
+}
+
+/* ── Non-searchable: button trigger + popover listbox ──────────── */
+function NonSearchableCombobox({
+  id, items, selectedKey, selected, placeholder, emptyMessage,
+  disabled, clearable, invalid, name, value, className, onSelectionChange, rest,
+}) {
+  const triggerRef = React.useRef(null)
+  const [triggerWidth, setTriggerWidth] = React.useState(0)
+
+  React.useLayoutEffect(() => {
+    if (triggerRef.current) {
+      setTriggerWidth(triggerRef.current.offsetWidth)
+    }
+  }, [])
+
+  return (
+    <div className={cn("relative w-full", className)}>
+      <Select
+        id={id}
+        selectedKey={selectedKey}
+        onSelectionChange={onSelectionChange}
+        isDisabled={disabled}
+        isInvalid={invalid}
+        placeholder={placeholder}
+        className="w-full"
+        {...rest}
+      >
+        <AriaButton
+          ref={triggerRef}
+          type="button"
+          dir="rtl"
+          className={cn(
+            "flex h-9 w-full items-center justify-between gap-2 rounded-[11px] border border-slate-300 bg-white px-3 text-sm shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25",
+            "dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200 dark:hover:bg-neutral-800 dark:focus-visible:ring-brand-400/25",
+            !selected && "text-slate-500 dark:text-neutral-500",
+            invalid && "border-rose-400 ring-1 ring-rose-300/40 dark:border-rose-500/70 dark:ring-rose-500/30"
+          )}
+        >
+          <span className="flex items-center gap-2.5 truncate">
+            <span className="truncate">{selected ? selected.label : placeholder}</span>
+            {selected?.icon && (
+              <span className="shrink-0 flex w-5 h-5 items-center justify-center">
+                {selected.icon}
+              </span>
+            )}
+          </span>
+
+          <span className="flex shrink-0 items-center gap-1">
+            {clearable && selected && !disabled && (
+              <AriaButton
+                type="button"
+                aria-label={`Clear ${selected.label}`}
+                className="rounded-sm p-0.5 text-slate-400 hover:text-slate-600 dark:text-neutral-500 dark:hover:text-neutral-300"
+                onPress={(e) => {
+                  e.continuePropagation()
+                  onSelectionChange(null)
+                }}
+              >
+                <X className="size-3.5" />
+              </AriaButton>
+            )}
+            <ChevronDown className="size-4 shrink-0 opacity-50" />
+          </span>
+        </AriaButton>
+
+        <Popover
+          className="z-50 overflow-hidden rounded-[11px] border border-slate-200 bg-white shadow-md dark:border-neutral-700 dark:bg-neutral-900"
+          style={{ width: triggerWidth || undefined }}
+          placement="bottom start"
+        >
+          <PopoverList items={items} selectedKey={selectedKey} emptyMessage={emptyMessage} />
+        </Popover>
+      </Select>
       {name && (
         <input type="hidden" name={name} value={value ?? ""} readOnly />
       )}
