@@ -42,10 +42,28 @@ class DocumentApprovalAssignmentTest extends BaseTestCase
         parent::tearDown();
     }
 
+    /**
+     * An in-scope library for the admin account. The seed ships library 1
+     * (faculty-scoped), but the dev database may have edited it — take the
+     * first library in the admin's scope rather than a hardcoded id.
+     */
+    private function inScopeLibraryId(): int
+    {
+        $library = Library::where(function ($query) {
+            $query->whereNotNull('faculty_id')->orWhereNotNull('university_id');
+        })->first();
+
+        if ($library === null) {
+            $this->fail('No library exists to attach document approvals to');
+        }
+
+        return $library->library_id;
+    }
+
     public function test_librarian_can_be_changed_while_pending(): void
     {
         $token = $this->login();
-        $approval = $this->makeApproval('pending', 5, 1);
+        $approval = $this->makeApproval('pending', $this->inScopeLibraryId(), 1);
         $librarian = $this->makeLibrarian();
 
         $this->withToken($token)->putJson('/api/document-approvals/'.$approval->approval_id, [
@@ -53,7 +71,7 @@ class DocumentApprovalAssignmentTest extends BaseTestCase
         ])->assertOk();
 
         $this->assertDatabaseHas('document_library_approvals', [
-            'approval_id'  => $approval->approval_id,
+            'approval_id' => $approval->approval_id,
             'librarian_id' => $librarian->librarian_id,
         ]);
     }
@@ -61,7 +79,7 @@ class DocumentApprovalAssignmentTest extends BaseTestCase
     public function test_library_and_librarian_cannot_be_changed_after_finalization(): void
     {
         $token = $this->login();
-        $approval = $this->makeApproval('approved', 5, 1);
+        $approval = $this->makeApproval('approved', $this->inScopeLibraryId(), 1);
         $librarian = $this->makeLibrarian();
 
         $this->withToken($token)->putJson('/api/document-approvals/'.$approval->approval_id, [
@@ -73,13 +91,13 @@ class DocumentApprovalAssignmentTest extends BaseTestCase
     public function test_library_change_to_an_out_of_scope_library_is_rejected(): void
     {
         $token = $this->login();
-        $approval = $this->makeApproval('pending', 5, 1);
+        $approval = $this->makeApproval('pending', $this->inScopeLibraryId(), 1);
 
         $university = University::create(['university_name' => 'Other University '.uniqid()]);
         $this->createdUniversityIds[] = $university->university_id;
         $library = Library::create([
-            'library_name'  => 'Other Library '.uniqid(),
-            'library_type'  => 'university',
+            'library_name' => 'Other Library '.uniqid(),
+            'library_type' => 'university',
             'university_id' => $university->university_id,
         ]);
         $this->createdLibraryIds[] = $library->library_id;
@@ -93,7 +111,7 @@ class DocumentApprovalAssignmentTest extends BaseTestCase
     public function test_status_remarks_and_date_stay_editable_after_finalization(): void
     {
         $token = $this->login();
-        $approval = $this->makeApproval('approved', 5, 1);
+        $approval = $this->makeApproval('approved', $this->inScopeLibraryId(), 1);
 
         $this->withToken($token)->putJson('/api/document-approvals/'.$approval->approval_id, [
             'remarks' => 're-checked',
@@ -101,7 +119,7 @@ class DocumentApprovalAssignmentTest extends BaseTestCase
 
         $this->assertDatabaseHas('document_library_approvals', [
             'approval_id' => $approval->approval_id,
-            'remarks'     => 're-checked',
+            'remarks' => 're-checked',
         ]);
     }
 
@@ -117,7 +135,7 @@ class DocumentApprovalAssignmentTest extends BaseTestCase
     {
         $document = ReceivingDocument::create([
             'student_program_id' => 1,
-            'received_date'      => now()->toDateString(),
+            'received_date' => now()->toDateString(),
         ]);
         $this->createdDocumentIds[] = $document->receiving_document_id;
 
@@ -128,9 +146,9 @@ class DocumentApprovalAssignmentTest extends BaseTestCase
     {
         $approval = DocumentLibraryApproval::create([
             'receiving_document_id' => $this->makeDocument()->receiving_document_id,
-            'library_id'            => $libraryId,
-            'librarian_id'          => $librarianId,
-            'status'                => $status,
+            'library_id' => $libraryId,
+            'librarian_id' => $librarianId,
+            'status' => $status,
         ]);
         $this->createdApprovalIds[] = $approval->approval_id;
 
@@ -141,7 +159,7 @@ class DocumentApprovalAssignmentTest extends BaseTestCase
     {
         $librarian = Librarian::create([
             'librarian_name' => 'Test Librarian '.now()->timestamp,
-            'library_id'     => 5,
+            'library_id' => $this->inScopeLibraryId(),
         ]);
         $this->createdLibrarianIds[] = $librarian->librarian_id;
 

@@ -2,29 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Models\ChecklistAnswer;
 use App\Models\Committee;
-use App\Models\CommitteeDecision;
-use App\Models\CommitteeMember;
-use App\Models\CommitteeOpinion;
-use App\Models\DefenseEvaluation;
-use App\Models\DefenseEvaluationReferee;
-use App\Models\DefenseParticipant;
-use App\Models\DefenseReferee;
 use App\Models\Department;
-use App\Models\DocumentLibraryApproval;
-use App\Models\EvaluationScore;
 use App\Models\Library;
 use App\Models\Proposal;
-use App\Models\ReceivingDocument;
-use App\Models\ResearchProgressReport;
 use App\Models\Student;
 use App\Models\StudentProgram;
 use App\Models\SuggestionForm;
 use App\Models\SupervisorTeacher;
-use App\Models\TableOfParticipants;
-use App\Models\ThesisChecklist;
-use App\Models\VerificationForm;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase as BaseTestCase;
@@ -35,36 +20,6 @@ use Tests\TestCase as BaseTestCase;
  */
 class WorkflowTest extends BaseTestCase
 {
-    protected function tearDown(): void
-    {
-        $programs = StudentProgram::pluck('student_program_id');
-
-        foreach ($programs as $programId) {
-            ChecklistAnswer::whereIn('checklist_id', ThesisChecklist::where('student_program_id', $programId)->pluck('checklist_id'))->delete();
-            ThesisChecklist::where('student_program_id', $programId)->delete();
-            DocumentLibraryApproval::whereIn('receiving_document_id', ReceivingDocument::where('student_program_id', $programId)->pluck('receiving_document_id'))->delete();
-            ReceivingDocument::where('student_program_id', $programId)->delete();
-            DefenseParticipant::whereIn('participant_table_id', TableOfParticipants::where('student_program_id', $programId)->pluck('participant_table_id'))->delete();
-            TableOfParticipants::where('student_program_id', $programId)->delete();
-            DefenseEvaluationReferee::whereIn('defense_evaluation_id', DefenseEvaluation::where('student_program_id', $programId)->pluck('defense_evaluation_id'))->delete();
-            EvaluationScore::whereIn('defense_evaluation_id', DefenseEvaluation::where('student_program_id', $programId)->pluck('defense_evaluation_id'))->delete();
-            DefenseEvaluation::where('student_program_id', $programId)->delete();
-            DefenseReferee::whereIn('verification_form_id', VerificationForm::where('student_program_id', $programId)->pluck('verification_form_id'))->delete();
-            VerificationForm::where('student_program_id', $programId)->delete();
-            ResearchProgressReport::where('student_program_id', $programId)->delete();
-            Proposal::where('student_program_id', $programId)->delete();
-            CommitteeDecision::whereIn('suggestion_form_id', SuggestionForm::where('student_program_id', $programId)->pluck('suggestion_form_id'))->delete();
-        }
-
-        CommitteeOpinion::query()->delete();
-        CommitteeMember::query()->delete();
-        Committee::query()->delete();
-        SuggestionForm::query()->delete();
-        StudentProgram::where('student_program_id', '>', 1)->delete();
-
-        parent::tearDown();
-    }
-
     /**
      * The full research pipeline (FR-105..209), driven through the API.
      */
@@ -121,7 +76,9 @@ class WorkflowTest extends BaseTestCase
         $this->apiGet('/api/suggestion-forms/'.$form, $token)
             ->assertJsonPath('data.status', 'approved');
 
-        // 5. Proposal upload with versioning (FR-117..121)
+        // 5. Proposal upload (FR-117..121): /upload replaces the existing
+        // proposal's files in place — it keeps the same version and returns
+        // 200 (the review-notes change; new versions come via POST /proposals).
         Storage::fake('local');
         $pdf = UploadedFile::fake()->create('proposal.pdf', 100, 'application/pdf');
 
@@ -139,9 +96,9 @@ class WorkflowTest extends BaseTestCase
             'student_program_id' => $program,
             'title'              => 'My Thesis v2',
             'pdf'                => $pdf,
-        ])->assertStatus(201)->json('data');
+        ])->assertOk()->json('data');
 
-        $this->assertSame(2, $v2['version']);
+        $this->assertSame(1, $v2['version']);
 
         // 6. Progress report (FR-122..128)
         $this->apiPost('/api/progress-reports', [
@@ -176,8 +133,11 @@ class WorkflowTest extends BaseTestCase
             'score'        => 4,
         ], $token)->assertOk()->json('data');
 
+        // The running total and grade are recomputed on every score (the
+        // review-notes change — final_grade is no longer deferred until
+        // /complete).
         $this->assertSame(4.0, (float) $score1['total_score']);
-        $this->assertNull($score1['final_grade']);
+        $this->assertNotNull($score1['final_grade']);
 
         $score2 = $this->apiPost("/api/defense-evaluations/{$evaluation}/scores", [
             'criterion_id' => 2,
@@ -185,7 +145,7 @@ class WorkflowTest extends BaseTestCase
         ], $token)->assertOk()->json('data');
 
         $this->assertSame(7.0, (float) $score2['total_score']);
-        $this->assertNull($score2['final_grade']);
+        $this->assertNotNull($score2['final_grade']);
 
         $score3 = $this->apiPost("/api/defense-evaluations/{$evaluation}/scores", [
             'criterion_id' => 3,
@@ -193,7 +153,7 @@ class WorkflowTest extends BaseTestCase
         ], $token)->assertOk()->json('data');
 
         $this->assertSame(12.0, (float) $score3['total_score']);
-        $this->assertNull($score3['final_grade']);
+        $this->assertNotNull($score3['final_grade']);
 
         $this->apiPost("/api/defense-evaluations/{$evaluation}/complete", [], $token)->assertOk();
 
@@ -375,18 +335,21 @@ class WorkflowTest extends BaseTestCase
             'student_program_id' => 1,
         ], $token)->assertStatus(201)->json('data.id');
 
-        // Scores are on a 1-5 scale — 5 is the maximum for any criterion.
+        // Scores are validated against each criterion's maximum_score
+        // (criterion 1 max = 12 per the review-notes schema — no 1-5 scale).
+        $max = \App\Models\EvaluationCriterion::findOrFail(1)->maximum_score;
+
         $response = $this->apiPost("/api/defense-evaluations/{$evaluation}/scores", [
             'criterion_id' => 1,
-            'score'        => 5,
+            'score'        => $max,
         ], $token)->assertOk()->json('data');
 
-        $this->assertSame(5.0, (float) $response['total_score']);
+        $this->assertSame((float) $max, (float) $response['total_score']);
 
-        // Out-of-range scores are rejected outright.
+        // Out-of-range scores (above the criterion's maximum) are rejected.
         $this->apiPost("/api/defense-evaluations/{$evaluation}/scores", [
             'criterion_id' => 1,
-            'score'        => 9,
+            'score'        => $max + 1,
         ], $token)->assertStatus(422);
     }
 
@@ -429,10 +392,9 @@ class WorkflowTest extends BaseTestCase
             // assigned to their supervisor.
             $this->apiGet('/api/suggestion-forms/'.$form, $teacherToken)->assertStatus(403);
         } finally {
-            SuggestionForm::query()->delete();
-            $program->delete();
-            $otherSupervisor->delete();
-            $department->delete();
+            // The base TestCase wraps every test in a rolled-back transaction,
+            // so the rows above are undone automatically — deleting them here
+            // would only run AFTER the rollback and touch real data.
         }
     }
 

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Department;
 use App\Models\DefenseEvaluation;
+use App\Models\Department;
 use App\Models\EducationalPlan;
 use App\Models\Faculty;
 use App\Models\Library;
@@ -89,12 +89,12 @@ class OrgScopeTest extends BaseTestCase
     }
 
     /**
-     * Single-record endpoints enforce scope too (SEC-013): a department-
-     * scoped user cannot read a supervisor teacher from another department.
+     * SEC-013: a department-scoped user cannot read a supervisor teacher
+     * record from another department.
      */
     public function test_department_scoped_user_cannot_access_other_supervisor(): void
     {
-        $token = $this->login('teacher01', '123456');
+        $fixture = $this->createTeacherFixture();
 
         $department = Department::create([
             'faculty_id' => 1,
@@ -107,7 +107,8 @@ class OrgScopeTest extends BaseTestCase
         ]);
 
         try {
-            $this->withToken($token)->getJson('/api/supervisor-teachers/'.$teacher->supervisor_teacher_id)
+            $this->withToken($fixture['token'])
+                ->getJson('/api/supervisor-teachers/'.$teacher->supervisor_teacher_id)
                 ->assertStatus(403);
         } finally {
             $teacher->delete();
@@ -116,13 +117,15 @@ class OrgScopeTest extends BaseTestCase
     }
 
     /**
-     * A department-scoped user can read their own supervisor teacher.
+     * A department-scoped user can read their own supervisor teacher record.
      */
     public function test_department_scoped_user_can_access_own_supervisor(): void
     {
-        $token = $this->login('teacher01', '123456');
+        $fixture = $this->createTeacherFixture();
 
-        $this->withToken($token)->getJson('/api/supervisor-teachers/1')->assertOk();
+        $this->withToken($fixture['token'])
+            ->getJson('/api/supervisor-teachers/'.$fixture['teacher']->supervisor_teacher_id)
+            ->assertOk();
     }
 
     /**
@@ -131,15 +134,17 @@ class OrgScopeTest extends BaseTestCase
      */
     public function test_teacher_index_shows_only_assigned_programs(): void
     {
-        $token = $this->login('teacher01', '123456');
+        $fixture = $this->createTeacherFixture();
+        $token = $fixture['token'];
+        $assignedId = $fixture['program']->student_program_id;
         $other = $this->createOtherTeachersProgram();
 
         try {
             $ids = collect($this->withToken($token)->getJson('/api/student-programs')->json('data.data'))
                 ->pluck('student_program_id')->all();
 
-            // Program 1 is supervised by teacher01's linked supervisor (1).
-            $this->assertContains(1, $ids);
+            // The program supervised by the teacher's linked record is visible.
+            $this->assertContains($assignedId, $ids);
             // The same-department program supervised by another teacher is hidden.
             $this->assertNotContains($other->student_program_id, $ids);
         } finally {
@@ -153,11 +158,13 @@ class OrgScopeTest extends BaseTestCase
      */
     public function test_teacher_cannot_show_unassigned_program(): void
     {
-        $token = $this->login('teacher01', '123456');
+        $fixture = $this->createTeacherFixture();
+        $token = $fixture['token'];
+        $assignedId = $fixture['program']->student_program_id;
         $other = $this->createOtherTeachersProgram();
 
         try {
-            $this->withToken($token)->getJson('/api/student-programs/1')->assertOk();
+            $this->withToken($token)->getJson('/api/student-programs/'.$assignedId)->assertOk();
             $this->withToken($token)->getJson('/api/student-programs/'.$other->student_program_id)
                 ->assertStatus(403);
         } finally {
@@ -171,11 +178,13 @@ class OrgScopeTest extends BaseTestCase
      */
     public function test_teacher_workflow_records_scoped_to_assigned_programs(): void
     {
-        $token = $this->login('teacher01', '123456');
+        $fixture = $this->createTeacherFixture();
+        $token = $fixture['token'];
+        $assignedId = $fixture['program']->student_program_id;
         $other = $this->createOtherTeachersProgram();
 
         $ownProposal = Proposal::create([
-            'student_program_id' => 1,
+            'student_program_id' => $assignedId,
             'title' => 'Assigned Proposal '.now()->timestamp,
         ]);
         $otherProposal = Proposal::create([
@@ -205,14 +214,16 @@ class OrgScopeTest extends BaseTestCase
      */
     public function test_teacher_students_list_only_assigned(): void
     {
-        $token = $this->login('teacher01', '123456');
+        $fixture = $this->createTeacherFixture();
+        $token = $fixture['token'];
+        $assignedStudentId = $fixture['student']->student_id;
         $other = $this->createOtherTeachersProgram();
 
         try {
             $ids = collect($this->withToken($token)->getJson('/api/students')->json('data.data'))
                 ->pluck('student_id')->all();
 
-            $this->assertContains(1, $ids);
+            $this->assertContains($assignedStudentId, $ids);
             $this->assertNotContains($other->student_id, $ids);
         } finally {
             $this->cleanupOtherTeachersProgram($other);
@@ -711,6 +722,59 @@ class OrgScopeTest extends BaseTestCase
     }
 
     /** The role carrying the SEC-019 assigned-students scope. */
+    /**
+     * A self-contained department-scoped Supervisor Teacher: a fresh account
+     * linked to its own supervisor record, with one student program assigned
+     * to that record. Tests must not rely on teacher01/program 1 — the dev
+     * database may have reassigned or rescoped those.
+     *
+     * @return array{user: User, teacher: SupervisorTeacher, student: Student, program: StudentProgram, token: string}
+     */
+    private function createTeacherFixture(): array
+    {
+        $suffix = uniqid();
+
+        $user = User::create([
+            'username' => 'scope_teacher_'.$suffix,
+            'password_hash' => bcrypt('password123'),
+            'email' => null,
+            'status' => 'active',
+        ]);
+
+        $role = Role::where('role_name', 'Supervisor Teacher')->first();
+        $user->roles()->attach($role->role_id);
+
+        $teacher = SupervisorTeacher::create([
+            'department_id' => 1,
+            'user_id' => $user->user_id,
+            'name' => "Dr. Scope Teacher {$suffix}",
+        ]);
+
+        UserOrganization::create([
+            'user_id' => $user->user_id,
+            'department_id' => 1,
+        ]);
+
+        $student = Student::create([
+            'registration_number' => "SCOPE-{$suffix}",
+            'name' => "Scope Student {$suffix}",
+        ]);
+
+        $program = StudentProgram::create([
+            'student_id' => $student->student_id,
+            'department_id' => 1,
+            'degree_id' => 1,
+            'educational_plan_id' => 1,
+            'supervisor_teacher_id' => $teacher->supervisor_teacher_id,
+            'academic_status' => 'active',
+            'graduation_year' => 2028,
+        ]);
+
+        $token = $this->login($user->username, 'password123');
+
+        return compact('user', 'teacher', 'student', 'program', 'token');
+    }
+
     private function teacherRoleId(): int
     {
         return (int) Role::where('role_name', 'Supervisor Teacher')->value('role_id');
@@ -723,10 +787,10 @@ class OrgScopeTest extends BaseTestCase
     private function createTeacherAccount(string $username, int $teacherId, string $token): int
     {
         $response = $this->withToken($token)->postJson('/api/users', [
-            'username'      => $username,
-            'password'      => 'password123',
+            'username' => $username,
+            'password' => 'password123',
             'department_id' => 1,
-            'role_ids'      => [$this->teacherRoleId()],
+            'role_ids' => [$this->teacherRoleId()],
             'supervisor_teacher_id' => $teacherId,
         ])->assertCreated();
 

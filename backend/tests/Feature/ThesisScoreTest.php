@@ -2,10 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\DefenseEvaluation;
 use App\Models\Student;
-use App\Models\StudentProgram;
-use App\Models\VerificationForm;
 use Tests\TestCase as BaseTestCase;
 
 /**
@@ -14,19 +11,6 @@ use Tests\TestCase as BaseTestCase;
  */
 class ThesisScoreTest extends BaseTestCase
 {
-    protected function tearDown(): void
-    {
-        foreach (StudentProgram::where('student_program_id', '>', 1)->get() as $program) {
-            DefenseEvaluation::where('student_program_id', $program->student_program_id)->delete();
-            VerificationForm::where('student_program_id', $program->student_program_id)->delete();
-            $program->delete();
-        }
-
-        Student::where('student_id', '>', 1)->delete();
-
-        parent::tearDown();
-    }
-
     public function test_thesis_scores_are_saved_and_loaded(): void
     {
         $token = $this->login('admin', 'admin123');

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ActivityLog;
+use App\Models\University;
 use App\Models\User;
 use Tests\TestCase as BaseTestCase;
 
@@ -53,6 +54,11 @@ class AuthTest extends BaseTestCase
      */
     public function test_login_returns_organization_scope(): void
     {
+        // The seeded admin scopes to university 1, but its name may have been
+        // edited in the dev database — assert against the live row, not a
+        // hardcoded seed value.
+        $universityName = University::findOrFail(1)->university_name;
+
         $admin = $this->postJson('/api/auth/login', [
             'username' => 'admin',
             'password' => 'admin123',
@@ -60,12 +66,12 @@ class AuthTest extends BaseTestCase
 
         $this->assertSame('university', $admin->json('data.organization.level'));
         $this->assertSame(1, $admin->json('data.organization.id'));
-        $this->assertSame('Kabul University', $admin->json('data.organization.name'));
+        $this->assertSame($universityName, $admin->json('data.organization.name'));
 
         // /auth/me carries the same scope so a restored session still shows it.
         $this->withToken($admin->json('data.token'))->getJson('/api/auth/me')
             ->assertOk()
-            ->assertJsonPath('data.organization.name', 'Kabul University');
+            ->assertJsonPath('data.organization.name', $universityName);
 
         $super = $this->postJson('/api/auth/login', [
             'username' => 'superadmin',
@@ -116,10 +122,10 @@ class AuthTest extends BaseTestCase
     public function test_inactive_login_denial_is_audited(): void
     {
         $user = User::create([
-            'username'      => 'inactive_'.now()->timestamp,
+            'username' => 'inactive_'.now()->timestamp,
             'password_hash' => bcrypt('password123'),
-            'email'         => null,
-            'status'        => 'inactive',
+            'email' => null,
+            'status' => 'inactive',
         ]);
 
         try {
@@ -147,10 +153,10 @@ class AuthTest extends BaseTestCase
     public function test_inactive_user_cannot_login(): void
     {
         $user = User::create([
-            'username'      => 'inactive_'.now()->timestamp,
+            'username' => 'inactive_'.now()->timestamp,
             'password_hash' => bcrypt('password123'),
-            'email'         => null,
-            'status'        => 'inactive',
+            'email' => null,
+            'status' => 'inactive',
         ]);
 
         try {
