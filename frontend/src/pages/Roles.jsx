@@ -39,6 +39,8 @@ export default function Roles() {
   const [deleteBusy, setDeleteBusy] = useState(false)
   // Permission ids currently checked for the role being edited.
   const [checkedPerms, setCheckedPerms] = useState(new Set())
+  // Free-text filter for the permission list inside the edit modal.
+  const [permFilter, setPermFilter] = useState('')
   const [permBusy, setPermBusy] = useState(null)
   // Guards the async role-detail fetch in openEdit against stale responses.
   const openRoleId = useRef(null)
@@ -53,6 +55,7 @@ export default function Roles() {
     setEditing(null)
     setForm(EMPTY)
     setCheckedPerms(new Set())
+    setPermFilter('')
     setFormError(null)
     setModalOpen(true)
   }
@@ -63,6 +66,7 @@ export default function Roles() {
     setForm({ role_name: row.role_name, description: row.description ?? '' })
     setFormError(null)
     setCheckedPerms(new Set())
+    setPermFilter('')
     setModalOpen(true)
     try {
       const res = await api(`/roles/${row.role_id}`)
@@ -151,6 +155,20 @@ export default function Roles() {
     const translated = t(key)
     return translated === key ? row.description : translated
   }
+
+  // Permission filter inside the edit modal. Matches the raw permission code,
+  // its translated label, or the description; dots/underscores count as
+  // spaces so "user update" also finds `user.update`.
+  const permQuery = permFilter.trim().toLowerCase().replace(/[._]+/g, ' ')
+  const normalizePermText = (text) => String(text).toLowerCase().replace(/[._]+/g, ' ')
+  const filteredPermissions =
+    permQuery === ''
+      ? allPermissions
+      : allPermissions.filter((p) =>
+          [p.permission_name, tPerm(p.permission_name), p.description ?? ''].some((text) =>
+            normalizePermText(text).includes(permQuery),
+          ),
+        )
 
   const columns = [
     {
@@ -301,36 +319,55 @@ export default function Roles() {
                 </div>
               )}
               {permsState === 'ready' && (
-                <div tabIndex={0} onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }} className="grid max-h-64 gap-1 overflow-y-auto pe-1 sm:grid-cols-2 outline-none">
-                  {allPermissions.map((p) => (
-                    <label
-                      key={p.permission_id}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition ${
-                        checkedPerms.has(p.permission_id)
-                          ? 'border-brand-300 bg-brand-50 dark:border-brand-800 dark:bg-brand-950/40'
-                          : 'border-slate-200 hover:bg-slate-50 dark:border-neutral-700 dark:hover:bg-neutral-800/50'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checkedPerms.has(p.permission_id)}
-                        disabled={permBusy === p.permission_id}
-                        onChange={() => togglePermission(p.permission_id)}
-                        className="h-4 w-4 accent-brand-600"
-                      />
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium text-slate-800 dark:text-neutral-200">
-                          {tPerm(p.permission_name)}
-                        </span>
-                        {p.description && (
-                          <span className="block truncate text-xs text-slate-500 dark:text-neutral-500">
-                            {p.description}
+                <>
+                  <div className="relative mb-3">
+                    <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="search"
+                      value={permFilter}
+                      onChange={(e) => setPermFilter(e.target.value)}
+                      placeholder={t('fields.searchPermissions')}
+                      aria-label={t('fields.searchPermissions')}
+                      className="input ps-9"
+                    />
+                  </div>
+                  {filteredPermissions.length === 0 ? (
+                    <p className="py-6 text-center text-sm text-slate-500 dark:text-neutral-500">
+                      {t('fields.noPermissionsMatch')}
+                    </p>
+                  ) : (
+                    <div className="grid max-h-64 gap-1 overflow-y-auto pe-1 sm:grid-cols-2">
+                      {filteredPermissions.map((p) => (
+                        <label
+                          key={p.permission_id}
+                          className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition ${
+                            checkedPerms.has(p.permission_id)
+                              ? 'border-brand-300 bg-brand-50 dark:border-brand-800 dark:bg-brand-950/40'
+                              : 'border-slate-200 hover:bg-slate-50 dark:border-neutral-700 dark:hover:bg-neutral-800/50'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checkedPerms.has(p.permission_id)}
+                            disabled={permBusy === p.permission_id}
+                            onChange={() => togglePermission(p.permission_id)}
+                            className="h-4 w-4 accent-brand-600"
+                          />
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium text-slate-800 dark:text-neutral-200">
+                              {tPerm(p.permission_name)}
+                            </span>
+                            {p.description && (
+                              <span className="block truncate text-xs text-slate-500 dark:text-neutral-500">
+                                {p.description}
+                              </span>
+                            )}
                           </span>
-                        )}
-                      </span>
-                    </label>
-                  ))}
-                </div>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
               <p className="mt-3 text-xs text-slate-500 dark:text-neutral-500">
                 {permBusy ? t('common.loading') : ''}

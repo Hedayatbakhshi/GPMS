@@ -89,12 +89,16 @@ class RbacTest extends BaseTestCase
     /**
      * A user can be created together with its roles via role_ids — the
      * creator no longer has to remember to assign roles afterwards.
+     *
+     * Department Admin rather than Supervisor Teacher: the teacher scope is
+     * only meaningful once the account is linked to a supervisor record
+     * (SEC-019), which that role requires at creation time.
      */
     public function test_create_user_with_role_ids_assigns_roles(): void
     {
         $token = $this->login('superadmin', 'admin123');
         $username = 'create_with_roles_'.now()->timestamp;
-        $role = \App\Models\Role::where('role_name', 'Supervisor Teacher')->first();
+        $role = \App\Models\Role::where('role_name', 'Department Admin')->first();
 
         try {
             $response = $this->withToken($token)->postJson('/api/users', [
@@ -449,6 +453,97 @@ class RbacTest extends BaseTestCase
         } finally {
             \App\Models\UserOrganization::where('user_id', $user->user_id)->delete();
             $user->delete();
+        }
+    }
+
+    /**
+     * No self-lockout: an administrator may not strip their own scope, so a
+     * scoped admin cannot paint themselves into a corner (scopeless, and
+     * unable to re-assign because storeOrganization() is Super-Admin-only
+     * for admin accounts). The row survives the rejected request.
+     */
+    public function test_scoped_admin_cannot_remove_own_organizational_scope(): void
+    {
+        $scopedAdmin = \App\Models\User::create([
+            'username'      => 'scoped_admin_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+        $role = \App\Models\Role::where('role_name', 'University Admin')->first();
+        $scopedAdmin->roles()->attach($role->role_id);
+        $org = \App\Models\UserOrganization::create([
+            'user_id'       => $scopedAdmin->user_id,
+            'university_id' => 1,
+        ]);
+
+        try {
+            app('auth')->forgetGuards();
+            $token = $this->login($scopedAdmin->username, 'password123');
+
+            $this->withToken($token)->deleteJson('/api/users/'.$scopedAdmin->user_id.'/organizations/'.$org->user_organization_id)
+                ->assertStatus(403)
+                ->assertJsonPath('message', 'errors.only_a_super_admin_may_change_the_organizational_scope_of_an_administrator');
+
+            $this->assertDatabaseHas('user_organizations', [
+                'user_organization_id' => $org->user_organization_id,
+            ]);
+        } finally {
+            \App\Models\UserOrganization::where('user_id', $scopedAdmin->user_id)->delete();
+            $scopedAdmin->delete();
+        }
+    }
+
+    /**
+     * Sharing one scope with a user is not enough to change their scope rows:
+     * the row itself must lie inside the actor's own scope, otherwise an
+     * admin sharing a department could delete or rewrite another
+     * university's assignment for that user.
+     */
+    public function test_scoped_admin_cannot_change_scope_row_of_another_university(): void
+    {
+        $foreign = University::create(['university_name' => 'Foreign Scope University '.now()->timestamp]);
+
+        $target = \App\Models\User::create([
+            'username'      => 'multi_scope_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+        $foreignRow = \App\Models\UserOrganization::create([
+            'user_id'       => $target->user_id,
+            'university_id' => $foreign->university_id,
+        ]);
+        $ownRow = \App\Models\UserOrganization::create([
+            'user_id'       => $target->user_id,
+            'department_id' => 1,
+        ]);
+
+        try {
+            $token = $this->login('admin', 'admin123');
+
+            // canManage passes (department 1 is in the admin's scope) but the
+            // row itself belongs to another university.
+            $this->withToken($token)->deleteJson('/api/users/'.$target->user_id.'/organizations/'.$foreignRow->user_organization_id)
+                ->assertStatus(403)
+                ->assertJsonPath('message', 'errors.access_outside_your_organizational_scope');
+
+            $this->withToken($token)->putJson('/api/users/'.$target->user_id.'/organizations/'.$foreignRow->user_organization_id, [
+                'university_id' => 1,
+            ])->assertStatus(403);
+
+            $this->assertDatabaseHas('user_organizations', [
+                'user_organization_id' => $foreignRow->user_organization_id,
+                'university_id'        => $foreign->university_id,
+            ]);
+
+            // The same user's in-scope row is still removable.
+            $this->withToken($token)->deleteJson('/api/users/'.$target->user_id.'/organizations/'.$ownRow->user_organization_id)
+                ->assertOk();
+        } finally {
+            \App\Models\UserOrganization::where('user_id', $target->user_id)->delete();
+            $target->delete();
+            $foreign->delete();
         }
     }
 
