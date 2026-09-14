@@ -1208,21 +1208,21 @@ export default function DefenseEvaluations() {
               className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4"
             >
               <input
-                className="input py-2 text-sm"
+                className="input text-sm"
                 placeholder={t('fields.category')}
                 value={criterionDraft.category}
                 onChange={(e) => setCriterionDraft((d) => ({ ...d, category: e.target.value }))}
                 aria-label={t('fields.category')}
               />
               <input
-                className="input py-2 text-sm"
+                className="input text-sm"
                 placeholder={t('pages.defenseEvaluations.criterionText')}
                 value={criterionDraft.criterion_name}
                 onChange={(e) => setCriterionDraft((d) => ({ ...d, criterion_name: e.target.value }))}
                 aria-label={t('pages.defenseEvaluations.criterionText')}
               />
               <input
-                className="input py-2 text-sm text-center tabular-nums"
+                className="input text-sm text-center tabular-nums"
                 dir="ltr"
                 inputMode="decimal"
                 placeholder={t('fields.maximumScore')}
@@ -1470,14 +1470,14 @@ export default function DefenseEvaluations() {
               className="grid grid-cols-1 gap-2 sm:grid-cols-3"
             >
               <input
-                className="input py-2 text-sm"
+                className="input text-sm"
                 placeholder={t('fields.locationName')}
                 value={locationDraft.location_name}
                 onChange={(e) => setLocationDraft((d) => ({ ...d, location_name: e.target.value }))}
                 aria-label={t('fields.locationName')}
               />
               <input
-                className="input py-2 text-sm"
+                className="input text-sm"
                 placeholder={t('fields.remarks')}
                 value={locationDraft.remarks}
                 onChange={(e) => setLocationDraft((d) => ({ ...d, remarks: e.target.value }))}

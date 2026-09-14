@@ -365,25 +365,25 @@ export default function Participants() {
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <input
-                      className="input py-2 text-sm"
+                      className="input text-sm"
                       placeholder={t('fields.name')}
                       value={participantForm.name}
                       onChange={(e) => setParticipantForm((f) => ({ ...f, name: e.target.value }))}
                     />
                     <input
-                      className="input py-2 text-sm"
+                      className="input text-sm"
                       placeholder={t('fields.lastName')}
                       value={participantForm.last_name}
                       onChange={(e) => setParticipantForm((f) => ({ ...f, last_name: e.target.value }))}
                     />
                     <input
-                      className="input py-2 text-sm"
+                      className="input text-sm"
                       placeholder={t('fields.job')}
                       value={participantForm.job}
                       onChange={(e) => setParticipantForm((f) => ({ ...f, job: e.target.value }))}
                     />
                     <input
-                      className="input py-2 text-sm"
+                      className="input text-sm"
                       placeholder={t('fields.workplace')}
                       value={participantForm.workplace}
                       onChange={(e) => setParticipantForm((f) => ({ ...f, workplace: e.target.value }))}

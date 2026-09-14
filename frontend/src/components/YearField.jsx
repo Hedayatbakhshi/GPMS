@@ -205,7 +205,7 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
 
   if (!open) {
     return (
-      <div className="input flex items-center gap-1.5 focus-within:border-brand-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-brand-500/30">
+      <div className="input flex h-9 items-center gap-1.5 py-0 focus-within:border-brand-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-brand-500/30">
         <button
           type="button"
           onClick={() => setOpen(true)}

@@ -788,7 +788,7 @@ export default function ThesisChecklists() {
               className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_14rem_auto]"
             >
               <input
-                className="input py-2 text-sm"
+                className="input text-sm"
                 placeholder={t('pages.checklists.questionText')}
                 value={questionDraft}
                 onChange={(e) => setQuestionDraft(e.target.value)}
@@ -832,7 +832,7 @@ export default function ThesisChecklists() {
                   className="flex items-center gap-2"
                 >
                   <input
-                    className="input min-w-0 flex-1 py-2 text-sm"
+                    className="input min-w-0 flex-1 text-sm"
                     placeholder={t('pages.checklists.addCategory')}
                     value={categoryDraft}
                     onChange={(e) => setCategoryDraft(e.target.value)}
@@ -958,7 +958,7 @@ export default function ThesisChecklists() {
                                       emptyMessage={t('crud.noResults')}
                                     />
                                     <input
-                                      className="input min-w-0 py-2 text-sm"
+                                      className="input min-w-0 text-sm"
                                       value={editingQuestion.question_text}
                                       onChange={(e) => setEditingQuestion((v) => ({ ...v, question_text: e.target.value }))}
                                       autoFocus

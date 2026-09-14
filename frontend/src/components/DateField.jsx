@@ -26,7 +26,7 @@ export default function DateField({ value, onChange, className = '', placeholder
   return (
     <>
       <div
-        className={`input flex items-center gap-1.5 focus-within:border-brand-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-brand-500/30 ${className}`}
+        className={`input flex h-9 items-center gap-1.5 py-0 focus-within:border-brand-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-brand-500/30 ${className}`}
       >
         <button
           type="button"

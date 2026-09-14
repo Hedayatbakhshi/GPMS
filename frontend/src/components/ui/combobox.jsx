@@ -182,9 +182,12 @@ function SearchableCombobox({
           ref={triggerRef}
           dir={isRtl ? "rtl" : "ltr"}
           className={cn(
-            "relative flex h-9 w-full items-center justify-between rounded-[11px] border border-slate-300 bg-white px-3 shadow-sm transition outline-none",
-            "focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-400/25",
-            "dark:border-neutral-700 dark:bg-[#1f1f1f] dark:focus-within:border-brand-500 dark:focus-within:ring-brand-400/25",
+            "relative flex h-9 w-full items-center justify-between rounded-[11px] border border-slate-300 bg-white px-3.5 shadow-sm transition outline-none",
+            "hover:border-slate-400 hover:bg-slate-50",
+            "focus-within:border-brand-500 focus-within:bg-white focus-within:ring-1 focus-within:ring-brand-400/25",
+            "dark:border-neutral-700 dark:bg-[#1f1f1f]",
+            "dark:hover:border-neutral-600 dark:hover:bg-neutral-800",
+            "dark:focus-within:border-brand-500 dark:focus-within:bg-[#1f1f1f] dark:focus-within:ring-brand-400/25",
             "[&:has([data-invalid])]:border-rose-400 [&:has([data-invalid])]:ring-1 [&:has([data-invalid])]:ring-rose-300/40",
             "dark:[&:has([data-invalid])]:border-rose-500/70 dark:[&:has([data-invalid])]:ring-rose-500/30"
           )}
@@ -195,7 +198,8 @@ function SearchableCombobox({
               className={cn(
                 // pe-8 (padding-inline-end) to push text away from the chevron
                 "w-full bg-transparent border-none text-sm text-slate-800 outline-none !ring-0 !shadow-none appearance-none text-start pe-8",
-                "placeholder:text-slate-500 dark:text-neutral-200 dark:placeholder:text-neutral-500"
+                "placeholder:text-slate-500",
+                "dark:text-neutral-200 dark:placeholder:text-neutral-500"
               )}
               style={{ boxShadow: 'none' }}
               // dir="auto" is removed so it strictly follows the parent's RTL/LTR direction
@@ -274,8 +278,12 @@ function NonSearchableCombobox({
           type="button"
           dir={isRtl ? "rtl" : "ltr"}
           className={cn(
-            "flex h-9 w-full items-center justify-between gap-2 rounded-[11px] border border-slate-300 bg-white px-3 text-sm shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25",
-            "dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200 dark:hover:bg-neutral-800 dark:focus-visible:ring-brand-400/25",
+            "flex h-9 w-full items-center justify-between gap-2 rounded-[11px] border border-slate-300 bg-white px-3.5 text-sm shadow-sm transition",
+            "hover:border-slate-400 hover:bg-slate-50",
+            "focus:border-brand-500 focus:bg-white focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25",
+            "dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200",
+            "dark:hover:border-neutral-600 dark:hover:bg-neutral-800",
+            "dark:focus:border-brand-500 dark:focus:bg-[#1f1f1f] dark:focus-visible:ring-brand-400/25",
             !selected && "text-slate-500 dark:text-neutral-500",
             invalid && "border-rose-400 ring-1 ring-rose-300/40 dark:border-rose-500/70 dark:ring-rose-500/30"
           )}

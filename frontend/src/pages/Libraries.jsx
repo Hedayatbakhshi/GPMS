@@ -498,13 +498,13 @@ export default function Libraries() {
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <input
-                      className="input py-2 text-sm"
+                      className="input text-sm"
                       placeholder={t('fields.librarianName')}
                       value={librarianForm.librarian_name}
                       onChange={(e) => setLibrarianForm((f) => ({ ...f, librarian_name: e.target.value }))}
                     />
                     <input
-                      className="input py-2 text-sm"
+                      className="input text-sm"
                       dir="ltr"
                       inputMode="tel"
                       placeholder={t('fields.phone')}

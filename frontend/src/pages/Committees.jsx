@@ -459,7 +459,7 @@ export default function Committees() {
                         />
                       </div>
                     <input
-                      className="input w-32 py-2 text-sm"
+                      className="input w-32 text-sm"
                       placeholder={t('fields.role')}
                       value={m.role}
                       onChange={(e) => setMembers((prev) => prev.map((x, j) => (j === i ? { ...x, role: e.target.value } : x)))}
@@ -536,7 +536,7 @@ export default function Committees() {
                     />
                   </div>
                   <input
-                    className="input w-32 py-2 text-sm"
+                    className="input w-32 text-sm"
                     placeholder={t('fields.role')}
                     value={memberForm.role}
                     onChange={(e) => setMemberForm((f) => ({ ...f, role: e.target.value }))}
