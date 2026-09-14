@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Role;
+use App\Models\SupervisorTeacher;
 use App\Models\User;
 use App\Models\UserOrganization;
 use App\Services\ActivityLogger;
@@ -39,7 +40,7 @@ class UserController extends Controller
     {
         $actor = $request->user();
 
-        $query = User::query()->with('roles', 'organizations.university', 'organizations.faculty', 'organizations.department');
+        $query = User::query()->with('roles', 'organizations.university', 'organizations.faculty', 'organizations.department', 'supervisorTeacher');
 
         if (! OrgScopeService::hasSystemScope($actor)) {
             $universityIds = OrgScopeService::allowedUniversityIds($actor);
@@ -123,6 +124,8 @@ class UserController extends Controller
             'department_id' => ['nullable', 'integer', 'exists:departments,department_id'],
             'role_ids'      => ['nullable', 'array'],
             'role_ids.*'    => ['integer', 'exists:roles,role_id'],
+            // SEC-019: the supervisor-teacher record this account logs in as.
+            'supervisor_teacher_id' => ['nullable', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
         ]);
 
         $roleIds = array_values(array_unique($data['role_ids'] ?? []));
@@ -133,6 +136,23 @@ class UserController extends Controller
         // assignRole (SUPER ADMIN REQUIREMENT §1, §2).
         if ($roleIds !== [] && ! $this->mayAssignRoles($request->user(), $roleIds)) {
             return $this->error('errors.only_a_super_admin_may_assign_or_change_university_administrators', [], 403);
+        }
+
+        $teacherId = $data['supervisor_teacher_id'] ?? null;
+
+        // SEC-019: the supervisor link is what gives a teacher-scoped account
+        // its (and only its) assigned Student Programs — an account holding
+        // the teacher scope without a link would silently see none of them.
+        if ($this->grantsTeacherScope($roleIds)) {
+            if ($teacherId === null) {
+                return $this->error('errors.supervisor_teacher_link_required_for_supervisor_teacher_accounts', [], 422);
+            }
+        } elseif ($teacherId !== null) {
+            return $this->error('errors.supervisor_teacher_link_requires_the_supervisor_teacher_role', [], 422);
+        }
+
+        if ($teacherId !== null && ($error = $this->supervisorRecordError($request->user(), $teacherId, null))) {
+            return $error;
         }
 
         $org = array_filter([
@@ -148,7 +168,7 @@ class UserController extends Controller
             return $this->outOfScope();
         }
 
-        $user = DB::transaction(function () use ($data, $org, $roleIds) {
+        $user = DB::transaction(function () use ($data, $org, $roleIds, $teacherId) {
             $user = User::create([
                 'username'      => $data['username'],
                 'password_hash' => Hash::make($data['password']),
@@ -164,10 +184,18 @@ class UserController extends Controller
                 $user->roles()->sync($roleIds);
             }
 
+            if ($teacherId !== null) {
+                $this->linkSupervisorTeacher($user, $teacherId);
+            }
+
             return $user;
         });
 
         ActivityLogger::log($request->user(), 'user.create', "user:{$user->user_id}", "Created user {$user->username}");
+
+        if ($teacherId !== null) {
+            ActivityLogger::log($request->user(), 'user.link-supervisor-teacher', "user:{$user->user_id}", "Linked user {$user->username} to supervisor teacher {$teacherId}");
+        }
 
         return $this->success(['id' => $user->user_id], 'User created', 201);
     }
@@ -188,7 +216,7 @@ class UserController extends Controller
             return $this->error('errors.only_a_super_admin_may_view_administrator_accounts', [], 403);
         }
 
-        $user->load('roles', 'organizations.university', 'organizations.faculty', 'organizations.department');
+        $user->load('roles', 'organizations.university', 'organizations.faculty', 'organizations.department', 'supervisorTeacher');
 
         return $this->success([
             'id'            => $user->user_id,
@@ -199,6 +227,10 @@ class UserController extends Controller
             'roles'         => $user->roles->pluck('role_name'),
             'permissions'   => $user->permissionCodes(),
             'organizations' => $user->organizations,
+            // SEC-019: the linked supervisor record (null for every
+            // non-teacher account) — the UI uses it to show and re-pick the
+            // account's assigned-student scope.
+            'supervisor_teacher' => $user->supervisorTeacher,
         ], 'User retrieved');
     }
 
@@ -223,7 +255,26 @@ class UserController extends Controller
             'email'    => ['sometimes', 'nullable', 'email', 'max:255', 'unique:users,email,'.$user->user_id.',user_id'],
             'status'   => ['sometimes', 'in:active,inactive'],
             'password' => ['sometimes', 'nullable', 'string', 'min:8'],
+            // SEC-019: re-point (or, when the teacher scope is gone, clear)
+            // the account's supervisor record. Absent = leave untouched.
+            'supervisor_teacher_id' => ['sometimes', 'nullable', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
         ]);
+
+        if (array_key_exists('supervisor_teacher_id', $data)) {
+            $teacherId = $data['supervisor_teacher_id'];
+
+            if (! $this->isTeacherScoped($user)) {
+                if ($teacherId !== null) {
+                    return $this->error('errors.supervisor_teacher_link_requires_the_supervisor_teacher_role', [], 422);
+                }
+            } elseif ($teacherId === null) {
+                // Clearing the link while the teacher scope is held would
+                // leave the account with an empty assigned-programs scope.
+                return $this->error('errors.supervisor_teacher_link_required_for_supervisor_teacher_accounts', [], 422);
+            } elseif ($error = $this->supervisorRecordError($request->user(), $teacherId, $user)) {
+                return $error;
+            }
+        }
 
         $originalStatus = $user->status;
 
@@ -255,6 +306,11 @@ class UserController extends Controller
         }
 
         $user->save();
+
+        if (! empty($data['supervisor_teacher_id'])) {
+            $this->linkSupervisorTeacher($user, $data['supervisor_teacher_id']);
+            ActivityLogger::log($request->user(), 'user.link-supervisor-teacher', "user:{$user->user_id}", "Linked user {$user->username} to supervisor teacher {$data['supervisor_teacher_id']}");
+        }
 
         ActivityLogger::log($request->user(), 'user.update', "user:{$user->user_id}", "Updated user {$user->username}");
 
@@ -299,14 +355,37 @@ class UserController extends Controller
 
         $data = $request->validate([
             'role_id' => ['required', 'integer', 'exists:roles,role_id'],
+            // SEC-019: attaching the teacher scope requires the supervisor
+            // record the account will log in as.
+            'supervisor_teacher_id' => ['nullable', 'integer', 'exists:supervisor_teachers,supervisor_teacher_id'],
         ]);
 
         if ($this->isAdminRole($data['role_id']) && ! $this->mayManageAdmins($request->user())) {
             return $this->error('errors.only_a_super_admin_may_assign_or_change_university_administrators', [], 403);
         }
 
+        $teacherId = $data['supervisor_teacher_id'] ?? null;
+        $teacherScoped = $this->isTeacherScoped($user) || $this->grantsTeacherScope([$data['role_id']]);
+
+        if ($teacherScoped) {
+            if ($teacherId === null && $this->linkedSupervisorTeacherId($user) === null) {
+                return $this->error('errors.supervisor_teacher_link_required_for_supervisor_teacher_accounts', [], 422);
+            }
+        } elseif ($teacherId !== null) {
+            return $this->error('errors.supervisor_teacher_link_requires_the_supervisor_teacher_role', [], 422);
+        }
+
+        if ($teacherId !== null && ($error = $this->supervisorRecordError($request->user(), $teacherId, $user))) {
+            return $error;
+        }
+
         $user->roles()->syncWithoutDetaching([$data['role_id']]);
         $user->unsetRelation('roles');
+
+        if ($teacherId !== null) {
+            $this->linkSupervisorTeacher($user, $teacherId);
+            ActivityLogger::log($request->user(), 'user.link-supervisor-teacher', "user:{$user->user_id}", "Linked user {$user->username} to supervisor teacher {$teacherId}");
+        }
 
         ActivityLogger::log($request->user(), 'user.assign-role', "user:{$user->user_id}", "Assigned role {$data['role_id']}");
 
@@ -328,6 +407,14 @@ class UserController extends Controller
 
         $user->roles()->detach($role->role_id);
         $user->unsetRelation('roles');
+
+        // SEC-019: the link only means anything while the teacher scope is
+        // held, and uq_supervisors_user keeps a record for exactly one
+        // account — release it so a former teacher does not hold a record
+        // they can no longer see students through.
+        if (! $this->isTeacherScoped($user) && $this->unlinkSupervisorTeacher($user)) {
+            ActivityLogger::log($request->user(), 'user.unlink-supervisor-teacher', "user:{$user->user_id}", "Unlinked user {$user->username} from their supervisor teacher record");
+        }
 
         ActivityLogger::log($request->user(), 'user.remove-role', "user:{$user->user_id}", "Removed role {$role->role_id}");
 
@@ -401,6 +488,12 @@ class UserController extends Controller
         if ($this->isAdminUser($user) && ! $this->mayManageAdmins($request->user())) {
             return $this->error('errors.only_a_super_admin_may_change_the_organizational_scope_of_an_administrator', [], 403);
         }
+        // The row being replaced must lie inside the actor's own scope too —
+        // canManage() only proves a shared scope, which would otherwise let
+        // an actor rewrite another university's assignment.
+        if (! $this->orgRowWithinScope($request->user(), $userOrganization)) {
+            return $this->outOfScope();
+        }
 
         $data = $this->validateOrganization($request);
 
@@ -437,6 +530,11 @@ class UserController extends Controller
         }
         if ($this->isAdminUser($user) && ! $this->mayManageAdmins($request->user())) {
             return $this->error('errors.only_a_super_admin_may_change_the_organizational_scope_of_an_administrator', [], 403);
+        }
+        // canManage() only proves a shared scope: without this the actor
+        // could delete a row belonging to another university.
+        if (! $this->orgRowWithinScope($request->user(), $userOrganization)) {
+            return $this->outOfScope();
         }
 
         ActivityLogger::log(
@@ -520,6 +618,86 @@ class UserController extends Controller
         $adminRoleIds = Role::whereIn('role_name', self::ADMIN_ROLES)->pluck('role_id')->all();
 
         return array_intersect($roleIds, $adminRoleIds) === [];
+    }
+
+    /**
+     * Role ids granting the SEC-019 teacher scope (assigned students only).
+     * Detected through the permission rather than the role name, so a
+     * renamed or hand-built supervisor role keeps working — the same reason
+     * OrgScopeService keys the scope off `teacher.assigned-only`.
+     *
+     * @return int[]
+     */
+    private function teacherScopeRoleIds(): array
+    {
+        return Role::query()
+            ->whereHas('permissions', fn ($q) => $q->where('permissions.permission_name', OrgScopeService::TEACHER_SCOPE_PERMISSION))
+            ->pluck('role_id')
+            ->all();
+    }
+
+    /** @param int[] $roleIds */
+    private function grantsTeacherScope(array $roleIds): bool
+    {
+        return $roleIds !== [] && array_intersect($roleIds, $this->teacherScopeRoleIds()) !== [];
+    }
+
+    private function isTeacherScoped(User $user): bool
+    {
+        return $user->roles()->whereIn('roles.role_id', $this->teacherScopeRoleIds())->exists();
+    }
+
+    /**
+     * The supervisor record the account is currently linked to (SEC-019).
+     * supervisor_teachers.user_id is UNIQUE, so there is at most one.
+     */
+    private function linkedSupervisorTeacherId(User $user): ?int
+    {
+        return SupervisorTeacher::query()->where('user_id', $user->user_id)->value('supervisor_teacher_id');
+    }
+
+    /**
+     * Validate that the actor may point an account at this supervisor record:
+     * the record must lie inside the actor's own organizational scope, and it
+     * must be free (or already belong to the account being edited).
+     */
+    private function supervisorRecordError(User $actor, int $teacherId, ?User $target): ?JsonResponse
+    {
+        $teacher = SupervisorTeacher::find($teacherId);
+
+        if ($teacher === null) {
+            // The `exists` rule already rejects unknown ids — fail closed here
+            // too so a concurrent delete can never write a dangling link.
+            return $this->error('errors.supervisor_teacher_not_found', [], 422);
+        }
+
+        if (! OrgScopeService::canAccess($actor, 'department', $teacher->department_id)) {
+            return $this->error('errors.supervisor_teacher_outside_your_organizational_scope', [], 403);
+        }
+
+        if ($teacher->user_id !== null && $teacher->user_id !== $target?->user_id) {
+            return $this->error('errors.supervisor_teacher_is_already_linked_to_another_user', [], 422);
+        }
+
+        return null;
+    }
+
+    /**
+     * Point the account at a supervisor record, releasing whatever record it
+     * held before — uq_supervisors_user allows one account per record, so
+     * switching records without releasing first would trip the unique key.
+     */
+    private function linkSupervisorTeacher(User $user, int $teacherId): void
+    {
+        $this->unlinkSupervisorTeacher($user);
+
+        SupervisorTeacher::where('supervisor_teacher_id', $teacherId)->update(['user_id' => $user->user_id]);
+    }
+
+    /** @return bool whether a link was actually released */
+    private function unlinkSupervisorTeacher(User $user): bool
+    {
+        return SupervisorTeacher::where('user_id', $user->user_id)->update(['user_id' => null]) > 0;
     }
 
     /**
@@ -610,6 +788,29 @@ class UserController extends Controller
         $id = (int) $data[key($data)];
 
         return OrgScopeService::canAccess($actor, $level, $id);
+    }
+
+    /**
+     * Whether an EXISTING scope row lies inside the actor's own scope.
+     * canManage() only proves the actor shares some scope with the target
+     * user, so it is not enough on its own: an actor sharing a department
+     * could otherwise rewrite or delete the target's scope row in a
+     * different university. Exactly one level is set (SEC-015 CHECK), so the
+     * first non-null column decides; a malformed row fails closed.
+     */
+    private function orgRowWithinScope(User $actor, UserOrganization $row): bool
+    {
+        if (OrgScopeService::hasSystemScope($actor)) {
+            return true;
+        }
+
+        foreach (['university_id' => 'university', 'faculty_id' => 'faculty', 'department_id' => 'department'] as $column => $level) {
+            if ($row->{$column} !== null) {
+                return OrgScopeService::canAccess($actor, $level, (int) $row->{$column});
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -241,6 +241,241 @@ class OrgScopeTest extends BaseTestCase
     }
 
     /**
+     * SEC-019 regression: the Supervisor Teacher role used to be assignable
+     * without a linked supervisor_teachers record. Such an account signed in
+     * fine and then saw NOTHING — OrgScopeService::allowedStudentProgramIds()
+     * resolved to an empty set because no record carried its user_id — so the
+     * link is now required as soon as the teacher scope is granted.
+     */
+    public function test_teacher_account_requires_a_supervisor_link(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $username = 'unlinked_teacher_'.now()->timestamp;
+
+        $this->withToken($token)->postJson('/api/users', [
+            'username' => $username,
+            'password' => 'password123',
+            'role_ids' => [$this->teacherRoleId()],
+        ])
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'errors.supervisor_teacher_link_required_for_supervisor_teacher_accounts');
+
+        $this->assertNull(User::where('username', $username)->first());
+    }
+
+    /**
+     * SEC-019: creating the account WITH the link is what makes the teacher
+     * see the programs of that record — the fix for an account that could be
+     * granted the role but stayed blind.
+     */
+    public function test_teacher_account_link_resolves_the_assigned_programs(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $username = 'linked_teacher_'.now()->timestamp;
+        $suffix = uniqid();
+
+        $teacher = SupervisorTeacher::create([
+            'department_id' => 1,
+            'name' => "Dr. Linked {$suffix}",
+        ]);
+        $student = Student::create([
+            'registration_number' => "LINK-{$suffix}",
+            'name' => "Linked Student {$suffix}",
+        ]);
+        $program = StudentProgram::create([
+            'student_id' => $student->student_id,
+            'department_id' => 1,
+            'degree_id' => 1,
+            'educational_plan_id' => 1,
+            'supervisor_teacher_id' => $teacher->supervisor_teacher_id,
+            'academic_status' => 'active',
+        ]);
+
+        $userId = $this->createTeacherAccount($username, $teacher->supervisor_teacher_id, $token);
+
+        try {
+            $this->assertSame(
+                $userId,
+                (int) SupervisorTeacher::find($teacher->supervisor_teacher_id)->user_id,
+                'the supervisor record must be linked to the new account'
+            );
+
+            $teacherToken = $this->login($username, 'password123');
+
+            $ids = collect($this->withToken($teacherToken)->getJson('/api/student-programs')->assertOk()->json('data.data'))
+                ->pluck('student_program_id')->all();
+
+            $this->assertContains($program->student_program_id, $ids);
+        } finally {
+            User::where('user_id', $userId)->delete();
+            $program->delete();
+            $student->delete();
+            $teacher->delete();
+        }
+    }
+
+    /**
+     * SEC-019: a record outside the acting admin's organizational scope is
+     * hard-rejected (403) rather than silently linked.
+     */
+    public function test_linking_a_supervisor_outside_the_actors_scope_is_rejected(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $tenant = $this->createOtherUniversityData();
+        $username = 'out_of_scope_teacher_'.now()->timestamp;
+
+        try {
+            $this->withToken($token)->postJson('/api/users', [
+                'username' => $username,
+                'password' => 'password123',
+                'role_ids' => [$this->teacherRoleId()],
+                'supervisor_teacher_id' => $tenant['teacher']->supervisor_teacher_id,
+            ])
+                ->assertForbidden()
+                ->assertJsonPath('message', 'errors.supervisor_teacher_outside_your_organizational_scope');
+
+            $this->assertNull(User::where('username', $username)->first());
+        } finally {
+            User::where('username', $username)->delete();
+            $this->cleanupOtherUniversityData($tenant);
+        }
+    }
+
+    /**
+     * SEC-019: supervisor_teachers.user_id is UNIQUE (uq_supervisors_user) —
+     * one account per record — so a record held by another account cannot be
+     * claimed twice. Record 1 is linked to teacher01 by the seed.
+     */
+    public function test_linking_a_supervisor_already_held_by_another_account_is_rejected(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $username = 'duplicate_link_teacher_'.now()->timestamp;
+
+        $this->withToken($token)->postJson('/api/users', [
+            'username' => $username,
+            'password' => 'password123',
+            'role_ids' => [$this->teacherRoleId()],
+            'supervisor_teacher_id' => 1,
+        ])
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'errors.supervisor_teacher_is_already_linked_to_another_user');
+
+        $this->assertNull(User::where('username', $username)->first());
+    }
+
+    /**
+     * SEC-019: re-pointing (and re-pointing only) is allowed through the user
+     * update endpoint — the previously held record is released so the UNIQUE
+     * key is never violated. This is also how an existing unlinked teacher
+     * account gets fixed.
+     */
+    public function test_update_moves_the_supervisor_link(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $username = 'moved_link_teacher_'.now()->timestamp;
+        $suffix = uniqid();
+
+        $first = SupervisorTeacher::create(['department_id' => 1, 'name' => "Dr. First {$suffix}"]);
+        $second = SupervisorTeacher::create(['department_id' => 1, 'name' => "Dr. Second {$suffix}"]);
+
+        $userId = $this->createTeacherAccount($username, $first->supervisor_teacher_id, $token);
+
+        try {
+            $this->withToken($token)->putJson('/api/users/'.$userId, [
+                'supervisor_teacher_id' => $second->supervisor_teacher_id,
+            ])->assertOk();
+
+            $this->assertNull(SupervisorTeacher::find($first->supervisor_teacher_id)->user_id);
+            $this->assertSame($userId, (int) SupervisorTeacher::find($second->supervisor_teacher_id)->user_id);
+        } finally {
+            User::where('user_id', $userId)->delete();
+            $first->delete();
+            $second->delete();
+        }
+    }
+
+    /**
+     * SEC-019: clearing the link while the account still holds the teacher
+     * scope would recreate the original bug (a teacher who sees no students),
+     * so it is rejected; the link only goes away with the role.
+     */
+    public function test_teacher_scoped_account_cannot_be_unlinked(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $username = 'unlink_guard_teacher_'.now()->timestamp;
+        $suffix = uniqid();
+
+        $teacher = SupervisorTeacher::create(['department_id' => 1, 'name' => "Dr. Guard {$suffix}"]);
+        $userId = $this->createTeacherAccount($username, $teacher->supervisor_teacher_id, $token);
+
+        try {
+            $this->withToken($token)->putJson('/api/users/'.$userId, ['supervisor_teacher_id' => null])
+                ->assertStatus(422)
+                ->assertJsonPath('message', 'errors.supervisor_teacher_link_required_for_supervisor_teacher_accounts');
+
+            $this->assertSame($userId, (int) SupervisorTeacher::find($teacher->supervisor_teacher_id)->user_id);
+        } finally {
+            User::where('user_id', $userId)->delete();
+            $teacher->delete();
+        }
+    }
+
+    /**
+     * SEC-019: the link is meaningless without the teacher scope (it grants
+     * nothing), and dropping the role releases the record server-side so it
+     * stays available to whichever account takes the role next.
+     */
+    public function test_removing_the_supervisor_role_releases_the_link(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $username = 'role_drop_teacher_'.now()->timestamp;
+        $suffix = uniqid();
+
+        $teacher = SupervisorTeacher::create(['department_id' => 1, 'name' => "Dr. Dropped {$suffix}"]);
+        $userId = $this->createTeacherAccount($username, $teacher->supervisor_teacher_id, $token);
+
+        try {
+            $this->withToken($token)->deleteJson('/api/users/'.$userId.'/roles/'.$this->teacherRoleId())
+                ->assertOk();
+
+            $this->assertNull(SupervisorTeacher::find($teacher->supervisor_teacher_id)->user_id);
+        } finally {
+            User::where('user_id', $userId)->delete();
+            $teacher->delete();
+        }
+    }
+
+    /**
+     * SEC-019: a non-teacher account cannot hold a supervisor link.
+     */
+    public function test_link_without_the_teacher_role_is_rejected(): void
+    {
+        $token = $this->login('admin', 'admin123');
+        $suffix = uniqid();
+
+        $teacher = SupervisorTeacher::create(['department_id' => 1, 'name' => "Dr. Plain {$suffix}"]);
+        $user = User::create([
+            'username' => 'plain_user_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email' => null,
+            'status' => 'active',
+        ]);
+
+        try {
+            $this->withToken($token)->putJson('/api/users/'.$user->user_id, [
+                'supervisor_teacher_id' => $teacher->supervisor_teacher_id,
+            ])
+                ->assertStatus(422)
+                ->assertJsonPath('message', 'errors.supervisor_teacher_link_requires_the_supervisor_teacher_role');
+
+            $this->assertNull(SupervisorTeacher::find($teacher->supervisor_teacher_id)->user_id);
+        } finally {
+            User::where('user_id', $user->user_id)->delete();
+            $teacher->delete();
+        }
+    }
+
+    /**
      * Tenant-boundary matrix: a University Admin may neither discover nor
      * mutate records owned by another university, even when they know IDs.
      */
@@ -473,6 +708,29 @@ class OrgScopeTest extends BaseTestCase
         $tenant['department']->delete();
         $tenant['faculty']->delete();
         $tenant['university']->delete();
+    }
+
+    /** The role carrying the SEC-019 assigned-students scope. */
+    private function teacherRoleId(): int
+    {
+        return (int) Role::where('role_name', 'Supervisor Teacher')->value('role_id');
+    }
+
+    /**
+     * Create a Supervisor Teacher account through the API, linked to the
+     * given supervisor record (SEC-019). Returns the new user id.
+     */
+    private function createTeacherAccount(string $username, int $teacherId, string $token): int
+    {
+        $response = $this->withToken($token)->postJson('/api/users', [
+            'username'      => $username,
+            'password'      => 'password123',
+            'department_id' => 1,
+            'role_ids'      => [$this->teacherRoleId()],
+            'supervisor_teacher_id' => $teacherId,
+        ])->assertCreated();
+
+        return (int) $response->json('data.id');
     }
 
     /**

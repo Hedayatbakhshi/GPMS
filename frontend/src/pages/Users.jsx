@@ -17,7 +17,21 @@ import { Field, FormError, PageHeader, StatusBadge } from '../components/ui'
 import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 
-const EMPTY = { username: '', email: '', password: '', status: 'active', role_ids: [] }
+const EMPTY = {
+  username: '',
+  email: '',
+  password: '',
+  status: 'active',
+  role_ids: [],
+  supervisor_teacher_id: '',
+}
+
+// SEC-019: a supervisor-teacher account only sees the Student Programs of the
+// supervisor record it is linked to, so the account form has to carry that
+// link. The API reports the scope as a permission, while a brand-new account
+// can only be judged by the role it is about to receive.
+const TEACHER_SCOPE_PERMISSION = 'teacher.assigned-only'
+const TEACHER_ROLE_NAME = 'Supervisor Teacher'
 
 export default function Users() {
   const { t, tRole, formatNumber } = useLanguage()
@@ -26,6 +40,7 @@ export default function Users() {
 
   const crud = useCrud('/users')
   const [allRoles, setAllRoles] = useState([])
+  const [teacherOptions, setTeacherOptions] = useState([])
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -36,6 +51,7 @@ export default function Users() {
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
   const [passwordError, setPasswordError] = useState(null)
+  const [teacherError, setTeacherError] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [assigning, setAssigning] = useState(false)
@@ -48,6 +64,24 @@ export default function Users() {
   const canCreate = hasPermission('user.create')
   const canUpdate = hasPermission('user.update')
   const canDelete = hasPermission('user.delete')
+  const canViewTeachers = hasPermission('supervisor-teacher.view')
+
+  const teacherRoleId = (allRoles ?? []).find((r) => r.role_name === TEACHER_ROLE_NAME)?.role_id
+  const editIsTeacherScoped = Boolean(editing) && (editing?.permissions ?? []).includes(TEACHER_SCOPE_PERMISSION)
+  const createNeedsTeacherLink = !editing && (form.role_ids ?? []).includes(teacherRoleId)
+  const showTeacherLink = canViewTeachers && (createNeedsTeacherLink || editIsTeacherScoped)
+  // One account per supervisor record (uq_supervisors_user), so an already
+  // linked record only stays offered to the account that currently holds it.
+  const teacherLinkOptions = (teacherOptions ?? [])
+    .filter((x) => !x.user_id || Number(x.user_id) === Number(editing?.user_id))
+    .map((x) => ({ value: String(x.supervisor_teacher_id), label: x.name }))
+
+  function loadTeacherOptions() {
+    if (!canViewTeachers) return
+    api('/supervisor-teachers?per_page=500')
+      .then((res) => setTeacherOptions(res.data.data ?? []))
+      .catch(() => setTeacherOptions([]))
+  }
 
   // When the edited record IS the signed-in user, the header / account menu /
   // permission gates read the AuthContext snapshot — resync it from the API
@@ -97,15 +131,26 @@ export default function Users() {
     loadOrgOptions(level)
   }
 
-  // Best-effort refresh: the scope write already happened, so a failure here
-  // (e.g. removing the only shared org row makes the actor fall out of the
-  // target's scope) must not surface as an error for an operation that
-  // actually succeeded — the modal just keeps its current org rows.
-  async function refreshOrganizations() {
-    if (!editing) return
+  // Best-effort refresh of the fetched slices of the edited account (org
+  // scope, permissions, supervisor link): the write that triggered it already
+  // happened, so a failure here (e.g. removing the only shared org row makes
+  // the actor fall out of the target's scope) must not surface as an error
+  // for an operation that actually succeeded — the modal just keeps its
+  // current values.
+  async function refreshDetails(userId = editing?.user_id) {
+    if (!userId) return
     try {
-      const res = await api(`/users/${editing.user_id}`)
-      setEditing((prev) => (prev ? { ...prev, organizations: res.data.organizations ?? [] } : prev))
+      const res = await api(`/users/${userId}`)
+      setEditing((prev) =>
+        prev
+          ? {
+              ...prev,
+              organizations: res.data.organizations ?? prev.organizations ?? [],
+              permissions: res.data.permissions ?? prev.permissions ?? [],
+              supervisor_teacher: res.data.supervisor_teacher ?? null,
+            }
+          : prev,
+      )
     } catch {
       /* scope edit succeeded; the follow-up fetch is optional */
     }
@@ -122,7 +167,7 @@ export default function Users() {
         body: level ? { [level.idKey]: Number(orgValue) } : {},
       })
       toast.success(t('crud.updated'))
-      await refreshOrganizations()
+      await refreshDetails()
       await resyncIfSelf(editing.user_id)
       setOrgValue('')
     } catch (err) {
@@ -148,7 +193,7 @@ export default function Users() {
           ? { ...prev, organizations: (prev.organizations ?? []).filter((o) => o.user_organization_id !== org.user_organization_id) }
           : prev,
       )
-      await refreshOrganizations()
+      await refreshDetails()
       await resyncIfSelf(editing.user_id)
     } catch (err) {
       setOrgError(translateError(err, t))
@@ -163,11 +208,18 @@ export default function Users() {
       .catch(() => {})
   }, [])
 
+  useEffect(() => {
+    loadTeacherOptions()
+    // Supervisor options only depend on the caller's scope, not on the modal.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canViewTeachers])
+
   function openCreate() {
     setEditing(null)
     setForm(EMPTY)
     setFormError(null)
     setPasswordError(null)
+    setTeacherError(null)
     setOrgError(null)
     setOrgValue('')
     setOrgOptions([])
@@ -177,18 +229,22 @@ export default function Users() {
 
   function openEdit(row) {
     setEditing(row)
-    setForm({ username: row.username, email: row.email ?? '', password: '', status: row.status })
+    setForm({
+      username: row.username,
+      email: row.email ?? '',
+      password: '',
+      status: row.status,
+      supervisor_teacher_id: row.supervisor_teacher ? String(row.supervisor_teacher.supervisor_teacher_id) : '',
+    })
     setFormError(null)
     setPasswordError(null)
+    setTeacherError(null)
     setOrgError(null)
     setModalOpen(true)
     // Fetch full details so the organizational scope section can render the
-    // user's current university/faculty/department assignments.
-    api(`/users/${row.user_id}`)
-      .then((res) =>
-        setEditing((prev) => (prev ? { ...prev, organizations: res.data.organizations ?? [] } : prev)),
-      )
-      .catch(() => {})
+    // user's current assignments, and the teacher link section can tell
+    // whether this account actually holds the assigned-students scope.
+    refreshDetails(row.user_id)
     setOrgOptions([])
     loadOrgOptions(orgLevel)
   }
@@ -197,6 +253,7 @@ export default function Users() {
     e.preventDefault()
     setSaving(true)
     setFormError(null)
+    setTeacherError(null)
     const payload = {
       username: form.username,
       email: form.email || null,
@@ -214,11 +271,23 @@ export default function Users() {
     }
     // Assign roles at creation time so the creator can't forget them.
     if (!editing && (form.role_ids ?? []).length > 0) payload.role_ids = form.role_ids
+    // SEC-019: a teacher-scoped account is required to carry the supervisor
+    // link (the API rejects it otherwise); without the link the account would
+    // see no student programs at all.
+    if (createNeedsTeacherLink || editIsTeacherScoped) {
+      if (!form.supervisor_teacher_id) {
+        setTeacherError(t('errors.supervisor_teacher_link_required_for_supervisor_teacher_accounts'))
+        setSaving(false)
+        return
+      }
+      payload.supervisor_teacher_id = Number(form.supervisor_teacher_id)
+    }
     try {
       if (editing) {
         await crud.update(editing.user_id, payload)
         await resyncIfSelf(editing.user_id)
         toast.success(t('crud.updated'))
+        loadTeacherOptions()
         setModalOpen(false)
       } else {
         if (!form.password) {
@@ -234,9 +303,16 @@ export default function Users() {
           email: form.email || '',
           status: form.status,
           roles: allRoles.filter((r) => (form.role_ids ?? []).includes(r.role_id)),
+          permissions: (form.role_ids ?? []).includes(teacherRoleId) ? [TEACHER_SCOPE_PERMISSION] : [],
+          supervisor_teacher: payload.supervisor_teacher_id
+            ? (teacherOptions ?? []).find(
+                (x) => Number(x.supervisor_teacher_id) === Number(payload.supervisor_teacher_id),
+              )
+            : null,
         })
         setForm((f) => ({ ...f, password: '' }))
         setOrgValue('')
+        loadTeacherOptions()
       }
     } catch (err) {
       setFormError(translateError(err, t))
@@ -275,9 +351,23 @@ export default function Users() {
 
   async function assignRole(roleId) {
     if (!editing) return
+    // SEC-019: the supervisor role carries the assigned-students scope, which
+    // is empty until the account is linked to a supervisor record — the API
+    // rejects the role on its own, so send the link along with it.
+    const grantsTeacherScope = roleId === teacherRoleId
+    if (grantsTeacherScope && !form.supervisor_teacher_id) {
+      setTeacherError(t('errors.supervisor_teacher_link_required_for_supervisor_teacher_accounts'))
+      return
+    }
     setAssigning(true)
+    setTeacherError(null)
     try {
-      await api(`/users/${editing.user_id}/roles`, { method: 'POST', body: { role_id: roleId } })
+      await api(`/users/${editing.user_id}/roles`, {
+        method: 'POST',
+        body: grantsTeacherScope
+          ? { role_id: roleId, supervisor_teacher_id: Number(form.supervisor_teacher_id) }
+          : { role_id: roleId },
+      })
       toast.success(t('crud.updated'))
       await crud.reload()
       await resyncIfSelf(editing.user_id)
@@ -287,6 +377,8 @@ export default function Users() {
         if (!role) return prev
         return { ...prev, roles: [...(prev.roles ?? []), role] }
       })
+      await refreshDetails()
+      loadTeacherOptions()
     } catch (err) {
       toast.error(translateError(err, t))
     } finally {
@@ -297,6 +389,7 @@ export default function Users() {
   async function removeRole(roleId) {
     if (!editing) return
     setAssigning(true)
+    setTeacherError(null)
     try {
       await api(`/users/${editing.user_id}/roles/${roleId}`, { method: 'DELETE' })
       toast.success(t('crud.updated'))
@@ -305,6 +398,13 @@ export default function Users() {
       setEditing((prev) =>
         prev ? { ...prev, roles: (prev.roles ?? []).filter((r) => r.role_id !== roleId) } : prev,
       )
+      // Dropping the teacher role also releases the link server-side (the
+      // record must stay free for whichever account takes the role next).
+      if (roleId === teacherRoleId) {
+        setForm((f) => ({ ...f, supervisor_teacher_id: '' }))
+      }
+      await refreshDetails()
+      loadTeacherOptions()
     } catch (err) {
       toast.error(translateError(err, t))
     } finally {
@@ -370,6 +470,17 @@ export default function Users() {
       },
     },
     {
+      key: 'supervisor_teacher',
+      header: t('fields.supervisorTeacher'),
+      className: 'text-center',
+      render: (row) =>
+        row.supervisor_teacher ? (
+          <span className="text-sm text-slate-600 dark:text-neutral-300">{row.supervisor_teacher.name}</span>
+        ) : (
+          <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
+        ),
+    },
+    {
       key: 'status',
       header: t('fields.status'),
       className: 'text-center',
@@ -418,6 +529,31 @@ export default function Users() {
       ),
     },
   ]
+
+  // SEC-019: the supervisor record this account logs in as — the link the
+  // assigned-students scope resolves through. Required whenever the account
+  // holds the teacher scope (an unlinked teacher account sees no students).
+  const teacherLinkField = showTeacherLink && (
+    <Field
+      label={t('fields.supervisorTeacher')}
+      required
+      hint={t('pages.users.teacherLinkHint')}
+      error={teacherError}
+    >
+      <Combobox
+        options={teacherLinkOptions}
+        value={form.supervisor_teacher_id}
+        onChange={(v) => {
+          setTeacherError(null)
+          setForm((f) => ({ ...f, supervisor_teacher_id: v }))
+        }}
+        placeholder={t('fields.selectOption')}
+        searchPlaceholder={t('crud.search')}
+        emptyMessage={t('crud.noResults')}
+        aria-label={t('fields.supervisorTeacher')}
+      />
+    </Field>
+  )
 
   return (
     <div>
@@ -614,6 +750,7 @@ export default function Users() {
                   })}
                 </div>
               )}
+              {teacherLinkField && <div className="mt-3">{teacherLinkField}</div>}
             </div>
           )}
 
@@ -740,6 +877,7 @@ export default function Users() {
                   </div>
                 </div>
               )}
+              {teacherLinkField && <div className="mt-3">{teacherLinkField}</div>}
             </div>
           )}
         </form>
