@@ -2259,6 +2259,69 @@ html[dir='rtl'] .nav-domino {
   }
 }
 
+/* ---------- Header user-card pull-down animation ----------
+   The user HoverCard in the header drops DOWN into place from above the
+   trigger (like a card being pulled down from a deck). Content inside the
+   panel staggers in slightly later for a layered feel. Scoped to the header
+   user card via .usercard-pulldown; other Radix popovers keep their default
+   slide/scale animations. Respects prefers-reduced-motion. */
+.usercard-pulldown {
+  animation: usercard-pulldown-in 700ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+@keyframes usercard-pulldown-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Children cascade in after the card body has mostly landed (delay-150 in
+   the prototype). Direct children only — deep selectors would also animate
+   nested elements inside role badges etc. */
+.usercard-pulldown > * {
+  animation: usercard-pulldown-content 500ms cubic-bezier(0.25, 1, 0.5, 1) 150ms both;
+}
+
+@keyframes usercard-pulldown-content {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Exit: rise back up + fade (mirrors the entrance). Radix applies
+   data-state=closed briefly before unmounting. */
+.usercard-pulldown[data-state='closed'] {
+  animation: usercard-pulldown-out 180ms ease-in both;
+}
+
+@keyframes usercard-pulldown-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .usercard-pulldown,
+  .usercard-pulldown > * {
+    animation: none;
+  }
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Inter Variable', sans-serif;

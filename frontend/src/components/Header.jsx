@@ -109,10 +109,16 @@ export default function Header({ onMenuClick, menuOpen = false, onSearchClick, e
       <HoverCard openDelay={100} closeDelay={200}>
         <HoverCardTrigger asChild>
           <button
-            className="flex items-center gap-2 rounded-full p-1.5 transition hover:bg-slate-100 dark:hover:bg-neutral-800"
+            className="group flex items-center gap-2 rounded-full p-1.5 transition hover:bg-slate-100 dark:hover:bg-neutral-800 md:w-64"
             aria-label="Account menu"
           >
-            <span className={`${entrance ? 'shell-element-enter' : ''} flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm shadow-brand-600/30`}>
+            {/* Avatar is the "collapsed state" of the pull-down card: while
+               the panel is open (Radix sets data-state=open on the trigger)
+               it scales down, fades and nudges downward — mirroring the
+               prototype's icon push-down. Pure CSS, no re-renders. */}
+            <span
+              className={`${entrance ? 'shell-element-enter' : ''} flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm shadow-brand-600/30 transition-all duration-500 ease-in-out data-[state=open]:translate-y-1.5 data-[state=open]:scale-50 data-[state=open]:opacity-0`}
+            >
               <UserRound className="h-5 w-5" />
             </span>
             <div className="hidden text-start md:block">
@@ -123,7 +129,7 @@ export default function Header({ onMenuClick, menuOpen = false, onSearchClick, e
                   .join(' · ')}
               </p>
             </div>
-            <ChevronDown className="hidden h-4 w-4 text-slate-400 md:block" />
+            <ChevronDown className="hidden h-4 w-4 text-slate-400 transition-transform duration-500 group-data-[state=open]:rotate-180 md:ms-auto md:block" />
           </button>
         </HoverCardTrigger>
         <HoverCardContent align="end" sideOffset={8} className="w-64 p-0 rounded-[11px] bg-white dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 shadow-xl">
