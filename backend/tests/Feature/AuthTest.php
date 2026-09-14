@@ -196,6 +196,70 @@ class AuthTest extends BaseTestCase
     }
 
     /**
+     * One active login session per user: a second successful login revokes
+     * the account's previous 'gpms-api' token. Token A (first login) dies,
+     * token B (second login) keeps working. Other named tokens are preserved
+     * — only the login token type is rotated.
+     */
+    public function test_new_login_revokes_previous_gpms_token(): void
+    {
+        $user = User::where('username', 'admin')->firstOrFail();
+
+        $first = $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk();
+        $tokenA = $first->json('data.token');
+
+        // A non-login token (different name) must survive the re-login.
+        $integrationToken = $user->createToken('integration', ['*']);
+
+        $second = $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk();
+        $tokenB = $second->json('data.token');
+
+        $this->assertNotSame($tokenA, $tokenB);
+
+        app('auth')->forgetGuards(); // simulate a fresh request process
+
+        // Token A was revoked by the second login.
+        $this->withToken($tokenA)->getJson('/api/auth/me')->assertStatus(401);
+
+        // Token B is the single surviving login token.
+        $this->withToken($tokenB)->getJson('/api/auth/me')->assertOk();
+
+        // The differently-named token was untouched by the re-login.
+        $this->withToken($integrationToken->plainTextToken)
+            ->getJson('/api/auth/me')->assertOk();
+    }
+
+    /**
+     * Normal logout is unaffected by the one-session rule: logging out with
+     * the current login token (B) revokes it and only it.
+     */
+    public function test_logout_still_works_after_relogin(): void
+    {
+        $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk();
+
+        $second = $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk();
+        $tokenB = $second->json('data.token');
+
+        $this->withToken($tokenB)->postJson('/api/auth/logout')->assertOk();
+
+        app('auth')->forgetGuards(); // simulate a fresh request process
+
+        $this->withToken($tokenB)->getJson('/api/auth/me')->assertStatus(401);
+    }
+
+    /**
      * Unauthenticated requests to protected endpoints are rejected (FR-011/012).
      */
     public function test_unauthenticated_request_is_denied(): void

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -43,6 +44,15 @@ class AuthService
      * Login: creates a secure API token, records the login timestamp (FR-013)
      * and writes an audit entry (SEC-035..038).
      *
+     * One active login session per user: before minting the new token, every
+     * previous 'gpms-api' login token of the account is revoked. The
+     * revoke + create critical section is serialized by taking a row lock on
+     * the user record — two near-simultaneous logins cannot both pass the
+     * delete step and leave two valid tokens; the second login waits for the
+     * first to commit, then deletes the first login's token before creating
+     * its own, so exactly one token survives. Tokens with other names (e.g.
+     * future API-integration tokens) are deliberately left untouched.
+     *
      * @return array{0: User, 1: string} [user, plain-text token]
      */
     public function login(string $username, string $password): array
@@ -55,7 +65,19 @@ class AuthService
 
         $expiresAt = now()->addMinutes((int) config('auth.token_expiry_minutes', 60));
 
-        return [$user, $user->createToken('gpms-api', ['*'], $expiresAt)->plainTextToken];
+        // The closure must return the PLAIN-TEXT token string — createToken()
+        // returns a PersonalAccessToken model whose plainTextToken property is
+        // the string the frontend stores. Returning anything else would break
+        // every client.
+        $plainToken = DB::transaction(function () use ($user, $expiresAt): string {
+            User::query()->whereKey($user->getKey())->lockForUpdate()->first();
+
+            $user->tokens()->where('name', 'gpms-api')->delete();
+
+            return $user->createToken('gpms-api', ['*'], $expiresAt)->plainTextToken;
+        });
+
+        return [$user, $plainToken];
     }
 
     /**
