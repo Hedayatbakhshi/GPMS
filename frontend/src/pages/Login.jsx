@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { AlertCircle, Eye, EyeOff, GraduationCap, Loader2, Lock, UserRound } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
+import { AlertCircle, Eye, EyeOff, GraduationCap, Loader2, Lock, LogIn, UserRound } from 'lucide-react'
+import { useAuth, SESSION_NOTICE_KEY, SESSION_NOTICE_TAKEOVER } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { translateError } from '../utils/translateError'
 import LanguageSwitcher from '../components/LanguageSwitcher'
@@ -18,6 +18,15 @@ export default function Login() {
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  // "Your session was ended" banner: set only when the previous session was
+  // killed mid-use by a 401 (account signed in elsewhere / token revoked
+  // server-side) — never after a normal/inactivity/cross-tab logout. The
+  // flag is cleared once shown so it never lingers across logins.
+  const [sessionNotice] = useState(() => {
+    if (sessionStorage.getItem(SESSION_NOTICE_KEY) !== SESSION_NOTICE_TAKEOVER) return null
+    sessionStorage.removeItem(SESSION_NOTICE_KEY)
+    return SESSION_NOTICE_TAKEOVER
+  })
 
   if (initializing) {
     // Session is being restored — avoid flashing the form to logged-in users.
@@ -89,6 +98,19 @@ export default function Login() {
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
           <p className="mt-0.5 mb-6 text-sm text-slate-600 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
+
+          {sessionNotice && (
+            <div
+              role="status"
+              className="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300"
+            >
+              <LogIn className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                <span className="block font-semibold">{t('auth.sessionEnded.title')}</span>
+                {t('auth.sessionEnded.body')}
+              </span>
+            </div>
+          )}
 
           {error && (
             <div className="login-error mb-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">

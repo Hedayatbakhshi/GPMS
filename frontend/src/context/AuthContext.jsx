@@ -12,6 +12,12 @@ const AuthContext = createContext(null)
 const TOKEN_KEY = 'gpms_token'
 const USER_KEY = 'gpms_user'
 
+// Tab-scoped flag read by the Login page: a session killed mid-use by a 401
+// (account signed in elsewhere / token revoked server-side) explains itself
+// on the login form. sessionStorage keeps it per-tab and reload-safe.
+export const SESSION_NOTICE_KEY = 'gpms_session_notice'
+export const SESSION_NOTICE_TAKEOVER = 'signed-in-elsewhere'
+
 function readUser() {
   try {
     return JSON.parse(localStorage.getItem(USER_KEY) || 'null')
@@ -40,6 +46,14 @@ export function AuthProvider({ children }) {
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(USER_KEY)
     localStorage.removeItem('gpms_last_route')
+    // A session killed mid-use by a 401 (single-session takeover, or the
+    // token revoked/expired server-side while the user was working) gets an
+    // explanation on the login page. Explicit logout, inactivity logout,
+    // cross-tab logout notifications and stale-token restores stay silent —
+    // their existing behavior is intentional and must not change.
+    if (reason === 'unauthorized-401') {
+      sessionStorage.setItem(SESSION_NOTICE_KEY, SESSION_NOTICE_TAKEOVER)
+    }
     sessionStartRef.current = 0
     setToken(null)
     setUser(null)
