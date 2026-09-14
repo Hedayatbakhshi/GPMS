@@ -201,7 +201,7 @@ body {
      inheritance; a fixed height eliminates the mismatch. Textareas are
      unaffected because this targets only <input> tags. */
   input.input {
-    @apply h-9 leading-none;
+    @apply h-10 leading-none;
   }
 
   .search-input {

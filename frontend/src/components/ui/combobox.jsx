@@ -182,7 +182,7 @@ function SearchableCombobox({
           ref={triggerRef}
           dir={isRtl ? "rtl" : "ltr"}
           className={cn(
-            "relative flex h-9 w-full items-center justify-between rounded-[11px] border border-slate-300 bg-white px-3.5 shadow-sm transition outline-none",
+            "relative flex h-10 w-full items-center justify-between rounded-[11px] border border-slate-300 bg-white px-3.5 shadow-sm transition outline-none",
             "hover:border-slate-400 hover:bg-slate-50",
             "focus-within:border-brand-500 focus-within:bg-white focus-within:ring-1 focus-within:ring-brand-400/25",
             "dark:border-neutral-700 dark:bg-[#1f1f1f]",
@@ -278,7 +278,7 @@ function NonSearchableCombobox({
           type="button"
           dir={isRtl ? "rtl" : "ltr"}
           className={cn(
-            "flex h-9 w-full items-center justify-between gap-2 rounded-[11px] border border-slate-300 bg-white px-3.5 text-sm shadow-sm transition",
+            "flex h-10 w-full items-center justify-between gap-2 rounded-[11px] border border-slate-300 bg-white px-3.5 text-sm shadow-sm transition",
             "hover:border-slate-400 hover:bg-slate-50",
             "focus:border-brand-500 focus:bg-white focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25",
             "dark:border-neutral-700 dark:bg-[#1f1f1f] dark:text-neutral-200",
