@@ -199,6 +199,10 @@ export const translations = {
     'perm.librarian.update': 'Update Librarians',
     'perm.university.manage-admin': 'Manage University System Admin',
     'perm.teacher.assigned-only': 'Supervisor Teachers: Access Assigned Students Only',
+    'perm.commitment.view': 'View Declarations of Commitment',
+    'perm.commitment.create': 'Create Declaration of Commitment',
+    'perm.commitment.update': 'Update Declaration of Commitment',
+    'perm.commitment.manage': 'Manage Commitment Document Template',
 
     // Permission descriptions
     'permDesc.user.view': 'View user accounts',
@@ -301,6 +305,10 @@ export const translations = {
     'permDesc.checklist.update': 'Update thesis checklists',
     'permDesc.dashboard.view': 'View role dashboard',
     'permDesc.system.admin': 'System-level administration scope: access to every university',
+    'permDesc.commitment.view': 'View declarations of commitment (تعهد نامه)',
+    'permDesc.commitment.create': 'Create declarations of commitment (تعهد نامه)',
+    'permDesc.commitment.update': 'Update declarations of commitment (تعهد نامه)',
+    'permDesc.commitment.manage': 'Manage the تعهد نامه print document template',
 
 
 
@@ -724,6 +732,11 @@ export const translations = {
     'pages.users.add': 'Add User',
     'pages.users.edit': 'Edit User',
     'pages.users.deleteHint': 'Users referenced by audit records cannot be deleted.',
+    'pages.users.forceSignOut': 'Force sign out',
+    'pages.users.forceSignOutHint': 'This will immediately sign the user out of all browsers and devices. They can sign in again at any time.',
+    'pages.users.forceSignOutConfirm': 'Sign out this user from all devices?',
+    'pages.users.forceSignOutDone': 'User signed out',
+    'pages.users.forceSignOutDoneOne': 'User signed out (1 session terminated)',
     'pages.users.passwordRequired': 'Password is required for new users',
     'pages.roles.title': 'Roles',
     'pages.roles.subtitle': 'Manage roles and their permissions',
@@ -880,6 +893,7 @@ export const translations = {
     'errors.user_is_referenced_by_audit_records_and_cannot_be_deleted': 'User is referenced by audit records and cannot be deleted',
     'errors.verification_form_outside_your_organizational_scope': 'Verification form outside your organizational scope',
     'errors.you_cannot_delete_your_own_account': 'You cannot delete your own account',
+    'errors.you_cannot_sign_out_your_own_account': 'You cannot sign out your own account',
     'pages.proposals.title': 'Proposals',
     'pages.proposals.subtitle': 'Research proposal submissions',
     'pages.proposals.add': 'Save Proposal',
@@ -1360,6 +1374,10 @@ export const translations = {
     'perm.librarian.update': 'اصلاح کتابدار',
     'perm.university.manage-admin': 'مدیریت مدیر سیستم پوهنتون',
     'perm.teacher.assigned-only': 'استادان رهنما: فقط دسترسی به محصلان تعیین‌شده',
+    'perm.commitment.view': 'مشاهده تعهدنامه‌ها',
+    'perm.commitment.create': 'ایجاد تعهدنامه',
+    'perm.commitment.update': 'اصلاح تعهدنامه',
+    'perm.commitment.manage': 'مدیریت الگوی چاپ سند تعهدنامه',
 
     // Permission descriptions
     'permDesc.user.view': 'مشاهده حساب‌های کاربری',
@@ -1462,6 +1480,10 @@ export const translations = {
     'permDesc.checklist.update': 'اصلاح چک‌لیست‌های پایان‌نامه',
     'permDesc.dashboard.view': 'مشاهده میز کار نقش',
     'permDesc.system.admin': 'دامنه مدیریت سطح سیستم: دسترسی به تمام پوهنتون‌ها',
+    'permDesc.commitment.view': 'مشاهده تعهدنامه‌ها (تعهد نامه)',
+    'permDesc.commitment.create': 'ایجاد تعهدنامه‌ها (تعهد نامه)',
+    'permDesc.commitment.update': 'اصلاح تعهدنامه‌ها (تعهد نامه)',
+    'permDesc.commitment.manage': 'مدیریت الگوی چاپ سند تعهدنامه',
 
 
 
@@ -1887,6 +1909,11 @@ export const translations = {
     'pages.users.add': 'افزودن کاربر',
     'pages.users.edit': 'اصلاح کاربر',
     'pages.users.deleteHint': 'کاربری که در رکوردهای حسابرسی ثبت شده قابل حذف نیست.',
+    'pages.users.forceSignOut': 'خروج اجباری',
+    'pages.users.forceSignOutHint': 'این کار کاربر را بلافاصله از همه مرورگرها و دستگاه‌ها خارج می‌کند. او هر زمان می‌تواند دوباره وارد شود.',
+    'pages.users.forceSignOutConfirm': 'خروج این کاربر از همه دستگاه‌ها؟',
+    'pages.users.forceSignOutDone': 'کاربر خارج شد',
+    'pages.users.forceSignOutDoneOne': 'کاربر خارج شد (یک نشست خاتمه یافت)',
     'pages.users.passwordRequired': 'رمز عبور برای کاربر جدید الزامی است',
     'pages.roles.title': 'نقش‌ها',
     'pages.roles.subtitle': 'مدیریت نقش‌ها و اجازه‌های آن',
@@ -2043,6 +2070,7 @@ export const translations = {
     'errors.user_is_referenced_by_audit_records_and_cannot_be_deleted': 'کاربر توسط سوابق حسابرسی مرجع داده شده و قابل حذف نیست',
     'errors.verification_form_outside_your_organizational_scope': 'فورم تأییدی خارج از حوزه سازمانی شما',
     'errors.you_cannot_delete_your_own_account': 'شما نمی‌توانید حساب خود را حذف کنید',
+    'errors.you_cannot_sign_out_your_own_account': 'شما نمی‌توانید حساب خود را از سیستم خارج کنید',
     'pages.proposals.title': 'پروپوزال‌ها',
     'pages.proposals.subtitle': 'ارسال‌های پروپوزال تحقیق',
     'pages.proposals.add': 'ثبت پروپوزال',
@@ -2526,6 +2554,10 @@ export const translations = {
     'perm.librarian.update': 'کتابدار سم کړئ',
     'perm.university.manage-admin': 'د پوهنتون سیسټم مدیر اداره کړئ',
     'perm.teacher.assigned-only': 'لارښود استادان: یوازې د ټاکل شوو زده‌کوونکو ته لاسرسی',
+    'perm.commitment.view': 'د تعهد لیکونه وګورئ',
+    'perm.commitment.create': 'د تعهد لیک جوړ کړئ',
+    'perm.commitment.update': 'د تعهد لیک سم کړئ',
+    'perm.commitment.manage': 'د تعهد لیک چاپ سند بیاړلزه اداره کړئ',
 
     // Permission descriptions
     'permDesc.user.view': 'د کارن حسابونه وګورئ',
@@ -2628,6 +2660,10 @@ export const translations = {
     'permDesc.checklist.update': 'د پایان‌نامه چک‌لیستونه سم کړئ',
     'permDesc.dashboard.view': 'د رول ډشبورډ وګورئ',
     'permDesc.system.admin': 'د سیسټم کچې اداره: د هر پوهنتون ته لاسرسی',
+    'permDesc.commitment.view': 'د تعهد لیکونه وګورئ (تعهد لیک)',
+    'permDesc.commitment.create': 'د تعهد لیکونه جوړ کړئ (تعهد لیک)',
+    'permDesc.commitment.update': 'د تعهد لیکونه سم کړئ (تعهد لیک)',
+    'permDesc.commitment.manage': 'د تعهد لیک چاپ سند بیاړلزه اداره کړئ',
 
 
 
@@ -3046,6 +3082,11 @@ export const translations = {
     'pages.users.add': 'کارن زیات کړئ',
     'pages.users.edit': 'کارن سم کړئ',
     'pages.users.deleteHint': 'هغه کارن چې د حسابرسۍ په ریکارډونو کې شتون لري نه شي ړنګېدلی.',
+    'pages.users.forceSignOut': 'اجباري وتل',
+    'pages.users.forceSignOutHint': 'دا کار به کارن سمدلاسه له ټولو براوزرانو او وسیلو نه وباسي. هر وخت بیا ننوتلی شي.',
+    'pages.users.forceSignOutConfirm': 'دا کارن له ټولو وسیلو نه وباسو؟',
+    'pages.users.forceSignOutDone': 'کارن وباسل شو',
+    'pages.users.forceSignOutDoneOne': 'کارن وباسل شو (یوه ناسته پای ته ورسېده)',
     'pages.users.passwordRequired': 'د نوي کارن لپاره پاسورډ اړین دی',
     'pages.roles.title': 'رولونه',
     'pages.roles.subtitle': 'رولونه او د هغوی اجازې اداره کړئ',
@@ -3199,6 +3240,7 @@ export const translations = {
     'errors.user_is_referenced_by_audit_records_and_cannot_be_deleted': 'کاربر د حسابرسی سجلونو له مخې ویشل شوی دی او حذف کیدلی نشی',
     'errors.verification_form_outside_your_organizational_scope': 'د تأیيدي فورم ستاسو د سازمانی حوزه له بیرونې ده',
     'errors.you_cannot_delete_your_own_account': 'تاسو خپل حساب حذف نشی کولی',
+    'errors.you_cannot_sign_out_your_own_account': 'تاسو خپل حساب له سیسټم نه شۍ ایستلی',
     'pages.proposals.title': 'پروپوزلونه',
     'pages.proposals.subtitle': 'د څېړنې پروپوزل سپارنې',
     'pages.proposals.add': 'پروپوزل ثبت کړئ',
