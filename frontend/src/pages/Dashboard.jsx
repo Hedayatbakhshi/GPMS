@@ -460,7 +460,8 @@ export default function Dashboard(){
                 <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><CalendarDays className="h-4 w-4 text-slate-400" /> {t('dash.upcomingEvents')}</h2>
                 <ul className="mt-3 space-y-2">
                   {upcomingEvents.map((ev,i)=> (
-                    <li key={i} className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/60 p-2.5 dark:border-neutral-800 dark:bg-neutral-900">
+                    <li key={i} className="group relative flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/60 p-2.5 ps-4 dark:border-neutral-800 dark:bg-neutral-900 overflow-hidden">
+                      <span aria-hidden className="absolute inset-y-2 start-1.5 w-[3px] rounded-full bg-brand-500/45 group-hover:bg-brand-500/70 dark:bg-brand-500/50 transition-colors" style={{ boxShadow: '0 0 6px 1px rgb(99 102 241 / 0.25)' }} />
                       <div className={`flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg ${ev.color==='brand'?'bg-brand-600 text-white': ev.color==='emerald'?'bg-emerald-600 text-white':'bg-amber-500 text-white'}`}>
                         <span className="text-[11px] font-bold leading-none">{ev.date.split(' ')[0]}</span>
                         <span className="text-[10px] opacity-90">{ev.date.split(' ')[1]}</span>
