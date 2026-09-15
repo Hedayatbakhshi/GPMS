@@ -306,19 +306,32 @@ export default function Dashboard(){
     {key:'90d', label: t('dash.period90d'), days:90},
   ],[t, lang])
 
-  // Glide pill behind active period button
+  // Glide pill behind active period button — language-aware, never blanks on toggle
   const groupRef = useRef(null)
   const btnRefs = useRef({})
   const [pill, setPill] = useState({left:0,width:0,visible:false})
-  const updatePill = useCallback((key)=>{
+  const updatePill = useCallback((key, retry=0)=>{
     const group = groupRef.current
     const btn = btnRefs.current[key]
-    if(!group || !btn){ setPill(p=> p.visible ? {...p, visible:false}:p); return}
+    if(!group || !btn){
+      if(retry < 6) setTimeout(()=> updatePill(key, retry+1), 40)
+      return
+    }
     const gr = group.getBoundingClientRect()
     const br = btn.getBoundingClientRect()
+    // Guard against zero width during font swap/layout
+    if(br.width === 0 && retry < 6){
+      setTimeout(()=> updatePill(key, retry+1), 40)
+      return
+    }
     setPill({left: br.left - gr.left + group.scrollLeft, width: br.width, visible:true})
   },[])
-  useEffect(()=>{ updatePill(preset) },[preset, updatePill, lang])
+  useEffect(()=>{
+    updatePill(preset)
+    const raf = requestAnimationFrame(()=> updatePill(preset))
+    const t = setTimeout(()=> updatePill(preset), 90)
+    return ()=> { cancelAnimationFrame(raf); clearTimeout(t) }
+  },[preset, lang, updatePill])
   useEffect(()=>{
     const onResize = ()=> updatePill(preset)
     window.addEventListener('resize', onResize)

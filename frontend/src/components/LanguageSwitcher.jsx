@@ -33,6 +33,21 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
     return () => window.removeEventListener('resize', measure)
   }, [lang])
 
+  // Hover open like HoverCard (openDelay 100, closeDelay 200) + click toggle
+  const hoverOpenRef = useRef(null)
+  const hoverCloseRef = useRef(null)
+  const handleHoverEnter = () => {
+    if (alwaysExpanded) return
+    clearTimeout(hoverCloseRef.current)
+    hoverOpenRef.current = setTimeout(()=> setOpen(true), 100)
+  }
+  const handleHoverLeave = () => {
+    if (alwaysExpanded) return
+    clearTimeout(hoverOpenRef.current)
+    hoverCloseRef.current = setTimeout(()=> setOpen(false), 200)
+  }
+  useEffect(()=> ()=> { clearTimeout(hoverOpenRef.current); clearTimeout(hoverCloseRef.current) }, [])
+
   // Close the mobile popover on outside click or Escape.
   useEffect(() => {
     if (!open) return
@@ -65,11 +80,12 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
   // Header mode is collapsed to a single globe button + popover (one control,
   // not three always-visible buttons) — display prefs are clustered separately.
   return (
-    <div ref={rootRef} className={alwaysExpanded ? className : `relative ${className}`}>
+    <div ref={rootRef} onMouseEnter={handleHoverEnter} onMouseLeave={handleHoverLeave} className={alwaysExpanded ? className : `relative ${className}`}>
       {/* Collapsed toggle — single control for header (was md:hidden, now always) */}
       {!alwaysExpanded && (
         <button
           onClick={() => setOpen((o) => !o)}
+          onMouseEnter={handleHoverEnter}
           className="flex items-center gap-1 rounded-full border border-transparent bg-transparent px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-white/60 hover:text-slate-700 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
           aria-label="Change language"
           aria-expanded={open}
