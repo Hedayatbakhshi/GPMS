@@ -270,9 +270,10 @@ export default function Dashboard(){
   const [range, setRange] = useState({from:'',to:''})
   const [preset, setPreset] = useState('all')
   const [trendPeriod, setTrendPeriod] = useState('30d') // for charts
-  // Period presets localized via translations
+  // Period presets localized via translations — includes All time
   const PERIOD_PRESETS = useMemo(()=>[
-    {key:'today', label: t('dash.periodToday'), days:0, to:'all'},
+    {key:'all', label: t('dash.periodAll'), days:0, isAll:true},
+    {key:'today', label: t('dash.periodToday'), days:0},
     {key:'7d', label: t('dash.period7d'), days:7},
     {key:'30d', label: t('dash.period30d'), days:30},
     {key:'90d', label: t('dash.period90d'), days:90},
@@ -293,7 +294,11 @@ export default function Dashboard(){
   useEffect(()=>{ load() },[load])
 
   function applyPreset(key){
-    if(key==='today' || key==='all'){ setPreset('all'); setRange({from:'',to:''}); return}
+    if(key==='all'){ setPreset('all'); setRange({from:'',to:''}); return}
+    if(key==='today'){
+      const today = fmtDate(new Date())
+      setPreset('today'); setRange({from: today, to: today}); return
+    }
     const p=PERIOD_PRESETS.find(x=>x.key===key)
     if(!p) return
     setPreset(key)
@@ -396,7 +401,7 @@ export default function Dashboard(){
         <div className="flex shrink-0 items-center gap-2">
           <div className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
             {PERIOD_PRESETS.map(p=> (
-              <button key={p.key} onClick={()=>applyPreset(p.key)} className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${preset===p.key || (preset==='all' && p.key==='today') ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow' : 'text-slate-600 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'}`}>{p.label}</button>
+              <button key={p.key} onClick={()=>applyPreset(p.key)} className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${preset===p.key ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow' : 'text-slate-600 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'}`}>{p.label}</button>
             ))}
           </div>
         </div>
