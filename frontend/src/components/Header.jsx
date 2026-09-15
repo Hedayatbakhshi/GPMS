@@ -15,7 +15,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from './ui/hover-card'
 
 export default function Header({ onMenuClick, menuOpen = false, entrance = false }) {
   const { user, roles, logout, refreshUser, hasPermission } = useAuth()
-  const { t } = useLanguage()
+  const { t, tRole } = useLanguage()
   const toast = useToast()
   const navigate = useNavigate()
   const [bellOpen, setBellOpen] = useState(false)
