@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 
-export default function Modal({ open, onClose, title, children, footer, wide = false }) {
+export default function Modal({ open, onClose, title, children, footer, wide = false, xlWide = false }) {
   const panelRef = useRef(null)
   const onCloseRef = useRef(onClose)
   const scrollRef = useRef({ speed: 0, el: null })
@@ -72,7 +72,7 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
         ref={panelRef}
         tabIndex={-1}
         className={`gpms-modal-panel relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl outline-none sm:rounded-3xl dark:border-neutral-700 dark:bg-[#2e2e2e] ${
-          wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'
+          xlWide ? 'sm:max-w-4xl' : wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'
         }`}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-neutral-700">

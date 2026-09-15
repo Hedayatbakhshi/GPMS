@@ -32,10 +32,10 @@ export function StatusBadge({ status }) {
   )
 }
 
-export function Field({ label, children, hint, required, error }) {
+export function Field({ label, children, hint, required, error, compact = false }) {
   return (
     <div>
-      <label className="label">
+      <label className={compact ? 'mb-1 block text-xs font-medium text-slate-700 dark:text-neutral-300' : 'label'}>
         {label}
         {required && <span className="ms-0.5 text-rose-500">*</span>}
       </label>

@@ -392,6 +392,7 @@ export default function Roles() {
         onClose={requestClose}
         title={editing ? t('pages.roles.edit') : t('pages.roles.add')}
         wide
+        xlWide={Boolean(editing && canAssign)}
         footer={
           <>
             <button onClick={requestClose} disabled={saving} className="btn-ghost">
@@ -405,24 +406,26 @@ export default function Roles() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           <FormError message={formError} />
-          <Field label={t('fields.roleName')} required>
-            <input
-              className="input"
-              value={form.role_name}
-              onChange={(e) => setForm((f) => ({ ...f, role_name: e.target.value }))}
-              required
-            />
-          </Field>
-          <Field label={t('fields.description')}>
-            <textarea
-              className="input min-h-20 resize-y"
-              value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-            />
-          </Field>
-
-          {editing && canAssign && (
-            <div className="rounded-2xl border border-slate-200 dark:border-neutral-700">
+          {editing && canAssign ? (
+            <div className="grid gap-6 lg:grid-cols-5">
+              <div className="space-y-4 lg:col-span-2">
+                <Field label={t('fields.roleName')} required>
+                  <input
+                    className="input"
+                    value={form.role_name}
+                    onChange={(e) => setForm((f) => ({ ...f, role_name: e.target.value }))}
+                    required
+                  />
+                </Field>
+                <Field label={t('fields.description')}>
+                  <textarea
+                    className="input min-h-32 resize-y"
+                    value={form.description}
+                    onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                  />
+                </Field>
+              </div>
+              <div className="self-start rounded-2xl border border-slate-200 lg:col-span-3 dark:border-neutral-700">
               {/* Header */}
               <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-neutral-700">
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
@@ -564,11 +567,30 @@ export default function Roles() {
                 </>
               )}
             </div>
-          )}
-          {editing && !canAssign && (
-            <p className="text-xs text-slate-500 dark:text-neutral-500">
-              {t('fields.permissionsCount').replace('{count}', String(checkedPerms.size))}
-            </p>
+            </div>
+          ) : (
+            <>
+              <Field label={t('fields.roleName')} required>
+                <input
+                  className="input"
+                  value={form.role_name}
+                  onChange={(e) => setForm((f) => ({ ...f, role_name: e.target.value }))}
+                  required
+                />
+              </Field>
+              <Field label={t('fields.description')}>
+                <textarea
+                  className="input min-h-20 resize-y"
+                  value={form.description}
+                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                />
+              </Field>
+              {editing && !canAssign && (
+                <p className="text-xs text-slate-500 dark:text-neutral-500">
+                  {t('fields.permissionsCount').replace('{count}', String(checkedPerms.size))}
+                </p>
+              )}
+            </>
           )}
         </form>
       </Modal>
