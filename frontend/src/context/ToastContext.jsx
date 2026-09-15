@@ -13,28 +13,28 @@ const ICONS = {
 
 const COLORS = {
   success: {
-    bg: 'bg-emerald-50 dark:bg-emerald-950/60',
-    border: 'border-emerald-200 dark:border-emerald-800',
-    text: 'text-emerald-700 dark:text-emerald-300',
-    icon: 'text-emerald-500',
+    bg: 'bg-white/90 dark:bg-neutral-800/90',
+    border: 'border-emerald-200/60 dark:border-emerald-800/40',
+    text: 'text-slate-800 dark:text-neutral-100',
+    iconWrap: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400',
   },
   error: {
-    bg: 'bg-rose-50 dark:bg-rose-950/60',
-    border: 'border-rose-200 dark:border-rose-800',
-    text: 'text-rose-700 dark:text-rose-300',
-    icon: 'text-rose-500',
+    bg: 'bg-white/90 dark:bg-neutral-800/90',
+    border: 'border-rose-200/60 dark:border-rose-800/40',
+    text: 'text-slate-800 dark:text-neutral-100',
+    iconWrap: 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400',
   },
   info: {
-    bg: 'bg-sky-50 dark:bg-sky-950/60',
-    border: 'border-sky-200 dark:border-sky-800',
-    text: 'text-sky-700 dark:text-sky-300',
-    icon: 'text-sky-500',
+    bg: 'bg-white/90 dark:bg-neutral-800/90',
+    border: 'border-sky-200/60 dark:border-sky-800/40',
+    text: 'text-slate-800 dark:text-neutral-100',
+    iconWrap: 'bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-400',
   },
   warning: {
-    bg: 'bg-amber-50 dark:bg-amber-950/60',
-    border: 'border-amber-200 dark:border-amber-800',
-    text: 'text-amber-700 dark:text-amber-300',
-    icon: 'text-amber-500',
+    bg: 'bg-white/90 dark:bg-neutral-800/90',
+    border: 'border-amber-200/60 dark:border-amber-800/40',
+    text: 'text-slate-800 dark:text-neutral-100',
+    iconWrap: 'bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400',
   },
 }
 
@@ -62,6 +62,7 @@ export function ToastProvider({ children }) {
       success: (msg) => push('success', msg),
       error: (msg) => push('error', msg),
       info: (msg) => push('info', msg),
+      warning: (msg) => push('warning', msg),
     }),
     [push],
   )
@@ -73,7 +74,7 @@ export function ToastProvider({ children }) {
         {toasts.map((t) => (
           <ToastItem key={t.id} toast={t} onDismiss={dismiss} />
         ))}
-        <Toast.Viewport className="fixed bottom-4 end-4 z-[9999] flex flex-col gap-2 w-[380px] max-w-[calc(100vw-2rem)]" style={{ listStyle: 'none' }} />
+        <Toast.Viewport className="fixed bottom-4 end-4 z-[9999] flex flex-col gap-2.5 w-[380px] max-w-[calc(100vw-1.5rem)]" style={{ listStyle: 'none' }} />
       </Toast.Provider>
     </ToastContext.Provider>
   )
@@ -87,19 +88,20 @@ function ToastItem({ toast, onDismiss }) {
     <Toast.Root
       open={toast.open}
       onOpenChange={(open) => { if (!open) onDismiss(toast.id) }}
-      duration={3000}
-      className={`toast-item group relative overflow-hidden flex items-start gap-3 rounded-[11px] border p-4 shadow-lg backdrop-blur-sm ${colors.bg} ${colors.border} ${colors.text}`}
+      duration={4500}
+      className={`toast-item group relative overflow-hidden flex items-start gap-3 rounded-2xl border px-3.5 py-3 shadow-xl backdrop-blur-xl ${colors.bg} ${colors.border}`}
     >
-      <Icon className={`mt-0.5 h-4.5 w-4.5 shrink-0 ${colors.icon}`} />
-      <Toast.Description className="text-sm font-medium flex-1">
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${colors.iconWrap}`}>
+        <Icon className="h-4 w-4" />
+      </span>
+      <Toast.Description className={`text-[13px] font-medium leading-5 flex-1 pt-1 ${colors.text}`}>
         {toast.message}
       </Toast.Description>
       <Toast.Close asChild>
-        <button className={`shrink-0 rounded-md p-1 opacity-60 transition-opacity hover:opacity-100 ${colors.text}`}>
+        <button className="shrink-0 rounded-full p-1.5 text-slate-400 transition hover:bg-black/5 hover:text-slate-600 dark:text-neutral-500 dark:hover:bg-white/10 dark:hover:text-neutral-300" aria-label="Dismiss">
           <X className="h-3.5 w-3.5" />
         </button>
       </Toast.Close>
-      <span className="toast-progress" />
     </Toast.Root>
   )
 }

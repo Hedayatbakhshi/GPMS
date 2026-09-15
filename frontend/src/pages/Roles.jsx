@@ -18,8 +18,7 @@ import { useOptions } from '../hooks/useOptions'
 const EMPTY = { role_name: '', description: '' }
 
 export default function Roles() {
-  const { t, formatNumber, tRole, tPerm, tPermDesc, dir } = useLanguage()
-  const isRtl = dir === 'rtl'
+  const { t, formatNumber, tRole, tPerm, tPermDesc } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -43,7 +42,6 @@ export default function Roles() {
   const [permFilter, setPermFilter] = useState('')
   // Guards the async role-detail fetch in openEdit against stale responses.
   const openRoleId = useRef(null)
-  const permListRef = useRef(null)
 
   // Guard against leaving the page with unsaved edits in the modal. Permission
   // toggles are buffered until Save, so treat any change from the snapshot
@@ -228,71 +226,22 @@ export default function Roles() {
       }
       map.get(module).items.push(p)
     }
-    // Sort each group: checked first, then by name
+    // Sort each group: saved checked first (originalPermIds), then by name.
+    // Draft toggles (checkedPerms) update the checkbox/toggle immediately,
+    // but the order stays stable until Save, when originalPermIds is synced.
     for (const group of map.values()) {
       group.items.sort((a, b) => {
-        const aChecked = checkedPerms.has(a.permission_id)
-        const bChecked = checkedPerms.has(b.permission_id)
+        const aChecked = originalPermIds.has(a.permission_id)
+        const bChecked = originalPermIds.has(b.permission_id)
         if (aChecked !== bChecked) return aChecked ? -1 : 1
         return a.permission_name.localeCompare(b.permission_name)
       })
     }
     return Array.from(map.values())
-  }, [filteredPermissions, checkedPerms, t])
+  }, [filteredPermissions, originalPermIds, t])
 
   const allPermIds = useMemo(() => allPermissions.map((p) => p.permission_id), [allPermissions])
   const allChecked = allPermIds.length > 0 && allPermIds.every((id) => checkedPerms.has(id))
-
-  // Keyboard navigation for the permission list: ArrowUp/Down to move focus,
-  // Space/Enter to toggle, Home/End to jump to first/last item.
-  function handlePermKeyDown(e) {
-    const container = permListRef.current
-    if (!container) return
-    const checkboxes = Array.from(container.querySelectorAll('input[type="checkbox"]:not([disabled])'))
-    if (!checkboxes.length) return
-    const idx = checkboxes.indexOf(document.activeElement)
-    if (idx === -1 && !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
-
-    let nextIdx = idx
-
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      if (idx >= checkboxes.length - 1) return
-      nextIdx = idx + 1
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      if (idx <= 0) return
-      nextIdx = idx - 1
-    } else if (e.key === 'Home') {
-      e.preventDefault()
-      nextIdx = 0
-    } else if (e.key === 'End') {
-      e.preventDefault()
-      nextIdx = checkboxes.length - 1
-    } else if (e.key === ' ' || e.key === 'Enter') {
-      e.preventDefault()
-      checkboxes[idx]?.click()
-      return
-    } else {
-      return
-    }
-
-    const target = checkboxes[nextIdx]
-    // Save scroll position before focus — browser auto-scroll fights us.
-    const savedScroll = container.scrollTop
-    target.focus()
-    // Immediately restore, then manually adjust.
-    requestAnimationFrame(() => {
-      container.scrollTop = savedScroll
-      const containerRect = container.getBoundingClientRect()
-      const targetRect = target.getBoundingClientRect()
-      if (targetRect.top < containerRect.top) {
-        container.scrollTop -= containerRect.top - targetRect.top + 8
-      } else if (targetRect.bottom > containerRect.bottom) {
-        container.scrollTop += targetRect.bottom - containerRect.bottom + 8
-      }
-    })
-  }
 
   const columns = [
     {
@@ -475,12 +424,7 @@ export default function Roles() {
                   </div>
 
                   {/* Permission groups */}
-                  <div
-                    ref={permListRef}
-                    onKeyDown={handlePermKeyDown}
-                    className="max-h-[50vh] overflow-y-auto overscroll-contain p-2"
-                    tabIndex={-1}
-                  >
+                  <div className="max-h-[60vh] overflow-y-auto overscroll-contain p-2">
                     {permGroups.length === 0 ? (
                       <p className="py-6 text-center text-sm text-slate-500 dark:text-neutral-500">
                         {t('fields.noPermissionsMatch')}
@@ -537,9 +481,7 @@ export default function Roles() {
                                 <label
                                   key={p.permission_id}
                                   className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm transition ${
-                                    checked
-                                      ? 'bg-brand-50/80 dark:bg-brand-950/30'
-                                      : 'hover:bg-slate-50 dark:hover:bg-neutral-800/50'
+                                    checked ? 'bg-brand-50/80 dark:bg-brand-950/30' : 'hover:bg-slate-50 dark:hover:bg-neutral-800/50'
                                   }`}
                                 >
                                   <span className="min-w-0">
@@ -552,24 +494,25 @@ export default function Roles() {
                                       </span>
                                     )}
                                   </span>
-                                  <input
-                                    type="checkbox"
-                                    checked={checked}
-                                    onChange={() => togglePermission(p.permission_id)}
-                                    tabIndex={0}
-                                    className="peer sr-only"
-                                  />
-                                  <span
-                                    aria-hidden="true"
-                                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${
-                                      checked ? 'bg-brand-600' : 'bg-slate-300 dark:bg-neutral-600'
-                                    } peer-focus-visible:ring-1 peer-focus-visible:ring-brand-400/25 peer-focus-visible:ring-offset-0`}
-                                  >
-                                    <span
-                                      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                                        checked ? (isRtl ? '-translate-x-4' : 'translate-x-4') : 'translate-x-0'
-                                      }`}
+                                  <span className="relative inline-flex h-5 w-9 shrink-0">
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={() => togglePermission(p.permission_id)}
+                                      className="peer absolute inset-0 h-5 w-9 cursor-pointer opacity-0"
                                     />
+                                    <span
+                                      aria-hidden="true"
+                                      className={`relative inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors duration-200 peer-focus-visible:ring-1 peer-focus-visible:ring-brand-400/25 ${
+                                        checked ? 'bg-brand-600' : 'bg-slate-300 dark:bg-neutral-600'
+                                      }`}
+                                    >
+                                      <span
+                                        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                                          checked ? 'translate-x-4 rtl:-translate-x-4' : 'translate-x-0'
+                                        }`}
+                                      />
+                                    </span>
                                   </span>
                                 </label>
                                 )

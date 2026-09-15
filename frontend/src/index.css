@@ -87,50 +87,34 @@ html[lang='ps'] body {
   letter-spacing: 0 !important;
 }
 
-/* Radix toast standard slide animations */
+/* Radix toast — stack notification: vertical stack + scale + blur */
 @keyframes toastSlideInRight {
-  from { opacity: 0; transform: translateX(calc(100% + 24px)); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 0; transform: translateY(16px) scale(0.96); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
 @keyframes toastSwipeOutRight {
-  to { opacity: 0; transform: translateX(calc(100% + 24px)); }
+  to { opacity: 0; transform: translateY(8px) scale(0.98); filter: blur(2px); }
 }
 @keyframes toastSlideInLeft {
-  from { opacity: 0; transform: translateX(calc(-100% - 24px)); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 0; transform: translateY(16px) scale(0.96); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
 @keyframes toastSwipeOutLeft {
-  to { opacity: 0; transform: translateX(calc(-100% - 24px)); }
-}
-@keyframes toastProgress {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0); }
+  to { opacity: 0; transform: translateY(8px) scale(0.98); filter: blur(2px); }
 }
 
 .toast-item {
-  animation: toastSlideInRight .38s cubic-bezier(.16,1,.3,1) both;
+  animation: toastSlideInRight .5s cubic-bezier(.16,1,.3,1) both;
+  will-change: transform, opacity, filter;
 }
 .toast-item[data-state="closed"] {
-  animation: toastSwipeOutRight .28s cubic-bezier(.4,0,1,1) both;
+  animation: toastSwipeOutRight .32s cubic-bezier(.4,0,1,1) both;
 }
 html[dir="rtl"] .toast-item {
   animation-name: toastSlideInLeft;
 }
 html[dir="rtl"] .toast-item[data-state="closed"] {
   animation-name: toastSwipeOutLeft;
-}
-
-.toast-progress {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 2px;
-  width: 100%;
-  background: currentColor;
-  opacity: .55;
-  transform-origin: left;
-  animation: toastProgress 3s linear forwards;
 }
 
 html {
