@@ -71,15 +71,11 @@ export default function Header({ onMenuClick, menuOpen = false, onSearchClick, e
       ref={rootRef}
       className={`${entrance ? 'header-entrance' : ''} glass-edge glass-edge-glow sticky top-3 z-20 mx-3 flex h-[64px] items-center gap-3 rounded-2xl px-4 lg:top-4 lg:mx-0 lg:gap-4 lg:px-6 print:hidden`}
     >
-      {/* RIGHT — Brand + menu (RTL: visual right) */}
+      {/* RIGHT — menu (GPMS text removed, logo kept minimal) */}
       <div className="flex min-w-0 items-center gap-2.5 lg:gap-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/20">
           <GraduationCap className="h-4.5 w-4.5" />
         </span>
-        <div className="hidden min-w-0 leading-none sm:block">
-          <p className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">GPMS</p>
-          <p className="hidden truncate text-[11px] font-medium text-slate-500 dark:text-neutral-400 lg:block">{t('app.name')}</p>
-        </div>
         <Tooltip content={menuOpen ? t('common.collapseMenu') : t('common.expandMenu')}>
           <button
             onClick={onMenuClick}
