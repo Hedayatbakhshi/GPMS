@@ -70,13 +70,13 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
       {!alwaysExpanded && (
         <button
           onClick={() => setOpen((o) => !o)}
-          className="flex items-center gap-1.5 rounded-[11px] border border-slate-200 bg-white px-2.5 py-2 text-sm font-medium text-slate-600 shadow-sm hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:bg-white/10"
+          className="flex items-center gap-1 rounded-full border border-transparent bg-transparent px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-white/60 hover:text-slate-700 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
           aria-label="Change language"
           aria-expanded={open}
         >
-          <Languages className="h-4 w-4" />
+          <Languages className="h-4 w-4 opacity-80" />
           <span className="hidden sm:inline text-xs font-semibold">{current.native}</span>
-          <ChevronDown className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`h-3 w-3 opacity-60 transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       )}
 

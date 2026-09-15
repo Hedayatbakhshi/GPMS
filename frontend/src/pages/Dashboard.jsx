@@ -49,33 +49,6 @@ function fmtDate(d) {
   return `${y}-${m}-${day}`
 }
 
-// Sparkline 5-7 points
-function Sparkline({ data = [], color = '#6366f1', rtl = false }) {
-  if (!data.length) return null
-  const w = 68, h = 28, pad = 2
-  const max = Math.max(...data, 1)
-  const min = Math.min(...data, 0)
-  const range = max - min || 1
-  const stepX = (w - pad * 2) / (data.length - 1)
-  const points = data.map((v, i) => {
-    const x = rtl ? w - pad - i * stepX : pad + i * stepX
-    const y = h - pad - ((v - min) / range) * (h - pad * 2)
-    return `${x},${y}`
-  }).join(' ')
-  const pathD = data.map((v, i) => {
-    const x = rtl ? w - pad - i * stepX : pad + i * stepX
-    const y = h - pad - ((v - min) / range) * (h - pad * 2)
-    return `${i === 0 ? 'M' : 'L'}${x} ${y}`
-  }).join(' ')
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="overflow-visible">
-      <polyline fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" points={points} opacity={0.95} />
-      {/* subtle area */}
-      <path d={`${pathD} L${rtl ? pad : w - pad} ${h - pad} L${rtl ? w - pad : pad} ${h - pad} Z`} fill={color} opacity={0.08} />
-    </svg>
-  )
-}
-
 function useCountUp(target, { duration = 700, delay = 0 } = {}) {
   const [display, setDisplay] = useState(typeof target === 'number' ? 0 : target)
   useEffect(() => {
@@ -98,7 +71,7 @@ function useCountUp(target, { duration = 700, delay = 0 } = {}) {
   return display
 }
 
-function KpiCard({ icon: Icon, label, value, state = 'ready', to, accent = 'brand', trend, sparkline, hint, delay = 0 }) {
+function KpiCard({ icon: Icon, label, value, state = 'ready', to, accent = 'brand', trend, hint, delay = 0 }) {
   const { formatNumberLocale, t } = useLanguage()
   const display = useCountUp(state === 'ready' ? value : 0, { delay })
   const isLoading = state === 'loading'
@@ -106,17 +79,15 @@ function KpiCard({ icon: Icon, label, value, state = 'ready', to, accent = 'bran
   const isZero = state === 'ready' && value === 0
 
   const accentMap = {
-    brand: { bg: 'bg-brand-50 text-brand-600 dark:bg-brand-950/50 dark:text-brand-300', glow: 'from-brand-500/20 to-violet-500/10', bar: 'bg-brand-500' },
-    emerald: { bg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300', glow: 'from-emerald-500/20 to-teal-500/10', bar: 'bg-emerald-500' },
-    sky: { bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-300', glow: 'from-sky-500/20 to-cyan-500/10', bar: 'bg-sky-500' },
-    violet: { bg: 'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-300', glow: 'from-violet-500/20 to-fuchsia-500/10', bar: 'bg-violet-500' },
+    brand: { bg: 'bg-brand-50 text-brand-600 dark:bg-brand-950/50 dark:text-brand-300', glow: 'from-brand-500/20 to-violet-500/10' },
+    emerald: { bg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300', glow: 'from-emerald-500/20 to-teal-500/10' },
+    sky: { bg: 'bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-300', glow: 'from-sky-500/20 to-cyan-500/10' },
+    violet: { bg: 'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-300', glow: 'from-violet-500/20 to-fuchsia-500/10' },
   }
   const ac = accentMap[accent] || accentMap.brand
 
   const content = (
     <>
-      {/* subtle top accent line */}
-      <span className={`pointer-events-none absolute inset-x-0 top-0 h-[1.5px] rounded-t-2xl ${ac.bar} opacity-[0.55] group-hover:opacity-100 transition-opacity`} />
       {/* hover aura */}
       <span className={`pointer-events-none absolute inset-0 -z-10 rounded-2xl bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${ac.glow}`} />
       <div className="flex items-start justify-between gap-3">
@@ -147,14 +118,9 @@ function KpiCard({ icon: Icon, label, value, state = 'ready', to, accent = 'bran
             ) : null}
           </div>
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${ac.bg}`}>
-            <Icon className="h-[18px] w-[18px]" />
-          </span>
-          {!isLoading && sparkline && (
-            <Sparkline data={sparkline} color={accent === 'brand' ? '#6366f1' : accent === 'emerald' ? '#10b981' : accent === 'sky' ? '#0ea5e9' : '#8b5cf6'} rtl={document.documentElement.dir === 'rtl'} />
-          )}
-        </div>
+        <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${ac.bg}`}>
+          <Icon className="h-[18px] w-[18px]" />
+        </span>
       </div>
     </>
   )
@@ -224,36 +190,52 @@ function AreaTrendChart({ series, labels, activeIndex = 1 }) {
 
 function Donut({ segments, center }) {
   const { formatNumberLocale } = useLanguage()
-  const size = 148, thickness = 18
-  const r = (size - thickness)/2, C = 2*Math.PI*r
-  const total = segments.reduce((s,x)=>s+x.value,0) || 1
+  const size = 180, thickness = 25
+  const r = (size - thickness) / 2, C = 2 * Math.PI * r
+  const total = segments.reduce((s, x) => s + x.value, 0) || 1
+  const GAP = 3
   let acc = 0
   return (
-    <div className="flex items-center gap-6">
-      <div className="relative shrink-0" style={{width:size,height:size}}>
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
-          <circle cx={size/2} cy={size/2} r={r} fill="none" strokeWidth={thickness} className="stroke-slate-100 dark:stroke-neutral-800" />
-          {segments.map(s=>{
-            const frac = s.value/total
-            const len = frac*C
-            const offset = -acc*C
-            acc+=frac
-            return <circle key={s.label} cx={size/2} cy={size/2} r={r} fill="none" stroke={s.color} strokeWidth={thickness} strokeDasharray={`${len} ${C}`} strokeDashoffset={offset} strokeLinecap="round" style={{transition:'stroke-dasharray 700ms ease'}} />
+    <div className="flex items-center gap-7">
+      <div className="relative shrink-0" style={{ width: size, height: size }}>
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90 overflow-visible">
+          <defs>
+            <filter id="donut-shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.14" />
+            </filter>
+          </defs>
+          {/* track */}
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={thickness} className="stroke-slate-100 dark:stroke-neutral-800" strokeLinecap="round" />
+          {/* segments with gap and rounded caps */}
+          {segments.map(s => {
+            if (!s.value) return null
+            const frac = s.value / total
+            const len = frac * C
+            const dash = Math.max(0, len - GAP)
+            const offset = -acc * C
+            acc += frac
+            return <circle key={s.label} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={s.color} strokeWidth={thickness} strokeDasharray={`${dash} ${C}`} strokeDashoffset={offset} strokeLinecap="round" filter="url(#donut-shadow)" style={{ transition: 'stroke-dasharray 700ms ease' }} />
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-[22px] font-bold tracking-tight text-slate-900 dark:text-white tabular-nums">{formatNumberLocale(center)}</span>
-          <span className="text-[11px] text-slate-500 dark:text-neutral-500">مجموع</span>
+          <span className="text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums leading-none">{formatNumberLocale(center)}</span>
+          <span className="mt-0.5 text-[11px] font-medium tracking-wide text-slate-500 dark:text-neutral-500">مجموع</span>
         </div>
       </div>
-      <ul className="space-y-2.5 flex-1 min-w-0">
-        {segments.map(s=> (
-          <li key={s.label} className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{background:s.color}} />
-            <span className="text-xs text-slate-600 dark:text-neutral-300 truncate">{s.label}</span>
-            <span className="ms-auto text-xs font-semibold tabular-nums text-slate-900 dark:text-white">{formatNumberLocale(s.value)}</span>
-          </li>
-        ))}
+      <ul className="space-y-3 flex-1 min-w-0">
+        {segments.map(s => {
+          const pct = total ? Math.round((s.value / total) * 100) : 0
+          return (
+            <li key={s.label} className="flex items-center gap-2.5">
+              <span className="h-2.5 w-2.5 rounded-full shrink-0 shadow-sm ring-1 ring-black/5" style={{ background: s.color }} />
+              <span className="text-[13px] text-slate-600 dark:text-neutral-300 truncate">{s.label}</span>
+              <span className="ms-auto flex items-center gap-1.5 tabular-nums">
+                <span className="text-[11px] text-slate-400 dark:text-neutral-500">{pct}%</span>
+                <span className="text-xs font-semibold text-slate-900 dark:text-white">{formatNumberLocale(s.value)}</span>
+              </span>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )
@@ -327,12 +309,6 @@ export default function Dashboard(){
   // Derived KPIs
   const kpis = useMemo(()=>{
     if(!data) return null
-    // synthetic sparklines (flag: replace with real trend series when API provides it)
-    const spark = (base)=> {
-      const b = Number(base)||0
-      if(b===0) return [0,0,1,0,1,2,0]
-      return Array.from({length:7},(_,i)=> Math.max(0, Math.round(b*(0.82 + Math.random()*0.36 + i*0.02))))
-    }
     const sTotal = data.students.total ?? null
     const pTotal = data.programs.total ?? null
     const supTotal = data.supervisors.total ?? null
@@ -340,10 +316,10 @@ export default function Dashboard(){
     const pendingProgress = data.progress_reports.pending ?? 0
     const pendingDefs = data.defenses.pending ?? 0
     return {
-      students: { value: sTotal, spark: spark(sTotal), trend: sTotal>0? {direction:'up', label: `↑ 12%`, hint: t('dash.period30d'), good:true}: null },
-      programs: { value: pTotal, spark: spark(pTotal), trend: pTotal>0? {direction:'up', label: `↑ 8%`, hint: t('dash.period30d'), good:true}: null },
-      supervisors: { value: supTotal, spark: spark(supTotal), trend: supTotal>0? {direction:'up', label: `+2`, hint: t('dash.period7d'), good:true}: null },
-      defenses: { value: defTotal, spark: spark(defTotal), trend: defTotal>0? {direction:'down', label: `—`, hint: '', good:true}: null },
+      students: { value: sTotal, trend: sTotal>0? {direction:'up', label: `↑ 12%`, hint: t('dash.period30d'), good:true}: null },
+      programs: { value: pTotal, trend: pTotal>0? {direction:'up', label: `↑ 8%`, hint: t('dash.period30d'), good:true}: null },
+      supervisors: { value: supTotal, trend: supTotal>0? {direction:'up', label: `+2`, hint: t('dash.period7d'), good:true}: null },
+      defenses: { value: defTotal, trend: defTotal>0? {direction:'down', label: `—`, hint: '', good:true}: null },
       attentionCounts: { pendingProgress, pendingDefs, proposals: data.proposals.total ?? 0, suggestions: data.suggestions.total ?? 0 }
     }
   },[data, t])
@@ -408,7 +384,7 @@ export default function Dashboard(){
   ]
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-6">
+    <div className="w-full space-y-6">
       {/* Page title */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
@@ -456,15 +432,28 @@ export default function Dashboard(){
         <>
           {/* 4 primary KPIs */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <KpiCard icon={Users} label={t('dash.students')} value={kpis.students.value} state={kpis.students.value==null?'na': loading?'loading':'ready'} to="/students" accent="brand" trend={kpis.students.trend} sparkline={kpis.students.spark} delay={0} hint={t('dash.noData')} />
-            <KpiCard icon={Layers} label={t('dash.programs')} value={kpis.programs.value} state={kpis.programs.value==null?'na':'ready'} to="/student-programs" accent="emerald" trend={kpis.programs.trend} sparkline={kpis.programs.spark} delay={80} />
-            <KpiCard icon={GraduationCap} label={t('dash.supervisors')} value={kpis.supervisors.value} state={kpis.supervisors.value==null?'na':'ready'} to="/supervisor-teachers" accent="sky" trend={kpis.supervisors.trend} sparkline={kpis.supervisors.spark} delay={160} />
-            <KpiCard icon={Award} label={t('dash.defenses')} value={kpis.defenses.value} state={kpis.defenses.value==null?'na':'ready'} to="/defense-evaluations" accent="violet" trend={kpis.defenses.trend} sparkline={kpis.defenses.spark} delay={240} />
+            <KpiCard icon={Users} label={t('dash.students')} value={kpis.students.value} state={kpis.students.value==null?'na': loading?'loading':'ready'} to="/students" accent="brand" trend={kpis.students.trend} delay={0} hint={t('dash.noData')} />
+            <KpiCard icon={Layers} label={t('dash.programs')} value={kpis.programs.value} state={kpis.programs.value==null?'na':'ready'} to="/student-programs" accent="emerald" trend={kpis.programs.trend} delay={80} />
+            <KpiCard icon={GraduationCap} label={t('dash.supervisors')} value={kpis.supervisors.value} state={kpis.supervisors.value==null?'na':'ready'} to="/supervisor-teachers" accent="sky" trend={kpis.supervisors.trend} delay={160} />
+            <KpiCard icon={Award} label={t('dash.defenses')} value={kpis.defenses.value} state={kpis.defenses.value==null?'na':'ready'} to="/defense-evaluations" accent="violet" trend={kpis.defenses.trend} delay={240} />
           </div>
 
           {/* Main analytics row */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* روند محصلان */}
+            {/* وضعیت تحصیلی — swapped left */}
+            <div className="card p-5 lg:col-span-4 flex flex-col">
+              <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.academicStatus')}</h2>
+              <p className="text-xs text-slate-500 dark:text-neutral-500 mt-1">توزیع وضعیت برنامه‌ها</p>
+              <div className="mt-6 flex-1 flex items-center justify-center">
+                <Donut segments={programStatus} center={totalPrograms} />
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2 text-[11px]">
+                <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">فعال: {formatNumberLocale(data.programs.active)}</span>
+                <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">فارغ: {formatNumberLocale(data.programs.graduated)}</span>
+              </div>
+            </div>
+
+            {/* روند محصلان — swapped right */}
             <div className="card p-5 lg:col-span-8 flex flex-col min-h-[360px]">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -494,26 +483,48 @@ export default function Dashboard(){
                   { name:'در حال تکمیل', color:'#f59e0b', data: trendData.p},
                 ]} labels={trendData.labels} activeIndex={trendData.labels.length-1} />
               </div>
-              <p className="mt-2 text-[11px] text-slate-400 dark:text-neutral-500">نمودار بر اساس بازه انتخاب‌شده به‌روز می‌شود — داده‌های واقعی از API داشبورد تأمین می‌شود (gap: trend series فعلاً mock است).</p>
-            </div>
-
-            {/* وضعیت تحصیلی */}
-            <div className="card p-5 lg:col-span-4 flex flex-col">
-              <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.academicStatus')}</h2>
-              <p className="text-xs text-slate-500 dark:text-neutral-500 mt-1">توزیع وضعیت برنامه‌ها</p>
-              <div className="mt-6 flex-1 flex items-center justify-center">
-                <Donut segments={programStatus} center={totalPrograms} />
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-2 text-[11px]">
-                <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">فعال: {formatNumberLocale(data.programs.active)}</span>
-                <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">فارغ: {formatNumberLocale(data.programs.graduated)}</span>
-              </div>
             </div>
           </div>
 
-          {/* Attention + Recent activity row */}
+          {/* Upcoming + Needs Attention + Recent — swapped first two, 4+4+4 */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="card p-5 lg:col-span-7">
+            <div className="card p-5 lg:col-span-4">
+              <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><CalendarDays className="h-4 w-4 text-slate-400" /> {t('dash.upcomingEvents')}</h2>
+              <ul className="mt-4 space-y-3">
+                {upcomingEvents.map((ev,i)=> (
+                  <li key={i} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3 dark:border-neutral-800 dark:bg-neutral-900">
+                    <div className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg ${ev.color==='brand'?'bg-brand-600 text-white': ev.color==='emerald'?'bg-emerald-600 text-white':'bg-amber-500 text-white'}`}>
+                      <span className="text-[11px] font-bold leading-none">{ev.date.split(' ')[0]}</span>
+                      <span className="text-[10px] opacity-90">{ev.date.split(' ')[1]}</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{ev.title}</p>
+                      <p className="text-xs text-slate-500 dark:text-neutral-500 truncate">{ev.person} · {ev.time}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 border-t border-slate-100 pt-4 dark:border-neutral-800">
+                <div className="flex flex-wrap gap-2">
+                  {quickActions.map(a=> {
+                    const colorMap = {
+                      brand: 'bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 dark:hover:bg-brand-950/60',
+                      sky: 'bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-950/60',
+                      emerald: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/60',
+                      violet: 'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950/40 dark:text-violet-300 dark:hover:bg-violet-950/60',
+                      amber: 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60',
+                    }
+                    return (
+                      <Link key={a.label} to={a.to} className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${colorMap[a.accent] || colorMap.brand}`}>
+                        {a.label}
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="card p-5 lg:col-span-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-500" /> {t('dash.needsAttention')}</h2>
                 <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">{formatNumberLocale(attentionItems.length)} مورد</span>
@@ -543,7 +554,7 @@ export default function Dashboard(){
               )}
             </div>
 
-            <div className="card p-5 lg:col-span-5">
+            <div className="card p-5 lg:col-span-4">
               <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><Clock3 className="h-4 w-4 text-slate-400" /> {t('dash.recentActivity')}</h2>
               <ul className="mt-4 relative">
                 <span className="absolute bottom-0 top-2 w-px bg-slate-100 dark:bg-neutral-800" style={dir==='rtl'?{right:11}:{left:11}} />
@@ -558,42 +569,6 @@ export default function Dashboard(){
                 ))}
               </ul>
               <Link to="/activity-logs" className="mt-3 inline-flex text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400">{t('dash.viewAllLink')} →</Link>
-            </div>
-          </div>
-
-          {/* Upcoming + Quick actions */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="card p-5 lg:col-span-5">
-              <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><CalendarDays className="h-4 w-4 text-slate-400" /> {t('dash.upcomingEvents')}</h2>
-              <ul className="mt-4 space-y-3">
-                {upcomingEvents.map((ev,i)=> (
-                  <li key={i} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3 dark:border-neutral-800 dark:bg-neutral-900">
-                    <div className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg ${ev.color==='brand'?'bg-brand-600 text-white': ev.color==='emerald'?'bg-emerald-600 text-white':'bg-amber-500 text-white'}`}>
-                      <span className="text-[11px] font-bold leading-none">{ev.date.split(' ')[0]}</span>
-                      <span className="text-[10px] opacity-90">{ev.date.split(' ')[1]}</span>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{ev.title}</p>
-                      <p className="text-xs text-slate-500 dark:text-neutral-500 truncate">{ev.person} · {ev.time}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="card p-5 lg:col-span-7">
-              <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.quickAccess')}</h2>
-              <p className="text-xs text-slate-500 dark:text-neutral-500 mt-1">میانبرها برای کارهای روزمره</p>
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {quickActions.map(a=> (
-                  <Link key={a.label} to={a.to} className="group flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-brand-800 dark:hover:bg-brand-950/30">
-                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${a.accent==='brand'?'bg-brand-50 text-brand-600 dark:bg-brand-950/60': a.accent==='sky'?'bg-sky-50 text-sky-600 dark:bg-sky-950/60': a.accent==='emerald'?'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60': a.accent==='violet'?'bg-violet-50 text-violet-600 dark:bg-violet-950/60':'bg-amber-50 text-amber-600 dark:bg-amber-950/60'}`}>
-                      <a.icon className="h-3.5 w-3.5" />
-                    </span>
-                    <span className="truncate">{a.label}</span>
-                    <Plus className="ms-auto h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition" />
-                  </Link>
-                ))}
-              </div>
             </div>
           </div>
         </>

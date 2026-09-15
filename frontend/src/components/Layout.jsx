@@ -190,13 +190,13 @@ export default function Layout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Header onMenuClick={() => setSidebarOpen((o) => !o)} menuOpen={sidebarOpen} entrance={shellEntrance} />
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
+        <main className="flex-1 px-3 py-6 sm:px-4 lg:px-4 print:p-0">
           {/* NOT keyed by pathname: keeping this div mounted means the
               page-entrance animation isn't replayed on every navigation
               (the gate in index.css also disables it outside the initial
               shell-entering window). Lazy routes suspend only inside the
               Suspense boundary below. */}
-          <div className="page-entrance mx-auto max-w-7xl">
+          <div className="page-entrance w-full">
             {crumbs.length > 0 && (
               <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-slate-500 dark:text-neutral-500">
                 {crumbs.map((crumb, i) => {

@@ -37,14 +37,14 @@ export default function CalendarSwitcher() {
             <Tooltip content={`${t('calendar.label')}: ${t(labelKey)}`}>
                 <button
                     onClick={() => setOpen((o) => !o)}
-                    className="flex items-center gap-1.5 rounded-[11px] border border-slate-200 bg-white/60 px-2 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 dark:hover:bg-neutral-700"
+                    className="flex items-center gap-1 rounded-full border border-transparent bg-transparent px-2 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-white/60 hover:text-slate-700 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
                     aria-label={t('calendar.label')}
                     aria-haspopup="menu"
                     aria-expanded={open}
                 >
-                    <CalendarDays className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400"/>
-                    <span className="hidden sm:inline">{t(labelKey)}</span>
-                    <ChevronDown className={`h-3 w-3 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}/>
+                    <CalendarDays className="h-3.5 w-3.5 opacity-70"/>
+                    <span className="hidden sm:inline font-semibold">{t(labelKey)}</span>
+                    <ChevronDown className={`h-3 w-3 opacity-60 transition-transform ${open ? 'rotate-180' : ''}`}/>
                 </button>
             </Tooltip>
 
