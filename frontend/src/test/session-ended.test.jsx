@@ -72,13 +72,13 @@ describe('single-session takeover UX (401 mid-session)', () => {
     expect(localStorage.getItem('gpms_user')).toBeNull()
   })
 
-  it('after a mid-session 401 the login page shows the Session ended banner', async () => {
+  it('after a mid-session 401 the login page shows the Session ended toast (once)', async () => {
     seedSession({ token: 'old-token' })
     mockApi(() => ({ status: 401, body: { success: false, message: 'Unauthenticated.' } }))
 
     renderAt('/dashboard')
 
-    expect(await screen.findByText('Session ended')).toBeInTheDocument()
+    expect(await screen.findByText(/Session ended/i)).toBeInTheDocument()
     expect(screen.getByText(/signed in from another browser or device/i)).toBeInTheDocument()
     // One-shot: consumed on display so it never lingers into later logins.
     expect(sessionStorage.getItem(SESSION_NOTICE_KEY)).toBeNull()
@@ -101,9 +101,9 @@ describe('single-session takeover UX (401 mid-session)', () => {
     expect(sessionStorage.getItem(SESSION_NOTICE_KEY)).toBeNull()
   })
 
-  it('no 401 → no banner on the login page', () => {
+  it('no 401 → no toast on the login page', () => {
     renderAt('/login')
-    expect(screen.queryByText('Session ended')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Session ended/i)).not.toBeInTheDocument()
     expect(screen.getByText('Welcome back')).toBeInTheDocument()
   })
 

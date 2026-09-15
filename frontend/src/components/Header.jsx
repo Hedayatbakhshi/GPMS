@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronDown, LogOut, Menu, Search, UserRound } from 'lucide-react'
+import { Camera, ChevronDown, Loader2, LogOut, Menu, Search, UserRound, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
+import { useToast } from '../context/ToastContext'
+import { api, apiUpload } from '../api/client'
 import ApprovalBell from './ApprovalBell'
 import LanguageSwitcher from './LanguageSwitcher'
 import ThemeSwitch from './ThemeSwitch'
@@ -15,15 +17,55 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from './ui/hover-card'
 // protection).
 
 export default function Header({ onMenuClick, menuOpen = false, onSearchClick, entrance = false }) {
-  const { user, roles, logout } = useAuth()
+  const { user, roles, logout, refreshUser } = useAuth()
   const { t, tRole, dir } = useLanguage()
+  const toast = useToast()
   const navigate = useNavigate()
   const [bellOpen, setBellOpen] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const rootRef = useRef(null)
+  const avatarInputRef = useRef(null)
+
+  const avatarSrc = user?.avatar_path ? `/storage/${user.avatar_path}` : (user?.avatar_url || null)
 
   async function handleLogout() {
     await logout()
     navigate('/login', { replace: true })
+  }
+
+  async function handleAvatarChange(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    e.target.value = ''
+    if (!file.type.startsWith('image/')) {
+      toast.error(t('common.invalidImage'))
+      return
+    }
+    const fd = new FormData()
+    fd.append('avatar', file)
+    setUploading(true)
+    try {
+      await apiUpload('/auth/avatar', fd)
+      await refreshUser()
+      toast.success(t('common.avatarUpdated'))
+    } catch (err) {
+      toast.error(err?.message || t('common.error'))
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  async function handleRemoveAvatar() {
+    setUploading(true)
+    try {
+      await api('/auth/avatar', { method: 'POST', body: { remove_avatar: true } })
+      await refreshUser()
+      toast.success(t('common.avatarRemoved'))
+    } catch (err) {
+      toast.error(err?.message || t('common.error'))
+    } finally {
+      setUploading(false)
+    }
   }
 
 
@@ -117,9 +159,13 @@ export default function Header({ onMenuClick, menuOpen = false, onSearchClick, e
                it scales down, fades and nudges downward — mirroring the
                prototype's icon push-down. Pure CSS, no re-renders. */}
             <span
-              className={`${entrance ? 'shell-element-enter' : ''} flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm shadow-brand-600/30 transition-all duration-500 ease-in-out data-[state=open]:translate-y-1.5 data-[state=open]:scale-50 data-[state=open]:opacity-0`}
+              className={`${entrance ? 'shell-element-enter' : ''} flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-white shadow-sm shadow-brand-600/30 transition-all duration-500 ease-in-out data-[state=open]:translate-y-1.5 data-[state=open]:scale-50 data-[state=open]:opacity-0`}
             >
-              <UserRound className="h-5 w-5" />
+              {avatarSrc ? (
+                <img src={avatarSrc} alt={user?.username} className="h-full w-full object-cover" />
+              ) : (
+                <UserRound className="h-5 w-5" />
+              )}
             </span>
             <div className="hidden text-start md:block">
               <p className="text-sm font-semibold leading-tight text-slate-800 dark:text-neutral-100">{user?.username}</p>
@@ -135,17 +181,49 @@ export default function Header({ onMenuClick, menuOpen = false, onSearchClick, e
         <HoverCardContent align="end" sideOffset={8} className="w-64 p-0 rounded-[11px] bg-white dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 shadow-xl">
             {/* Profile header */}
             <div className="flex items-center gap-3 px-4 pt-4 pb-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm shadow-brand-600/30">
-                <UserRound className="h-6 w-6" />
-              </span>
-              <div className="min-w-0">
+              <div className="relative group/avatar shrink-0">
+                <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-white shadow-sm shadow-brand-600/30">
+                  {avatarSrc ? (
+                    <img src={avatarSrc} alt={user?.username} className="h-full w-full object-cover" />
+                  ) : (
+                    <UserRound className="h-6 w-6" />
+                  )}
+                </span>
+                {uploading ? (
+                  <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 backdrop-blur-[1px]">
+                    <Loader2 className="h-4 w-4 animate-spin text-white" />
+                  </span>
+                ) : (
+                  <div className="absolute inset-0 flex overflow-hidden rounded-full opacity-0 transition group-hover/avatar:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => avatarInputRef.current?.click()}
+                      className="flex flex-1 items-center justify-center bg-black/45 backdrop-blur-[1px] transition hover:bg-black/60"
+                      aria-label="Change avatar"
+                    >
+                      <Camera className="h-3.5 w-3.5 text-white" />
+                    </button>
+                    <div className="w-px bg-white/20" />
+                    <button
+                      type="button"
+                      onClick={handleRemoveAvatar}
+                      disabled={!avatarSrc}
+                      className="flex flex-1 items-center justify-center bg-black/45 backdrop-blur-[1px] transition hover:bg-rose-600/80 disabled:opacity-40 disabled:cursor-not-allowed"
+                      aria-label={t('common.remove')}
+                      title={t('common.remove')}
+                    >
+                      <X className="h-3.5 w-3.5 text-white" />
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-slate-900 dark:text-neutral-100 truncate">{user?.username}</p>
                 <p className="text-xs text-slate-500 dark:text-neutral-400 truncate">
                   {user?.organization?.name}
                 </p>
               </div>
             </div>
-
             {/* Roles */}
             <div className="px-4 pb-3">
               <div className="flex flex-wrap gap-1">
@@ -171,7 +249,8 @@ export default function Header({ onMenuClick, menuOpen = false, onSearchClick, e
               </button>
             </div>
         </HoverCardContent>
-      </HoverCard>
+        </HoverCard>
+      <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/jpg" className="hidden" onChange={handleAvatarChange} />
     </header>
   )
 }

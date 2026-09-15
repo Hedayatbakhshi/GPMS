@@ -7,6 +7,8 @@ use App\Services\AuthService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -36,9 +38,11 @@ class AuthController extends Controller
         return $this->success([
             'token'        => $token,
             'user'         => [
-                'id'       => $user->user_id,
-                'username' => $user->username,
-                'status'   => $user->status,
+                'id'          => $user->user_id,
+                'username'    => $user->username,
+                'status'      => $user->status,
+                'avatar_path' => $user->avatar_path,
+                'avatar_url'  => $user->avatar_path ? Storage::disk('public')->url($user->avatar_path) : null,
             ],
             'organization' => $this->organizationInfo($user),
             'roles'        => $user->roles->pluck('role_name'),
@@ -65,15 +69,63 @@ class AuthController extends Controller
 
         return $this->success([
             'user'         => [
-                'id'       => $user->user_id,
-                'username' => $user->username,
-                'email'    => $user->email,
-                'status'   => $user->status,
+                'id'          => $user->user_id,
+                'username'    => $user->username,
+                'email'       => $user->email,
+                'status'      => $user->status,
+                'avatar_path' => $user->avatar_path,
+                'avatar_url'  => $user->avatar_path ? Storage::disk('public')->url($user->avatar_path) : null,
             ],
             'organization' => $this->organizationInfo($user),
             'roles'        => $user->roles->pluck('role_name'),
             'permissions'  => $user->permissionCodes(),
         ], 'Authenticated user retrieved');
+    }
+
+    /**
+     * POST /api/auth/avatar — upload/update current user's avatar.
+     * Accepts: avatar (image jpg/jpeg/png/gif/webp, max 2MB) or remove_avatar flag.
+     */
+    public function avatar(Request $request): JsonResponse
+    {
+        $request->validate([
+            'avatar'        => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048'],
+            'remove_avatar' => ['sometimes', 'boolean'],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        if ($request->boolean('remove_avatar')) {
+            if ($user->avatar_path) {
+                Storage::disk('public')->delete($user->avatar_path);
+                $user->forceFill(['avatar_path' => null])->save();
+            }
+            return $this->success([
+                'avatar_path' => null,
+                'avatar_url'  => null,
+            ], 'Avatar removed');
+        }
+
+        if ($request->hasFile('avatar')) {
+            if ($user->avatar_path) {
+                Storage::disk('public')->delete($user->avatar_path);
+            }
+            $path = $this->storeAvatar($request->file('avatar'), 'avatar_'.$user->user_id.'_'.time());
+            $user->forceFill(['avatar_path' => $path])->save();
+
+            return $this->success([
+                'avatar_path' => $path,
+                'avatar_url'  => Storage::disk('public')->url($path),
+            ], 'Avatar updated');
+        }
+
+        return $this->error('errors.no_avatar_provided', [], 422);
+    }
+
+    private function storeAvatar(UploadedFile $file, string $prefix): string
+    {
+        return $file->storeAs('avatars', $prefix.'.'.$file->extension(), 'public');
     }
 
     /**

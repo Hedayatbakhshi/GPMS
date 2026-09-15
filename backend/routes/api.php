@@ -52,6 +52,7 @@ Route::post('/auth/login', [AuthController::class, 'login'])->middleware('thrott
 
 Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware(['auth:sanctum', 'auth.extend'])->name('auth.logout');
 Route::get('/auth/me', [AuthController::class, 'me'])->middleware(['auth:sanctum', 'auth.extend'])->name('auth.me');
+Route::post('/auth/avatar', [AuthController::class, 'avatar'])->middleware(['auth:sanctum', 'auth.extend'])->name('auth.avatar');
 
 // Public, signature-gated file download used by WhatsApp/native share links.
 // The HMAC signature + expiry in the URL authorize access without a login.

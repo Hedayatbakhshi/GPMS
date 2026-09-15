@@ -23,6 +23,7 @@ class User extends Authenticatable
         'username',
         'password_hash',
         'email',
+        'avatar_path',
         'status',
         'last_login_at',
     ];
