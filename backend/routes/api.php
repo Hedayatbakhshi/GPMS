@@ -229,7 +229,6 @@ Route::middleware(['auth:sanctum', 'auth.extend', 'throttle:api'])->group(functi
     Route::get('receiving-documents', [ReceivingDocumentController::class, 'index'])->middleware('permission:receiving-document.view');
     Route::post('receiving-documents', [ReceivingDocumentController::class, 'store'])->middleware('permission:receiving-document.create');
     Route::get('receiving-documents/{receivingDocument}', [ReceivingDocumentController::class, 'show'])->middleware('permission:receiving-document.view');
-    Route::get('receiving-documents/{receivingDocument}/download', [ReceivingDocumentController::class, 'download'])->middleware('permission:receiving-document.view');
     Route::put('receiving-documents/{receivingDocument}', [ReceivingDocumentController::class, 'update'])->middleware('permission:receiving-document.update');
     Route::get('libraries', [LibraryController::class, 'index'])->middleware('permission:library.view');
     Route::post('libraries', [LibraryController::class, 'store'])->middleware('permission:library.create');

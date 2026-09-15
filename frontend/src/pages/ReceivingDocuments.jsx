@@ -270,16 +270,6 @@ export default function ReceivingDocuments() {
                 onChange={(v) => setForm((f) => ({ ...f, received_date: v }))}
               />
             </Field>
-            {!editing && (
-              <Field label={t('fields.file')}>
-                <input
-                  type="file"
-                  accept="application/pdf,.doc,.docx"
-                  className="input py-1.5 text-sm"
-                  onChange={(e) => setForm((f) => ({ ...f, file: e.target.files?.[0] ?? null }))}
-                />
-              </Field>
-            )}
           </div>
           <Field label={t('fields.suggestedTopic')}>
             <input className="input" value={selectedTopic} disabled aria-readonly />

@@ -10,7 +10,6 @@ use App\Services\OrgScopeService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Receiving documents (FR-162..168). History is preserved (FR-168) — records
@@ -53,7 +52,6 @@ class ReceivingDocumentController extends Controller
     {
         $data = $request->validate([
             'student_program_id' => ['required', 'integer', 'exists:student_programs,student_program_id'],
-            'file'               => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:20480'],
             'received_date'      => ['nullable', 'date'],
             'remarks'            => ['nullable', 'string'],
         ]);
@@ -62,14 +60,8 @@ class ReceivingDocumentController extends Controller
             return $this->error('errors.student_program_outside_your_organizational_scope', [], 403);
         }
 
-        $filePath = null;
-        if ($request->hasFile('file')) {
-            $filePath = Storage::disk('local')->putFile('uploads/receiving-documents', $request->file('file'));
-        }
-
         $document = ReceivingDocument::create([
             'student_program_id' => $data['student_program_id'],
-            'file_path'          => $filePath,
             'received_date'      => $data['received_date'] ?? null,
             'remarks'            => $data['remarks'] ?? null,
         ]);
@@ -119,27 +111,6 @@ class ReceivingDocumentController extends Controller
         ActivityLogger::log($request->user(), 'receiving-document.update', "receiving_document:{$receivingDocument->receiving_document_id}", 'Updated receiving document');
 
         return $this->success(['id' => $receivingDocument->receiving_document_id], 'Receiving document updated');
-    }
-
-    /**
-     * GET /receiving-documents/{receivingDocument}/download — stream the
-     * stored thesis document (FR-162..168: view/download). The path always
-     * comes from the database, never from user input.
-     */
-    public function download(Request $request, ReceivingDocument $receivingDocument)
-    {
-        if (! $this->documentInScope($request->user(), $receivingDocument)) {
-            return $this->error('errors.receiving_document_outside_your_organizational_scope', [], 403);
-        }
-
-        if ($receivingDocument->file_path === null || ! Storage::disk('local')->exists($receivingDocument->file_path)) {
-            return $this->error('errors.receiving_document_file_not_found', [], 404);
-        }
-
-        $name = 'receiving-document-'.$receivingDocument->receiving_document_id.'-'.basename((string) $receivingDocument->file_path);
-        $disposition = str_ends_with(strtolower((string) $receivingDocument->file_path), '.pdf') ? 'inline' : 'attachment';
-
-        return Storage::disk('local')->response($receivingDocument->file_path, $name, [], $disposition);
     }
 
     private function programInScope(User $user, int $studentProgramId): bool
