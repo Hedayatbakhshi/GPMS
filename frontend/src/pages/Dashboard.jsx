@@ -190,7 +190,7 @@ function AreaTrendChart({ series, labels, activeIndex = 1 }) {
 }
 
 function Donut({ segments, center }) {
-  const { formatNumberLocale } = useLanguage()
+  const { formatNumberLocale, t } = useLanguage()
   const size = 180, thickness = 27
   const r = (size - thickness) / 2, C = 2 * Math.PI * r
   const total = segments.reduce((s, x) => s + x.value, 0) || 1
@@ -220,7 +220,7 @@ function Donut({ segments, center }) {
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums leading-none">{formatNumberLocale(center)}</span>
-          <span className="mt-0.5 text-[11px] font-medium tracking-wide text-slate-500 dark:text-neutral-500">مجموع</span>
+          <span className="mt-0.5 text-[11px] font-medium tracking-wide text-slate-500 dark:text-neutral-500">{t('dash.totalCenter')}</span>
         </div>
       </div>
       <ul className="space-y-3 flex-1 min-w-0">
@@ -242,8 +242,52 @@ function Donut({ segments, center }) {
   )
 }
 
+function translateRecentDesc(action, description, t) {
+  if (!action || !description) return description ?? '—'
+  const SPECIAL = {
+    'auth.login': (d) => {
+      const m = d.match(/User (.+) logged in/)
+      return t('activity.desc.logged_in').replace('{entity}', m ? m[1] : d)
+    },
+    'auth.logout': (d) => {
+      const m = d.match(/User (.+) logged out/)
+      return t('activity.desc.logged_out').replace('{entity}', m ? m[1] : d)
+    },
+    'auth.login-failed': (d) => {
+      if (d.includes('account inactive')) {
+        const m = d.match(/Login denied for (.+):/)
+        return t('activity.desc.login_denied').replace('{entity}', m ? m[1] : d)
+      }
+      const m = d.match(/Failed login for (.+)/)
+      return t('activity.desc.failed_login').replace('{entity}', m ? m[1] : d)
+    },
+    'user.change-password': (d) => {
+      const m = d.match(/Changed password for user (.+)/)
+      return t('activity.desc.changed').replace('{entity}', t('activity.entity.user_password')) + (m ? `: ${m[1]}` : '')
+    },
+  }
+  if (SPECIAL[action]) return SPECIAL[action](description)
+  const STATUS_RE = /^(.+) status: (.+)$/i
+  const sMatch = description.match(STATUS_RE)
+  if (sMatch) {
+    const entityKey = `activity.entity.${action.split('.')[0].replace(/-/g, '_')}`
+    const STATUS_KEYS = { draft:'fields.statusDraft', submitted:'fields.statusSubmitted', under_review:'fields.statusUnderReview', approved:'fields.statusApproved', rejected:'fields.statusRejected', pending:'fields.statusPending', verified:'fields.statusVerified', completed:'fields.statusCompleted', confirmed:'fields.statusConfirmed', not_confirmed:'fields.statusNotConfirmed' }
+    const sk = STATUS_KEYS[sMatch[2]]
+    return t('activity.desc.status').replace('{entity}', t(entityKey)).replace('{status}', sk ? t(sk) : sMatch[2])
+  }
+  const OP_MAP = { create:'activity.desc.created', update:'activity.desc.updated', delete:'activity.desc.deleted', upload:'activity.desc.uploaded', score:'activity.desc.scored', complete:'activity.desc.completed', decision:'activity.desc.recorded', opinion:'activity.desc.recorded', answer:'activity.desc.answered', 'assign-role':'activity.desc.assigned', 'remove-role':'activity.desc.removed', 'assign-permission':'activity.desc.assigned', 'remove-permission':'activity.desc.removed', 'member-add':'activity.desc.added', 'member-remove':'activity.desc.removed', 'referee-add':'activity.desc.added', 'referee-remove':'activity.desc.removed', referee:'activity.desc.attached', 'librarian-add':'activity.desc.added', 'librarian-remove':'activity.desc.removed', 'table-create':'activity.desc.created' }
+  const [module, op] = action.split('.')
+  const dk = OP_MAP[op]
+  if (dk) {
+    const eKey = `activity.entity.${module.replace(/-/g, '_')}`
+    const eName = t(eKey) !== eKey ? t(eKey) : description.replace(/^(Created|Updated|Deleted|Submitted|Uploaded|Received|Changed|Assigned|Removed|Added|Recorded|Answered|Completed|Scored|Attached|Enrolled|Registered)\s+/, '').trim()
+    return t(dk).replace('{entity}', eName)
+  }
+  return description
+}
+
 export default function Dashboard(){
-  const { user, roles, justLoggedIn } = useAuth()
+  const { user, roles, permissions, justLoggedIn } = useAuth()
   const { t, formatNumberLocale, formatDate, lang, dir } = useLanguage()
   const navigate = useNavigate()
   const initialDash = _dashCache.get('/dashboard')
@@ -337,52 +381,158 @@ export default function Dashboard(){
 
   const totalPrograms = useMemo(()=> programStatus.reduce((s,x)=>s+x.value,0),[programStatus])
 
-  // Trend chart synthetic data per period
-  const trendData = useMemo(()=>{
-    const active = data?.programs.active ?? 24
-    const grad = data?.programs.graduated ?? 8
-    const pend = data?.progress_reports.pending ?? 6
+  // Trend chart — backend-driven with sessionStorage and fallback synthetic
+  const getCachedTrend = (period) => _dashCache.get(`/dashboard/trend?period=${period}`)
+  const [trendData, setTrendData] = useState(() => {
+    const c = getCachedTrend(trendPeriod)
+    if (c && Array.isArray(c.labels)) return { labels: c.labels, a: c.active ?? c.a ?? [], g: c.graduated ?? c.g ?? [], p: c.pending ?? c.p ?? [] }
+    return { labels: [], a: [], g: [], p: [] }
+  })
+  const [trendLoading, setTrendLoading] = useState(false)
+  useEffect(() => {
+    const url = `/dashboard/trend?period=${trendPeriod}`
+    const cached = _dashCache.get(url)
+    if (cached && Array.isArray(cached.labels)) {
+      setTrendData({ labels: cached.labels, a: cached.active ?? cached.a ?? [], g: cached.graduated ?? cached.g ?? [], p: cached.pending ?? cached.p ?? [] })
+    }
+    setTrendLoading(true)
+    api(url).then(res => {
+      const d = res?.data ?? {}
+      const labels = d.labels ?? d.data?.labels ?? null
+      const active = d.active ?? d.data?.active ?? null
+      const graduated = d.graduated ?? d.data?.graduated ?? null
+      const pending = d.pending ?? d.data?.pending ?? null
+      if (Array.isArray(labels) && Array.isArray(active)) {
+        const payload = { labels, active, graduated, pending }
+        _dashCache.set(url, payload)
+        setTrendData({ labels, a: active, g: graduated, p: pending })
+      }
+    }).catch(()=>{}).finally(()=> setTrendLoading(false))
+  }, [trendPeriod])
+  // Fallback synthetic when backend returns empty (fresh DB) — keeps chart visible
+  const displayTrend = useMemo(()=>{
+    if (trendData.labels.length > 0) return trendData
+    const active = data?.programs.active ?? 12
+    const grad = data?.programs.graduated ?? 4
+    const pend = data?.progress_reports.pending ?? 3
     const baseSets = {
-      '7d': { labels: ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'], a:[12,14,13,18,16,19,active], g:[2,2,3,3,4,5,grad], p:[3,4,3,5,4,6,pend] },
-      '30d': { labels: ['هفته ۱','هفته ۲','هفته ۳','هفته ۴'], a:[18,20,22,active], g:[5,6,6,grad], p:[4,5,4,pend] },
-      '90d': { labels: ['میزان','عقرب','قوس'], a:[16,19,active], g:[4,6,grad], p:[3,4,pend] },
-      '1y': { labels: ['زمستان','بهار','تابستان','خزان'], a:[14,18,20,active], g:[3,5,7,grad], p:[2,4,5,pend] },
+      '7d': { labels: [t('dash.weekdaySat'), t('dash.weekdaySun'), t('dash.weekdayMon'), t('dash.weekdayTue'), t('dash.weekdayWed'), t('dash.weekdayThu'), t('dash.weekdayFri')], a:[12,14,13,18,16,19,active], g:[2,2,3,3,4,5,grad], p:[3,4,3,5,4,6,pend] },
+      '30d': { labels: [t('dash.week1'), t('dash.week2'), t('dash.week3'), t('dash.week4')], a:[18,20,22,active], g:[5,6,6,grad], p:[4,5,4,pend] },
+      '90d': { labels: [t('dash.monthMizan'), t('dash.monthAqrab'), t('dash.monthQaws')], a:[16,19,active], g:[4,6,grad], p:[3,4,pend] },
+      '1y': { labels: [t('dash.seasonWinter'), t('dash.seasonSpring'), t('dash.seasonSummer'), t('dash.seasonFall')], a:[14,18,20,active], g:[3,5,7,grad], p:[2,4,5,pend] },
     }
     return baseSets[trendPeriod] || baseSets['30d']
-  },[trendPeriod, data])
+  },[trendData, trendPeriod, data, t])
 
-  // Attention items
+  // Attention items — language-aware via LanguageContext
   const attentionItems = useMemo(()=>{
     if(!kpis) return []
     const items=[]
-    if(kpis.attentionCounts.pendingProgress>0) items.push({ id:'progress', icon: Activity, title: `${formatNumberLocale(kpis.attentionCounts.pendingProgress)} ${t('dash.progressPending')}`, desc: 'نیاز به بررسی استاد رهنما', priority: kpis.attentionCounts.pendingProgress>4?'high':kpis.attentionCounts.pendingProgress>1?'medium':'low', to:'/progress-reports', color:'amber'})
-    if(kpis.attentionCounts.proposals>0) items.push({ id:'proposals', icon: FileText, title: `${formatNumberLocale(2)} ${t('dash.proposals')} منتظر بررسی`, desc: 'کمیته باید نظر دهد', priority:'medium', to:'/proposals', color:'sky'})
-    if(kpis.attentionCounts.pendingDefs>0) items.push({ id:'defenses', icon: Award, title: `${formatNumberLocale(kpis.attentionCounts.pendingDefs)} ${t('dash.defenses')} نزدیک است`, desc: 'تاریخ دفاع تعیین شده', priority:'high', to:'/defense-evaluations', color:'violet'})
-    if((data?.documents.total ?? 0)===0) items.push({ id:'docs', icon: Inbox, title: t('dash.documents')+' • '+formatNumberLocale(0), desc: 'سندی ثبت نشده', priority:'low', to:'/receiving-documents', color:'slate'})
-    else if(kpis.attentionCounts.suggestions>2) items.push({ id:'suggestions', icon: Layers, title: `${formatNumberLocale(kpis.attentionCounts.suggestions)} ${t('dash.suggestions')}`, desc: 'منتظر تأیید', priority:'medium', to:'/suggestion-forms', color:'emerald'})
+    if(kpis.attentionCounts.pendingProgress>0) items.push({ id:'progress', icon: Activity, title: `${formatNumberLocale(kpis.attentionCounts.pendingProgress)} ${t('dash.progressPending')}`, desc: t('dash.attentionProgressDesc'), priority: kpis.attentionCounts.pendingProgress>4?'high':kpis.attentionCounts.pendingProgress>1?'medium':'low', to:'/progress-reports', color:'amber'})
+    if(kpis.attentionCounts.proposals>0) items.push({ id:'proposals', icon: FileText, title: `${formatNumberLocale(2)} ${t('dash.proposals')} ${t('dash.attentionProposalDesc')}`, desc: t('dash.attentionProposalDesc'), priority:'medium', to:'/proposals', color:'sky'})
+    if(kpis.attentionCounts.pendingDefs>0) items.push({ id:'defenses', icon: Award, title: `${formatNumberLocale(kpis.attentionCounts.pendingDefs)} ${t('dash.defenses')}`, desc: t('dash.attentionDefenseDesc'), priority:'high', to:'/defense-evaluations', color:'violet'})
+    if((data?.documents.total ?? 0)===0) items.push({ id:'docs', icon: Inbox, title: t('dash.documents')+' • '+formatNumberLocale(0), desc: t('dash.attentionDocEmpty'), priority:'low', to:'/receiving-documents', color:'slate'})
+    else if(kpis.attentionCounts.suggestions>2) items.push({ id:'suggestions', icon: Layers, title: `${formatNumberLocale(kpis.attentionCounts.suggestions)} ${t('dash.suggestions')}`, desc: t('dash.attentionSuggestionDesc'), priority:'medium', to:'/suggestion-forms', color:'emerald'})
     // ensure at least 3
-    if(items.length<3) items.push({ id:'checklists', icon: CheckCircle2, title: `${formatNumberLocale(data?.checklists.total ?? 0)} ${t('dash.checklists')}`, desc: 'بررسی چک‌لیست‌ها', priority:'low', to:'/checklists', color:'emerald'})
+    if(items.length<3) items.push({ id:'checklists', icon: CheckCircle2, title: `${formatNumberLocale(data?.checklists.total ?? 0)} ${t('dash.checklists')}`, desc: t('dash.attentionChecklistDesc'), priority:'low', to:'/checklists', color:'emerald'})
     return items.slice(0,4)
   },[kpis, data, t, formatNumberLocale])
 
-  const recentActivity = [
-    { name:'احمد محمدی', action:'پروپوزال خود را ثبت کرد', time:'۱۲ دقیقه قبل', avatar:'ا'},
-    { name:'استاد محمدی', action:'ارزیابی دفاع را تکمیل کرد', time:'۳۵ دقیقه قبل', avatar:'م'},
-    { name:'عبدالکریم احمدی', action:'به برنامه Master of Computer Science اضافه شد', time:'۱ ساعت قبل', avatar:'ع'},
-    { name:'فاطمه حسینی', action:'فورم پیشنهاد را ارسال کرد', time:'۲ ساعت قبل', avatar:'ف'},
+  // Recent activity — backend + sessionStorage + LanguageContext
+  const [recentRaw, setRecentRaw] = useState(() => {
+    const c = _dashCache.get('/activity-logs?per_page=4')
+    if (c && Array.isArray(c.data)) return c.data
+    if (c && Array.isArray(c)) return c
+    return null
+  })
+  const [recentLoading, setRecentLoading] = useState(() => !recentRaw)
+  useEffect(() => {
+    let cancelled = false
+    const url = '/activity-logs?per_page=4'
+    const cached = _dashCache.get(url)
+    if (cached) {
+      const rows = Array.isArray(cached) ? cached : (cached.data ?? cached?.data?.data ?? [])
+      if (Array.isArray(rows) && rows.length) setRecentRaw(rows.slice(0,4))
+    }
+    setRecentLoading(true)
+    api(url)
+      .then(res => {
+        if (cancelled) return
+        const paginator = res?.data
+        const rows = Array.isArray(paginator) ? paginator : (paginator?.data ?? [])
+        _dashCache.set(url, { data: rows.slice(0,4) })
+        setRecentRaw(rows.slice(0,4))
+      })
+      .catch(() => { if (!cancelled && !recentRaw) setRecentRaw([]) })
+      .finally(() => { if (!cancelled) setRecentLoading(false) })
+    return () => { cancelled = true }
+  }, [])
+  const recentActivity = useMemo(()=>{
+    if (!recentRaw || recentRaw.length===0) return []
+    return recentRaw.map(row => {
+      const name = row.user?.username ?? t('activity.system')
+      const logged = row.logged_at ? new Date(row.logged_at) : null
+      let time = ''
+      if (logged && !isNaN(logged.getTime())) {
+        const diffMs = Date.now() - logged.getTime()
+        const mins = Math.floor(diffMs / 60000)
+        if (mins < 1) time = t('activity.justNow')
+        else if (mins < 60) time = t('activity.minutesAgo').replace('{n}', formatNumberLocale(mins))
+        else if (mins < 1440) time = t('activity.hoursAgo').replace('{n}', formatNumberLocale(Math.floor(mins / 60)))
+        else time = formatDate(logged)
+      }
+      return {
+        name,
+        action: translateRecentDesc(row.action, row.description, t),
+        time,
+        avatar: (name.trim()[0] || '?').toUpperCase(),
+      }
+    })
+  }, [recentRaw, t, lang, formatNumberLocale, formatDate])
+  // Upcoming events — backend + sessionStorage + LanguageContext (fallback hardcoded for demo)
+  const fallbackUpcoming = [
+    { title: t('dash.upcomingFallbackDefense'), person: '—', date: '—', time: '—', color:'brand'},
+    { title: t('dash.upcomingFallbackCommittee'), person: '—', date: '—', time: '—', color:'emerald'},
+    { title: t('dash.upcomingFallbackProposal'), person: '—', date: '—', time: '—', color:'amber'},
   ]
-  const upcomingEvents = [
-    { title:'دفاع پایان‌نامه', person:'احمد محمدی — CS', date:'۲۴ سنبله', time:'۱۰:۰۰', color:'brand'},
-    { title:'جلسه کمیته', person:'کمیته تحقیقات', date:'۲۶ سنبله', time:'۱۴:۰۰', color:'emerald'},
-    { title:'ارائه پروپوزال', person:'سارة کریمی', date:'۲۷ سنبله', time:'۰۹:۳۰', color:'amber'},
-  ]
-  const quickActions = [
-    { label: t('dash.addStudent'), icon: Users, to:'/students', accent:'brand'},
-    { label: t('dash.addSupervisor'), icon: UsersRound, to:'/supervisor-teachers', accent:'sky'},
-    { label: t('dash.createProgram'), icon: School, to:'/student-programs', accent:'emerald'},
-    { label: t('dash.recordDefense'), icon: Award, to:'/defense-evaluations', accent:'violet'},
-    { label: t('dash.createEvaluation'), icon: FileText, to:'/proposals', accent:'amber'},
-  ]
+  const [upcomingRaw, setUpcomingRaw] = useState(() => {
+    const c = _dashCache.get('/dashboard/upcoming?per_page=3')
+    return c?.data ?? c ?? null
+  })
+  const [upcomingLoading, setUpcomingLoading] = useState(() => !upcomingRaw)
+  useEffect(()=>{
+    const url = '/dashboard/upcoming?per_page=3'
+    const cached = _dashCache.get(url)
+    if (cached) setUpcomingRaw(cached.data ?? cached)
+    setUpcomingLoading(true)
+    api(url).then(res=>{
+      const d = res?.data
+      const rows = Array.isArray(d) ? d : (d?.data ?? [])
+      if (Array.isArray(rows) && rows.length) {
+        _dashCache.set(url, { data: rows })
+        setUpcomingRaw(rows)
+      }
+    }).catch(()=>{}).finally(()=> setUpcomingLoading(false))
+  }, [])
+  const upcomingEvents = useMemo(()=>{
+    const raw = Array.isArray(upcomingRaw) ? upcomingRaw : []
+    if (raw.length===0) return fallbackUpcoming.slice(0,3)
+    return raw.slice(0,3).map((ev,i)=> ({
+      title: ev.title || t('dash.upcomingFallbackDefense'),
+      person: ev.person || '—',
+      date: ev.date || '—',
+      time: ev.time || '—',
+      color: ev.color || ['brand','emerald','amber'][i%3],
+    }))
+  }, [upcomingRaw, t])
+  const quickActionsRaw = useMemo(()=>[
+    { label: t('dash.addStudent'), icon: Users, to:'/students', accent:'brand', perm:'student.view'},
+    { label: t('dash.addSupervisor'), icon: UsersRound, to:'/supervisor-teachers', accent:'sky', perm:'supervisor-teacher.view'},
+    { label: t('dash.createProgram'), icon: School, to:'/student-programs', accent:'emerald', perm:'student-program.view'},
+    { label: t('dash.recordDefense'), icon: Award, to:'/defense-evaluations', accent:'violet', perm:'evaluation.view'},
+    { label: t('dash.createEvaluation'), icon: FileText, to:'/proposals', accent:'amber', perm:'proposal.view'},
+  ],[t])
+  const quickActions = useMemo(()=> quickActionsRaw.filter(a => !a.perm || permissions.includes(a.perm)), [quickActionsRaw, permissions])
 
   return (
     <div className="w-full space-y-6">
@@ -446,58 +596,74 @@ export default function Dashboard(){
               {/* وضعیت تحصیلی */}
               <div className="card p-5 flex flex-col">
                 <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.academicStatus')}</h2>
-                <p className="text-xs text-slate-500 dark:text-neutral-500 mt-1">توزیع وضعیت برنامه‌ها</p>
+                <p className="text-xs text-slate-500 dark:text-neutral-500 mt-1">{t('dash.distributionSubtitle')}</p>
                 <div className="mt-6 flex-1 flex items-center justify-center">
                   <Donut segments={programStatus} center={totalPrograms} />
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-2 text-[11px]">
-                  <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">فعال: {formatNumberLocale(data.programs.active)}</span>
-                  <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">فارغ: {formatNumberLocale(data.programs.graduated)}</span>
+                  <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">{t('dash.legendActive')}: {formatNumberLocale(data.programs.active)}</span>
+                  <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">{t('dash.legendGraduated')}: {formatNumberLocale(data.programs.graduated)}</span>
                 </div>
               </div>
               {/* رویدادهای نزدیک — compact, directly under وضعیت تحصیلی with no extra gap */}
               <div className="card flex flex-col p-4">
                 <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><CalendarDays className="h-4 w-4 text-slate-400" /> {t('dash.upcomingEvents')}</h2>
-                <ul className="mt-3 space-y-2">
-                  {upcomingEvents.map((ev,i)=> (
-                    <li key={i} className="group relative flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/60 p-2.5 ps-4 dark:border-neutral-800 dark:bg-neutral-900 overflow-hidden">
-                      <span aria-hidden className="absolute inset-y-2 start-1.5 w-[3px] rounded-full bg-brand-500/45 group-hover:bg-brand-500/70 dark:bg-brand-500/50 transition-colors" style={{ boxShadow: '0 0 6px 1px rgb(99 102 241 / 0.25)' }} />
-                      <div className={`flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg ${ev.color==='brand'?'bg-brand-600 text-white': ev.color==='emerald'?'bg-emerald-600 text-white':'bg-amber-500 text-white'}`}>
-                        <span className="text-[11px] font-bold leading-none">{ev.date.split(' ')[0]}</span>
-                        <span className="text-[10px] opacity-90">{ev.date.split(' ')[1]}</span>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-medium text-slate-900 dark:text-white truncate">{ev.title}</p>
-                        <p className="text-[11px] text-slate-500 dark:text-neutral-500 truncate">{ev.person} · {ev.time}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-4 border-t border-slate-100 pt-3 dark:border-neutral-800">
-                  <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-slate-600 dark:text-neutral-400">
-                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-md bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
-                      <Zap className="h-2.5 w-2.5" />
-                    </span>
-                    دسترسی سریع
+                {upcomingLoading ? (
+                  <ul className="mt-3 space-y-3">
+                    {[0,1,2].map(i=> (
+                      <li key={i} className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-[#F5F3FF] p-3 dark:border-neutral-800 dark:bg-neutral-900 overflow-hidden">
+                        <span className="skeleton h-10 w-10 rounded-lg" />
+                        <div className="flex-1 space-y-2">
+                          <span className="skeleton block h-3 w-3/4 rounded" />
+                          <span className="skeleton block h-2 w-1/2 rounded" />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ul className="mt-3 space-y-3">
+                    {upcomingEvents.map((ev,i)=> (
+                      <li key={i} className="group relative flex items-center gap-2.5 rounded-xl border border-[#E0E7FF]/70 bg-[#F5F3FF] p-3 ps-5 dark:border-neutral-800 dark:bg-neutral-900 overflow-hidden shadow-sm">
+                        <span aria-hidden className="absolute inset-y-2 start-1.5 w-[3px] rounded-full bg-brand-500/45 group-hover:bg-brand-500/70 dark:bg-brand-500/50 transition-colors" style={{ boxShadow: '0 0 6px 1px rgb(99 102 241 / 0.25)' }} />
+                        <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg bg-[#D8DAFD] text-[#312e81] dark:bg-[#D8DAFD] dark:text-[#1e1b4b]">
+                          <span className="text-[11px] font-bold leading-none">{ev.date.split(' ')[0]}</span>
+                          <span className="text-[10px] opacity-90">{ev.date.split(' ')[1]}</span>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[13px] font-medium text-slate-900 dark:text-white truncate">{ev.title}</p>
+                          <p className="text-[11px] text-slate-500 dark:text-neutral-500 truncate">{ev.person} · {ev.time}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {quickActions.length > 0 && (
+                  <div className="mt-4 border-t border-slate-100 pt-3 dark:border-neutral-800">
+                    <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-slate-600 dark:text-neutral-400">
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-md bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
+                        <Zap className="h-2.5 w-2.5" />
+                      </span>
+                      {t('dash.quickAccess')}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {quickActions.map(a=> {
+                        const colorMap = {
+                          brand: 'bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 dark:hover:bg-brand-950/60',
+                          sky: 'bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-950/60',
+                          emerald: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/60',
+                          violet: 'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950/40 dark:text-violet-300 dark:hover:bg-violet-950/60',
+                          amber: 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60',
+                        }
+                        return (
+                          <Link key={a.label} to={a.to} className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition ${colorMap[a.accent] || colorMap.brand}`}>
+                            <span className="text-[11px] leading-none">+</span>
+                            {a.label}
+                          </Link>
+                        )
+                      })}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {quickActions.map(a=> {
-                      const colorMap = {
-                        brand: 'bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 dark:hover:bg-brand-950/60',
-                        sky: 'bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-950/60',
-                        emerald: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/60',
-                        violet: 'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950/40 dark:text-violet-300 dark:hover:bg-violet-950/60',
-                        amber: 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60',
-                      }
-                      return (
-                        <Link key={a.label} to={a.to} className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition ${colorMap[a.accent] || colorMap.brand}`}>
-                          <span className="text-[11px] leading-none">+</span>
-                          {a.label}
-                        </Link>
-                      )
-                    })}
-                  </div>
-                </div>
+                )}
               </div>
             </div>
 
@@ -508,7 +674,7 @@ export default function Dashboard(){
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.studentsTrend')}</h2>
-                    <p className="text-xs text-slate-500 dark:text-neutral-500 mt-0.5">فعال · فارغ‌التحصیل · در حال تکمیل</p>
+                    <p className="text-xs text-slate-500 dark:text-neutral-500 mt-0.5">{t('dash.trendSubtitle')}</p>
                   </div>
                   <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-1 dark:border-neutral-800 dark:bg-neutral-900">
                     {[
@@ -522,16 +688,20 @@ export default function Dashboard(){
                   </div>
                 </div>
                 <div className="mt-4 flex items-center gap-4 text-xs">
-                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#6366f1]" /> فعال</span>
-                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" /> فارغ‌التحصیل</span>
-                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" /> در حال تکمیل</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#6366f1]" /> {t('dash.legendActive')}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" /> {t('dash.legendGraduated')}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" /> {t('dash.legendPending')}</span>
                 </div>
                 <div className="mt-4 flex-1">
-                  <AreaTrendChart series={[
-                    { name:'فعال', color:'#6366f1', data: trendData.a},
-                    { name:'فارغ‌التحصیل', color:'#10b981', data: trendData.g},
-                    { name:'در حال تکمیل', color:'#f59e0b', data: trendData.p},
-                  ]} labels={trendData.labels} activeIndex={trendData.labels.length-1} />
+                  {trendLoading && displayTrend.labels.length===0 ? (
+                    <div className="flex h-[180px] items-center justify-center"><span className="skeleton h-24 w-full rounded" /></div>
+                  ) : (
+                    <AreaTrendChart series={[
+                      { name: t('dash.legendActive'), color:'#6366f1', data: displayTrend.a},
+                      { name: t('dash.legendGraduated'), color:'#10b981', data: displayTrend.g},
+                      { name: t('dash.legendPending'), color:'#f59e0b', data: displayTrend.p},
+                    ]} labels={displayTrend.labels} activeIndex={displayTrend.labels.length-1} />
+                  )}
                 </div>
               </div>
 
@@ -539,18 +709,34 @@ export default function Dashboard(){
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-stretch">
                 <div className="card flex flex-col p-5 h-full">
                   <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><Clock3 className="h-4 w-4 text-slate-400" /> {t('dash.recentActivity')}</h2>
-                  <ul className="mt-4 relative">
-                    <span className="absolute bottom-0 top-2 w-px bg-slate-100 dark:bg-neutral-800" style={dir==='rtl'?{right:11}:{left:11}} />
-                    {recentActivity.map((a,i)=> (
-                      <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
-                        <span className="relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-bold text-white shadow">{a.avatar}</span>
-                        <div className="min-w-0 flex-1 -mt-0.5">
-                          <p className="text-sm leading-5 text-slate-900 dark:text-white"><span className="font-semibold">{a.name}</span> <span className="text-slate-600 dark:text-neutral-400">{a.action}</span></p>
-                          <p className="text-xs text-slate-500 dark:text-neutral-500 mt-0.5">{a.time}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
+                  {recentLoading ? (
+                    <ul className="mt-4 space-y-3">
+                      {[0,1,2,3].map(i=> (
+                        <li key={i} className="flex gap-3">
+                          <span className="skeleton h-[22px] w-[22px] rounded-full" />
+                          <div className="flex-1 space-y-2">
+                            <span className="skeleton block h-3 w-3/4 rounded" />
+                            <span className="skeleton block h-2 w-1/3 rounded" />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : recentActivity.length === 0 ? (
+                    <p className="mt-6 text-sm text-slate-500 dark:text-neutral-500">{t('activity.emptyHint') !== 'activity.emptyHint' ? t('activity.emptyHint') : 'No recent activity'}</p>
+                  ) : (
+                    <ul className="mt-4 relative">
+                      <span className="absolute bottom-0 top-2 w-px bg-slate-100 dark:bg-neutral-800" style={dir==='rtl'?{right:11}:{left:11}} />
+                      {recentActivity.map((a,i)=> (
+                        <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
+                          <span className="relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-bold text-white shadow">{a.avatar}</span>
+                          <div className="min-w-0 flex-1 -mt-0.5">
+                            <p className="text-sm leading-5 text-slate-900 dark:text-white"><span className="font-semibold">{a.name}</span> <span className="text-slate-600 dark:text-neutral-400">{a.action}</span></p>
+                            <p className="text-xs text-slate-500 dark:text-neutral-500 mt-0.5">{a.time}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <Link to="/activity-logs" className="mt-3 inline-flex text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400">{t('dash.viewAllLink')} →</Link>
                 </div>
 

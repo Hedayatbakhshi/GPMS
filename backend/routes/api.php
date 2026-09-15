@@ -271,6 +271,8 @@ Route::middleware(['auth:sanctum', 'auth.extend', 'throttle:api'])->group(functi
 
     // ---- 16. DASHBOARD API (FR-212) ----
     Route::get('dashboard', [DashboardController::class, 'dashboard'])->middleware('permission:dashboard.view');
+    Route::get('dashboard/trend', [DashboardController::class, 'trend'])->middleware('permission:dashboard.view');
+    Route::get('dashboard/upcoming', [DashboardController::class, 'upcoming'])->middleware('permission:dashboard.view');
 
     // ---- 17. ABOUT US TEAM (contact info editable by Super Admin) ----
     // GET is open to any signed-in user (the About page is not gated);
