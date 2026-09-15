@@ -6,7 +6,7 @@ import { PageHeader } from '../components/ui'
 
 export default function Permissions() {
   const { t, tPerm, tPermDesc } = useLanguage()
-  const crud = useCrud('/permissions', { perPage: 100 })
+  const crud = useCrud('/permissions', { perPage: 500 })
 
   const columns = [
     {

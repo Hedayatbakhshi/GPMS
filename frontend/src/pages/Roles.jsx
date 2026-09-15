@@ -18,7 +18,8 @@ import { useOptions } from '../hooks/useOptions'
 const EMPTY = { role_name: '', description: '' }
 
 export default function Roles() {
-  const { t, formatNumber, tRole, tPerm, tPermDesc } = useLanguage()
+  const { t, formatNumber, tRole, tPerm, tPermDesc, dir } = useLanguage()
+  const isRtl = dir === 'rtl'
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -530,22 +531,17 @@ export default function Roles() {
 
                             {/* Group items */}
                             <div className="space-y-0.5 ps-6">
-                              {group.items.map((p) => (
+                              {group.items.map((p) => {
+                                const checked = checkedPerms.has(p.permission_id)
+                                return (
                                 <label
                                   key={p.permission_id}
-                                  className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm transition ${
-                                    checkedPerms.has(p.permission_id)
+                                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm transition ${
+                                    checked
                                       ? 'bg-brand-50/80 dark:bg-brand-950/30'
                                       : 'hover:bg-slate-50 dark:hover:bg-neutral-800/50'
                                   }`}
                                 >
-                                  <input
-                                    type="checkbox"
-                                    checked={checkedPerms.has(p.permission_id)}
-                                    onChange={() => togglePermission(p.permission_id)}
-                                    tabIndex={0}
-                                    className="h-4 w-4 shrink-0 accent-brand-600 focus-visible:ring-1 focus-visible:ring-brand-400/25"
-                                  />
                                   <span className="min-w-0">
                                     <span className="block font-medium text-slate-800 dark:text-neutral-200">
                                       {tPerm(p.permission_name)}
@@ -556,8 +552,28 @@ export default function Roles() {
                                       </span>
                                     )}
                                   </span>
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => togglePermission(p.permission_id)}
+                                    tabIndex={0}
+                                    className="peer sr-only"
+                                  />
+                                  <span
+                                    aria-hidden="true"
+                                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${
+                                      checked ? 'bg-brand-600' : 'bg-slate-300 dark:bg-neutral-600'
+                                    } peer-focus-visible:ring-1 peer-focus-visible:ring-brand-400/25 peer-focus-visible:ring-offset-0`}
+                                  >
+                                    <span
+                                      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                                        checked ? (isRtl ? '-translate-x-4' : 'translate-x-4') : 'translate-x-0'
+                                      }`}
+                                    />
+                                  </span>
                                 </label>
-                              ))}
+                                )
+                              })}
                             </div>
                           </div>
                         )
