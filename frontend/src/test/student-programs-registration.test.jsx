@@ -83,17 +83,33 @@ function renderStudents() {
   )
 }
 
-/** The input or combobox trigger a Field renders under its <label> inside the dialog. */
+/**
+ * The input or combobox trigger a Field renders under its <label> inside the
+ * dialog. Searchable React Aria ComboBoxes render an <input role=combobox>;
+ * non-searchable ones render a plain <button>.
+ */
 function fieldControl(dialog, labelText) {
   const label = within(dialog).getAllByText(labelText).find((el) => el.tagName === 'LABEL')
-  return label.closest('div').querySelector('input, button[role="combobox"]')
+  return label.closest('div').querySelector('input, button')
 }
 
-/** Open the combobox under `label` and pick the option with the given label. */
+/**
+ * Open the combobox under `label` and pick the option with the given label.
+ * The React Aria ComboBox opens its menu on INPUT (menuTrigger="input"), not
+ * on click, so searchable comboboxes get the option label typed into the
+ * field to open + filter the list; non-searchable ones (button trigger) open
+ * on click and show every option.
+ */
 async function pickCombobox(user, dialog, labelText, optionLabel) {
-  await user.click(fieldControl(dialog, labelText))
+  const control = fieldControl(dialog, labelText)
+  await user.click(control)
+  if (control.tagName === 'INPUT') {
+    await user.type(control, optionLabel)
+  }
   const listbox = await screen.findByRole('listbox')
-  await user.click(within(listbox).getByRole('option', { name: optionLabel }))
+  // findBy (not getBy): some comboboxes load their options asynchronously
+  // (e.g. educational plans load after a department is picked).
+  await user.click(await within(listbox).findByRole('option', { name: optionLabel }))
 }
 
 describe('StudentPrograms registration number (moved from Students form)', () => {
@@ -141,10 +157,8 @@ describe('StudentPrograms registration number (moved from Students form)', () =>
 
     await pickCombobox(user, dialog, 'Department', 'Computer Science')
     await pickCombobox(user, dialog, 'Degree', "Master's")
-    // The plan options load only after a department is picked.
-    await waitFor(() => {
-      expect(fieldControl(dialog, 'Educational Plan').textContent).not.toBe('')
-    })
+    // Plan options load only after a department is picked; pickCombobox's
+    // findByRole waits out that fetch.
     await pickCombobox(user, dialog, 'Educational Plan', 'Plan 2026')
 
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))

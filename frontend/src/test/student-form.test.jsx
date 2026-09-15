@@ -43,6 +43,9 @@ const student = {
   student_programs: [
     {
       academic_status: 'active',
+      // The PhD print slot reads phd_concours_id (masters reads concours_id —
+      // see buildStudentInfoFormHtml's letterhead).
+      phd_concours_id: 'CON-2026-0001',
       concours_id: 'CON-2026-0001',
       degree: { level: 'phd', degree_name: 'ریاضی تطبیقی' },
       department: {
