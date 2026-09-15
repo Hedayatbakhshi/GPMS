@@ -1406,21 +1406,61 @@ div.brand-entrance p {
 }
 
 @media (hover: none) {
-  header.glass-edge::before,
-  .aurora-hover::before {
+  .aurora-hover::before,
+  .about-hover::before,
+  .about-contact::before {
     animation: none !important;
   }
 }
 
-/* ---------- Hover aurora (header + brand island) ----------
-   A brand-tinted gradient that sweeps across glass chrome while the
-   pointer hovers it. It lives in a ::before overlay with z-index:-1 so it
-   paints above the glass but below every control. The host must create a
-   stacking context (the sticky header has z-20; the brand island carries
-   `relative z-0`) so the negative-z overlay stays contained. Purely
-   decorative. */
-header.glass-edge::before,
-.aurora-hover::before,
+/* ---------- Brand pill: no background sweep ----------
+   The pill itself no longer has a hover gradient (removed per request).
+   The aura lives only behind the LOGO icon — see .brand-logo below. */
+.aurora-hover::before {
+  display: none;
+}
+
+/* ---------- Brand LOGO aura (hover only on the icon) ----------
+   Soft brand-colored glow that appears *behind the 36px logo square*
+   when the pill is hovered. Not the whole pill background — just the
+   icon's backdrop. Fades + scales in gently, then fades out. */
+.brand-logo {
+  position: relative;
+  isolation: isolate;
+}
+
+.brand-logo::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.78) 0%, rgba(129, 140, 248, 0.38) 42%, rgba(139, 92, 246, 0.16) 62%, transparent 74%);
+  filter: blur(9px);
+  opacity: 0;
+  transform: scale(0.85);
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.aurora-hover:hover .brand-logo::before {
+  opacity: 1;
+  transform: scale(1.14);
+}
+
+.dark .brand-logo::before {
+  background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.72) 0%, rgba(129, 140, 248, 0.36) 42%, rgba(139, 92, 246, 0.18) 62%, transparent 74%);
+  filter: blur(11px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo::before {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---------- About hover sweep (kept as glide) ---------- */
 .about-hover::before,
 .about-contact::before {
   content: '';
@@ -1429,32 +1469,18 @@ header.glass-edge::before,
   border-radius: inherit;
   pointer-events: none;
   z-index: -1;
-  background: linear-gradient(
-    105deg,
-    transparent 15%,
-    rgba(99, 102, 241, 0.3) 38%,
-    rgba(139, 92, 246, 0.24) 50%,
-    rgba(56, 189, 248, 0.18) 62%,
-    transparent 85%
-  );
+  background: linear-gradient(105deg, transparent 15%, rgba(99, 102, 241, 0.3) 38%, rgba(139, 92, 246, 0.24) 50%, rgba(56, 189, 248, 0.18) 62%, transparent 85%);
   background-size: 200% 100%;
   animation: none;
   opacity: 0;
   transition: opacity 2.5s ease;
 }
 
-header.glass-edge:hover::before,
-.aurora-hover:hover::before,
 .about-hover:hover::before,
 .about-contact:hover::before {
   opacity: 1;
   animation: header-aurora 3.5s linear infinite;
   transition: opacity 0.4s ease;
-}
-
-/* The About rows inherit the header sweep but run it REVERSED. */
-.about-hover:hover::before,
-.about-contact:hover::before {
   animation-direction: reverse;
 }
 
@@ -1468,7 +1494,6 @@ header.glass-edge:hover::before,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  header.glass-edge::before,
   .aurora-hover::before,
   .about-hover::before,
   .about-contact::before {
