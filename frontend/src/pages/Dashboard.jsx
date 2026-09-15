@@ -439,9 +439,9 @@ export default function Dashboard(){
           </div>
 
           {/* Main analytics row */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
             {/* وضعیت تحصیلی — swapped left */}
-            <div className="card p-5 lg:col-span-4 flex flex-col">
+            <div className="card p-5 lg:col-span-4 flex flex-col self-start">
               <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.academicStatus')}</h2>
               <p className="text-xs text-slate-500 dark:text-neutral-500 mt-1">توزیع وضعیت برنامه‌ها</p>
               <div className="mt-6 flex-1 flex items-center justify-center">
@@ -454,7 +454,7 @@ export default function Dashboard(){
             </div>
 
             {/* روند محصلان — swapped right */}
-            <div className="card p-5 lg:col-span-8 flex flex-col min-h-[360px]">
+            <div className="card p-5 lg:col-span-8 flex flex-col min-h-[364px] self-start">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.studentsTrend')}</h2>
@@ -486,7 +486,7 @@ export default function Dashboard(){
             </div>
           </div>
 
-          {/* Upcoming + Needs Attention + Recent — swapped first two, 4+4+4 */}
+          {/* Needs Attention + Upcoming + Recent — swapped Needs<->Recent, now Upcoming first, Recent middle, Needs last */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="card p-5 lg:col-span-4">
               <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><CalendarDays className="h-4 w-4 text-slate-400" /> {t('dash.upcomingEvents')}</h2>
@@ -525,6 +525,23 @@ export default function Dashboard(){
             </div>
 
             <div className="card p-5 lg:col-span-4">
+              <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><Clock3 className="h-4 w-4 text-slate-400" /> {t('dash.recentActivity')}</h2>
+              <ul className="mt-4 relative">
+                <span className="absolute bottom-0 top-2 w-px bg-slate-100 dark:bg-neutral-800" style={dir==='rtl'?{right:11}:{left:11}} />
+                {recentActivity.map((a,i)=> (
+                  <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
+                    <span className="relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-bold text-white shadow">{a.avatar}</span>
+                    <div className="min-w-0 flex-1 -mt-0.5">
+                      <p className="text-sm leading-5 text-slate-900 dark:text-white"><span className="font-semibold">{a.name}</span> <span className="text-slate-600 dark:text-neutral-400">{a.action}</span></p>
+                      <p className="text-xs text-slate-500 dark:text-neutral-500 mt-0.5">{a.time}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <Link to="/activity-logs" className="mt-3 inline-flex text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400">{t('dash.viewAllLink')} →</Link>
+            </div>
+
+            <div className="card p-5 lg:col-span-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-500" /> {t('dash.needsAttention')}</h2>
                 <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">{formatNumberLocale(attentionItems.length)} مورد</span>
@@ -552,23 +569,6 @@ export default function Dashboard(){
                   })}
                 </ul>
               )}
-            </div>
-
-            <div className="card p-5 lg:col-span-4">
-              <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><Clock3 className="h-4 w-4 text-slate-400" /> {t('dash.recentActivity')}</h2>
-              <ul className="mt-4 relative">
-                <span className="absolute bottom-0 top-2 w-px bg-slate-100 dark:bg-neutral-800" style={dir==='rtl'?{right:11}:{left:11}} />
-                {recentActivity.map((a,i)=> (
-                  <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
-                    <span className="relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-bold text-white shadow">{a.avatar}</span>
-                    <div className="min-w-0 flex-1 -mt-0.5">
-                      <p className="text-sm leading-5 text-slate-900 dark:text-white"><span className="font-semibold">{a.name}</span> <span className="text-slate-600 dark:text-neutral-400">{a.action}</span></p>
-                      <p className="text-xs text-slate-500 dark:text-neutral-500 mt-0.5">{a.time}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <Link to="/activity-logs" className="mt-3 inline-flex text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400">{t('dash.viewAllLink')} →</Link>
             </div>
           </div>
         </>
