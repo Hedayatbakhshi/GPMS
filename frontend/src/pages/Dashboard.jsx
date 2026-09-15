@@ -21,6 +21,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   Minus,
+  Zap,
 } from 'lucide-react'
 import { api } from '../api/client'
 import { createSessionCache } from '../utils/sessionCache'
@@ -438,137 +439,150 @@ export default function Dashboard(){
             <KpiCard icon={Award} label={t('dash.defenses')} value={kpis.defenses.value} state={kpis.defenses.value==null?'na':'ready'} to="/defense-evaluations" accent="violet" trend={kpis.defenses.trend} delay={240} />
           </div>
 
-          {/* Main analytics row */}
+          {/* Main analytics + left tight stack: وضعیت تحصیلی directly above رویدادهای نزدیک with minimal gap */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
-            {/* وضعیت تحصیلی — swapped left */}
-            <div className="card p-5 lg:col-span-4 flex flex-col self-start">
-              <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.academicStatus')}</h2>
-              <p className="text-xs text-slate-500 dark:text-neutral-500 mt-1">توزیع وضعیت برنامه‌ها</p>
-              <div className="mt-6 flex-1 flex items-center justify-center">
-                <Donut segments={programStatus} center={totalPrograms} />
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-2 text-[11px]">
-                <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">فعال: {formatNumberLocale(data.programs.active)}</span>
-                <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">فارغ: {formatNumberLocale(data.programs.graduated)}</span>
-              </div>
-            </div>
-
-            {/* روند محصلان — swapped right */}
-            <div className="card p-5 lg:col-span-8 flex flex-col min-h-[364px] self-start">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.studentsTrend')}</h2>
-                  <p className="text-xs text-slate-500 dark:text-neutral-500 mt-0.5">فعال · فارغ‌التحصیل · در حال تکمیل</p>
+            {/* Left column — tight modern gap (gap-3 = 12px, delete large space-y gap) */}
+            <div className="lg:col-span-4 flex flex-col gap-3">
+              {/* وضعیت تحصیلی */}
+              <div className="card p-5 flex flex-col">
+                <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.academicStatus')}</h2>
+                <p className="text-xs text-slate-500 dark:text-neutral-500 mt-1">توزیع وضعیت برنامه‌ها</p>
+                <div className="mt-6 flex-1 flex items-center justify-center">
+                  <Donut segments={programStatus} center={totalPrograms} />
                 </div>
-                <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-1 dark:border-neutral-800 dark:bg-neutral-900">
-                  {[
-                    {k:'7d', l: t('dash.period7d')},
-                    {k:'30d', l: t('dash.period30d')},
-                    {k:'90d', l: t('dash.period90d')},
-                    {k:'1y', l: t('dash.period1y')},
-                  ].map(tab=> (
-                    <button key={tab.k} onClick={()=>setTrendPeriod(tab.k)} className={`rounded-full px-3 py-1 text-xs font-semibold transition ${trendPeriod===tab.k ? 'bg-white shadow text-slate-900 dark:bg-neutral-800 dark:text-white' : 'text-slate-500 dark:text-neutral-500 hover:text-slate-700'}`}>{tab.l}</button>
+                <div className="mt-4 grid grid-cols-2 gap-2 text-[11px]">
+                  <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">فعال: {formatNumberLocale(data.programs.active)}</span>
+                  <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">فارغ: {formatNumberLocale(data.programs.graduated)}</span>
+                </div>
+              </div>
+              {/* رویدادهای نزدیک — compact, directly under وضعیت تحصیلی with no extra gap */}
+              <div className="card flex flex-col p-4">
+                <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><CalendarDays className="h-4 w-4 text-slate-400" /> {t('dash.upcomingEvents')}</h2>
+                <ul className="mt-3 space-y-2">
+                  {upcomingEvents.map((ev,i)=> (
+                    <li key={i} className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/60 p-2.5 dark:border-neutral-800 dark:bg-neutral-900">
+                      <div className={`flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg ${ev.color==='brand'?'bg-brand-600 text-white': ev.color==='emerald'?'bg-emerald-600 text-white':'bg-amber-500 text-white'}`}>
+                        <span className="text-[11px] font-bold leading-none">{ev.date.split(' ')[0]}</span>
+                        <span className="text-[10px] opacity-90">{ev.date.split(' ')[1]}</span>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] font-medium text-slate-900 dark:text-white truncate">{ev.title}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-neutral-500 truncate">{ev.person} · {ev.time}</p>
+                      </div>
+                    </li>
                   ))}
-                </div>
-              </div>
-              <div className="mt-4 flex items-center gap-4 text-xs">
-                <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#6366f1]" /> فعال</span>
-                <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" /> فارغ‌التحصیل</span>
-                <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" /> در حال تکمیل</span>
-              </div>
-              <div className="mt-4 flex-1">
-                <AreaTrendChart series={[
-                  { name:'فعال', color:'#6366f1', data: trendData.a},
-                  { name:'فارغ‌التحصیل', color:'#10b981', data: trendData.g},
-                  { name:'در حال تکمیل', color:'#f59e0b', data: trendData.p},
-                ]} labels={trendData.labels} activeIndex={trendData.labels.length-1} />
-              </div>
-            </div>
-          </div>
-
-          {/* Needs Attention + Upcoming + Recent — swapped Needs<->Recent, now Upcoming first, Recent middle, Needs last */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="card p-5 lg:col-span-4">
-              <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><CalendarDays className="h-4 w-4 text-slate-400" /> {t('dash.upcomingEvents')}</h2>
-              <ul className="mt-4 space-y-3">
-                {upcomingEvents.map((ev,i)=> (
-                  <li key={i} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3 dark:border-neutral-800 dark:bg-neutral-900">
-                    <div className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg ${ev.color==='brand'?'bg-brand-600 text-white': ev.color==='emerald'?'bg-emerald-600 text-white':'bg-amber-500 text-white'}`}>
-                      <span className="text-[11px] font-bold leading-none">{ev.date.split(' ')[0]}</span>
-                      <span className="text-[10px] opacity-90">{ev.date.split(' ')[1]}</span>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{ev.title}</p>
-                      <p className="text-xs text-slate-500 dark:text-neutral-500 truncate">{ev.person} · {ev.time}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-5 border-t border-slate-100 pt-4 dark:border-neutral-800">
-                <div className="flex flex-wrap gap-2">
-                  {quickActions.map(a=> {
-                    const colorMap = {
-                      brand: 'bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 dark:hover:bg-brand-950/60',
-                      sky: 'bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-950/60',
-                      emerald: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/60',
-                      violet: 'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950/40 dark:text-violet-300 dark:hover:bg-violet-950/60',
-                      amber: 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60',
-                    }
-                    return (
-                      <Link key={a.label} to={a.to} className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${colorMap[a.accent] || colorMap.brand}`}>
-                        {a.label}
-                      </Link>
-                    )
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <div className="card p-5 lg:col-span-4">
-              <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><Clock3 className="h-4 w-4 text-slate-400" /> {t('dash.recentActivity')}</h2>
-              <ul className="mt-4 relative">
-                <span className="absolute bottom-0 top-2 w-px bg-slate-100 dark:bg-neutral-800" style={dir==='rtl'?{right:11}:{left:11}} />
-                {recentActivity.map((a,i)=> (
-                  <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
-                    <span className="relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-bold text-white shadow">{a.avatar}</span>
-                    <div className="min-w-0 flex-1 -mt-0.5">
-                      <p className="text-sm leading-5 text-slate-900 dark:text-white"><span className="font-semibold">{a.name}</span> <span className="text-slate-600 dark:text-neutral-400">{a.action}</span></p>
-                      <p className="text-xs text-slate-500 dark:text-neutral-500 mt-0.5">{a.time}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <Link to="/activity-logs" className="mt-3 inline-flex text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400">{t('dash.viewAllLink')} →</Link>
-            </div>
-
-            <div className="card p-5 lg:col-span-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-500" /> {t('dash.needsAttention')}</h2>
-                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">{formatNumberLocale(attentionItems.length)} مورد</span>
-              </div>
-              {attentionItems.length===0 ? (
-                <p className="mt-6 text-sm text-slate-500 dark:text-neutral-500">{t('dash.attentionEmpty')}</p>
-              ) : (
-                <ul className="mt-4 divide-y divide-slate-100 dark:divide-neutral-800">
-                  {attentionItems.map(item=> {
-                    const prioColor = item.priority==='high' ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900' : item.priority==='medium' ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900' : 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-400 dark:border-neutral-700'
-                    return (
-                      <li key={item.id}>
-                        <Link to={item.to} className="flex items-center gap-3 py-3.5 hover:bg-slate-50 dark:hover:bg-neutral-800/50 -mx-2 px-2 rounded-xl transition">
-                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${item.color==='amber'?'bg-amber-50 text-amber-600 dark:bg-amber-950/50': item.color==='violet'?'bg-violet-50 text-violet-600 dark:bg-violet-950/50': item.color==='sky'?'bg-sky-50 text-sky-600 dark:bg-sky-950/50':'bg-slate-100 text-slate-600 dark:bg-neutral-800'}`}>
-                            <item.icon className="h-4 w-4" />
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{item.title}</p>
-                            <p className="text-xs text-slate-500 dark:text-neutral-500 truncate">{item.desc}</p>
-                          </div>
-                          <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${prioColor}`}>{t(`dash.priority${item.priority.charAt(0).toUpperCase()+item.priority.slice(1)}`)}</span>
-                        </Link>
-                      </li>
-                    )
-                  })}
                 </ul>
-              )}
+                <div className="mt-4 border-t border-slate-100 pt-3 dark:border-neutral-800">
+                  <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-slate-600 dark:text-neutral-400">
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-md bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
+                      <Zap className="h-2.5 w-2.5" />
+                    </span>
+                    دسترسی سریع
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {quickActions.map(a=> {
+                      const colorMap = {
+                        brand: 'bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 dark:hover:bg-brand-950/60',
+                        sky: 'bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-950/60',
+                        emerald: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/60',
+                        violet: 'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950/40 dark:text-violet-300 dark:hover:bg-violet-950/60',
+                        amber: 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60',
+                      }
+                      return (
+                        <Link key={a.label} to={a.to} className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition ${colorMap[a.accent] || colorMap.brand}`}>
+                          <span className="text-[11px] leading-none">+</span>
+                          {a.label}
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right column */}
+            <div className="lg:col-span-8 flex flex-col gap-4">
+              {/* روند محصلان */}
+              <div className="card p-5 flex flex-col min-h-[364px]">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.studentsTrend')}</h2>
+                    <p className="text-xs text-slate-500 dark:text-neutral-500 mt-0.5">فعال · فارغ‌التحصیل · در حال تکمیل</p>
+                  </div>
+                  <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-1 dark:border-neutral-800 dark:bg-neutral-900">
+                    {[
+                      {k:'7d', l: t('dash.period7d')},
+                      {k:'30d', l: t('dash.period30d')},
+                      {k:'90d', l: t('dash.period90d')},
+                      {k:'1y', l: t('dash.period1y')},
+                    ].map(tab=> (
+                      <button key={tab.k} onClick={()=>setTrendPeriod(tab.k)} className={`rounded-full px-3 py-1 text-xs font-semibold transition ${trendPeriod===tab.k ? 'bg-white shadow text-slate-900 dark:bg-neutral-800 dark:text-white' : 'text-slate-500 dark:text-neutral-500 hover:text-slate-700'}`}>{tab.l}</button>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-4 flex items-center gap-4 text-xs">
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#6366f1]" /> فعال</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" /> فارغ‌التحصیل</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" /> در حال تکمیل</span>
+                </div>
+                <div className="mt-4 flex-1">
+                  <AreaTrendChart series={[
+                    { name:'فعال', color:'#6366f1', data: trendData.a},
+                    { name:'فارغ‌التحصیل', color:'#10b981', data: trendData.g},
+                    { name:'در حال تکمیل', color:'#f59e0b', data: trendData.p},
+                  ]} labels={trendData.labels} activeIndex={trendData.labels.length-1} />
+                </div>
+              </div>
+
+              {/* Bottom row — Recent + Needs under روند */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">
+                <div className="card flex flex-col p-5">
+                  <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><Clock3 className="h-4 w-4 text-slate-400" /> {t('dash.recentActivity')}</h2>
+                  <ul className="mt-4 relative">
+                    <span className="absolute bottom-0 top-2 w-px bg-slate-100 dark:bg-neutral-800" style={dir==='rtl'?{right:11}:{left:11}} />
+                    {recentActivity.map((a,i)=> (
+                      <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
+                        <span className="relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-bold text-white shadow">{a.avatar}</span>
+                        <div className="min-w-0 flex-1 -mt-0.5">
+                          <p className="text-sm leading-5 text-slate-900 dark:text-white"><span className="font-semibold">{a.name}</span> <span className="text-slate-600 dark:text-neutral-400">{a.action}</span></p>
+                          <p className="text-xs text-slate-500 dark:text-neutral-500 mt-0.5">{a.time}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link to="/activity-logs" className="mt-3 inline-flex text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400">{t('dash.viewAllLink')} →</Link>
+                </div>
+
+                <div className="card flex flex-col p-5">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-500" /> {t('dash.needsAttention')}</h2>
+                    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">{formatNumberLocale(attentionItems.length)} مورد</span>
+                  </div>
+                  {attentionItems.length===0 ? (
+                    <p className="mt-6 text-sm text-slate-500 dark:text-neutral-500">{t('dash.attentionEmpty')}</p>
+                  ) : (
+                    <ul className="mt-4 divide-y divide-slate-100 dark:divide-neutral-800">
+                      {attentionItems.map(item=> {
+                        const prioColor = item.priority==='high' ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900' : item.priority==='medium' ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900' : 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-neutral-800 dark:text-neutral-400 dark:border-neutral-700'
+                        return (
+                          <li key={item.id}>
+                            <Link to={item.to} className="flex items-center gap-3 py-3.5 hover:bg-slate-50 dark:hover:bg-neutral-800/50 -mx-2 px-2 rounded-xl transition">
+                              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${item.color==='amber'?'bg-amber-50 text-amber-600 dark:bg-amber-950/50': item.color==='violet'?'bg-violet-50 text-violet-600 dark:bg-violet-950/50': item.color==='sky'?'bg-sky-50 text-sky-600 dark:bg-sky-950/50':'bg-slate-100 text-slate-600 dark:bg-neutral-800'}`}>
+                                <item.icon className="h-4 w-4" />
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{item.title}</p>
+                                <p className="text-xs text-slate-500 dark:text-neutral-500 truncate">{item.desc}</p>
+                              </div>
+                              <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${prioColor}`}>{t(`dash.priority${item.priority.charAt(0).toUpperCase()+item.priority.slice(1)}`)}</span>
+                            </Link>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </>
