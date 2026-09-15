@@ -47,28 +47,13 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
 
-    // Smooth edge auto-scroll via rAF
-    let rafId = null
-    function tick() {
-      const { speed, el } = scrollRef.current
-      if (el && Math.abs(speed) > 0.05) {
-        el.scrollTop += speed
-        rafId = requestAnimationFrame(tick)
-      } else {
-        rafId = null
-      }
-    }
-    function startLoop() {
-      if (rafId == null) rafId = requestAnimationFrame(tick)
-    }
-
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
       previouslyFocused?.focus?.()
       scrollRef.current.speed = 0
       scrollRef.current.el = null
-      if (rafId != null) cancelAnimationFrame(rafId)
+      scrollRef.current._looping = false
     }
   }, [open])
 
@@ -104,10 +89,23 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
         <div
           className="flex-1 min-h-0 overflow-y-auto px-5 py-5 outline-none"
           onMouseMove={(e) => {
-            const el = e.currentTarget
-            const rect = el.getBoundingClientRect()
+            const body = e.currentTarget
             const EDGE = 80
             const MAX_SPEED = 8
+
+            // Find the deepest scrollable container under the cursor so the
+            // magnetic edge-scroll works in nested lists (e.g. the permission
+            // panel inside the Roles modal), not just the modal body.
+            let target = body
+            const els = document.elementsFromPoint(e.clientX, e.clientY)
+            const scroller = els.find(
+              (node) =>
+                node.scrollHeight > node.clientHeight + 1 &&
+                ['auto', 'scroll'].includes(getComputedStyle(node).overflowY),
+            )
+            if (scroller) target = scroller
+
+            const rect = target.getBoundingClientRect()
             const y = e.clientY - rect.top
             const fromBottom = rect.height - y
 
@@ -120,7 +118,7 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
               speed = -MAX_SPEED * Math.pow(1 - y / EDGE, 2)
             }
             scrollRef.current.speed = speed
-            scrollRef.current.el = el
+            scrollRef.current.el = target
 
             // Kick the rAF loop if it stopped
             if (Math.abs(speed) > 0.05) {

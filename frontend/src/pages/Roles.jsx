@@ -1,5 +1,5 @@
 import { useRef, useState, useMemo } from 'react'
-import { AlertTriangle, CheckSquare, ChevronDown, KeyRound, Pencil, Plus, Search, ShieldCheck, Trash2, XSquare } from 'lucide-react'
+import { AlertTriangle, CheckSquare, KeyRound, Pencil, Plus, Search, ShieldCheck, Trash2, XSquare } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -29,22 +29,30 @@ export default function Roles() {
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
-
-  // Guard against leaving the page with unsaved edits in the modal.
-  const dirty = useDirtyModalForm(form, modalOpen)
-  const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
   // Permission ids currently checked for the role being edited.
   const [checkedPerms, setCheckedPerms] = useState(new Set())
+  // Snapshot of the role's permissions when the modal opened — the diff
+  // against `checkedPerms` is applied to the server only on Save.
+  const [originalPermIds, setOriginalPermIds] = useState(new Set())
   // Free-text filter for the permission list inside the edit modal.
   const [permFilter, setPermFilter] = useState('')
-  const [permBusy, setPermBusy] = useState(null)
   // Guards the async role-detail fetch in openEdit against stale responses.
   const openRoleId = useRef(null)
   const permListRef = useRef(null)
+
+  // Guard against leaving the page with unsaved edits in the modal. Permission
+  // toggles are buffered until Save, so treat any change from the snapshot
+  // (originalPermIds) as dirty too.
+  const permsChanged =
+    modalOpen &&
+    ([...checkedPerms].some((id) => !originalPermIds.has(id)) ||
+      [...originalPermIds].some((id) => !checkedPerms.has(id)))
+  const dirty = useDirtyModalForm(form, modalOpen) || permsChanged
+  const { requestClose, dialog: dirtyCloseDialog } = useDirtyModalClose(dirty, () => setModalOpen(false))
 
   const canCreate = hasPermission('role.create')
   const canUpdate = hasPermission('role.update')
@@ -56,6 +64,7 @@ export default function Roles() {
     setEditing(null)
     setForm(EMPTY)
     setCheckedPerms(new Set())
+    setOriginalPermIds(new Set())
     setPermFilter('')
     setFormError(null)
     setModalOpen(true)
@@ -67,6 +76,7 @@ export default function Roles() {
     setForm({ role_name: row.role_name, description: row.description ?? '' })
     setFormError(null)
     setCheckedPerms(new Set())
+    setOriginalPermIds(new Set())
     setPermFilter('')
     setModalOpen(true)
     try {
@@ -77,9 +87,24 @@ export default function Roles() {
         allPermissions.filter((p) => names.includes(p.permission_name)).map((p) => p.permission_id),
       )
       setCheckedPerms(ids)
+      setOriginalPermIds(new Set(ids))
     } catch {
       // Permission list stays empty; the user can still edit basic fields.
     }
+  }
+
+  // Apply the permission diff (original → current) for the given role.
+  async function syncPermissions(roleId) {
+    if (!canAssign) return
+    const toAdd = [...checkedPerms].filter((id) => !originalPermIds.has(id))
+    const toRemove = [...originalPermIds].filter((id) => !checkedPerms.has(id))
+    await Promise.all([
+      ...toAdd.map((id) =>
+        api(`/roles/${roleId}/permissions`, { method: 'POST', body: { permission_id: id } }),
+      ),
+      ...toRemove.map((id) => api(`/roles/${roleId}/permissions/${id}`, { method: 'DELETE' })),
+    ])
+    setOriginalPermIds(new Set(checkedPerms))
   }
 
   async function handleSave(e) {
@@ -89,17 +114,16 @@ export default function Roles() {
     try {
       if (editing) {
         await crud.update(editing.role_id, form)
+        await syncPermissions(editing.role_id)
         toast.success(t('crud.updated'))
         setModalOpen(false)
       } else {
         const created = await crud.create(form)
+        await syncPermissions(created.id)
         await crud.reload()
         toast.success(t('crud.created'))
-        // Switch to edit mode so permissions can be attached immediately.
-        setEditing({ role_id: created.id, role_name: form.role_name, description: form.description })
-        setCheckedPerms(new Set())
+        setModalOpen(false)
       }
-      // Permission toggles are applied live; nothing further to save.
     } catch (err) {
       setFormError(translateError(err, t))
     } finally {
@@ -122,31 +146,15 @@ export default function Roles() {
     }
   }
 
-  async function togglePermission(permId) {
+  // Local-only toggle — nothing touches the server until Save.
+  function togglePermission(permId) {
     if (!editing || !canAssign || permsState !== 'ready') return
-    const has = checkedPerms.has(permId)
-    setPermBusy(permId)
-    try {
-      if (has) {
-        await api(`/roles/${editing.role_id}/permissions/${permId}`, { method: 'DELETE' })
-      } else {
-        await api(`/roles/${editing.role_id}/permissions`, {
-          method: 'POST',
-          body: { permission_id: permId },
-        })
-      }
-      setCheckedPerms((prev) => {
-        const next = new Set(prev)
-        if (has) next.delete(permId)
-        else next.add(permId)
-        return next
-      })
-      await crud.reload()
-    } catch (err) {
-      toast.error(translateError(err, t))
-    } finally {
-      setPermBusy(null)
-    }
+    setCheckedPerms((prev) => {
+      const next = new Set(prev)
+      if (next.has(permId)) next.delete(permId)
+      else next.add(permId)
+      return next
+    })
   }
 
   // Descriptions live in the DB in English; system roles get translated via
@@ -427,27 +435,7 @@ export default function Roles() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => {
-                      if (allChecked) {
-                        // Deselect all
-                        setCheckedPerms(new Set())
-                        for (const id of allPermIds) {
-                          api(`/roles/${editing.role_id}/permissions/${id}`, { method: 'DELETE' }).catch(() => {})
-                        }
-                      } else {
-                        // Select all
-                        const next = new Set(allPermIds)
-                        setCheckedPerms(next)
-                        for (const id of allPermIds) {
-                          if (!checkedPerms.has(id)) {
-                            api(`/roles/${editing.role_id}/permissions`, {
-                              method: 'POST',
-                              body: { permission_id: id },
-                            }).catch(() => {})
-                          }
-                        }
-                      }
-                    }}
+                    onClick={() => setCheckedPerms(allChecked ? new Set() : new Set(allPermIds))}
                     className="flex items-center gap-1 rounded-md text-xs font-medium text-brand-600 transition hover:text-brand-700 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25 dark:text-brand-400 dark:hover:text-brand-300"
                   >
                     {allChecked ? <XSquare className="h-3.5 w-3.5" /> : <CheckSquare className="h-3.5 w-3.5" />}
@@ -507,32 +495,14 @@ export default function Roles() {
                                 type="button"
                                 onClick={() => {
                                   const ids = group.items.map((p) => p.permission_id)
-                                  if (groupChecked) {
-                                    // Deselect group
-                                    setCheckedPerms((prev) => {
-                                      const next = new Set(prev)
-                                      for (const id of ids) next.delete(id)
-                                      return next
-                                    })
+                                  setCheckedPerms((prev) => {
+                                    const next = new Set(prev)
                                     for (const id of ids) {
-                                      api(`/roles/${editing.role_id}/permissions/${id}`, { method: 'DELETE' }).catch(() => {})
+                                      if (groupChecked) next.delete(id)
+                                      else next.add(id)
                                     }
-                                  } else {
-                                    // Select group
-                                    setCheckedPerms((prev) => {
-                                      const next = new Set(prev)
-                                      for (const id of ids) next.add(id)
-                                      return next
-                                    })
-                                    for (const id of ids) {
-                                      if (!checkedPerms.has(id)) {
-                                        api(`/roles/${editing.role_id}/permissions`, {
-                                          method: 'POST',
-                                          body: { permission_id: id },
-                                        }).catch(() => {})
-                                      }
-                                    }
-                                  }
+                                    return next
+                                  })
                                 }}
                                 className="flex items-center gap-2 rounded-md text-xs font-semibold text-slate-700 transition hover:text-slate-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25 dark:text-neutral-300 dark:hover:text-white"
                               >
@@ -569,7 +539,6 @@ export default function Roles() {
                                   <input
                                     type="checkbox"
                                     checked={checkedPerms.has(p.permission_id)}
-                                    disabled={permBusy === p.permission_id}
                                     onChange={() => togglePermission(p.permission_id)}
                                     tabIndex={0}
                                     className="h-4 w-4 shrink-0 accent-brand-600 focus-visible:ring-1 focus-visible:ring-brand-400/25"
@@ -593,11 +562,6 @@ export default function Roles() {
                     )}
                   </div>
                 </>
-              )}
-              {permBusy && (
-                <div className="border-t border-slate-100 px-4 py-2 dark:border-neutral-800">
-                  <p className="text-xs text-slate-500 dark:text-neutral-500">{t('common.loading')}</p>
-                </div>
               )}
             </div>
           )}
