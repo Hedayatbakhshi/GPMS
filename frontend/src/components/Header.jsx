@@ -69,7 +69,7 @@ export default function Header({ onMenuClick, menuOpen = false, onSearchClick, e
   return (
     <header
       ref={rootRef}
-      className="sticky top-0 z-30 flex h-[64px] w-full items-center gap-3 border-b border-slate-200/70 bg-white/80 px-3 backdrop-blur-xl supports-[backdrop-filter]:bg-white/70 dark:border-white/5 dark:bg-neutral-900/70 lg:gap-4 lg:px-6 print:hidden"
+      className={`${entrance ? 'header-entrance' : ''} glass-edge glass-edge-glow sticky top-3 z-20 mx-3 flex h-[64px] items-center gap-3 rounded-2xl px-4 lg:top-4 lg:mx-0 lg:gap-4 lg:px-6 print:hidden`}
     >
       {/* RIGHT — Brand + menu (RTL: visual right) */}
       <div className="flex min-w-0 items-center gap-2.5 lg:gap-3">
