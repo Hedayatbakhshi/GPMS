@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Camera, ChevronDown, CornerDownLeft, LayoutGrid, Loader2, LogOut, Menu, Search, UserCog, UserRound, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -34,6 +34,8 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
   const inputRef = useRef(null)
   const wrapRef = useRef(null)
   const mobileWrapRef = useRef(null)
+  const dropdownRef = useRef(null)
+  const mobileDropdownRef = useRef(null)
   const reqRef = useRef(0)
   const debounceRef = useRef(null)
 
@@ -91,10 +93,12 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
   // init results when focused with empty query
   useEffect(()=>{ if(focused) setResults(r=> r.pages?.length ? r : {pages: pageItems, students:[], programs:[], teachers:[]}) },[focused, pageItems])
 
-  // outside click & esc
+  // outside click & esc — close when click is outside any search container/dropdown
   useEffect(()=>{
     function onPointerDown(e){
-      if(wrapRef.current && !wrapRef.current.contains(e.target) && mobileWrapRef.current && !mobileWrapRef.current.contains(e.target)){
+      const insideDesktop = wrapRef.current?.contains(e.target) || dropdownRef.current?.contains(e.target)
+      const insideMobile = mobileWrapRef.current?.contains(e.target) || mobileDropdownRef.current?.contains(e.target)
+      if(!insideDesktop && !insideMobile){
         setFocused(false); setMobileOpen(false)
       }
     }
@@ -104,16 +108,29 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
     return()=>{ document.removeEventListener('pointerdown', onPointerDown); document.removeEventListener('keydown', onKey)}
   },[])
 
-  // "/" and Ctrl/Cmd K to focus
+  // "/" and Ctrl/Cmd K to focus — Ctrl/Cmd K must be captured even inside inputs and must prevent browser's address-bar focus
   useEffect(()=>{
     function onKey(e){
       const isInput = e.target?.tagName==='INPUT' || e.target?.tagName==='TEXTAREA' || e.target?.isContentEditable
-      if(isInput) return
-      if((e.key==='/' && !e.metaKey && !e.ctrlKey && !e.altKey) || ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k')){
+      const isSlash = e.key==='/' && !e.metaKey && !e.ctrlKey && !e.altKey
+      const isK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k'
+      if(isK){
+        e.preventDefault()
+        e.stopPropagation()
+        if(window.innerWidth < 768) setMobileOpen(true)
+        setFocused(true)
+        setTimeout(()=> {
+          const el = window.innerWidth < 768 ? mobileWrapRef.current?.querySelector('input') : inputRef.current
+          el?.focus()
+        }, 50)
+        return
+      }
+      if(isSlash){
+        if(isInput) return
         e.preventDefault()
         if(window.innerWidth < 768) setMobileOpen(true)
-        setTimeout(()=> inputRef.current?.focus(), 50)
         setFocused(true)
+        setTimeout(()=> inputRef.current?.focus(), 50)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -182,7 +199,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
           </div>
           {/* dropdown */}
           {showDropdown && focused && (
-            <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-800">
+            <div ref={dropdownRef} className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-800">
               <div className="max-h-[380px] overflow-y-auto p-2">
                 {query.trim() && loading && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('common.loading')}</p>}
                 {query.trim() && !loading && flat.length===0 && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('palette.noResults')}</p>}
@@ -255,7 +272,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
       </div>
       {/* mobile dropdown portal */}
       {mobileOpen && showDropdown && (
-        <div className="absolute inset-x-3 top-[68px] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-800 md:hidden">
+        <div ref={mobileDropdownRef} className="absolute inset-x-3 top-[68px] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-800 md:hidden">
           <div className="max-h-[60vh] overflow-y-auto p-2">
             {query.trim() && loading && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('common.loading')}</p>}
             {query.trim() && !loading && flat.length===0 && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('palette.noResults')}</p>}
