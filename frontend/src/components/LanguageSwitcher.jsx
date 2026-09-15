@@ -61,57 +61,58 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
         : 'text-slate-500 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-white'
     }`
 
-  // alwaysExpanded callers (login) position the wrapper themselves; the
-  // default mode needs `relative` to anchor the popover. Combining both
-  // would leave `relative` winning over `absolute` in Tailwind's CSS order.
+  // alwaysExpanded (login page) shows the full pill.
+  // Header mode is collapsed to a single globe button + popover (one control,
+  // not three always-visible buttons) — display prefs are clustered separately.
   return (
     <div ref={rootRef} className={alwaysExpanded ? className : `relative ${className}`}>
-      {/* Compact toggle (mobile, header only) — opens the pill as a popover */}
+      {/* Collapsed toggle — single control for header (was md:hidden, now always) */}
       {!alwaysExpanded && (
         <button
           onClick={() => setOpen((o) => !o)}
-          className="flex items-center gap-1.5 rounded-[11px] px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-neutral-300 dark:hover:bg-neutral-800 md:hidden"
+          className="flex items-center gap-1.5 rounded-[11px] border border-slate-200 bg-white px-2.5 py-2 text-sm font-medium text-slate-600 shadow-sm hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:bg-white/10"
           aria-label="Change language"
           aria-expanded={open}
         >
           <Languages className="h-4 w-4" />
-          <span className="hidden sm:inline">{current.native}</span>
-          <ChevronDown className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline text-xs font-semibold">{current.native}</span>
+          <ChevronDown className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       )}
 
-      {/* Sliding pill — always shown on the login page, md+ in the header */}
-      <div
-        ref={pillRef}
-        dir="ltr"
-        className={`${alwaysExpanded ? 'flex' : 'hidden md:flex'} items-center gap-1 rounded-[11px] p-1 ${alwaysExpanded ? 'bg-slate-100/60 dark:bg-neutral-800/60' : 'border border-slate-200/80 bg-white/70 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:shadow-none'} ${pillClassName}`}
-      >
-        {/* Language icon — a quiet prefix that identifies the pill's purpose */}
-        <Languages className="h-4 w-4 shrink-0 text-slate-500 dark:text-neutral-500" aria-hidden="true" />
-        <span
-          className="switcher-indicator"
-          style={{
-            left: indicator?.left ?? 0,
-            width: indicator?.width ?? 0,
-            opacity: indicator ? 1 : 0,
-          }}
-        />
-        {languages.map((l) => (
-          <button
-            key={l.code}
-            data-lang={l.code}
-            onClick={() => setLang(l.code)}
-            className={buttonClass(l.code === lang)}
-            aria-label={l.label}
-            aria-pressed={l.code === lang}
-          >
-            {l.native}
-          </button>
-        ))}
-        {children}
-      </div>
+      {/* Sliding pill — only for alwaysExpanded (login) */}
+      {alwaysExpanded && (
+        <div
+          ref={pillRef}
+          dir="ltr"
+          className={`flex items-center gap-1 rounded-[11px] p-1 bg-slate-100/60 dark:bg-neutral-800/60 ${pillClassName}`}
+        >
+          <Languages className="h-4 w-4 shrink-0 text-slate-500 dark:text-neutral-500" aria-hidden="true" />
+          <span
+            className="switcher-indicator"
+            style={{
+              left: indicator?.left ?? 0,
+              width: indicator?.width ?? 0,
+              opacity: indicator ? 1 : 0,
+            }}
+          />
+          {languages.map((l) => (
+            <button
+              key={l.code}
+              data-lang={l.code}
+              onClick={() => setLang(l.code)}
+              className={buttonClass(l.code === lang)}
+              aria-label={l.label}
+              aria-pressed={l.code === lang}
+            >
+              {l.native}
+            </button>
+          ))}
+          {children}
+        </div>
+      )}
 
-      {/* Mobile popover — same pill, anchored under the toggle */}
+      {/* Popover — header language picker (and mobile) */}
       {!alwaysExpanded && open && (
         <div
           dir="ltr"
@@ -124,8 +125,8 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
                 setLang(l.code)
                 setOpen(false)
               }}
-              className={`flex w-32 items-center justify-between rounded-[11px] px-3 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-neutral-700 ${
-                l.code === lang ? 'font-bold text-brand-600 dark:text-brand-400' : 'text-slate-600 dark:text-neutral-300'
+              className={`flex w-36 items-center justify-between rounded-[11px] px-3 py-2 text-sm transition-colors hover:bg-slate-100 dark:hover:bg-neutral-700 ${
+                l.code === lang ? 'font-bold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/30' : 'text-slate-600 dark:text-neutral-300'
               }`}
               aria-label={l.label}
               aria-pressed={l.code === lang}

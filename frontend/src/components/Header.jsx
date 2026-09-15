@@ -134,13 +134,10 @@ export default function Header({ onMenuClick, menuOpen = false, onSearchClick, e
         <CalendarSwitcher />
       </div>
 
-      {/* Language switcher */}
-      <div>
+      {/* Display prefs cluster: locale + theme (visually grouped) */}
+      <span aria-hidden className="hidden h-6 w-px bg-slate-200 dark:bg-neutral-700 lg:block" />
+      <div className="flex items-center gap-2">
         <LanguageSwitcher />
-      </div>
-
-      {/* Theme switch */}
-      <div className="flex items-center gap-1.5">
         <ThemeSwitch
           title={`${t('shortcuts.theme')} (Shift+T)`}
           ariaLabel={t('shortcuts.theme')}
