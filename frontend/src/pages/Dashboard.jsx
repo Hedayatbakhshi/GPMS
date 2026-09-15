@@ -191,7 +191,7 @@ function AreaTrendChart({ series, labels, activeIndex = 1 }) {
 
 function Donut({ segments, center }) {
   const { formatNumberLocale } = useLanguage()
-  const size = 180, thickness = 25
+  const size = 180, thickness = 27
   const r = (size - thickness) / 2, C = 2 * Math.PI * r
   const total = segments.reduce((s, x) => s + x.value, 0) || 1
   const GAP = 3
@@ -534,9 +534,9 @@ export default function Dashboard(){
                 </div>
               </div>
 
-              {/* Bottom row — Recent + Needs under روند */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">
-                <div className="card flex flex-col p-5">
+              {/* Bottom row — Recent + Needs under روند — same size */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-stretch">
+                <div className="card flex flex-col p-5 h-full">
                   <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><Clock3 className="h-4 w-4 text-slate-400" /> {t('dash.recentActivity')}</h2>
                   <ul className="mt-4 relative">
                     <span className="absolute bottom-0 top-2 w-px bg-slate-100 dark:bg-neutral-800" style={dir==='rtl'?{right:11}:{left:11}} />
@@ -553,7 +553,7 @@ export default function Dashboard(){
                   <Link to="/activity-logs" className="mt-3 inline-flex text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400">{t('dash.viewAllLink')} →</Link>
                 </div>
 
-                <div className="card flex flex-col p-5">
+                <div className="card flex flex-col p-5 h-full">
                   <div className="flex items-center justify-between">
                     <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-500" /> {t('dash.needsAttention')}</h2>
                     <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">{formatNumberLocale(attentionItems.length)} مورد</span>
