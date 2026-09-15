@@ -725,6 +725,92 @@ class RbacTest extends BaseTestCase
         }
     }
 
+    /**
+     * Admin force-sign-out (DELETE /users/{user}/tokens): revokes every
+     * Sanctum token the target holds. The victim's next request gets 401,
+     * the actor keeps working, and the action is audit-logged.
+     */
+    public function test_force_sign_out_revokes_target_tokens_only(): void
+    {
+        $target = \App\Models\User::create([
+            'username'      => 'signout_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+
+        try {
+            app('auth')->forgetGuards();
+            $targetToken = $this->postJson('/api/auth/login', [
+                'username' => $target->username,
+                'password' => 'password123',
+            ])->assertOk()->json('data.token');
+            $this->withToken($targetToken)->getJson('/api/auth/me')->assertOk();
+
+            app('auth')->forgetGuards();
+            $superToken = $this->login('superadmin', 'admin123');
+
+            $this->withToken($superToken)
+                ->deleteJson('/api/users/'.$target->user_id.'/tokens')
+                ->assertOk()
+                ->assertJsonPath('data.revoked', 1);
+
+            app('auth')->forgetGuards();
+            $this->withToken($targetToken)->getJson('/api/auth/me')->assertStatus(401);
+            $this->withToken($superToken)->getJson('/api/auth/me')->assertOk();
+
+            $this->assertDatabaseHas('activity_logs', [
+                'action' => 'user.force-sign-out',
+            ]);
+        } finally {
+            $target->delete();
+        }
+    }
+
+    /**
+     * Force-sign-out cannot be used to sign out your own account (use the
+     * normal logout), and regular users cannot hit it at all (route
+     * requires permission:user.update).
+     */
+    public function test_force_sign_out_rejects_self_and_requires_user_update_permission(): void
+    {
+        app('auth')->forgetGuards();
+        $super = $this->postJson('/api/auth/login', [
+            'username' => 'superadmin',
+            'password' => 'admin123',
+        ])->assertOk();
+        $superToken = $super->json('data.token');
+        $superId = $super->json('data.user.id');
+
+        // Self — explicitly rejected with a 409.
+        $this->withToken($superToken)
+            ->deleteJson('/api/users/'.$superId.'/tokens')
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'errors.you_cannot_sign_out_your_own_account');
+
+        // A plain user without user.update gets 403 from the route middleware.
+        $plain = \App\Models\User::create([
+            'username'      => 'plain_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email'         => null,
+            'status'        => 'active',
+        ]);
+
+        try {
+            app('auth')->forgetGuards();
+            $plainToken = $this->postJson('/api/auth/login', [
+                'username' => $plain->username,
+                'password' => 'password123',
+            ])->assertOk()->json('data.token');
+
+            $this->withToken($plainToken)
+                ->deleteJson('/api/users/'.$superId.'/tokens')
+                ->assertStatus(403);
+        } finally {
+            $plain->delete();
+        }
+    }
+
     private function login(string $username, string $password): string
     {
         $response = $this->postJson('/api/auth/login', compact('username', 'password'));

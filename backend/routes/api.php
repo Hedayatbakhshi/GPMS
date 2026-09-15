@@ -85,6 +85,10 @@ Route::middleware(['auth:sanctum', 'auth.extend', 'throttle:api'])->group(functi
     Route::post('users/{user}/roles', [UserController::class, 'assignRole'])->middleware('permission:user.update');
     Route::delete('users/{user}/roles/{role}', [UserController::class, 'removeRole'])->middleware('permission:user.update');
     Route::get('users/{user}/permissions', [UserController::class, 'permissions'])->middleware('permission:user.view');
+    // Admin force-sign-out: revoke every Sanctum token the account holds.
+    // Session management rides the same gate as the other account-mutating
+    // actions (role assignment, org scope) — permission:user.update.
+    Route::delete('users/{user}/tokens', [UserController::class, 'destroyTokens'])->middleware('permission:user.update');
     // Organizational scope assignment (SUPER ADMIN REQUIREMENT §1, §3) —
     // attaching a university/faculty/department scope to a user account.
     Route::post('users/{user}/organizations', [UserController::class, 'storeOrganization'])->middleware('permission:user.update');

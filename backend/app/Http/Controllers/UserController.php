@@ -422,6 +422,41 @@ class UserController extends Controller
     }
 
     /**
+     * DELETE /api/users/{user}/tokens — admin force-sign-out (SEC).
+     *
+     * Revokes every Sanctum token the account holds, terminating all its
+     * active sessions (single-session policy means at most one). The kicked
+     * out browser learns of it on its next request: the 401 clears the
+     * session and the login page explains the take-over — no push channel
+     * needed. The actor can never sign themselves out this way (use normal
+     * logout), and administrator accounts are only force-signed-out by the
+     * Super Admin, mirroring update/destroy.
+     */
+    public function destroyTokens(Request $request, User $user): JsonResponse
+    {
+        if (! $this->canManage($request->user(), $user)) {
+            return $this->outOfScope();
+        }
+        if ($this->isAdminUser($user) && ! $this->mayManageAdmins($request->user())) {
+            return $this->error('errors.only_a_super_admin_may_manage_administrator_accounts', [], 403);
+        }
+        if ($user->user_id === $request->user()->user_id) {
+            return $this->error('errors.you_cannot_sign_out_your_own_account', [], 409);
+        }
+
+        $revoked = $user->tokens()->delete();
+
+        ActivityLogger::log(
+            $request->user(),
+            'user.force-sign-out',
+            "user:{$user->user_id}",
+            "Force-signed-out user {$user->username} ({$revoked} session(s) terminated)"
+        );
+
+        return $this->success(['revoked' => $revoked], 'User signed out');
+    }
+
+    /**
      * GET /api/users/{user}/permissions (API Design Spec §6)
      */
     public function permissions(Request $request, User $user): JsonResponse

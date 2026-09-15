@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Building2, KeyRound, Pencil, Plus, Power, Search, Trash2, UserRound, X } from 'lucide-react'
+import { Building2, KeyRound, LogOut, Pencil, Plus, Power, Search, Trash2, UserRound, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -54,6 +54,9 @@ export default function Users() {
   const [teacherError, setTeacherError] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
+  // Admin force-sign-out (revoke every token the account holds).
+  const [signingOut, setSigningOut] = useState(null)
+  const [signOutBusy, setSignOutBusy] = useState(false)
   const [assigning, setAssigning] = useState(false)
   const [orgLevel, setOrgLevel] = useState('university')
   const [orgValue, setOrgValue] = useState('')
@@ -339,6 +342,25 @@ export default function Users() {
   // One-click enable/disable. Only a status flip is sent; the backend logs
   // it as a distinct user.disable / user.enable audit event. You can't
   // disable your own account (you'd lock yourself out).
+  // Force-sign-out: DELETE /users/{id}/tokens revokes every Sanctum token
+  // the account holds. The kicked-out browser learns of it on its next
+  // request — the 401 clears its session and the login page explains why.
+  async function handleForceSignOut() {
+    if (!signingOut) return
+    setSignOutBusy(true)
+    try {
+      const res = await api(`/users/${signingOut.user_id}/tokens`, { method: 'DELETE' })
+      const revoked = res?.data?.revoked ?? 0
+      toast.success(revoked === 1 ? t('pages.users.forceSignOutDoneOne') : t('pages.users.forceSignOutDone'))
+      setSigningOut(null)
+    } catch (err) {
+      toast.error(translateError(err, t))
+      setSigningOut(null)
+    } finally {
+      setSignOutBusy(false)
+    }
+  }
+
   async function handleToggleStatus(row) {
     const next = row.status === 'active' ? 'inactive' : 'active'
     try {
@@ -511,6 +533,17 @@ export default function Users() {
                 aria-label={row.status === 'active' ? t('crud.disable') : t('crud.enable')}
               >
                 <Power className="h-4 w-4" />
+              </button>
+            </Tooltip>
+          )}
+          {canUpdate && row.username !== me?.username && (
+            <Tooltip content={t('pages.users.forceSignOut')}>
+              <button
+                onClick={() => setSigningOut(row)}
+                className="p-2 text-indigo-500 transition hover:bg-indigo-50 rounded-lg dark:hover:bg-indigo-950/40"
+                aria-label={t('pages.users.forceSignOut')}
+              >
+                <LogOut className="h-4 w-4" />
               </button>
             </Tooltip>
           )}
@@ -889,6 +922,18 @@ export default function Users() {
         onConfirm={handleDelete}
         busy={deleteBusy}
         hint={t('pages.users.deleteHint')}
+      />
+
+      <ConfirmDialog
+        open={Boolean(signingOut)}
+        onClose={() => setSigningOut(null)}
+        onConfirm={handleForceSignOut}
+        busy={signOutBusy}
+        title={t('pages.users.forceSignOut')}
+        message={t('pages.users.forceSignOutConfirm')}
+        confirmLabel={t('pages.users.forceSignOut')}
+        busyLabel={t('pages.users.forceSignOut')}
+        hint={t('pages.users.forceSignOutHint')}
       />
 
       {/* Unsaved-changes confirmation (see useUnsavedChangesGuard) */}

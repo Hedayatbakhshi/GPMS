@@ -2,7 +2,22 @@ import { AlertTriangle, Loader2 } from 'lucide-react'
 import Modal from './Modal'
 import { useLanguage } from '../context/LanguageContext'
 
-export default function ConfirmDialog({ open, onClose, onConfirm, title, hint, busy = false }) {
+/**
+ * Generic destructive-action confirmation. Defaults to delete wording; pass
+ * `message`, `confirmLabel` and/or `busyLabel` to reuse it for other
+ * irreversible actions (e.g. force sign-out).
+ */
+export default function ConfirmDialog({
+  open,
+  onClose,
+  onConfirm,
+  title,
+  hint,
+  busy = false,
+  message,
+  confirmLabel,
+  busyLabel,
+}) {
   const { t } = useLanguage()
 
   return (
@@ -17,7 +32,7 @@ export default function ConfirmDialog({ open, onClose, onConfirm, title, hint, b
           </button>
           <button onClick={onConfirm} disabled={busy} className="btn-danger">
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-            {busy ? t('crud.deleting') : t('crud.delete')}
+            {busy ? (busyLabel ?? t('crud.deleting')) : (confirmLabel ?? t('crud.delete'))}
           </button>
         </>
       }
@@ -27,7 +42,9 @@ export default function ConfirmDialog({ open, onClose, onConfirm, title, hint, b
           <AlertTriangle className="h-5 w-5" />
         </span>
         <div>
-          <p className="text-sm font-medium text-slate-800 dark:text-neutral-200">{t('crud.confirmDelete')}</p>
+          <p className="text-sm font-medium text-slate-800 dark:text-neutral-200">
+            {message ?? t('crud.confirmDelete')}
+          </p>
           <p className="mt-1 text-sm text-slate-600 dark:text-neutral-400">
             {hint ?? t('crud.confirmDeleteHint')}
           </p>
