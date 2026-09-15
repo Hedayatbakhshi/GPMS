@@ -6,7 +6,6 @@ import { useLanguage } from '../context/LanguageContext'
 import Brand from './Brand'
 import Sidebar, { MIN_W, readWidth } from './Sidebar'
 import Header from './Header'
-import CommandPalette from './CommandPalette'
 import ShortcutsCheatSheet from './ShortcutsCheatSheet'
 import { RouteSkeleton } from './Skeleton'
 import { NAV_SECTIONS } from './nav'
@@ -44,7 +43,6 @@ function PageLoader() {
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024)
-  const [paletteOpen, setPaletteOpen] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
   // Sidebar width is owned here so the brand island can collapse with it.
   const [sidebarWidth, setSidebarWidth] = useState(readWidth)
@@ -114,18 +112,8 @@ export default function Layout() {
     if (window.innerWidth < 1024) setSidebarOpen(false)
   }, [location.pathname])
 
-  // Global search palette shortcut: press "/" (browsers don't reserve it,
-  // unlike Ctrl+K). Ignored while typing in any editable field.
-  useEffect(() => {
-    function onKey(e) {
-      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
-      if (isEditable(e.target)) return
-      e.preventDefault()
-      setPaletteOpen(true)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  // "/" and Ctrl/Cmd+K are now handled inline by Header's search input
+  // (no global palette). Keep isEditable helper for other shortcuts.
 
   // Keyboard shortcuts:
   //   ?  (Shift+/)  → shortcuts cheat-sheet
@@ -164,9 +152,7 @@ export default function Layout() {
         if (to && to !== location.pathname) {
           e.preventDefault()
           navigate(to)
-          // Drop any open overlay so it can't survive the route change.
           setSheetOpen(false)
-          setPaletteOpen(false)
         }
       }
     }
@@ -202,7 +188,7 @@ export default function Layout() {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header onMenuClick={() => setSidebarOpen((o) => !o)} menuOpen={sidebarOpen} onSearchClick={() => setPaletteOpen(true)} entrance={shellEntrance} />
+        <Header onMenuClick={() => setSidebarOpen((o) => !o)} menuOpen={sidebarOpen} entrance={shellEntrance} />
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
           {/* NOT keyed by pathname: keeping this div mounted means the
@@ -242,7 +228,6 @@ export default function Layout() {
         </main>
       </div>
 
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <ShortcutsCheatSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
     </div>
   )
