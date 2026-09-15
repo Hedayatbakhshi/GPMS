@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { AlertTriangle, KeyRound, Pencil, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react'
+import { useRef, useState, useMemo } from 'react'
+import { AlertTriangle, CheckSquare, ChevronDown, KeyRound, Pencil, Plus, Search, ShieldCheck, Trash2, XSquare } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -44,6 +44,7 @@ export default function Roles() {
   const [permBusy, setPermBusy] = useState(null)
   // Guards the async role-detail fetch in openEdit against stale responses.
   const openRoleId = useRef(null)
+  const permListRef = useRef(null)
 
   const canCreate = hasPermission('role.create')
   const canUpdate = hasPermission('role.update')
@@ -169,6 +170,120 @@ export default function Roles() {
             normalizePermText(text).includes(permQuery),
           ),
         )
+
+  // Group permissions by module (e.g. "user" from "user.view")
+  const permGroups = useMemo(() => {
+    const MODULE_LABELS = {
+      user: 'fields.groupUser',
+      role: 'fields.groupRole',
+      permission: 'fields.groupPermission',
+      university: 'fields.groupUniversity',
+      faculty: 'fields.groupFaculty',
+      department: 'fields.groupDepartment',
+      degree: 'fields.groupDegree',
+      'educational-plan': 'fields.groupEducationalPlan',
+      class: 'fields.groupClass',
+      semester: 'fields.groupSemester',
+      subject: 'fields.groupSubject',
+      student: 'fields.groupStudent',
+      'student-program': 'fields.groupStudentProgram',
+      'supervisor-teacher': 'fields.groupSupervisorTeacher',
+      suggestion: 'fields.groupSuggestion',
+      committee: 'fields.groupCommittee',
+      proposal: 'fields.groupProposal',
+      'progress-report': 'fields.groupProgressReport',
+      verification: 'fields.groupVerification',
+      commitment: 'fields.groupCommitment',
+      evaluation: 'fields.groupEvaluation',
+      criterion: 'fields.groupCriterion',
+      defense: 'fields.groupDefense',
+      'receiving-document': 'fields.groupReceivingDocument',
+      library: 'fields.groupLibrary',
+      librarian: 'fields.groupLibrarian',
+      document: 'fields.groupDocument',
+      checklist: 'fields.groupChecklist',
+      dashboard: 'fields.groupDashboard',
+      system: 'fields.groupSystem',
+      teacher: 'fields.groupTeacher',
+    }
+    const map = new Map()
+    for (const p of filteredPermissions) {
+      const module = p.permission_name.split('.')[0]
+      if (!map.has(module)) {
+        map.set(module, {
+          module,
+          labelKey: MODULE_LABELS[module],
+          label: MODULE_LABELS[module] ? t(MODULE_LABELS[module]) : module,
+          items: [],
+        })
+      }
+      map.get(module).items.push(p)
+    }
+    // Sort each group: checked first, then by name
+    for (const group of map.values()) {
+      group.items.sort((a, b) => {
+        const aChecked = checkedPerms.has(a.permission_id)
+        const bChecked = checkedPerms.has(b.permission_id)
+        if (aChecked !== bChecked) return aChecked ? -1 : 1
+        return a.permission_name.localeCompare(b.permission_name)
+      })
+    }
+    return Array.from(map.values())
+  }, [filteredPermissions, checkedPerms, t])
+
+  const allPermIds = useMemo(() => allPermissions.map((p) => p.permission_id), [allPermissions])
+  const allChecked = allPermIds.length > 0 && allPermIds.every((id) => checkedPerms.has(id))
+
+  // Keyboard navigation for the permission list: ArrowUp/Down to move focus,
+  // Space/Enter to toggle, Home/End to jump to first/last item.
+  function handlePermKeyDown(e) {
+    const container = permListRef.current
+    if (!container) return
+    const checkboxes = Array.from(container.querySelectorAll('input[type="checkbox"]:not([disabled])'))
+    if (!checkboxes.length) return
+    const idx = checkboxes.indexOf(document.activeElement)
+    if (idx === -1 && !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
+
+    let nextIdx = idx
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      if (idx >= checkboxes.length - 1) return
+      nextIdx = idx + 1
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      if (idx <= 0) return
+      nextIdx = idx - 1
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      nextIdx = 0
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      nextIdx = checkboxes.length - 1
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault()
+      checkboxes[idx]?.click()
+      return
+    } else {
+      return
+    }
+
+    const target = checkboxes[nextIdx]
+    // Save scroll position before focus — browser auto-scroll fights us.
+    const savedScroll = container.scrollTop
+    target.focus()
+    // Immediately restore, then manually adjust.
+    requestAnimationFrame(() => {
+      container.scrollTop = savedScroll
+      const containerRect = container.getBoundingClientRect()
+      const targetRect = target.getBoundingClientRect()
+      if (targetRect.top < containerRect.top) {
+        container.scrollTop -= containerRect.top - targetRect.top + 8
+      } else if (targetRect.bottom > containerRect.bottom) {
+        container.scrollTop += targetRect.bottom - containerRect.bottom + 8
+      }
+    })
+  }
 
   const columns = [
     {
@@ -299,79 +414,191 @@ export default function Roles() {
           </Field>
 
           {editing && canAssign && (
-            <div className="rounded-2xl border border-slate-200 p-4 dark:border-neutral-700">
-              <div className="mb-3 flex items-center justify-between">
+            <div className="rounded-2xl border border-slate-200 dark:border-neutral-700">
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-neutral-700">
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-neutral-200">
                   <ShieldCheck className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                   {t('fields.permissions')}
                 </div>
-                <span className="text-xs text-slate-500 dark:text-neutral-500">
-                  {t('fields.permissionsCount').replace('{count}', String(checkedPerms.size))}
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className="text-xs text-slate-500 dark:text-neutral-500">
+                    {t('fields.permissionsCount').replace('{count}', String(checkedPerms.size))}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (allChecked) {
+                        // Deselect all
+                        setCheckedPerms(new Set())
+                        for (const id of allPermIds) {
+                          api(`/roles/${editing.role_id}/permissions/${id}`, { method: 'DELETE' }).catch(() => {})
+                        }
+                      } else {
+                        // Select all
+                        const next = new Set(allPermIds)
+                        setCheckedPerms(next)
+                        for (const id of allPermIds) {
+                          if (!checkedPerms.has(id)) {
+                            api(`/roles/${editing.role_id}/permissions`, {
+                              method: 'POST',
+                              body: { permission_id: id },
+                            }).catch(() => {})
+                          }
+                        }
+                      }
+                    }}
+                    className="flex items-center gap-1 rounded-md text-xs font-medium text-brand-600 transition hover:text-brand-700 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25 dark:text-brand-400 dark:hover:text-brand-300"
+                  >
+                    {allChecked ? <XSquare className="h-3.5 w-3.5" /> : <CheckSquare className="h-3.5 w-3.5" />}
+                    {allChecked ? t('crud.deselectAll') : t('crud.selectAll')}
+                  </button>
+                </div>
               </div>
+
               {permsState === 'loading' && (
                 <p className="py-6 text-center text-sm text-slate-500 dark:text-neutral-500">{t('common.loading')}</p>
               )}
               {permsState === 'error' && (
-                <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+                <div className="m-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{t('common.error')}</span>
                 </div>
               )}
               {permsState === 'ready' && (
                 <>
-                  <div className="relative mb-3">
-                    <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="search"
-                      value={permFilter}
-                      onChange={(e) => setPermFilter(e.target.value)}
-                      placeholder={t('fields.searchPermissions')}
-                      aria-label={t('fields.searchPermissions')}
-                      className="input ps-9"
-                    />
-                  </div>
-                  {filteredPermissions.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-slate-500 dark:text-neutral-500">
-                      {t('fields.noPermissionsMatch')}
-                    </p>
-                  ) : (
-                    <div className="grid max-h-64 gap-1 overflow-y-auto pe-1 sm:grid-cols-2">
-                      {filteredPermissions.map((p) => (
-                        <label
-                          key={p.permission_id}
-                          className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition ${
-                            checkedPerms.has(p.permission_id)
-                              ? 'border-brand-300 bg-brand-50 dark:border-brand-800 dark:bg-brand-950/40'
-                              : 'border-slate-200 hover:bg-slate-50 dark:border-neutral-700 dark:hover:bg-neutral-800/50'
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checkedPerms.has(p.permission_id)}
-                            disabled={permBusy === p.permission_id}
-                            onChange={() => togglePermission(p.permission_id)}
-                            className="h-4 w-4 accent-brand-600"
-                          />
-                          <span className="min-w-0">
-                            <span className="block truncate font-medium text-slate-800 dark:text-neutral-200">
-                              {tPerm(p.permission_name)}
-                            </span>
-                            {p.description && (
-                              <span className="block truncate text-xs text-slate-500 dark:text-neutral-500">
-                                {tPermDesc(p.permission_name)}
-                              </span>
-                            )}
-                          </span>
-                        </label>
-                      ))}
+                  {/* Search */}
+                  <div className="sticky top-0 z-10 border-b border-slate-100 bg-white px-4 py-2.5 dark:border-neutral-800 dark:bg-neutral-900">
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="search"
+                        value={permFilter}
+                        onChange={(e) => setPermFilter(e.target.value)}
+                        placeholder={t('fields.searchPermissions')}
+                        aria-label={t('fields.searchPermissions')}
+                        className="search-input ps-9"
+                      />
                     </div>
-                  )}
+                  </div>
+
+                  {/* Permission groups */}
+                  <div
+                    ref={permListRef}
+                    onKeyDown={handlePermKeyDown}
+                    className="max-h-[50vh] overflow-y-auto overscroll-contain p-2"
+                    tabIndex={-1}
+                  >
+                    {permGroups.length === 0 ? (
+                      <p className="py-6 text-center text-sm text-slate-500 dark:text-neutral-500">
+                        {t('fields.noPermissionsMatch')}
+                      </p>
+                    ) : (
+                      permGroups.map((group) => {
+                        const groupChecked = group.items.every((p) => checkedPerms.has(p.permission_id))
+                        const groupPartial = !groupChecked && group.items.some((p) => checkedPerms.has(p.permission_id))
+                        const checkedCount = group.items.filter((p) => checkedPerms.has(p.permission_id)).length
+
+                        return (
+                          <div key={group.module} className="mb-2">
+                            {/* Group header — sticky */}
+                            <div className="sticky top-0 z-[1] flex items-center gap-2 bg-white/80 px-2 py-1.5 backdrop-blur-sm dark:bg-neutral-900/80">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const ids = group.items.map((p) => p.permission_id)
+                                  if (groupChecked) {
+                                    // Deselect group
+                                    setCheckedPerms((prev) => {
+                                      const next = new Set(prev)
+                                      for (const id of ids) next.delete(id)
+                                      return next
+                                    })
+                                    for (const id of ids) {
+                                      api(`/roles/${editing.role_id}/permissions/${id}`, { method: 'DELETE' }).catch(() => {})
+                                    }
+                                  } else {
+                                    // Select group
+                                    setCheckedPerms((prev) => {
+                                      const next = new Set(prev)
+                                      for (const id of ids) next.add(id)
+                                      return next
+                                    })
+                                    for (const id of ids) {
+                                      if (!checkedPerms.has(id)) {
+                                        api(`/roles/${editing.role_id}/permissions`, {
+                                          method: 'POST',
+                                          body: { permission_id: id },
+                                        }).catch(() => {})
+                                      }
+                                    }
+                                  }
+                                }}
+                                className="flex items-center gap-2 rounded-md text-xs font-semibold text-slate-700 transition hover:text-slate-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-400/25 dark:text-neutral-300 dark:hover:text-white"
+                              >
+                                <span
+                                  className={`flex h-4 w-4 items-center justify-center rounded border transition ${
+                                    groupChecked
+                                      ? 'border-brand-500 bg-brand-500 text-white'
+                                      : groupPartial
+                                        ? 'border-brand-500 bg-brand-500/20 text-brand-500'
+                                        : 'border-slate-300 bg-white dark:border-neutral-600 dark:bg-neutral-800'
+                                  }`}
+                                >
+                                  {groupChecked && <CheckSquare className="h-3 w-3" />}
+                                  {groupPartial && !groupChecked && <span className="h-1.5 w-1.5 rounded-sm bg-brand-500" />}
+                                </span>
+                                {group.label}
+                              </button>
+                              <span className="text-[11px] text-slate-400 dark:text-neutral-500">
+                                {checkedCount}/{group.items.length}
+                              </span>
+                            </div>
+
+                            {/* Group items */}
+                            <div className="space-y-0.5 ps-6">
+                              {group.items.map((p) => (
+                                <label
+                                  key={p.permission_id}
+                                  className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm transition ${
+                                    checkedPerms.has(p.permission_id)
+                                      ? 'bg-brand-50/80 dark:bg-brand-950/30'
+                                      : 'hover:bg-slate-50 dark:hover:bg-neutral-800/50'
+                                  }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checkedPerms.has(p.permission_id)}
+                                    disabled={permBusy === p.permission_id}
+                                    onChange={() => togglePermission(p.permission_id)}
+                                    tabIndex={0}
+                                    className="h-4 w-4 shrink-0 accent-brand-600 focus-visible:ring-1 focus-visible:ring-brand-400/25"
+                                  />
+                                  <span className="min-w-0">
+                                    <span className="block font-medium text-slate-800 dark:text-neutral-200">
+                                      {tPerm(p.permission_name)}
+                                    </span>
+                                    {p.description && (
+                                      <span className="block text-xs text-slate-500 dark:text-neutral-500">
+                                        {tPermDesc(p.permission_name)}
+                                      </span>
+                                    )}
+                                  </span>
+                                </label>
+                              ))}
+                            </div>
+                          </div>
+                        )
+                      })
+                    )}
+                  </div>
                 </>
               )}
-              <p className="mt-3 text-xs text-slate-500 dark:text-neutral-500">
-                {permBusy ? t('common.loading') : ''}
-              </p>
+              {permBusy && (
+                <div className="border-t border-slate-100 px-4 py-2 dark:border-neutral-800">
+                  <p className="text-xs text-slate-500 dark:text-neutral-500">{t('common.loading')}</p>
+                </div>
+              )}
             </div>
           )}
           {editing && !canAssign && (
