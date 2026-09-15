@@ -279,6 +279,25 @@ export default function Dashboard(){
     {key:'90d', label: t('dash.period90d'), days:90},
   ],[t, lang])
 
+  // Glide pill behind active period button
+  const groupRef = useRef(null)
+  const btnRefs = useRef({})
+  const [pill, setPill] = useState({left:0,width:0,visible:false})
+  const updatePill = useCallback((key)=>{
+    const group = groupRef.current
+    const btn = btnRefs.current[key]
+    if(!group || !btn){ setPill(p=> p.visible ? {...p, visible:false}:p); return}
+    const gr = group.getBoundingClientRect()
+    const br = btn.getBoundingClientRect()
+    setPill({left: br.left - gr.left + group.scrollLeft, width: br.width, visible:true})
+  },[])
+  useEffect(()=>{ updatePill(preset) },[preset, updatePill, lang])
+  useEffect(()=>{
+    const onResize = ()=> updatePill(preset)
+    window.addEventListener('resize', onResize)
+    return ()=> window.removeEventListener('resize', onResize)
+  },[preset, updatePill])
+
   const load = useCallback(()=>{
     setError(null)
     const params = new URLSearchParams()
@@ -397,11 +416,13 @@ export default function Dashboard(){
           <p className="mt-1 text-sm font-medium text-slate-600 dark:text-neutral-400">{t('dash.roles.university.subtitle') === 'Everything across all universities' ? t('dash.heroDesc') : t('dash.roles.university.subtitle')}</p>
           <p className="mt-1 max-w-[620px] text-[13px] leading-5 text-slate-500 dark:text-neutral-500 line-clamp-2">{t('dash.heroDesc')}</p>
         </div>
-        {/* Time filter as segmented control */}
+        {/* Time filter as segmented control with gliding pill */}
         <div className="flex shrink-0 items-center gap-2">
-          <div className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+          <div ref={groupRef} className="relative inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+            {/* gliding background pill */}
+            <span aria-hidden className="absolute top-1 bottom-1 rounded-full bg-slate-900 dark:bg-white shadow transition-all duration-400 ease-[cubic-bezier(0.34,1.2,0.64,1)]" style={{left: pill.left, width: pill.width, opacity: pill.visible ? 1 : 0}} />
             {PERIOD_PRESETS.map(p=> (
-              <button key={p.key} onClick={()=>applyPreset(p.key)} className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${preset===p.key ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow' : 'text-slate-600 hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-neutral-800'}`}>{p.label}</button>
+              <button key={p.key} ref={el=>{ btnRefs.current[p.key]=el }} onClick={()=>applyPreset(p.key)} className={`relative z-10 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${preset===p.key ? 'text-white dark:text-slate-900' : 'text-slate-600 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-neutral-200'}`}>{p.label}</button>
             ))}
           </div>
         </div>
