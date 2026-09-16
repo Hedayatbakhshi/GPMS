@@ -866,8 +866,9 @@ export default function Dashboard(){
                 </div>
               </div>
 
-              {/* Bottom row — Recent + Needs under روند — same size */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-stretch">
+              {/* Bottom row — Recent + Needs under روند — Recent hidden without user.view (Supervisor Teacher sees empty) */}
+              <div className={`grid grid-cols-1 gap-4 items-stretch ${hasPermission('user.view') ? 'lg:grid-cols-2' : ''}`}>
+                {hasPermission('user.view') && (
                 <div className="card flex flex-col p-5 h-full">
                   <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><Clock3 className="h-4 w-4 text-slate-400" /> {t('dash.recentActivity')}</h2>
                   {recentLoading ? (
@@ -900,6 +901,7 @@ export default function Dashboard(){
                   )}
                   <Link to="/activity-logs" className="mt-3 inline-flex text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400">{t('dash.viewAllLink')} →</Link>
                 </div>
+                )}
 
                 <div className="card flex flex-col p-5 h-full">
                   <div className="flex items-center justify-between">
