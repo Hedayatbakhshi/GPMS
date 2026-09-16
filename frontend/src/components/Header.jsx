@@ -113,7 +113,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
     function onKey(e){
       const isInput = e.target?.tagName==='INPUT' || e.target?.tagName==='TEXTAREA' || e.target?.isContentEditable
       const isSlash = e.key==='/' && !e.metaKey && !e.ctrlKey && !e.altKey
-      const isK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k'
+      const isK = (e.ctrlKey || e.metaKey) && (e.code === 'KeyK' || e.key.toLowerCase()==='k')
       if(isK){
         e.preventDefault()
         e.stopPropagation()
@@ -298,7 +298,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
       <div className="flex shrink-0 items-center gap-0.5 lg:gap-1">
         <ApprovalBell open={bellOpen} onToggle={() => setBellOpen((o) => !o)} onClose={() => setBellOpen(false)} />
         <div className="hidden sm:block"><CalendarSwitcher /></div>
-        <ThemeSwitch title={`${t('shortcuts.theme')} (Shift+T)`} ariaLabel={t('shortcuts.theme')} />
+        <span className="inline-flex items-center"><ThemeSwitch title={`${t('shortcuts.theme')} (Shift+T)`} ariaLabel={t('shortcuts.theme')} /></span>
         <LanguageSwitcher />
         <span aria-hidden className="mx-1.5 hidden h-6 w-px bg-slate-200/60 dark:bg-white/10 sm:block" />
         <HoverCard openDelay={100} closeDelay={200}>

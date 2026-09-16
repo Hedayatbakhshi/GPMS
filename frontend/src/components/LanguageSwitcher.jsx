@@ -37,12 +37,11 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
     }`
 
   return (
-    <div className={className}>
-      <div
-        ref={pillRef}
-        dir="ltr"
-        className={`relative flex items-center gap-0.5 rounded-full p-1 border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm dark:border-white/10 dark:bg-white/5 ${pillClassName}`}
-      >
+    <div
+      ref={pillRef}
+      dir="ltr"
+      className={`relative flex items-center gap-0.5 rounded-full p-1 border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm dark:border-white/10 dark:bg-white/5 ${pillClassName}`}
+    >
         <span
           className="switcher-indicator"
           style={{
@@ -65,6 +64,5 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
         ))}
         {children}
       </div>
-    </div>
   )
 }
