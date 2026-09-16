@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ExternalLink, GitBranch, GraduationCap, Mail, Pencil, Phone } from 'lucide-react'
+import { ExternalLink, GitBranch, Mail, Pencil, Phone } from 'lucide-react'
 import { api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
@@ -18,9 +18,9 @@ const TEAM = [
     roleKey: 'pages.about.roleFrontend',
     initials: 'HB',
     linkedin: 'https://www.linkedin.com/in/hedayatullah-bakhshi',
-    github: 'https://github.com/hedayatullah-bakhshi',
+    github: '',
     email: 'hedayatullah.bakhshi@gmail.com',
-    phone: '+93 7X XXX XXXX',
+    phone: '',
   },
   {
     memberKey: 'hemat',
@@ -135,22 +135,6 @@ export default function About() {
           )
         }
       />
-
-      {/* Intro / hero card */}
-      <div className="glass-edge about-card relative z-0 mb-6 rounded-3xl border border-slate-200 bg-white/30 p-6 shadow-md shadow-slate-900/5 backdrop-blur-2xl backdrop-saturate-150 dark:border-neutral-800 dark:bg-neutral-900/30 sm:p-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30">
-            <GraduationCap className="h-7 w-7" />
-          </span>
-          <div>
-            <p className="text-lg font-bold text-slate-900 dark:text-white">{t('app.name')}</p>
-            <p className="mt-0.5 text-sm text-slate-600 dark:text-neutral-400">{t('app.tagline')}</p>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-neutral-300">
-              {t('pages.about.intro')}
-            </p>
-          </div>
-        </div>
-      </div>
 
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-500">
         {t('pages.about.team')}
