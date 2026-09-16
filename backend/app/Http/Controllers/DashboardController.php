@@ -194,6 +194,7 @@ class DashboardController extends Controller
                         'date' => $sp->created_at ? Carbon::parse($sp->created_at)->format('d M') : '—',
                         'time' => $sp->created_at ? Carbon::parse($sp->created_at)->format('H:i') : '—',
                         'color' => 'amber',
+                        'defense_date' => $sp->created_at ? Carbon::parse($sp->created_at)->toDateString() : null,
                     ];
                 })->toArray();
             $rows = $fallback;

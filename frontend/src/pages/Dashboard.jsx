@@ -28,6 +28,7 @@ import { createSessionCache } from '../utils/sessionCache'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { Skeleton } from '../components/Skeleton'
+import { parseGregorian, toCalendarParts, calendarMonthName, toLocalDigits } from '../utils/calendars'
 
 const ROLE_KEYS = {
   'Super Admin': 'university',
@@ -354,7 +355,7 @@ function translateRecentDesc(action, description, t) {
 
 export default function Dashboard(){
   const { user, roles, permissions, justLoggedIn } = useAuth()
-  const { t, formatNumberLocale, formatDate, lang, dir } = useLanguage()
+  const { t, formatNumberLocale, formatDate, lang, dir, effectiveCalendar } = useLanguage()
   const navigate = useNavigate()
   const initialDash = _dashCache.get('/dashboard')
   const [data, setData] = useState(()=> initialDash?.stats ?? null)
@@ -580,9 +581,9 @@ export default function Dashboard(){
   }, [recentRaw, t, lang, formatNumberLocale, formatDate])
   // Upcoming events — backend + sessionStorage + LanguageContext (fallback hardcoded for demo)
   const fallbackUpcoming = [
-    { title: t('dash.upcomingFallbackDefense'), person: '—', date: '—', time: '—', color:'brand'},
-    { title: t('dash.upcomingFallbackCommittee'), person: '—', date: '—', time: '—', color:'emerald'},
-    { title: t('dash.upcomingFallbackProposal'), person: '—', date: '—', time: '—', color:'amber'},
+    { title: t('dash.upcomingFallbackDefense'), person: '—', day: '—', month: '—', time: '—', color:'brand'},
+    { title: t('dash.upcomingFallbackCommittee'), person: '—', day: '—', month: '—', color:'emerald'},
+    { title: t('dash.upcomingFallbackProposal'), person: '—', day: '—', month: '—', color:'amber'},
   ]
   const [upcomingRaw, setUpcomingRaw] = useState(() => {
     const c = _dashCache.get('/dashboard/upcoming?per_page=3')
@@ -610,14 +611,36 @@ export default function Dashboard(){
       'Defense': 'dash.upcomingFallbackDefense',
       'Program Review': 'dash.upcomingFallbackProgramReview',
     }
+    function localizedDate(ev) {
+      // Prefer raw ISO date (defense_date) for calendar-aware formatting
+      const rawDate = ev.defense_date || null
+      if (rawDate) {
+        const iso = String(rawDate).slice(0, 10)
+        const g = parseGregorian(iso)
+        if (g) {
+          const parts = toCalendarParts(g, effectiveCalendar)
+          return {
+            day: toLocalDigits(parts.day, lang),
+            month: calendarMonthName(effectiveCalendar, lang, parts.month),
+            time: ev.time ? toLocalDigits(ev.time, lang) : '—',
+          }
+        }
+      }
+      // Legacy fallback: backend already formatted "d M" (e.g. "14 May")
+      if (ev.date && ev.date !== '—' && ev.date.includes(' ')) {
+        const [d, m] = ev.date.split(' ')
+        return { day: toLocalDigits(d, lang), month: m || '—', time: ev.time ? toLocalDigits(ev.time, lang) : '—' }
+      }
+      return { day: '—', month: '—', time: ev.time ? toLocalDigits(ev.time, lang) : '—' }
+    }
     return raw.slice(0,3).map((ev,i)=> {
+      const { day, month, time } = localizedDate(ev)
       // Prefer title_key from backend (locale-aware), fallback to legacy title mapping
       if (ev.title_key) {
         return {
           title: t(ev.title_key),
           person: ev.person || '—',
-          date: ev.date || '—',
-          time: ev.time || '—',
+          day, month, time,
           color: ev.color || ['brand','emerald','amber'][i%3],
         }
       }
@@ -627,12 +650,11 @@ export default function Dashboard(){
       return {
         title,
         person: ev.person || '—',
-        date: ev.date || '—',
-        time: ev.time || '—',
+        day, month, time,
         color: ev.color || ['brand','emerald','amber'][i%3],
       }
     })
-  }, [upcomingRaw, t])
+  }, [upcomingRaw, t, lang, effectiveCalendar])
   const quickActionsRaw = useMemo(()=>[
     { label: t('dash.addStudent'), icon: Users, to:'/students', accent:'brand', perm:'student.view'},
     { label: t('dash.addSupervisor'), icon: UsersRound, to:'/supervisor-teachers', accent:'sky', perm:'supervisor-teacher.view'},
@@ -708,10 +730,6 @@ export default function Dashboard(){
                 <div className="mt-6 flex-1 flex items-center justify-center">
                   <Donut segments={programStatus} center={totalPrograms} />
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-2 text-[11px]">
-                  <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">{t('dash.legendActive')}: {formatNumberLocale(data.programs.active)}</span>
-                  <span className="rounded-full bg-slate-50 px-2.5 py-1 text-center text-slate-600 dark:bg-neutral-800 dark:text-neutral-400">{t('dash.legendGraduated')}: {formatNumberLocale(data.programs.graduated)}</span>
-                </div>
               </div>
               {/* رویدادهای نزدیک — compact, directly under وضعیت تحصیلی with no extra gap */}
               <div className="card flex flex-col p-4">
@@ -734,8 +752,8 @@ export default function Dashboard(){
                       <li key={i} className="group relative flex items-center gap-2.5 rounded-xl border border-[#E0E7FF]/70 bg-[#F5F3FF] p-3 ps-5 dark:border-neutral-800 dark:bg-neutral-900 overflow-hidden shadow-sm">
                         <span aria-hidden className="absolute inset-y-2 start-1.5 w-[3px] rounded-full bg-brand-500/45 group-hover:bg-brand-500/70 dark:bg-brand-500/50 transition-colors" style={{ boxShadow: '0 0 6px 1px rgb(99 102 241 / 0.25)' }} />
                         <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg bg-[#D8DAFD] text-[#312e81] dark:bg-[#D8DAFD] dark:text-[#1e1b4b]">
-                          <span className="text-[11px] font-bold leading-none">{ev.date.split(' ')[0]}</span>
-                          <span className="text-[10px] opacity-90">{ev.date.split(' ')[1]}</span>
+                          <span className="text-[11px] font-bold leading-none">{ev.day}</span>
+                          <span className="text-[10px] opacity-90">{ev.month}</span>
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-[13px] font-medium text-slate-900 dark:text-white truncate">{ev.title}</p>
