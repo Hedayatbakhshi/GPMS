@@ -308,13 +308,13 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
                 {avatarSrc ? <img src={avatarSrc} alt={user?.username} className="h-full w-full object-cover" /> : <UserRound className="h-4 w-4" />}
               </span>
               <div className="hidden text-start lg:block">
-                <p className="max-w-[120px] truncate text-sm font-semibold leading-none text-slate-800 dark:text-neutral-100">{user?.username}</p>
-                <p className="max-w-[120px] truncate text-[11px] leading-none text-slate-500 dark:text-neutral-400">{[roles[0] ? tRole(roles[0]) : t('common.role')].filter(Boolean).join(' · ')}</p>
+                <p className="max-w-[160px] truncate text-sm font-semibold leading-none text-slate-800 dark:text-neutral-100">{user?.username}</p>
+                <p className="max-w-[160px] truncate text-[11px] leading-none text-slate-500 dark:text-neutral-400">{user?.organization?.name || [roles[0] ? tRole(roles[0]) : t('common.role')].filter(Boolean).join(' · ')}</p>
               </div>
               <ChevronDown className="hidden h-3.5 w-3.5 text-slate-400 transition-transform duration-200 group-data-[state=open]:rotate-180 lg:block" />
             </button>
           </HoverCardTrigger>
-          <HoverCardContent align="end" sideOffset={8} className="w-64 p-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 shadow-xl">
+          <HoverCardContent align="end" sideOffset={8} className="w-80 flex flex-col gap-0 p-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 shadow-xl">
             <div className="flex items-center gap-3 px-4 pt-4 pb-3">
               <div className="relative group/avatar shrink-0">
                 <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-white shadow-sm">
@@ -329,13 +329,13 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-slate-900 dark:text-neutral-100">{user?.username}</p>
-                <p className="truncate text-xs text-slate-500 dark:text-neutral-400">{user?.organization?.name}</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-neutral-100">{user?.username}</p>
+                <p className="text-xs text-slate-500 dark:text-neutral-400 break-words">{user?.organization?.name}</p>
               </div>
             </div>
-            <div className="px-4 pb-3"><div className="flex flex-wrap gap-1">{roles.map((role) => (<span key={role} className="inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-[0.65rem] font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">{tRole(role)}</span>))}</div></div>
+            {roles.length > 0 && <div className="px-4 pb-3"><div className="flex flex-wrap gap-1">{roles.map((role) => (<span key={role} className="inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-[0.65rem] font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">{tRole(role)}</span>))}</div></div>}
             <div className="h-px bg-slate-200/60 dark:bg-white/10 mx-3" />
-            <div className="p-2"><button onClick={handleLogout} className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-rose-500/10 px-3 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 dark:bg-rose-500/15 dark:text-rose-400"><LogOut className="h-4 w-4" />{t('auth.logoutSwipe')}</button></div>
+            <div className="p-2 mt-auto"><button onClick={handleLogout} className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-rose-500/10 px-3 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 dark:bg-rose-500/15 dark:text-rose-400"><LogOut className="h-4 w-4" />{t('auth.logoutSwipe')}</button></div>
           </HoverCardContent>
         </HoverCard>
         <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/jpg" className="hidden" onChange={handleAvatarChange} />

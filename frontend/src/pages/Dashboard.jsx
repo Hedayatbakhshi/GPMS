@@ -169,10 +169,12 @@ function AreaTrendChart({ series, labels, activeIndex = 1 }) {
   // handle very small rawStep (e.g. 0.03)
   if (rawStep === 0) rawStep = 1
   let niceStep = niceNum(rawStep, true)
+  // round step to integer to avoid .5 labels on the Y-axis
+  niceStep = Math.ceil(niceStep)
   niceMax = niceStep * tickIntervals
   // ensure niceMax still covers rawMax (rounding may have reduced it)
   if (niceMax < rawMax) {
-    niceStep = niceNum(rawStep * 1.01, true)
+    niceStep = Math.ceil(niceNum(rawStep * 1.01, true))
     niceMax = niceStep * tickIntervals
   }
   // avoid degenerate max (e.g. all zeros already handled, but guard)
@@ -495,8 +497,11 @@ export default function Dashboard(){
     const labelMap = {
       'Sat': t('dash.weekdaySat'), 'Sun': t('dash.weekdaySun'), 'Mon': t('dash.weekdayMon'), 'Tue': t('dash.weekdayTue'), 'Wed': t('dash.weekdayWed'), 'Thu': t('dash.weekdayThu'), 'Fri': t('dash.weekdayFri'),
       'W1': t('dash.week1'), 'W2': t('dash.week2'), 'W3': t('dash.week3'), 'W4': t('dash.week4'),
+      'Week 1': t('dash.week1'), 'Week 2': t('dash.week2'), 'Week 3': t('dash.week3'), 'Week 4': t('dash.week4'),
       'M1': t('dash.monthMizan'), 'M2': t('dash.monthAqrab'), 'M3': t('dash.monthQaws'),
+      'Mizan': t('dash.monthMizan'), 'Aqrab': t('dash.monthAqrab'), 'Qaws': t('dash.monthQaws'),
       'Q1': t('dash.seasonWinter'), 'Q2': t('dash.seasonSpring'), 'Q3': t('dash.seasonSummer'), 'Q4': t('dash.seasonFall'),
+      'Winter': t('dash.seasonWinter'), 'Spring': t('dash.seasonSpring'), 'Summer': t('dash.seasonSummer'), 'Fall': t('dash.seasonFall'),
     }
     if (trendData.labels.length > 0) {
       const translatedLabels = trendData.labels.map(l => labelMap[l] || l)
@@ -814,18 +819,18 @@ export default function Dashboard(){
                   </div>
                 </div>
                 <div className="mt-4 flex items-center gap-4 text-xs">
-                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#6366f1]" /> {t('dash.legendActive')}</span>
-                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" /> {t('dash.legendGraduated')}</span>
-                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" /> {t('dash.legendPending')}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#6366f1]" /> {t('dash.trendEnrolled')}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" /> {t('dash.trendGraduated')}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" /> {t('dash.trendPendingReviews')}</span>
                 </div>
                 <div className="mt-4 flex-1">
                   {trendLoading && displayTrend.labels.length===0 ? (
                     <div className="flex h-[180px] items-center justify-center"><span className="skeleton h-24 w-full rounded" /></div>
                   ) : (
                     <AreaTrendChart series={[
-                      { name: t('dash.legendActive'), color:'#6366f1', data: displayTrend.a},
-                      { name: t('dash.legendGraduated'), color:'#10b981', data: displayTrend.g},
-                      { name: t('dash.legendPending'), color:'#f59e0b', data: displayTrend.p},
+                      { name: t('dash.trendEnrolled'), color:'#6366f1', data: displayTrend.a},
+                      { name: t('dash.trendGraduated'), color:'#10b981', data: displayTrend.g},
+                      { name: t('dash.trendPendingReviews'), color:'#f59e0b', data: displayTrend.p},
                     ]} labels={displayTrend.labels} activeIndex={displayTrend.labels.length-1} />
                   )}
                 </div>
