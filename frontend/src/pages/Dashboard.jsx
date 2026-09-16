@@ -384,7 +384,12 @@ export default function Dashboard(){
   const [loading, setLoading] = useState(()=> !initialDash)
   const [range, setRange] = useState({from:'',to:''})
   const [preset, setPreset] = useState('all')
-  const [trendPeriod, setTrendPeriod] = useState('30d') // for charts
+  // Student Trend now follows the global dashboard period (deleted its own picker)
+  const trendPeriod = useMemo(()=>{
+    if (preset === '7d' || preset === '30d' || preset === '90d') return preset
+    if (preset === 'all') return '1y'
+    return '7d' // today -> 7d
+  },[preset])
   // Period presets localized via translations — includes All time
   const PERIOD_PRESETS = useMemo(()=>[
     {key:'all', label: t('dash.periodAll'), days:0, isAll:true},
@@ -819,22 +824,12 @@ export default function Dashboard(){
 
             {/* Right column */}
             <div className="lg:col-span-8 flex flex-col gap-4">
-              {/* روند محصلان */}
+              {/* روند محصلان — uses global dashboard period, no own picker */}
               <div className="card p-5 flex flex-col min-h-[364px]">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.studentsTrend')}</h2>
                     <p className="text-xs text-slate-500 dark:text-neutral-500 mt-0.5">{t('dash.trendSubtitle')}</p>
-                  </div>
-                  <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-1 dark:border-neutral-800 dark:bg-neutral-900">
-                    {[
-                      {k:'7d', l: t('dash.period7d')},
-                      {k:'30d', l: t('dash.period30d')},
-                      {k:'90d', l: t('dash.period90d')},
-                      {k:'1y', l: t('dash.period1y')},
-                    ].map(tab=> (
-                      <button key={tab.k} onClick={()=>setTrendPeriod(tab.k)} className={`rounded-full px-3 py-1 text-xs font-semibold transition ${trendPeriod===tab.k ? 'bg-white shadow text-slate-900 dark:bg-neutral-800 dark:text-white' : 'text-slate-500 dark:text-neutral-500 hover:text-slate-700'}`}>{tab.l}</button>
-                    ))}
                   </div>
                 </div>
                 <div className="mt-4 flex items-center gap-4 text-xs">
