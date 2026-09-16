@@ -257,7 +257,7 @@ function AreaTrendChart({ series, labels, activeIndex = 1 }) {
 
 function Donut({ segments, center }) {
   const { formatNumberLocale, t } = useLanguage()
-  const size = 180, thickness = 27
+  const size = 180, thickness = 29
   const r = (size - thickness) / 2, C = 2 * Math.PI * r
   const total = segments.reduce((s, x) => s + x.value, 0) || 1
   const GAP = 3
