@@ -132,47 +132,113 @@ function KpiCard({ icon: Icon, label, value, state = 'ready', to, accent = 'bran
   return <div className={cls} style={style}>{content}</div>
 }
 
-// Clean area chart for روند محصلان
+// Clean area chart for روند محصلان — RTL-aware with proper Y-axis
 function AreaTrendChart({ series, labels, activeIndex = 1 }) {
-  const { formatNumberLocale } = useLanguage()
+  const { formatNumberLocale, dir } = useLanguage()
+  const isRTL = dir === 'rtl'
   // series: { name, color, data: number[] }
-  const W = 640, H = 180, PADL = 0, PADR = 0, PADT = 12, PADB = 22
+  const W = 640, H = 180, PADT = 12, PADB = 22, YW = 42
+  const PADL = isRTL ? 6 : YW
+  const PADR = isRTL ? YW : 6
   const allVals = series.flatMap(s => s.data)
-  const max = Math.max(...allVals, 1) * 1.15
+  const dataMax = Math.max(...allVals, 0)
+  const rawMax = dataMax === 0 ? 4 : dataMax * 1.15
+  // nice number helper for Y-axis
+  function niceNum(range, round) {
+    if (range === 0) return 1
+    const exponent = Math.floor(Math.log10(range))
+    const fraction = range / Math.pow(10, exponent)
+    let niceFraction
+    if (round) {
+      if (fraction < 1.5) niceFraction = 1
+      else if (fraction < 3) niceFraction = 2
+      else if (fraction < 7) niceFraction = 5
+      else niceFraction = 10
+    } else {
+      if (fraction <= 1) niceFraction = 1
+      else if (fraction <= 2) niceFraction = 2
+      else if (fraction <= 5) niceFraction = 5
+      else niceFraction = 10
+    }
+    return niceFraction * Math.pow(10, exponent)
+  }
+  let niceMax = niceNum(rawMax, false)
+  const tickIntervals = 4
+  let rawStep = niceMax / tickIntervals
+  // handle very small rawStep (e.g. 0.03)
+  if (rawStep === 0) rawStep = 1
+  let niceStep = niceNum(rawStep, true)
+  niceMax = niceStep * tickIntervals
+  // ensure niceMax still covers rawMax (rounding may have reduced it)
+  if (niceMax < rawMax) {
+    niceStep = niceNum(rawStep * 1.01, true)
+    niceMax = niceStep * tickIntervals
+  }
+  // avoid degenerate max (e.g. all zeros already handled, but guard)
+  if (niceMax <= 0) { niceMax = 4; niceStep = 1 }
+  const ticks = Array.from({ length: tickIntervals + 1 }, (_, i) => i * niceStep)
+  // clamp ticks to niceMax exactly for top label
+  ticks[tickIntervals] = niceMax
+
   const min = 0
   const n = labels.length
-  const stepX = (W - PADL - PADR) / (n - 1 || 1)
-  const yFor = v => H - PADB - ((v - min) / (max - min)) * (H - PADT - PADB)
-  const xFor = i => PADL + i * stepX
+  const plotW = W - PADL - PADR
+  const plotH = H - PADT - PADB
+  const stepX = plotW / (n - 1 || 1)
+  const yFor = v => {
+    const clamped = Math.max(min, Math.min(v, niceMax))
+    return H - PADB - ((clamped - min) / (niceMax - min || 1)) * plotH
+  }
+  const xFor = i => isRTL ? (W - PADR - i * stepX) : (PADL + i * stepX)
+  const yAxisX = isRTL ? (W - PADR) : PADL
+  const yLabelX = isRTL ? (W - PADR + 6) : (PADL - 6)
+  const yLabelAnchor = isRTL ? 'start' : 'end'
 
   function smoothPath(data) {
-    if (data.length < 2) return ''
+    if (data.length === 0) return ''
+    if (data.length === 1) return `M${xFor(0)} ${yFor(data[0])}`
     let d = `M${xFor(0)} ${yFor(data[0])}`
     for (let i = 1; i < data.length; i++) {
       const x = xFor(i), y = yFor(data[i])
       const prevX = xFor(i-1), prevY = yFor(data[i-1])
-      const cpx1 = prevX + stepX * 0.35
-      const cpx2 = x - stepX * 0.35
+      const delta = stepX * 0.35
+      const cpx1 = isRTL ? prevX - delta : prevX + delta
+      const cpx2 = isRTL ? x + delta : x - delta
       d += ` C${cpx1} ${prevY}, ${cpx2} ${y}, ${x} ${y}`
     }
     return d
   }
 
+  // X labels need to be mirrored in RTL to stay synced with points
+  const xLabels = isRTL ? [...labels].reverse() : labels
+  const activeVisualIndex = isRTL ? (labels.length - 1 - activeIndex) : activeIndex
+
   return (
     <div className="w-full">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-[180px] overflow-visible" preserveAspectRatio="none">
-        {/* grid lines */}
-        {[0,1,2,3].map(i => {
-          const y = PADT + ((H - PADT - PADB)/3)*i
-          return <line key={i} x1={PADL} x2={W-PADR} y1={y} y2={y} stroke="currentColor" className="text-slate-100 dark:text-neutral-800" strokeWidth={1} strokeDasharray="3 4" />
+        {/* vertical Y-axis line */}
+        <line x1={yAxisX} x2={yAxisX} y1={PADT} y2={H - PADB} stroke="currentColor" className="text-slate-200 dark:text-neutral-700" strokeWidth={1} />
+        {/* horizontal grid lines + Y ticks */}
+        {ticks.map(tick => {
+          const y = yFor(tick)
+          return (
+            <g key={tick}>
+              <line x1={PADL} x2={W - PADR} y1={y} y2={y} stroke="currentColor" className="text-slate-100 dark:text-neutral-800" strokeWidth={1} strokeDasharray="3 4" />
+              <text x={yLabelX} y={y + 3.5} textAnchor={yLabelAnchor} className="fill-slate-500 dark:fill-neutral-400" fontSize={9} fontWeight={500} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                {formatNumberLocale(tick)}
+              </text>
+            </g>
+          )
         })}
         {series.map((s, idx) => {
           const path = smoothPath(s.data)
-          const area = `${path} L${xFor(n-1)} ${H-PADB} L${xFor(0)} ${H-PADB} Z`
+          const area = s.data.length > 1
+            ? `${path} L${xFor(n-1)} ${H - PADB} L${xFor(0)} ${H - PADB} Z`
+            : (s.data.length === 1 ? `M${xFor(0)} ${H - PADB} L${xFor(0)} ${yFor(s.data[0])} L${xFor(0)} ${H - PADB} Z` : '')
           return (
             <g key={s.name}>
-              <path d={area} fill={s.color} opacity={idx===0?0.14: idx===1?0.08:0.06} />
-              <path d={path} fill="none" stroke={s.color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+              {area && <path d={area} fill={s.color} opacity={idx===0?0.14: idx===1?0.08:0.06} />}
+              {path && <path d={path} fill="none" stroke={s.color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />}
               {s.data.map((v,i)=> (
                 <circle key={i} cx={xFor(i)} cy={yFor(v)} r={i===activeIndex?3.5:2.5} fill={s.color} stroke="white" strokeWidth={1.5} className="dark:stroke-neutral-900" />
               ))}
@@ -180,9 +246,9 @@ function AreaTrendChart({ series, labels, activeIndex = 1 }) {
           )
         })}
       </svg>
-      <div className="mt-1 flex justify-between px-1">
-        {labels.map((lb,i)=> (
-          <span key={lb} className={`text-[10px] tabular-nums ${i===activeIndex? 'font-semibold text-slate-900 dark:text-white':'text-slate-400 dark:text-neutral-500'}`}>{lb}</span>
+      <div className={`mt-1 flex justify-between ${isRTL ? 'flex-row-reverse' : ''}`} style={{ paddingLeft: isRTL ? 6 : YW, paddingRight: isRTL ? YW : 6 }}>
+        {xLabels.map((lb,i)=> (
+          <span key={`${lb}-${i}`} className={`text-[10px] tabular-nums ${i===activeVisualIndex? 'font-semibold text-slate-900 dark:text-white':'text-slate-400 dark:text-neutral-500'}`}>{lb}</span>
         ))}
       </div>
     </div>
