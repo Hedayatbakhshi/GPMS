@@ -164,7 +164,8 @@ export default function About() {
             <div className="mt-5 space-y-1 border-t border-slate-100 pt-4 dark:border-neutral-800">
               {CONTACT_ROWS.map((row) => {
                 const Icon = row.getIcon()
-                const label = t(`fields.${row.key}`)
+                const labels = { linkedin: 'LinkedIn', github: 'GitHub', email: 'Email', phone: 'Phone' }
+                const label = labels[row.key] ?? row.key
                 const hasRow = member.memberKey in contacts
                 const value = hasRow ? (contacts[member.memberKey][row.key] ?? '') : (member[row.key] ?? '')
                 const href = row.hrefOf ? row.hrefOf(value) : value
@@ -180,10 +181,10 @@ export default function About() {
                       <Icon className="h-4 w-4" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-neutral-500">
+                      <span dir="ltr" className="block text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-neutral-500">
                         {label}
                       </span>
-                      <span className="block truncate text-sm text-slate-700 group-hover:text-slate-900 dark:text-neutral-200 dark:group-hover:text-white">
+                      <span dir="ltr" className="block truncate text-sm text-slate-700 group-hover:text-slate-900 dark:text-neutral-200 dark:group-hover:text-white">
                         {value || '—'}
                       </span>
                     </span>
