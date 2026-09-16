@@ -30,7 +30,7 @@ export default function Login() {
 
   if (initializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F6F8FF] dark:bg-[#0B1220]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F8FF] dark:bg-[#242424]">
         <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
       </div>
     )
@@ -62,18 +62,18 @@ export default function Login() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F6F8FF] dark:bg-[#0B1220] px-4 py-10 lg:px-6 lg:py-6">
-      {/* ---------- Soft atmospheric background ---------- */}
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F6F8FF] dark:bg-[#242424] px-4 py-10 lg:px-6 lg:py-6">
+      {/* ---------- Soft atmospheric background — dark matches other pages (#242424) ---------- */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {/* very light base gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white via-[#F6F8FF] to-[#EEF2FF] dark:from-[#0B1220] dark:via-[#0F1A33] dark:to-[#0B1220]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white via-[#F6F8FF] to-[#EEF2FF] dark:from-[#242424] dark:via-[#242424] dark:to-[#242424]" />
         {/* large blurred abstract shapes – subtle, not obvious SVG */}
-        <div className="absolute -top-[260px] -left-[240px] h-[760px] w-[760px] rounded-full bg-gradient-to-br from-[#E0E7FF]/90 via-[#DBEAFE]/55 to-transparent opacity-[0.9] blur-[2px] dark:from-[#1E3A8A]/20 dark:via-[#1E40AF]/10 dark:to-transparent" style={{ filter: 'blur(70px)' }} />
-        <div className="absolute -top-[200px] -right-[280px] h-[680px] w-[680px] rounded-full bg-gradient-to-bl from-[#EFF6FF]/80 via-[#E0E7FF]/45 to-transparent opacity-80 dark:from-[#1E3A8A]/15 dark:via-transparent dark:to-transparent" style={{ filter: 'blur(70px)' }} />
-        <div className="absolute -bottom-[320px] left-[18%] h-[720px] w-[900px] rounded-[100%] bg-gradient-to-t from-[#DBEAFE]/40 via-[#EFF6FF]/30 to-transparent opacity-70 dark:from-[#1E3A8A]/10 dark:via-transparent" style={{ filter: 'blur(80px)' }} />
-        <div className="absolute bottom-[8%] right-[-160px] h-[520px] w-[520px] rounded-full bg-gradient-to-l from-[#BFDBFE]/35 to-transparent opacity-60 dark:from-[#1E3A8A]/12" style={{ filter: 'blur(60px)' }} />
+        <div className="absolute -top-[260px] -left-[240px] h-[760px] w-[760px] rounded-full bg-gradient-to-br from-[#E0E7FF]/90 via-[#DBEAFE]/55 to-transparent opacity-[0.9] blur-[2px] dark:from-white/[0.04] dark:via-white/[0.02] dark:to-transparent" style={{ filter: 'blur(70px)' }} />
+        <div className="absolute -top-[200px] -right-[280px] h-[680px] w-[680px] rounded-full bg-gradient-to-bl from-[#EFF6FF]/80 via-[#E0E7FF]/45 to-transparent opacity-80 dark:from-white/[0.03] dark:via-transparent dark:to-transparent" style={{ filter: 'blur(70px)' }} />
+        <div className="absolute -bottom-[320px] left-[18%] h-[720px] w-[900px] rounded-[100%] bg-gradient-to-t from-[#DBEAFE]/40 via-[#EFF6FF]/30 to-transparent opacity-70 dark:from-white/[0.02] dark:via-transparent" style={{ filter: 'blur(80px)' }} />
+        <div className="absolute bottom-[8%] right-[-160px] h-[520px] w-[520px] rounded-full bg-gradient-to-l from-[#BFDBFE]/35 to-transparent opacity-60 dark:from-white/[0.02]" style={{ filter: 'blur(60px)' }} />
         {/* faint grid / vignette */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_62%,_rgba(255,255,255,0.85)_100%)] dark:bg-[radial-gradient(ellipse_at_center,_transparent_62%,_rgba(11,18,32,0.8)_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_62%,_rgba(255,255,255,0.85)_100%)] dark:bg-[radial-gradient(ellipse_at_center,_transparent_62%,_rgba(36,36,36,0.85)_100%)]" />
       </div>
 
       {/* Language & theme controls — DO NOT MODIFY: preserved exactly */}
@@ -122,16 +122,16 @@ export default function Login() {
           </div>
         </div>
 
-        {/* ========== CENTERED LOGIN CARD ========== */}
+        {/* ========== CENTERED LOGIN CARD — dark matches other pages glass (#242424 base) ========== */}
         <div dir={dir} className="w-full max-w-[440px] shrink-0" style={{ animation: 'gpmsCardIn 0.7s cubic-bezier(0.22,1,0.36,1) 0.08s both' }}>
           <form
             onSubmit={handleSubmit}
-            className="relative overflow-hidden rounded-[32px] border border-white/70 bg-white/75 px-7 py-7 shadow-[0_24px_64px_-16px_rgba(37,99,235,0.18),0_12px_32px_-8px_rgba(15,23,42,0.06),0_0_0_1px_rgba(255,255,255,0.6)_inset] backdrop-blur-[28px] dark:border-white/[0.07] dark:bg-[#16233E]/70 dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.45),0_0_80px_-20px_rgba(37,99,235,0.25)] sm:px-8 sm:py-8"
+            className="relative overflow-hidden rounded-[32px] border border-white/70 bg-white/75 px-7 py-7 shadow-[0_24px_64px_-16px_rgba(37,99,235,0.18),0_12px_32px_-8px_rgba(15,23,42,0.06),0_0_0_1px_rgba(255,255,255,0.6)_inset] backdrop-blur-[28px] dark:border-white/[0.08] dark:bg-white/[0.06] dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.45),0_8px_24px_-8px_rgba(0,0,0,0.25)] sm:px-8 sm:py-8"
           >
             {/* very subtle inner glass decorations */}
-            <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-[#60A5FA]/[0.09] via-[#818CF8]/[0.06] to-transparent blur-2xl dark:from-[#60A5FA]/[0.08] dark:via-[#6366F1]/[0.06]" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-20 -left-20 h-52 w-52 rounded-full bg-gradient-to-tr from-[#93C5FD]/[0.10] to-transparent blur-2xl" aria-hidden="true" />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent dark:via-white/10" aria-hidden="true" />
+            <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-[#60A5FA]/[0.09] via-[#818CF8]/[0.06] to-transparent blur-2xl dark:from-white/[0.04] dark:via-white/[0.02]" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-20 -left-20 h-52 w-52 rounded-full bg-gradient-to-tr from-[#93C5FD]/[0.10] to-transparent blur-2xl dark:from-white/[0.03]" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent dark:via-white/[0.08]" aria-hidden="true" />
 
             {/* heading */}
             <div className="mb-6 space-y-1.5">
@@ -166,7 +166,7 @@ export default function Login() {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder={t('auth.login.username')}
-                    className="h-[48px] w-full rounded-2xl border border-slate-200/80 bg-white/90 ps-11 pe-4 text-[14px] font-medium text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 placeholder:font-normal focus:border-[#6B8CFF] focus:bg-white focus:shadow-[0_0_0_4px_rgba(37,99,235,0.10)] focus:ring-0 dark:border-white/10 dark:bg-[#0F1A2E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#3B82F6] dark:focus:bg-[#0F1A2E] dark:focus:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
+                    className="h-[48px] w-full rounded-2xl border border-slate-200/80 bg-white/90 ps-11 pe-4 text-[14px] font-medium text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 placeholder:font-normal focus:border-[#6B8CFF] focus:bg-white focus:shadow-[0_0_0_4px_rgba(37,99,235,0.10)] focus:ring-0 dark:border-white/10 dark:bg-[#1f1f1f] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-[#3B82F6] dark:focus:bg-[#242424] dark:focus:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
                   />
                 </div>
               </div>
@@ -185,7 +185,7 @@ export default function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="h-[48px] w-full rounded-2xl border border-slate-200/80 bg-white/90 ps-11 pe-12 text-[14px] font-medium tracking-wide text-slate-900 shadow-sm outline-none transition-all placeholder:tracking-[0.18em] placeholder:text-slate-400 focus:border-[#6B8CFF] focus:bg-white focus:shadow-[0_0_0_4px_rgba(37,99,235,0.10)] focus:ring-0 dark:border-white/10 dark:bg-[#0F1A2E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#3B82F6] dark:focus:bg-[#0F1A2E] dark:focus:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
+                    className="h-[48px] w-full rounded-2xl border border-slate-200/80 bg-white/90 ps-11 pe-12 text-[14px] font-medium tracking-wide text-slate-900 shadow-sm outline-none transition-all placeholder:tracking-[0.18em] placeholder:text-slate-400 focus:border-[#6B8CFF] focus:bg-white focus:shadow-[0_0_0_4px_rgba(37,99,235,0.10)] focus:ring-0 dark:border-white/10 dark:bg-[#1f1f1f] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-[#3B82F6] dark:focus:bg-[#242424] dark:focus:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
                   />
                   <button
                     type="button"
