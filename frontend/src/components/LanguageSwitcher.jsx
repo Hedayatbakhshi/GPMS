@@ -37,11 +37,19 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
     }`
 
   return (
-    <div
-      ref={pillRef}
-      dir="ltr"
-      className={`relative flex items-center gap-0.5 rounded-full p-1 border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm dark:border-white/10 dark:bg-white/5 ${pillClassName}`}
-    >
+    // The wrapper carries the caller's positioning classes — the login page
+    // pins the pill to the physical top-right with `absolute right-4 top-4`,
+    // which only works if it lands on an element that is otherwise in flow.
+    // `relative` is added in the default (header) mode so the wrapper can
+    // anchor a popover, but NOT in alwaysExpanded mode: `relative` and
+    // `absolute` sit in the same layer, so adding both would leave `relative`
+    // winning and the pill stuck as an in-flow flex item.
+    <div className={alwaysExpanded ? className : `relative ${className}`.trim()}>
+      <div
+        ref={pillRef}
+        dir="ltr"
+        className={`relative flex items-center gap-0.5 rounded-full p-1 border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm dark:border-white/10 dark:bg-white/5 ${pillClassName}`}
+      >
         <span
           className="switcher-indicator"
           style={{
@@ -64,5 +72,6 @@ export default function LanguageSwitcher({ className = '', pillClassName = '', a
         ))}
         {children}
       </div>
+    </div>
   )
 }
