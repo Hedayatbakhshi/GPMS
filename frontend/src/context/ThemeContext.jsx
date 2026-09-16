@@ -1,18 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
-
-// If a view transition hangs (Chromium can choke on pages with heavy
-// filter/backdrop-filter elements — the login page's blur glows + glass
-// pill are a classic trigger), `finished` never settles and `.view-transitioning`
-// would stay on <html> forever, freezing EVERY transition via the
-// `.view-transitioning *` rule. This watchdog force-skips the transition
-// so the cleanup ALWAYS runs. `toggle` accepts an override (tests use a
-// short one); production always uses the 3000ms default. Must stay well
-// above the disc-reveal animation (900ms) PLUS the snapshot-capture time
-// on heavy pages, so it only fires on genuine hangs — never mid-animation.
-// A tight watchdog can otherwise cut the reveal short on slow pages (slow
-// capture + reveal), which reads as jank.
-export const VIEW_TRANSITION_WATCHDOG_MS = 3000
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 const ThemeContext = createContext(null)
 
@@ -36,7 +22,6 @@ function applyTheme(theme) {
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(detectInitial)
-  const activeRef = useRef(null) // newest in-flight view transition (watchdog guard)
 
   // Keep the class in sync with the state. NOTE: the initial/system-derived
   // theme is applied but NOT persisted — only an explicit user toggle saves a
@@ -72,84 +57,13 @@ export function ThemeProvider({ children }) {
     return () => mq.removeEventListener?.('change', onChange)
   }, [])
 
-  // Disc-reveal view transition between themes (ported from the design mock):
-  // light → dark grows a circle from the toggle button; dark → light shrinks
-  // the old theme back into it. Falls back to a plain switch when the View
-  // Transitions API is unavailable or the user prefers reduced motion.
-  // Stable identity: reads the current theme from the DOM and setTheme is
-  // stable, so the callback never needs to change (keeps the shortcut effect
-  // and the header's toggle prop from re-subscribing every render).
-  const toggle = useCallback((originEl, watchdogMs = VIEW_TRANSITION_WATCHDOG_MS) => {
+  // Plain theme switch — no disc animation, instant toggle.
+  const toggle = useCallback(() => {
     const root = document.documentElement
     const next = root.classList.contains('dark') ? 'light' : 'dark'
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (!document.startViewTransition || prefersReducedMotion) {
-      applyTheme(next)
-      setTheme(next)
-      savePreference(next)
-      return
-    }
-
-    const el = originEl || document.body
-    // The disc grows from the KNOB's resting position — where the pointer
-    // actually is — not from the middle of the switch pill.
-    const knobEl = el.querySelector?.('.theme-switch-knob') ?? el
-    const rect = knobEl.getBoundingClientRect()
-    const x = rect.left + rect.width / 2
-    const y = rect.top + rect.height / 2
-    // Radius large enough to cover the whole viewport.
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
-    )
-
-    const goingDark = next === 'dark'
-    root.classList.toggle('view-transition-reverse', !goingDark)
-    root.style.setProperty(
-      '--vt-disc-start',
-      goingDark ? `circle(0px at ${x}px ${y}px)` : `circle(${endRadius}px at ${x}px ${y}px)`,
-    )
-    root.style.setProperty(
-      '--vt-disc-end',
-      goingDark ? `circle(${endRadius}px at ${x}px ${y}px)` : `circle(0px at ${x}px ${y}px)`,
-    )
-    // Freeze element transitions while capturing so the new theme is captured
-    // at its final colors.
-    root.classList.add('view-transitioning')
-
-    const transition = document.startViewTransition(() => {
-      applyTheme(next)
-      savePreference(next)
-      flushSync(() => setTheme(next))
-    })
-
-    // Watchdog (see VIEW_TRANSITION_WATCHDOG_MS): if the browser never
-    // settles the transition, skip it so `.view-transitioning` is always
-    // removed — otherwise the freeze rule leaves the theme knob/icon stuck.
-    // activeRef guards rapid toggles: a stale toggle's watchdog can't kill
-    // a newer in-flight transition.
-    activeRef.current = transition
-    let watchdog = 0
-    const finish = () => {
-      window.clearTimeout(watchdog)
-      root.classList.remove('view-transitioning')
-      root.classList.remove('view-transition-reverse')
-      root.style.removeProperty('--vt-disc-start')
-      root.style.removeProperty('--vt-disc-end')
-    }
-    transition.finished
-      .catch(() => {})
-      .finally(() => {
-        if (activeRef.current === transition) finish()
-      })
-    watchdog = window.setTimeout(() => {
-      if (activeRef.current !== transition) return
-      // skipTransition's promise can reject if the transition settled in the
-      // exact tick the watchdog fired — swallow it (cleanup already ran).
-      transition.skipTransition?.()?.catch(() => {})
-      finish()
-    }, watchdogMs)
+    applyTheme(next)
+    setTheme(next)
+    savePreference(next)
   }, [])
 
   // Keyboard shortcut: Shift+T toggles the theme (no browser or OS binds it,

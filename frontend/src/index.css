@@ -331,11 +331,7 @@ input:-webkit-autofill:focus {
    (originally prototyped in a standalone HTML mock)
    ============================================================ */
 
-/* Disc origin/end radii — set from JS at the toggle button's position */
 :root {
-  --vt-disc-start: circle(0px at 50% 50%);
-  --vt-disc-end: circle(150% at 50% 50%);
-
   /* Liquid glass tokens (from liquid.html) — frosted chrome on light:
      translucent so the periwinkle canvas shows through; cards are even
      glassier (see the light .card override), the sidebar dimmest. */
@@ -423,101 +419,16 @@ input:-webkit-autofill:focus {
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-@keyframes vt-disc-reveal {
-  from {
-    clip-path: var(--vt-disc-start);
-  }
-  to {
-    clip-path: var(--vt-disc-end);
-  }
-}
-
-/* FIX: prevent the white flash by removing the cross-fade */
-::view-transition-image-pair(root) {
-  isolation: isolate;
-}
-
-::view-transition-old(root) {
-  animation: none;
-  mix-blend-mode: normal;
-  z-index: 1;
-}
-
-/* Forward (light → dark): the new theme grows from the button.
-   1200ms — balanced cinematic without lag. */
+/* Plain theme switch — no view-transition disc animation.
+   Keep view-transitions disabled for instant switch. */
+::view-transition-old(root),
 ::view-transition-new(root) {
-  mix-blend-mode: normal;
-  clip-path: var(--vt-disc-start);
-  animation: vt-disc-reveal 1200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  z-index: 10;
-}
-
-/* Reverse (dark → light): the old theme shrinks back to the button */
-.view-transition-reverse::view-transition-new(root) {
-  animation: none;
-  clip-path: none;
-  z-index: 1;
-}
-
-.view-transition-reverse::view-transition-old(root) {
-  clip-path: var(--vt-disc-start);
-  animation: vt-disc-reveal 1200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  z-index: 10;
-}
-
-/* Freeze element transitions AND animations while the view transition
-   captures snapshots. Transitions alone aren't enough: the orbit rings,
-   card aura, entrance + shimmer animations keep re-rendering every frame
-   and compete with the browser rasterizing the old/new theme snapshots —
-   the main cost of the disc reveal on heavy pages. Freezing them makes the
-   capture much cheaper. The theme knob and sun/moon keep their springs via
-   the higher-specificity overrides below (they animate via transitions, so
-   this rule doesn't touch them). */
-.view-transitioning *,
-.view-transitioning *::before,
-.view-transitioning *::after {
-  transition: none !important;
   animation: none !important;
+  clip-path: none !important;
 }
 
-/* The glass blur is the single priciest thing to rasterize: large blur
-   radii (24–40px) over big frosted surfaces (sidebar, header, footer,
-   cards) force a full blur pass per element for BOTH the old and new
-   snapshots — that's what makes the disc reveal lag on data-heavy pages
-   while the near-empty login page stays instant. During the capture, drop
-   every frosted surface to a cheap 8px blur (backdrop-blur-sm) so the
-   snapshots rasterize fast; the glass re-frosts the moment the transition
-   ends. Covers literal `backdrop-blur-*` utility classes plus `.card`,
-   which gets its blur via @apply. */
-.view-transitioning [class*='backdrop-blur'],
-.view-transitioning .card {
-  backdrop-filter: blur(8px) !important;
-}
-
-/* Except the theme knob: it keeps its spring so a drag-commit still glides
-   the knob to its new side while the page unfurls behind it. */
-.view-transitioning .theme-switch-knob {
-  transition: inset-inline-start 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
-}
-
-/* And the knob's sun/moon icons: they keep their crossfade so the icon is
-   never caught half-frozen while the theme unfurls (and even if the view
-   transition ever hangs, the icon still settles on the new theme). */
-.view-transitioning .theme-switch-icon {
-  transition:
-    opacity 0.25s ease,
-    transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1) !important;
-}
-
-/* Reduced-motion support: kill the view transition and the disc spin so
-   nothing animates for users who ask for less motion. */
+/* Reduced-motion support: no animation */
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
-    clip-path: none !important;
-  }
-
   .theme-toggle-btn,
   .theme-switch-knob,
   .theme-switch-icon {
