@@ -387,7 +387,7 @@ function translateRecentDesc(action, description, t) {
 }
 
 export default function Dashboard(){
-  const { user, roles, permissions, justLoggedIn } = useAuth()
+  const { user, roles, permissions, hasPermission, justLoggedIn } = useAuth()
   const { t, formatNumberLocale, formatDate, lang, dir, effectiveCalendar } = useLanguage()
   const navigate = useNavigate()
   const initialDash = _dashCache.get('/dashboard')
@@ -757,12 +757,20 @@ export default function Dashboard(){
 
       {!loading && !error && data && kpis && (
         <>
-          {/* 4 primary KPIs */}
+          {/* 4 primary KPIs — hidden if user lacks view perm for that page */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <KpiCard icon={Users} label={t('dash.students')} value={kpis.students.value} state={kpis.students.value==null?'na': loading?'loading':'ready'} to="/students" accent="brand" trend={kpis.students.trend} delay={0} hint={t('dash.noData')} />
-            <KpiCard icon={Layers} label={t('dash.programs')} value={kpis.programs.value} state={kpis.programs.value==null?'na':'ready'} to="/student-programs" accent="emerald" trend={kpis.programs.trend} delay={80} />
-            <KpiCard icon={GraduationCap} label={t('dash.supervisors')} value={kpis.supervisors.value} state={kpis.supervisors.value==null?'na':'ready'} to="/supervisor-teachers" accent="sky" trend={kpis.supervisors.trend} delay={160} />
-            <KpiCard icon={Award} label={t('dash.defenses')} value={kpis.defenses.value} state={kpis.defenses.value==null?'na':'ready'} to="/defense-evaluations" accent="violet" trend={kpis.defenses.trend} delay={240} />
+            {hasPermission('student.view') && (
+              <KpiCard icon={Users} label={t('dash.students')} value={kpis.students.value} state={kpis.students.value==null?'na': loading?'loading':'ready'} to="/students" accent="brand" trend={kpis.students.trend} delay={0} hint={t('dash.noData')} />
+            )}
+            {hasPermission('student-program.view') && (
+              <KpiCard icon={Layers} label={t('dash.programs')} value={kpis.programs.value} state={kpis.programs.value==null?'na':'ready'} to="/student-programs" accent="emerald" trend={kpis.programs.trend} delay={80} />
+            )}
+            {hasPermission('supervisor-teacher.view') && (
+              <KpiCard icon={GraduationCap} label={t('dash.supervisors')} value={kpis.supervisors.value} state={kpis.supervisors.value==null?'na':'ready'} to="/supervisor-teachers" accent="sky" trend={kpis.supervisors.trend} delay={160} />
+            )}
+            {hasPermission('evaluation.view') && (
+              <KpiCard icon={Award} label={t('dash.defenses')} value={kpis.defenses.value} state={kpis.defenses.value==null?'na':'ready'} to="/defense-evaluations" accent="violet" trend={kpis.defenses.trend} delay={240} />
+            )}
           </div>
 
           {/* Main analytics + left tight stack: وضعیت تحصیلی directly above رویدادهای نزدیک with minimal gap */}
