@@ -715,9 +715,6 @@ export default function Dashboard(){
         <div className="min-w-0">
           <h1 className="text-[28px] font-bold tracking-tight text-slate-900 dark:text-white leading-none">{t('dash.title')}</h1>
           <p className="mt-1 text-sm font-medium text-slate-600 dark:text-neutral-400">{roleSubtitle}</p>
-          {roleSubtitle !== t('dash.heroDesc') && (
-            <p className="mt-1 max-w-[620px] text-[13px] leading-5 text-slate-500 dark:text-neutral-500 line-clamp-2">{t('dash.heroDesc')}</p>
-          )}
         </div>
         {/* Time filter as segmented control with gliding pill — pill shape like header (theme/language) */}
         <div className="flex shrink-0 items-center gap-2">
