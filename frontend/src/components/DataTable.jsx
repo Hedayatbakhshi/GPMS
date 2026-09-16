@@ -182,17 +182,17 @@ export default function DataTable({
   }
 
   const dense = density === 'compact'
-  const thClass = dense ? 'px-3 py-2' : 'px-4 py-3'
-  const tdClass = dense ? 'px-3 py-1.5' : 'px-4 py-3.5'
+  const thClass = dense ? 'px-3 py-1.5' : 'px-3 py-2.5'
+  const tdClass = dense ? 'px-3 py-1.5' : 'px-3 py-2'
   // The density toggle is available on every table; the column-visibility
   // menu and its count only when a tableId is provided.
   const showToolbar = columns.length > 0
 
   return (
     <div className="card card-entrance overflow-hidden">
-      {/* Toolbar: column visibility + density toggle */}
+      {/* Toolbar: column visibility + density toggle — compact */}
       {showToolbar && (
-        <div className="flex items-center justify-between gap-2 px-4 py-2">
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5">
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500 dark:text-neutral-500">
               {tableId && columns.length > 0
@@ -406,9 +406,9 @@ export default function DataTable({
         </table>
       </div>
 
-      {/* Pagination */}
+      {/* Pagination — compact */}
       {!loading && !error && meta && meta.total > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
           <p className="text-xs text-slate-600 dark:text-neutral-400">
             {t('crud.total')
               .replace('{from}', formatNumber(meta.from))
