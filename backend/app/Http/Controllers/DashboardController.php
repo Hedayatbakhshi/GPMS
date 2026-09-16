@@ -65,7 +65,8 @@ class DashboardController extends Controller
         $from = $request->input('from');
         $to = $request->input('to');
 
-        $cacheKey = 'dashboard:trend:'.$user->user_id.':'.$period.':'.($from ?? 'all').':'.($to ?? 'all');
+        $locale = app()->getLocale();
+        $cacheKey = 'dashboard:trend:'.$user->user_id.':'.$period.':'.($from ?? 'all').':'.($to ?? 'all').':'.$locale;
         $data = Cache::remember($cacheKey, 30, fn() => $this->computeTrend($user, $period, $from, $to));
         return $this->success($data, 'Dashboard trend retrieved');
     }
@@ -87,35 +88,41 @@ class DashboardController extends Controller
         $scope = fn ($q) => OrgScopeService::scopeStudentProgramQuery($q, $user);
         // Build buckets
         $now = Carbon::now();
+        $locale = app()->getLocale();
         $buckets = [];
         $labels = [];
         if ($period === '7d') {
             for ($i = 6; $i >= 0; $i--) {
                 $d = $now->copy()->subDays($i);
-                $buckets[] = ['start' => $d->copy()->startOfDay(), 'end' => $d->copy()->endOfDay(), 'label' => $d->locale('en')->isoFormat('ddd')];
-                $labels[] = $d->locale('en')->isoFormat('ddd');
+                $label = $d->locale($locale)->isoFormat('ddd');
+                $buckets[] = ['start' => $d->copy()->startOfDay(), 'end' => $d->copy()->endOfDay(), 'label' => $label];
+                $labels[] = $label;
             }
         } elseif ($period === '30d') {
+            $weekKeys = ['dash.week1','dash.week2','dash.week3','dash.week4'];
             for ($i = 3; $i >= 0; $i--) {
                 $start = $now->copy()->subWeeks($i)->startOfWeek();
                 $end = $now->copy()->subWeeks($i)->endOfWeek();
                 if ($i === 0) $end = $now->copy()->endOfDay();
-                $buckets[] = ['start' => $start, 'end' => $end, 'label' => 'W'.(4-$i)];
-                $labels[] = 'W'.(4-$i);
+                $label = __($weekKeys[3-$i]);
+                $buckets[] = ['start' => $start, 'end' => $end, 'label' => $label];
+                $labels[] = $label;
             }
         } elseif ($period === '90d') {
-            $names = ['M1','M2','M3'];
+            $monthKeys = ['dash.monthMizan','dash.monthAqrab','dash.monthQaws'];
             for ($i = 2; $i >= 0; $i--) {
                 $d = $now->copy()->subMonths($i);
-                $buckets[] = ['start' => $d->copy()->startOfMonth(), 'end' => $d->copy()->endOfMonth(), 'label' => $names[2-$i]];
-                $labels[] = $names[2-$i];
+                $label = __($monthKeys[2-$i]);
+                $buckets[] = ['start' => $d->copy()->startOfMonth(), 'end' => $d->copy()->endOfMonth(), 'label' => $label];
+                $labels[] = $label;
             }
         } else { // 1y
-            $names = ['Q1','Q2','Q3','Q4'];
+            $seasonKeys = ['dash.seasonWinter','dash.seasonSpring','dash.seasonSummer','dash.seasonFall'];
             for ($i = 3; $i >= 0; $i--) {
                 $d = $now->copy()->subQuarters($i);
-                $buckets[] = ['start' => $d->copy()->startOfQuarter(), 'end' => $d->copy()->endOfQuarter(), 'label' => $names[3-$i]];
-                $labels[] = $names[3-$i];
+                $label = __($seasonKeys[3-$i]);
+                $buckets[] = ['start' => $d->copy()->startOfQuarter(), 'end' => $d->copy()->endOfQuarter(), 'label' => $label];
+                $labels[] = $label;
             }
         }
 
@@ -163,7 +170,8 @@ class DashboardController extends Controller
                 if ($name === '') $name = '—';
                 $dept = $sp?->department_id ? ' — D'.$sp->department_id : '';
                 return [
-                    'title' => 'Defense',
+                    'title' => __('dash.upcomingFallbackDefense'),
+                    'title_key' => 'dash.upcomingFallbackDefense',
                     'person' => $name.$dept,
                     'date' => $ev->defense_date ? Carbon::parse($ev->defense_date)->format('d M') : '—',
                     'time' => $ev->defense_date ? Carbon::parse($ev->defense_date)->format('H:i') : '—',
@@ -180,7 +188,8 @@ class DashboardController extends Controller
                     $student = $sp->student;
                     $name = $student ? trim(($student->first_name ?? '').' '.($student->last_name ?? '')) : 'Program #'.$sp->student_program_id;
                     return [
-                        'title' => 'Program Review',
+                        'title' => __('dash.upcomingFallbackProgramReview'),
+                        'title_key' => 'dash.upcomingFallbackProgramReview',
                         'person' => $name,
                         'date' => $sp->created_at ? Carbon::parse($sp->created_at)->format('d M') : '—',
                         'time' => $sp->created_at ? Carbon::parse($sp->created_at)->format('H:i') : '—',

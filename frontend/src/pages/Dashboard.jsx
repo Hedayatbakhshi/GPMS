@@ -423,8 +423,18 @@ export default function Dashboard(){
     }).catch(()=>{}).finally(()=> setTrendLoading(false))
   }, [trendPeriod])
   // Fallback synthetic when backend returns empty (fresh DB) — keeps chart visible
+  // Also translate backend labels that were cached in English (legacy: Sat/Sun/W1/M1/Q1)
   const displayTrend = useMemo(()=>{
-    if (trendData.labels.length > 0) return trendData
+    const labelMap = {
+      'Sat': t('dash.weekdaySat'), 'Sun': t('dash.weekdaySun'), 'Mon': t('dash.weekdayMon'), 'Tue': t('dash.weekdayTue'), 'Wed': t('dash.weekdayWed'), 'Thu': t('dash.weekdayThu'), 'Fri': t('dash.weekdayFri'),
+      'W1': t('dash.week1'), 'W2': t('dash.week2'), 'W3': t('dash.week3'), 'W4': t('dash.week4'),
+      'M1': t('dash.monthMizan'), 'M2': t('dash.monthAqrab'), 'M3': t('dash.monthQaws'),
+      'Q1': t('dash.seasonWinter'), 'Q2': t('dash.seasonSpring'), 'Q3': t('dash.seasonSummer'), 'Q4': t('dash.seasonFall'),
+    }
+    if (trendData.labels.length > 0) {
+      const translatedLabels = trendData.labels.map(l => labelMap[l] || l)
+      return { ...trendData, labels: translatedLabels }
+    }
     const active = data?.programs.active ?? 12
     const grad = data?.programs.graduated ?? 4
     const pend = data?.progress_reports.pending ?? 3
@@ -530,13 +540,32 @@ export default function Dashboard(){
   const upcomingEvents = useMemo(()=>{
     const raw = Array.isArray(upcomingRaw) ? upcomingRaw : []
     if (raw.length===0) return fallbackUpcoming.slice(0,3)
-    return raw.slice(0,3).map((ev,i)=> ({
-      title: ev.title || t('dash.upcomingFallbackDefense'),
-      person: ev.person || '—',
-      date: ev.date || '—',
-      time: ev.time || '—',
-      color: ev.color || ['brand','emerald','amber'][i%3],
-    }))
+    const titleKeyMap = {
+      'Defense': 'dash.upcomingFallbackDefense',
+      'Program Review': 'dash.upcomingFallbackProgramReview',
+    }
+    return raw.slice(0,3).map((ev,i)=> {
+      // Prefer title_key from backend (locale-aware), fallback to legacy title mapping
+      if (ev.title_key) {
+        return {
+          title: t(ev.title_key),
+          person: ev.person || '—',
+          date: ev.date || '—',
+          time: ev.time || '—',
+          color: ev.color || ['brand','emerald','amber'][i%3],
+        }
+      }
+      const rawTitle = ev.title || ''
+      const key = titleKeyMap[rawTitle]
+      const title = key ? t(key) : (rawTitle || t('dash.upcomingFallbackDefense'))
+      return {
+        title,
+        person: ev.person || '—',
+        date: ev.date || '—',
+        time: ev.time || '—',
+        color: ev.color || ['brand','emerald','amber'][i%3],
+      }
+    })
   }, [upcomingRaw, t])
   const quickActionsRaw = useMemo(()=>[
     { label: t('dash.addStudent'), icon: Users, to:'/students', accent:'brand', perm:'student.view'},
