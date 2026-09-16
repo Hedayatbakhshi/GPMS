@@ -719,9 +719,9 @@ export default function Dashboard(){
             <p className="mt-1 max-w-[620px] text-[13px] leading-5 text-slate-500 dark:text-neutral-500 line-clamp-2">{t('dash.heroDesc')}</p>
           )}
         </div>
-        {/* Time filter as segmented control with gliding pill */}
+        {/* Time filter as segmented control with gliding pill — pill shape like header (theme/language) */}
         <div className="flex shrink-0 items-center gap-2">
-          <div ref={groupRef} className="relative inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+          <div ref={groupRef} className="relative inline-flex items-center gap-1 rounded-full border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm p-1 dark:border-white/10 dark:bg-white/5">
             {/* gliding background pill */}
             <span aria-hidden className="absolute top-1 bottom-1 rounded-full bg-slate-900 dark:bg-white shadow transition-all duration-400 ease-[cubic-bezier(0.34,1.2,0.64,1)]" style={{left: pill.left, width: pill.width, opacity: pill.visible ? 1 : 0}} />
             {PERIOD_PRESETS.map(p=> (
