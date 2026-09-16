@@ -249,9 +249,9 @@ class DashboardController extends Controller
                 'withdrawn'  => (clone $programQuery)->where('academic_status', 'withdrawn')->count(),
             ],
             'supervisors' => [
-                'total' => OrgScopeService::isAssignedStudentsOnly($user)
-                    ? (OrgScopeService::supervisorTeacherFor($user) === null ? 0 : 1)
-                    : SupervisorTeacher::whereIn('department_id', OrgScopeService::allowedDepartmentIds($user))->where($dateScope)->count(),
+                // Unified with SupervisorTeacherController::index (department scope) so the KPI matches the list page.
+                // Teacher no longer shows 1 (self) while the list shows 3 in the same department — that divergence was the reported "lie".
+                'total' => SupervisorTeacher::whereIn('department_id', OrgScopeService::allowedDepartmentIds($user))->where($dateScope)->count(),
             ],
             'suggestions' => [
                 'total'    => $suggestionQuery->count(),
