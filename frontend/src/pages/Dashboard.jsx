@@ -32,6 +32,18 @@ import { useLanguage } from '../context/LanguageContext'
 import { Skeleton } from '../components/Skeleton'
 import { parseGregorian, toCalendarParts, calendarMonthName, toLocalDigits } from '../utils/calendars'
 
+// Single status→color mapping standardized across dashboard (وضعیت تحصیلی + روند محصلان side-by-side).
+// Previously blue (#6366f1) and orange (#f59e0b) meant different things in each chart when placed next to each other.
+// Keep graduated green shared (same meaning in both charts); give enrolled & pending distinct hues from active/suspended.
+const STATUS_COLOR = {
+  active: '#6366f1',    // وضعیت تحصیلی: فعال — indigo/brand
+  graduated: '#10b981', // فارغ‌التحصیل — emerald (shared: same semantics in both charts)
+  suspended: '#f59e0b', // تعلیق — amber
+  withdrawn: '#ef4444', // انصراف — rose
+  enrolled: '#0ea5e9',  // روند محصلان: ثبت‌نام‌شده / Enrolled — sky (distinct from active indigo)
+  pending: '#8b5cf6',   // روند محصلان: بررسی در انتظار / Pending Reviews — violet (distinct from suspended amber)
+}
+
 ChartJS.register(ArcElement, Tooltip, Legend)
 
 const ROLE_KEYS = {
@@ -390,6 +402,9 @@ export default function Dashboard(){
     if (preset === 'all') return '1y'
     return '7d' // today -> 7d
   },[preset])
+  // Role subtitle — was `t('dash.roles.university.subtitle') === 'Everything...' ? t('dash.heroDesc')` which made university show heroDesc twice.
+  const roleKey = useMemo(()=> ROLE_KEYS[roles?.[0]] || 'university', [roles])
+  const roleSubtitle = useMemo(()=> t(`dash.roles.${roleKey}.subtitle`), [t, roleKey])
   // Period presets localized via translations — includes All time
   const PERIOD_PRESETS = useMemo(()=>[
     {key:'all', label: t('dash.periodAll'), days:0, isAll:true},
@@ -478,10 +493,10 @@ export default function Dashboard(){
   const programStatus = useMemo(()=>{
     if(!data) return []
     return [
-      { label: t('dash.programsActive'), value: data.programs.active ?? 0, color:'#6366f1'},
-      { label: t('dash.programsGraduated'), value: data.programs.graduated ?? 0, color:'#10b981'},
-      { label: t('dash.programsSuspended'), value: data.programs.suspended ?? 0, color:'#f59e0b'},
-      { label: t('dash.programsWithdrawn'), value: data.programs.withdrawn ?? 0, color:'#ef4444'},
+      { label: t('dash.programsActive'), value: data.programs.active ?? 0, color: STATUS_COLOR.active},
+      { label: t('dash.programsGraduated'), value: data.programs.graduated ?? 0, color: STATUS_COLOR.graduated},
+      { label: t('dash.programsSuspended'), value: data.programs.suspended ?? 0, color: STATUS_COLOR.suspended},
+      { label: t('dash.programsWithdrawn'), value: data.programs.withdrawn ?? 0, color: STATUS_COLOR.withdrawn},
     ]
   },[data, t])
 
@@ -685,11 +700,11 @@ export default function Dashboard(){
     })
   }, [upcomingRaw, t, lang, effectiveCalendar])
   const quickActionsRaw = useMemo(()=>[
-    { label: t('dash.addStudent'), icon: Users, to:'/students', accent:'brand', perm:'student.view'},
-    { label: t('dash.addSupervisor'), icon: UsersRound, to:'/supervisor-teachers', accent:'sky', perm:'supervisor-teacher.view'},
-    { label: t('dash.createProgram'), icon: School, to:'/student-programs', accent:'emerald', perm:'student-program.view'},
-    { label: t('dash.recordDefense'), icon: Award, to:'/defense-evaluations', accent:'violet', perm:'evaluation.view'},
-    { label: t('dash.createEvaluation'), icon: FileText, to:'/proposals', accent:'amber', perm:'proposal.view'},
+    { label: t('dash.addStudent'), icon: Users, to:'/students', perm:'student.view'},
+    { label: t('dash.addSupervisor'), icon: UsersRound, to:'/supervisor-teachers', perm:'supervisor-teacher.view'},
+    { label: t('dash.createProgram'), icon: School, to:'/student-programs', perm:'student-program.view'},
+    { label: t('dash.recordDefense'), icon: Award, to:'/defense-evaluations', perm:'evaluation.view'},
+    { label: t('dash.createEvaluation'), icon: FileText, to:'/proposals', perm:'proposal.view'},
   ],[t])
   const quickActions = useMemo(()=> quickActionsRaw.filter(a => !a.perm || permissions.includes(a.perm)), [quickActionsRaw, permissions])
 
@@ -699,8 +714,10 @@ export default function Dashboard(){
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <h1 className="text-[28px] font-bold tracking-tight text-slate-900 dark:text-white leading-none">{t('dash.title')}</h1>
-          <p className="mt-1 text-sm font-medium text-slate-600 dark:text-neutral-400">{t('dash.roles.university.subtitle') === 'Everything across all universities' ? t('dash.heroDesc') : t('dash.roles.university.subtitle')}</p>
-          <p className="mt-1 max-w-[620px] text-[13px] leading-5 text-slate-500 dark:text-neutral-500 line-clamp-2">{t('dash.heroDesc')}</p>
+          <p className="mt-1 text-sm font-medium text-slate-600 dark:text-neutral-400">{roleSubtitle}</p>
+          {roleSubtitle !== t('dash.heroDesc') && (
+            <p className="mt-1 max-w-[620px] text-[13px] leading-5 text-slate-500 dark:text-neutral-500 line-clamp-2">{t('dash.heroDesc')}</p>
+          )}
         </div>
         {/* Time filter as segmented control with gliding pill */}
         <div className="flex shrink-0 items-center gap-2">
@@ -801,21 +818,12 @@ export default function Dashboard(){
                       {t('dash.quickAccess')}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {quickActions.map(a=> {
-                        const colorMap = {
-                          brand: 'bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 dark:hover:bg-brand-950/60',
-                          sky: 'bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-950/60',
-                          emerald: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/60',
-                          violet: 'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950/40 dark:text-violet-300 dark:hover:bg-violet-950/60',
-                          amber: 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60',
-                        }
-                        return (
-                          <Link key={a.label} to={a.to} className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition ${colorMap[a.accent] || colorMap.brand}`}>
-                            <span className="text-[11px] leading-none">+</span>
-                            {a.label}
-                          </Link>
-                        )
-                      })}
+                      {quickActions.map(a=> (
+                        <Link key={a.label} to={a.to} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-white">
+                          <span className="text-[11px] leading-none">+</span>
+                          {a.label}
+                        </Link>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -833,18 +841,18 @@ export default function Dashboard(){
                   </div>
                 </div>
                 <div className="mt-4 flex items-center gap-4 text-xs">
-                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#6366f1]" /> {t('dash.trendEnrolled')}</span>
-                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" /> {t('dash.trendGraduated')}</span>
-                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" /> {t('dash.trendPendingReviews')}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS_COLOR.enrolled }} /> {t('dash.trendEnrolled')}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS_COLOR.graduated }} /> {t('dash.trendGraduated')}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS_COLOR.pending }} /> {t('dash.trendPendingReviews')}</span>
                 </div>
                 <div className="mt-4 flex-1">
                   {trendLoading && displayTrend.labels.length===0 ? (
                     <div className="flex h-[180px] items-center justify-center"><span className="skeleton h-24 w-full rounded" /></div>
                   ) : (
                     <AreaTrendChart series={[
-                      { name: t('dash.trendEnrolled'), color:'#6366f1', data: displayTrend.a},
-                      { name: t('dash.trendGraduated'), color:'#10b981', data: displayTrend.g},
-                      { name: t('dash.trendPendingReviews'), color:'#f59e0b', data: displayTrend.p},
+                      { name: t('dash.trendEnrolled'), color: STATUS_COLOR.enrolled, data: displayTrend.a},
+                      { name: t('dash.trendGraduated'), color: STATUS_COLOR.graduated, data: displayTrend.g},
+                      { name: t('dash.trendPendingReviews'), color: STATUS_COLOR.pending, data: displayTrend.p},
                     ]} labels={displayTrend.labels} activeIndex={displayTrend.labels.length-1} />
                   )}
                 </div>

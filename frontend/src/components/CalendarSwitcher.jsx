@@ -37,7 +37,7 @@ export default function CalendarSwitcher() {
             <Tooltip content={`${t('calendar.label')}: ${t(labelKey)}`}>
                 <button
                     onClick={() => setOpen((o) => !o)}
-                    className="flex items-center gap-1 rounded-full border border-transparent bg-transparent px-2 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-white/60 hover:text-slate-700 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
+                    className="flex items-center gap-1 rounded-full border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm px-2 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-white hover:text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
                     aria-label={t('calendar.label')}
                     aria-haspopup="menu"
                     aria-expanded={open}

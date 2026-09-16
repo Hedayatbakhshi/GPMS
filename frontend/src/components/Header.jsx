@@ -176,7 +176,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
       {/* CENTER — Global search (largest control, unified with header glass) */}
       <div className="hidden flex-1 justify-center md:flex">
         <div ref={wrapRef} className="relative w-full max-w-[640px]">
-          <div className={`flex h-10 w-full items-center gap-2.5 rounded-full border px-3.5 transition ${focused ? 'border-brand-200 bg-white shadow-sm dark:border-neutral-700 dark:bg-neutral-800' : 'border-white/30 bg-white/45 backdrop-blur-sm hover:bg-white/60 dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/[0.08]'}`}>
+          <div className={`flex h-10 w-full items-center gap-2.5 rounded-full border px-3.5 transition ${focused ? 'border-brand-200 bg-[#F8F9FF] shadow-sm dark:border-neutral-700 dark:bg-neutral-800' : 'border-[#F8F9FF]/50 bg-[#F8F9FF] backdrop-blur-sm hover:bg-[#F8F9FF] dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/[0.08]'}`}>
             <Search className="h-4 w-4 shrink-0 text-slate-400" />
             <input
               ref={inputRef}
@@ -199,7 +199,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
           </div>
           {/* dropdown */}
           {showDropdown && focused && (
-            <div ref={dropdownRef} className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-800">
+            <div ref={dropdownRef} className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-[#F8F9FF] shadow-xl dark:border-neutral-700 dark:bg-neutral-800">
               <div className="max-h-[380px] overflow-y-auto p-2">
                 {query.trim() && loading && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('common.loading')}</p>}
                 {query.trim() && !loading && flat.length===0 && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('palette.noResults')}</p>}
@@ -254,7 +254,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
           </button>
         ) : (
           <div ref={mobileWrapRef} className="flex w-full items-center gap-2">
-            <div className="flex h-9 flex-1 items-center gap-2 rounded-full border border-white/30 bg-white/50 px-3 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.06]">
+            <div className="flex h-9 flex-1 items-center gap-2 rounded-full border border-[#F8F9FF]/50 bg-[#F8F9FF] px-3 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.06]">
               <Search className="h-4 w-4 shrink-0 text-slate-400" />
               <input
                 autoFocus
@@ -272,7 +272,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
       </div>
       {/* mobile dropdown portal */}
       {mobileOpen && showDropdown && (
-        <div ref={mobileDropdownRef} className="absolute inset-x-3 top-[68px] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-neutral-700 dark:bg-neutral-800 md:hidden">
+        <div ref={mobileDropdownRef} className="absolute inset-x-3 top-[68px] z-30 overflow-hidden rounded-xl border border-slate-200 bg-[#F8F9FF] shadow-xl dark:border-neutral-700 dark:bg-neutral-800 md:hidden">
           <div className="max-h-[60vh] overflow-y-auto p-2">
             {query.trim() && loading && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('common.loading')}</p>}
             {query.trim() && !loading && flat.length===0 && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('palette.noResults')}</p>}
@@ -303,7 +303,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
         <span aria-hidden className="mx-1.5 hidden h-6 w-px bg-slate-200/60 dark:bg-white/10 sm:block" />
         <HoverCard openDelay={100} closeDelay={200}>
           <HoverCardTrigger asChild>
-            <button className="group flex items-center gap-2 rounded-full py-1 pe-1.5 ps-1 transition hover:bg-white/60 dark:hover:bg-white/10" aria-label="Account menu">
+            <button className="group flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm py-1 pe-1.5 ps-1 transition hover:bg-white dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10" aria-label="Account menu">
               <span className={`${entrance ? 'shell-element-enter' : ''} flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-white shadow-sm transition-all duration-500 ease-in-out data-[state=open]:translate-y-1 data-[state=open]:scale-90 data-[state=open]:opacity-0`}>
                 {avatarSrc ? <img src={avatarSrc} alt={user?.username} className="h-full w-full object-cover" /> : <UserRound className="h-4 w-4" />}
               </span>

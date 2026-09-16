@@ -139,7 +139,7 @@ export default function ApprovalBell({open, onToggle, onClose, refreshMs = REFRE
             <Tooltip content={t('header.notifications')}>
                 <button
                     onClick={handleToggle}
-                    className="relative flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-white/60 hover:text-slate-700 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
+                    className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm text-slate-500 transition hover:bg-white hover:text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
                     aria-label={t('header.notifications')}
                 >
                     <Bell className="h-[18px] w-[18px]"/>
@@ -153,7 +153,7 @@ export default function ApprovalBell({open, onToggle, onClose, refreshMs = REFRE
 
             {(open || closing) && (
                 <div
-                    className={`${closing ? 'notification-panel-out' : 'notification-panel'} absolute end-0 top-full z-30 mt-1 w-80 overflow-hidden rounded-[11px] border border-slate-200 bg-white shadow-lg dark:border-neutral-700 dark:bg-neutral-800`}
+                    className={`${closing ? 'notification-panel-out' : 'notification-panel'} absolute end-0 top-full z-30 mt-1 w-80 overflow-hidden rounded-[11px] border border-slate-200 bg-[#F8F9FF] shadow-lg dark:border-neutral-700 dark:bg-neutral-800`}
                 >
                     <div
                         className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-neutral-700">
