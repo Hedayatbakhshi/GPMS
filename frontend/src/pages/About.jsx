@@ -172,6 +172,7 @@ export default function About() {
                 return (
                   <a
                     key={row.key}
+                    dir="ltr"
                     href={href}
                     target={row.external ? '_blank' : undefined}
                     rel={row.external ? 'noopener noreferrer' : undefined}
@@ -180,11 +181,11 @@ export default function About() {
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">
                       <Icon className="h-4 w-4" />
                     </span>
-                    <span className="min-w-0">
-                      <span dir="ltr" className="block text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-neutral-500">
+                    <span className="min-w-0 text-left">
+                      <span className="block text-left text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-neutral-500">
                         {label}
                       </span>
-                      <span dir="ltr" className="block truncate text-sm text-slate-700 group-hover:text-slate-900 dark:text-neutral-200 dark:group-hover:text-white">
+                      <span className="block truncate text-left text-sm text-slate-700 group-hover:text-slate-900 dark:text-neutral-200 dark:group-hover:text-white">
                         {value || '—'}
                       </span>
                     </span>
