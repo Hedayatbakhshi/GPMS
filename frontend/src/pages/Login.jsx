@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { AlertCircle, Eye, EyeOff, GraduationCap, Loader2, Lock, UserRound } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff, GraduationCap, Loader2, Lock, UserRound, ShieldCheck, Zap, Layers } from 'lucide-react'
 import { useAuth, SESSION_NOTICE_KEY, SESSION_NOTICE_TAKEOVER } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -10,7 +10,7 @@ import ThemeSwitch from '../components/ThemeSwitch'
 
 export default function Login() {
   const { login, isAuthenticated, initializing } = useAuth()
-  const { t } = useLanguage()
+  const { t, dir } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -20,10 +20,7 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const toast = useToast()
-  // Single-session takeover is surfaced once as a toast (not a banner):
-  // only when the previous session was killed mid-use by a 401 — never
-  // after normal/inactivity/cross-tab logout. The flag is consumed once
-  // so it never re-fires across reloads/logins.
+
   useEffect(() => {
     if (initializing || isAuthenticated) return
     if (sessionStorage.getItem(SESSION_NOTICE_KEY) !== SESSION_NOTICE_TAKEOVER) return
@@ -32,9 +29,8 @@ export default function Login() {
   }, [initializing, isAuthenticated, t, toast])
 
   if (initializing) {
-    // Session is being restored — avoid flashing the form to logged-in users.
     return (
-      <div className="login-shell flex min-h-screen items-center justify-center bg-[#F1F5F9] dark:bg-[#242424]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F8FF] dark:bg-[#0B1220]">
         <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
       </div>
     )
@@ -59,8 +55,6 @@ export default function Login() {
       const from = location.state?.from || localStorage.getItem('gpms_last_route') || '/dashboard'
       navigate(from, { replace: true })
     } catch (err) {
-      // Backend rejects bad credentials with an errors.* key (translated by
-      // the API client via translationKey); raw fallbacks keep working.
       setError(translateError(err, t) || t('auth.login.error'))
     } finally {
       setSubmitting(false)
@@ -68,105 +62,170 @@ export default function Login() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F1F5F9] px-4 py-10 dark:bg-[#242424]">
-      {/* Floating gradient blobs — soft, slow-drifting orbs that give the
-          background a living, breathing feel. pointer-events:none so they
-          never intercept clicks. */}
-      <div className="login-blob login-blob-1" aria-hidden="true" />
-      <div className="login-blob login-blob-2" aria-hidden="true" />
-      <div className="login-blob login-blob-3" aria-hidden="true" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F6F8FF] dark:bg-[#0B1220] px-4 py-10 lg:px-6 lg:py-6">
+      {/* ---------- Soft atmospheric background ---------- */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {/* very light base gradient */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white via-[#F6F8FF] to-[#EEF2FF] dark:from-[#0B1220] dark:via-[#0F1A33] dark:to-[#0B1220]" />
+        {/* large blurred abstract shapes – subtle, not obvious SVG */}
+        <div className="absolute -top-[260px] -left-[240px] h-[760px] w-[760px] rounded-full bg-gradient-to-br from-[#E0E7FF]/90 via-[#DBEAFE]/55 to-transparent opacity-[0.9] blur-[2px] dark:from-[#1E3A8A]/20 dark:via-[#1E40AF]/10 dark:to-transparent" style={{ filter: 'blur(70px)' }} />
+        <div className="absolute -top-[200px] -right-[280px] h-[680px] w-[680px] rounded-full bg-gradient-to-bl from-[#EFF6FF]/80 via-[#E0E7FF]/45 to-transparent opacity-80 dark:from-[#1E3A8A]/15 dark:via-transparent dark:to-transparent" style={{ filter: 'blur(70px)' }} />
+        <div className="absolute -bottom-[320px] left-[18%] h-[720px] w-[900px] rounded-[100%] bg-gradient-to-t from-[#DBEAFE]/40 via-[#EFF6FF]/30 to-transparent opacity-70 dark:from-[#1E3A8A]/10 dark:via-transparent" style={{ filter: 'blur(80px)' }} />
+        <div className="absolute bottom-[8%] right-[-160px] h-[520px] w-[520px] rounded-full bg-gradient-to-l from-[#BFDBFE]/35 to-transparent opacity-60 dark:from-[#1E3A8A]/12" style={{ filter: 'blur(60px)' }} />
+        {/* faint grid / vignette */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_62%,_rgba(255,255,255,0.85)_100%)] dark:bg-[radial-gradient(ellipse_at_center,_transparent_62%,_rgba(11,18,32,0.8)_100%)]" />
+      </div>
 
-      {/* Language & theme controls — pinned to the physical top-right corner so
-          they never move when switching between LTR (English) and RTL (Dari/Pashto).
-          The pill keeps dir="ltr" internally so the buttons stay in the same
-          order in every language. */}
-      <LanguageSwitcher alwaysExpanded className="login-controls absolute right-4 top-4 z-10">
+      {/* Language & theme controls — DO NOT MODIFY: preserved exactly */}
+      <LanguageSwitcher alwaysExpanded className="login-controls absolute right-4 top-4 z-20">
         <span className="mx-1 h-4 w-px bg-slate-300 dark:bg-white/10" />
         <ThemeSwitch />
       </LanguageSwitcher>
 
-      <div className="relative w-full max-w-md">
-        <form
-          onSubmit={handleSubmit}
-           className="login-form-enter login-form glass-edge relative rounded-[2rem] px-7 pb-7 pt-10"
-        >
-          {/* Brand — nestled inside the card's pill top */}
-          <div className="login-brand-nest mb-8 flex flex-col items-center text-center">
-            <span className="login-logo-enter relative z-0 mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40">
-              <GraduationCap className="h-7 w-7" />
+      {/* ---------- Centered page composition: branding on top outside card, card centered ---------- */}
+      <div className="relative flex w-full max-w-[580px] flex-col items-center justify-center gap-6">
+        {/* ========== TOP BRANDING — outside card, centered, with logo + horizontal features ========== */}
+        <div dir={dir} className="flex w-full flex-col items-center gap-4 text-center" style={{ animation: 'gpmsFadeUp 0.7s cubic-bezier(0.22,1,0.36,1) both' }}>
+          <span className="flex h-[64px] w-[64px] items-center justify-center rounded-[20px] bg-gradient-to-br from-[#2563EB] to-[#4F46E5] text-white shadow-[0_16px_32px_rgba(37,99,235,0.28),0_4px_12px_rgba(37,99,235,0.18)] ring-1 ring-white/20">
+            <GraduationCap className="h-8 w-8" strokeWidth={1.9} />
+          </span>
+          <div className="space-y-1.5">
+            <h1 className="whitespace-nowrap text-[18px] font-extrabold leading-tight tracking-tight text-[#0F172A] dark:text-white sm:text-[20px] md:text-[22px] lg:text-[24px] xl:text-[26px]">
+              {t('app.name')}
+            </h1>
+            <p className="text-[14px] font-medium leading-relaxed text-[#64748B] dark:text-slate-400">
+              {t('app.tagline')}
+            </p>
+          </div>
+          {/* features – horizontal with | separators, icon on right of each title — now translated */}
+          <div className="flex flex-wrap items-center justify-center gap-2 text-[13px]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
+              {t('auth.login.feature.transparency')}
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200/70 dark:bg-white/[0.06] dark:ring-white/10">
+                <ShieldCheck className="h-3 w-3 text-[#2563EB] dark:text-blue-400" strokeWidth={1.9} />
+              </span>
             </span>
-            <h1 className="login-title-enter text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('app.name')}</h1>
-            <p className="login-subtitle-enter mt-1 text-sm text-slate-600 dark:text-neutral-400">{t('app.tagline')}</p>
+            <span className="mx-1 text-slate-300 dark:text-white/20" aria-hidden="true">|</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
+              {t('auth.login.feature.speed')}
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200/70 dark:bg-white/[0.06] dark:ring-white/10">
+                <Zap className="h-3 w-3 text-[#2563EB] dark:text-blue-400" strokeWidth={1.9} />
+              </span>
+            </span>
+            <span className="mx-1 text-slate-300 dark:text-white/20" aria-hidden="true">|</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
+              {t('auth.login.feature.easy')}
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200/70 dark:bg-white/[0.06] dark:ring-white/10">
+                <Layers className="h-3 w-3 text-[#2563EB] dark:text-blue-400" strokeWidth={1.9} />
+              </span>
+            </span>
           </div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
-          <p className="mt-0.5 mb-6 text-sm text-slate-600 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
+        </div>
 
-          {error && (
-            <div className="login-error mb-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
+        {/* ========== CENTERED LOGIN CARD ========== */}
+        <div dir={dir} className="w-full max-w-[440px] shrink-0" style={{ animation: 'gpmsCardIn 0.7s cubic-bezier(0.22,1,0.36,1) 0.08s both' }}>
+          <form
+            onSubmit={handleSubmit}
+            className="relative overflow-hidden rounded-[32px] border border-white/70 bg-white/75 px-7 py-7 shadow-[0_24px_64px_-16px_rgba(37,99,235,0.18),0_12px_32px_-8px_rgba(15,23,42,0.06),0_0_0_1px_rgba(255,255,255,0.6)_inset] backdrop-blur-[28px] dark:border-white/[0.07] dark:bg-[#16233E]/70 dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.45),0_0_80px_-20px_rgba(37,99,235,0.25)] sm:px-8 sm:py-8"
+          >
+            {/* very subtle inner glass decorations */}
+            <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-[#60A5FA]/[0.09] via-[#818CF8]/[0.06] to-transparent blur-2xl dark:from-[#60A5FA]/[0.08] dark:via-[#6366F1]/[0.06]" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-20 -left-20 h-52 w-52 rounded-full bg-gradient-to-tr from-[#93C5FD]/[0.10] to-transparent blur-2xl" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent dark:via-white/10" aria-hidden="true" />
+
+            {/* heading */}
+            <div className="mb-6 space-y-1.5">
+              <h2 className="text-[19px] font-bold leading-snug text-[#0F172A] dark:text-white">
+                {t('auth.login.subtitle')}
+              </h2>
+              <p className="text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
+                {t('app.tagline')}
+              </p>
             </div>
-          )}
 
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="username" className="label">
-                {t('auth.login.username')}
-              </label>
-              <div className="relative">
-                <UserRound className="pointer-events-none absolute start-3 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
-                <input
-                  id="username"
-                  type="text"
-                  autoFocus
-                  autoComplete="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="input ps-10"
-                  placeholder="admin"
-                />
+            {error && (
+              <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-rose-200/70 bg-rose-50/90 px-4 py-3 text-[13px] leading-relaxed text-rose-700 shadow-sm backdrop-blur-sm dark:border-rose-900/30 dark:bg-rose-950/30 dark:text-rose-300">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
               </div>
-            </div>
+            )}
 
-            <div>
-              <label htmlFor="password" className="label">
-                {t('auth.login.password')}
-              </label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute start-3 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="input ps-10 pe-11"
-                  placeholder="••••••••"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-neutral-800 dark:hover:text-brand-400"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
-                </button>
+            <div className="space-y-4">
+              {/* username */}
+              <div className="space-y-1.5">
+                <label htmlFor="username" className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
+                  {t('auth.login.username')}
+                </label>
+                <div className="relative">
+                  <UserRound className="pointer-events-none absolute start-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400 dark:text-slate-500" strokeWidth={1.8} />
+                  <input
+                    id="username"
+                    type="text"
+                    autoFocus
+                    autoComplete="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder={t('auth.login.username')}
+                    className="h-[48px] w-full rounded-2xl border border-slate-200/80 bg-white/90 ps-11 pe-4 text-[14px] font-medium text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 placeholder:font-normal focus:border-[#6B8CFF] focus:bg-white focus:shadow-[0_0_0_4px_rgba(37,99,235,0.10)] focus:ring-0 dark:border-white/10 dark:bg-[#0F1A2E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#3B82F6] dark:focus:bg-[#0F1A2E] dark:focus:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
+                  />
+                </div>
               </div>
+
+              {/* password */}
+              <div className="space-y-1.5">
+                <label htmlFor="password" className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
+                  {t('auth.login.password')}
+                </label>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute start-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400 dark:text-slate-500" strokeWidth={1.8} />
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="h-[48px] w-full rounded-2xl border border-slate-200/80 bg-white/90 ps-11 pe-12 text-[14px] font-medium tracking-wide text-slate-900 shadow-sm outline-none transition-all placeholder:tracking-[0.18em] placeholder:text-slate-400 focus:border-[#6B8CFF] focus:bg-white focus:shadow-[0_0_0_4px_rgba(37,99,235,0.10)] focus:ring-0 dark:border-white/10 dark:bg-[#0F1A2E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#3B82F6] dark:focus:bg-[#0F1A2E] dark:focus:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((s) => !s)}
+                    className="absolute end-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    tabIndex={-1}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* submit */}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="mt-1 flex h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#2563EB] bg-[length:200%_100%] px-6 text-[14.5px] font-bold tracking-wide text-white shadow-[0_10px_24px_rgba(37,99,235,0.28),0_2px_8px_rgba(37,99,235,0.18)] ring-1 ring-[#2563EB]/20 transition-all duration-200 hover:bg-[position:100%_0] hover:shadow-[0_14px_32px_rgba(37,99,235,0.34),0_4px_12px_rgba(37,99,235,0.2)] hover:brightness-[1.02] active:scale-[0.985] active:shadow-[0_6px_16px_rgba(37,99,235,0.22)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {t('auth.login.loading')}
+                  </>
+                ) : (
+                  t('auth.login.submit')
+                )}
+              </button>
             </div>
 
-            <button type="submit" disabled={submitting} className="btn-primary w-full py-3">
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  {t('auth.login.loading')}
-                </>
-              ) : (
-                t('auth.login.submit')
-              )}
-            </button>
-          </div>
-        </form>
+            {/* subtle bottom hint – trust line — now translated */}
+            <p className="mt-6 text-center text-[11.5px] leading-relaxed text-slate-400 dark:text-slate-500">
+              {t('auth.login.trust')}
+            </p>
+          </form>
+        </div>
       </div>
+
+      {/* animations */}
+      <style>{`@keyframes gpmsFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes gpmsCardIn{from{opacity:0;transform:translateY(14px) scale(0.98)}to{opacity:1;transform:translateY(0) scale(1)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`}</style>
     </div>
   )
 }
