@@ -28,8 +28,11 @@ class AboutController extends Controller
     /**
      * PUT /api/about/team/{member} — Super Admin edits a member's contact
      * info (linkedin / github / email / phone) from the About page.
+     * Accepts either numeric team_member_id or string member_key (bakhshi/hemat).
+     * If no row exists yet (fresh DB without seed), it is created on-the-fly
+     * so superadmin edits are not silently skipped.
      */
-    public function update(Request $request, AboutTeamMember $member): JsonResponse
+    public function update(Request $request, string $member): JsonResponse
     {
         $data = $request->validate([
             'linkedin' => ['nullable', 'url', 'max:255'],
@@ -38,15 +41,31 @@ class AboutController extends Controller
             'phone'    => ['nullable', 'string', 'max:50'],
         ]);
 
-        $member->update($data);
+        // Resolve by numeric id first, then by member_key. Create if missing.
+        $memberModel = null;
+        if (is_numeric($member)) {
+            $memberModel = AboutTeamMember::where('team_member_id', (int) $member)->first();
+        }
+        if (!$memberModel) {
+            $allowed = ['bakhshi' => 1, 'hemat' => 2];
+            // If the key is known, use it; otherwise fall back to raw string (will still create)
+            $key = strtolower(trim($member));
+            $sort = $allowed[$key] ?? 99;
+            $memberModel = AboutTeamMember::firstOrCreate(
+                ['member_key' => $key],
+                ['sort_order' => $sort]
+            );
+        }
+
+        $memberModel->update($data);
 
         ActivityLogger::log(
             $request->user(),
             'about.update',
-            "team_member:{$member->team_member_id}",
-            "Updated About page contact for {$member->member_key}"
+            "team_member:{$memberModel->team_member_id}",
+            "Updated About page contact for {$memberModel->member_key}"
         );
 
-        return $this->success($member->refresh(), 'About team member updated');
+        return $this->success($memberModel->refresh(), 'About team member updated');
     }
 }

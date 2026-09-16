@@ -94,9 +94,9 @@ export default function About() {
     try {
       for (const member of TEAM) {
         const row = contacts[member.memberKey]
-        if (!row?.team_member_id) continue
         const f = form[member.memberKey]
-        await api(`/about/team/${row.team_member_id}`, {
+        const identifier = row?.team_member_id ?? member.memberKey
+        await api(`/about/team/${identifier}`, {
           method: 'PUT',
           body: {
             linkedin: f.linkedin || null,
