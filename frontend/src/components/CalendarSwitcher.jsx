@@ -51,7 +51,7 @@ export default function CalendarSwitcher() {
             {open && (
                 <div
                     role="menu"
-                    className="dropdown-panel absolute end-0 top-full z-30 mt-1 w-52 overflow-hidden rounded-[11px] border border-slate-200 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800"
+                    className="dropdown-panel absolute end-0 top-full z-30 mt-1 w-52 overflow-hidden rounded-[11px] border border-slate-200 bg-[#F8F9FF] p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800"
                 >
                     {[
                         {key: 'auto', labelKey: 'calendar.auto'},

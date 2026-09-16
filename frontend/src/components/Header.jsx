@@ -314,7 +314,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
               <ChevronDown className="hidden h-3.5 w-3.5 text-slate-400 transition-transform duration-200 group-data-[state=open]:rotate-180 lg:block" />
             </button>
           </HoverCardTrigger>
-          <HoverCardContent align="end" sideOffset={8} className="w-72 flex flex-col gap-0 p-0 rounded-xl bg-white dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 shadow-xl">
+          <HoverCardContent align="end" sideOffset={8} className="w-72 flex flex-col gap-0 p-0 rounded-xl bg-[#F8F9FF] dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 shadow-xl">
             <div className="flex items-center gap-3 px-3 pt-3 pb-2.5">
               <div className="relative group/avatar shrink-0">
                 <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-white shadow-sm">
