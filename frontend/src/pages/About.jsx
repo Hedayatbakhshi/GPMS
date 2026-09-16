@@ -67,14 +67,17 @@ export default function About() {
   }, [])
 
   // Super Admin-only: open the contact editor, pre-filled from the current
-  // values (DB first, hardcoded defaults as fallback).
+  // values (DB first, hardcoded defaults as fallback). Null from DB means
+  // cleared — show empty, not the placeholder.
   function openEdit() {
     const f = {}
     TEAM.forEach((member) => {
-      const row = contacts[member.memberKey] ?? {}
+      const hasRow = member.memberKey in contacts
+      const row = contacts[member.memberKey]
       const values = {}
       CONTACT_KEYS.forEach((key) => {
-        values[key] = row[key] ?? member[key] ?? ''
+        if (hasRow) values[key] = row?.[key] ?? ''
+        else values[key] = member[key] ?? ''
       })
       f[member.memberKey] = values
     })
@@ -162,7 +165,8 @@ export default function About() {
               {CONTACT_ROWS.map((row) => {
                 const Icon = row.getIcon()
                 const label = t(`fields.${row.key}`)
-                const value = contacts[member.memberKey]?.[row.key] ?? member[row.key] ?? ''
+                const hasRow = member.memberKey in contacts
+                const value = hasRow ? (contacts[member.memberKey][row.key] ?? '') : (member[row.key] ?? '')
                 const href = row.hrefOf ? row.hrefOf(value) : value
                 return (
                   <a
