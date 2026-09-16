@@ -314,7 +314,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
               <ChevronDown className="hidden h-3.5 w-3.5 text-slate-400 transition-transform duration-200 group-data-[state=open]:rotate-180 lg:block" />
             </button>
           </HoverCardTrigger>
-          <HoverCardContent align="end" sideOffset={8} className="w-72 flex flex-col gap-0 p-0 rounded-xl bg-[#F8F9FF] dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 shadow-xl">
+          <HoverCardContent align="end" sideOffset={8} className="w-80 flex flex-col gap-0 p-0 rounded-xl bg-[#F8F9FF] dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 shadow-xl">
             <div className="flex items-center gap-3 px-3 pt-3 pb-2.5">
               <div className="relative group/avatar shrink-0">
                 <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-white shadow-sm">
@@ -328,9 +328,9 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
                   </div>
                 )}
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-bold leading-tight text-slate-900 dark:text-neutral-100">{user?.username}</p>
-                <p className="text-[11px] leading-tight text-slate-500 dark:text-neutral-400 break-words line-clamp-2">{user?.organization?.name}</p>
+              <div className="min-w-0 flex-1 overflow-hidden">
+                <p className="text-[13px] font-bold leading-tight text-slate-900 dark:text-neutral-100 truncate">{user?.username}</p>
+                <p className="text-[11px] leading-tight text-slate-500 dark:text-neutral-400 truncate" title={user?.organization?.name || ''}>{user?.organization?.name}</p>
               </div>
             </div>
             {roles.length > 0 && <div className="px-3 pb-2.5"><div className="flex flex-wrap gap-1">{roles.map((role) => (<span key={role} className="inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-[0.62rem] font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">{tRole(role)}</span>))}</div></div>}
