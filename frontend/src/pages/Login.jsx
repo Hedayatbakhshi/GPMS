@@ -86,19 +86,18 @@ export default function Login() {
       </LanguageSwitcher>
 
       <div className="relative w-full max-w-md">
-        {/* Brand */}
-        <div className="mb-8 flex flex-col items-center text-center">
-          <span className="login-logo-enter relative z-0 mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40">
-            <GraduationCap className="h-7 w-7" />
-          </span>
-          <h1 className="login-title-enter text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('app.name')}</h1>
-          <p className="login-subtitle-enter mt-1 text-sm text-slate-600 dark:text-neutral-400">{t('app.tagline')}</p>
-        </div>
-
         <form
           onSubmit={handleSubmit}
-           className="login-form-enter login-form glass-edge relative rounded-3xl p-7"
+           className="login-form-enter login-form glass-edge relative rounded-[2rem] px-7 pb-7 pt-10"
         >
+          {/* Brand — nestled inside the card's pill top */}
+          <div className="login-brand-nest mb-8 flex flex-col items-center text-center">
+            <span className="login-logo-enter relative z-0 mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-600 text-white shadow-lg shadow-brand-600/40">
+              <GraduationCap className="h-7 w-7" />
+            </span>
+            <h1 className="login-title-enter text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('app.name')}</h1>
+            <p className="login-subtitle-enter mt-1 text-sm text-slate-600 dark:text-neutral-400">{t('app.tagline')}</p>
+          </div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('auth.login.title')}</h2>
           <p className="mt-0.5 mb-6 text-sm text-slate-600 dark:text-neutral-400">{t('auth.login.subtitle')}</p>
 
