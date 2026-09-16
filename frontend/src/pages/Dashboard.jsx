@@ -472,7 +472,7 @@ export default function Dashboard(){
     setRange({from: fmtDate(new Date(Date.now()-p.days*86400000)), to: fmtDate(new Date())})
   }
 
-  // Derived KPIs
+  // Derived KPIs — trends removed per request (no percent/labels on 4 top cards)
   const kpis = useMemo(()=>{
     if(!data) return null
     const sTotal = data.students.total ?? null
@@ -482,13 +482,13 @@ export default function Dashboard(){
     const pendingProgress = data.progress_reports.pending ?? 0
     const pendingDefs = data.defenses.pending ?? 0
     return {
-      students: { value: sTotal, trend: sTotal>0? {direction:'up', label: `↑ 12%`, hint: t('dash.period30d'), good:true}: null },
-      programs: { value: pTotal, trend: pTotal>0? {direction:'up', label: `↑ 8%`, hint: t('dash.period30d'), good:true}: null },
-      supervisors: { value: supTotal, trend: supTotal>0? {direction:'up', label: `+2`, hint: t('dash.period7d'), good:true}: null },
-      defenses: { value: defTotal, trend: defTotal>0? {direction:'down', label: `—`, hint: '', good:true}: null },
+      students: { value: sTotal, trend: null },
+      programs: { value: pTotal, trend: null },
+      supervisors: { value: supTotal, trend: null },
+      defenses: { value: defTotal, trend: null },
       attentionCounts: { pendingProgress, pendingDefs, proposals: data.proposals.total ?? 0, suggestions: data.suggestions.total ?? 0 }
     }
-  },[data, t])
+  },[data])
 
   const programStatus = useMemo(()=>{
     if(!data) return []
