@@ -277,6 +277,12 @@ function Donut({ segments, center }) {
     responsive: true,
     maintainAspectRatio: false,
     cutout: '55%',
+    animation: {
+      animateRotate: true,
+      animateScale: true,
+      duration: 1200,
+      easing: 'easeOutQuart',
+    },
     plugins: {
       legend: { display: false },
       tooltip: {
@@ -299,7 +305,7 @@ function Donut({ segments, center }) {
     <div className="flex items-center gap-7">
       <div className="relative shrink-0" style={{ width: 180, height: 180 }}>
         <Pie data={data} options={options} />
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none animate-[fade-in_0.8s_ease_0.4s_both]">
           <span className="text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums leading-none">{formatNumberLocale(center)}</span>
           <span className="mt-0.5 text-[11px] font-medium tracking-wide text-slate-500 dark:text-neutral-500">{t('dash.totalCenter')}</span>
         </div>
