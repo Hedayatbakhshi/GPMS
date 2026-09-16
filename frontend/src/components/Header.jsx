@@ -167,8 +167,12 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
             onClick={onMenuClick}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-white/60 hover:text-slate-700 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
             aria-label="Toggle sidebar"
+            aria-expanded={menuOpen}
           >
-            <Menu className="h-[18px] w-[18px]" />
+            <span className="relative block h-[18px] w-[18px]">
+              <Menu className={`absolute inset-0 h-[18px] w-[18px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${menuOpen ? 'scale-75 rotate-90 opacity-0' : 'scale-100 rotate-0 opacity-100'}`} />
+              <X className={`absolute inset-0 h-[18px] w-[18px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${menuOpen ? 'scale-100 rotate-0 opacity-100' : 'scale-75 -rotate-90 opacity-0'}`} />
+            </span>
           </button>
         </Tooltip>
       </div>
