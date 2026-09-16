@@ -23,12 +23,16 @@ import {
   Minus,
   Zap,
 } from 'lucide-react'
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js'
+import { Pie } from 'react-chartjs-2'
 import { api } from '../api/client'
 import { createSessionCache } from '../utils/sessionCache'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { Skeleton } from '../components/Skeleton'
 import { parseGregorian, toCalendarParts, calendarMonthName, toLocalDigits } from '../utils/calendars'
+
+ChartJS.register(ArcElement, Tooltip, Legend)
 
 const ROLE_KEYS = {
   'Super Admin': 'university',
@@ -260,41 +264,50 @@ function AreaTrendChart({ series, labels, activeIndex = 1 }) {
 
 function Donut({ segments, center }) {
   const { formatNumberLocale, t } = useLanguage()
-  const size = 180, thickness = 29
-  const r = (size - thickness) / 2, C = 2 * Math.PI * r
-  const total = segments.reduce((s, x) => s + x.value, 0) || 1
-  const GAP = 3
-  let acc = 0
+  const data = {
+    labels: segments.map(s => s.label),
+    datasets: [{
+      data: segments.map(s => s.value),
+      backgroundColor: segments.map(s => s.color),
+      borderWidth: 0,
+      hoverOffset: 8,
+    }],
+  }
+  const options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '55%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: 'rgba(15,23,42,0.9)',
+        titleFont: { size: 12, weight: '600' },
+        bodyFont: { size: 11 },
+        padding: 10,
+        cornerRadius: 8,
+        callbacks: {
+          label: (ctx) => {
+            const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1
+            const pct = Math.round((ctx.raw / total) * 100)
+            return ` ${ctx.raw} (${pct}%)`
+          },
+        },
+      },
+    },
+  }
   return (
     <div className="flex items-center gap-7">
-      <div className="relative shrink-0" style={{ width: size, height: size }}>
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90 overflow-visible">
-          <defs>
-            <filter id="donut-shadow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.14" />
-            </filter>
-          </defs>
-          {/* track */}
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={thickness} className="stroke-slate-100 dark:stroke-neutral-800" strokeLinecap="round" />
-          {/* segments with gap and rounded caps */}
-          {segments.map(s => {
-            if (!s.value) return null
-            const frac = s.value / total
-            const len = frac * C
-            const dash = Math.max(0, len - GAP)
-            const offset = -acc * C
-            acc += frac
-            return <circle key={s.label} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={s.color} strokeWidth={thickness} strokeDasharray={`${dash} ${C}`} strokeDashoffset={offset} strokeLinecap="round" filter="url(#donut-shadow)" style={{ transition: 'stroke-dasharray 700ms ease' }} />
-          })}
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
+      <div className="relative shrink-0" style={{ width: 180, height: 180 }}>
+        <Pie data={data} options={options} />
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
           <span className="text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums leading-none">{formatNumberLocale(center)}</span>
           <span className="mt-0.5 text-[11px] font-medium tracking-wide text-slate-500 dark:text-neutral-500">{t('dash.totalCenter')}</span>
         </div>
       </div>
       <ul className="space-y-3 flex-1 min-w-0">
         {segments.map(s => {
-          const pct = total ? Math.round((s.value / total) * 100) : 0
+          const total = segments.reduce((a, b) => a + b.value, 0) || 1
+          const pct = Math.round((s.value / total) * 100)
           return (
             <li key={s.label} className="flex items-center gap-2.5">
               <span className="h-2.5 w-2.5 rounded-full shrink-0 shadow-sm ring-1 ring-black/5" style={{ background: s.color }} />
