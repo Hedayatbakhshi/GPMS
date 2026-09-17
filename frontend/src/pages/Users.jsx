@@ -445,7 +445,7 @@ export default function Users() {
       header: t('fields.username'),
       className: 'text-center',
       render: (row) => (
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
             <UserRound className="h-4.5 w-4.5" />
           </span>
