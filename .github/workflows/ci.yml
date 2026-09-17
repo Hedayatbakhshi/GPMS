@@ -1,0 +1,105 @@
+# GPMS continuous integration
+#
+# Runs the two gates that must be green before a deployment:
+#   1. backend  — PHPUnit against a dedicated `gpms_test` database
+#                 (migrations + seed are rebuilt by RefreshDatabase)
+#   2. frontend — lint, Vitest and a production build
+#
+# Everything the jobs need is in the repository: the backend suite seeds
+# itself from database/seed.sql, and the demo data is loaded because the
+# environment is not `production` (see DatabaseSeeder::shouldSeedDemoData).
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (PHPUnit)
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        # Must match backend/.env.example: MySQL 8+ / MariaDB 10.5+.
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, bcmath
+          coverage: none
+
+      - name: Install Composer dependencies
+        working-directory: backend
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare environment
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          # The runner's MariaDB listens on the default port with root/root —
+          # .env.example ships the local port the project's start.sh uses.
+          sed -i 's/^DB_HOST=.*/DB_HOST=127.0.0.1/'   .env
+          sed -i 's/^DB_PORT=.*/DB_PORT=3306/'        .env
+          sed -i 's/^DB_USERNAME=.*/DB_USERNAME=root/' .env
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=root/' .env
+          php artisan key:generate
+
+      - name: Create the test database
+        run: |
+          mysql -h 127.0.0.1 -u root -proot \
+            -e 'CREATE DATABASE gpms_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;'
+
+      - name: Run the suite
+        working-directory: backend
+        run: php artisan test
+
+  frontend:
+    name: Frontend (lint, tests, build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Test
+        working-directory: frontend
+        run: npm test
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
