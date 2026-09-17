@@ -127,6 +127,42 @@ night at 02:30 via `app:backup-db`.
 > **Tip:** keep a copy of `database/backup/` off the machine (another drive or
 > cloud) — a backup stored only on the same disk is not a real backup.
 
+### Production deployment
+
+Use the production compose file on top of the base one (it requires every
+secret through the environment and never stores one in the repository):
+
+```bash
+cd docker
+GPMS_DB_ROOT_PASSWORD=… GPMS_DB_PASSWORD=… \
+GPMS_CORS_ALLOWED_ORIGINS=https://gpms.example.edu \
+GPMS_APP_URL=https://gpms.example.edu \
+GPMS_ADMIN_PASSWORD='<strong first password>' \
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+```
+
+Two deployment-specific behaviours are enforced by `DatabaseSeeder`:
+
+- **The demo accounts are not seeded in production.** `admin/admin123`,
+  `superadmin/admin123` and `teacher01/123456` (plus the sample university,
+  students and programs) live between `@gpms:demo-begin` / `@gpms:demo-end`
+  markers in `database/seed.sql` and are skipped whenever `APP_ENV=production`.
+  Set `GPMS_SEED_DEMO_DATA=true` only if you deliberately want the sample data.
+- **An administrator is bootstrapped instead.** On a fresh production database
+  the seeder creates one Super Admin (`GPMS_ADMIN_USERNAME`, default
+  `superadmin`) using `GPMS_ADMIN_PASSWORD`. If that variable is unset a random
+  password is generated and printed once in the container log — capture it and
+  change it after the first sign-in. Reference data (roles, permissions,
+  degrees, scoring criteria, checklist questions) is always loaded.
+
+After signing in, create your own university → faculty → department under
+**Universities**; nothing else is pre-created.
+
+> **Before the first deployment:** `APP_DEBUG` must be `false` and
+> `CORS_ALLOWED_ORIGINS` must not contain localhost — the app refuses to serve
+> otherwise (see `AppServiceProvider`). The production compose file sets both,
+> and serves the built SPA through Nginx over HTTPS terminated by your proxy.
+
 > **Database note:** the app connects to MariaDB/MySQL using the credentials in
 > `backend/.env`. `.env.example` ships with `DB_PORT=3307` to match the MariaDB
 > started by `start.sh`; change `DB_PORT` if your server listens elsewhere.
@@ -197,19 +233,30 @@ Pashto with automatic RTL, keyboard shortcuts (`/`, `Shift+T`, `?`, `g
 
 ## Testing
 
-**Backend** — PHPUnit against the seeded `gpms` database:
+**Backend** — PHPUnit against a dedicated `gpms_test` database, never the
+development one (the suite drops and rebuilds every table). Create it once
+using the credentials in `backend/.env`:
 
 ```bash
+mysql -h 127.0.0.1 -P 3307 -u root -e 'CREATE DATABASE gpms_test;'
 cd backend
-php artisan test        # 56 tests / 263 assertions, all passing
+php artisan test        # 117 tests / 631 assertions, all passing
 ```
+
+The suite migrates and seeds that database itself, so results never depend on
+the state of anyone's local data — a configuration that points somewhere else
+aborts with a clear error instead of wiping it.
 
 **Frontend** — Vitest + Testing Library (jsdom):
 
 ```bash
 cd frontend
-npm test                # 17 test files / 112 tests, all passing
+npm test                # 42 test files / 273 tests, all passing (~30s)
+npm run lint            # oxlint
 ```
+
+Both suites run on every push and pull request via
+`.github/workflows/ci.yml`.
 
 The frontend suite covers auth flow, theme switching (click, drag, RTL, live
 preview, hung-transition recovery), the language switcher, notification bell,
@@ -224,8 +271,8 @@ the activity-log viewer and server-side report sorting.
 | Requirements | ✅ Complete (`docs/03_...SRS.txt`)            |
 | Design       | ✅ Complete (SDD, DB dictionary, API spec)    |
 | Implementation | ✅ Complete (all roadmap phases)            |
-| Testing      | 🔄 In progress — backend 56/56, frontend 112/112 unit tests green; browser QA ongoing |
-| Deployment   | 🔄 Dev container setup (`docker compose`) ready; prod deployment not started |
+| Testing      | ✅ Hermetic and green — backend 117/117, frontend 273/273, enforced by CI; browser QA ongoing |
+| Deployment   | 🔄 Dev + prod container setup ready (`docker-compose.yml`, `docker-compose.prod.yml`); first real deployment not started |
 
 ## Docs
 
