@@ -305,11 +305,11 @@ export default function DataTable({
           <thead
             className={
               sticky
-                ? 'sticky top-0 z-10 backdrop-blur dark:bg-[#262626]/95'
+                ? 'sticky top-0 z-10 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:bg-[#262626]/95 print:bg-white'
                 : ''
             }
           >
-            <tr className="dark:bg-neutral-800/50">
+            <tr className="bg-slate-50/80 dark:bg-neutral-800/50">
               {selectable && (
                 <th className={`${thClass} w-10 text-center`}>
                   <input
@@ -335,12 +335,12 @@ export default function DataTable({
                     {col.sortable &&
                       (sortKey === col.key ? (
                         sortDir === 'asc' ? (
-                          <ArrowUp className="h-3 w-3 text-brand-500" />
+                          <ArrowUp className="h-3 w-3 shrink-0 text-brand-500" />
                         ) : (
-                          <ArrowDown className="h-3 w-3 text-brand-500" />
+                          <ArrowDown className="h-3 w-3 shrink-0 text-brand-500" />
                         )
                       ) : (
-                        <ArrowUpDown className="h-3 w-3 opacity-40" />
+                        <ArrowUpDown className="h-3 w-3 shrink-0 opacity-40" />
                       ))}
                   </span>
                 </th>

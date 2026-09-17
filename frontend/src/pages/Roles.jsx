@@ -1,5 +1,5 @@
 import { useRef, useState, useMemo } from 'react'
-import { AlertTriangle, CheckSquare, KeyRound, Pencil, Plus, Search, ShieldCheck, Trash2, XSquare } from 'lucide-react'
+import { AlertTriangle, CheckSquare, KeyRound, Lock, Pencil, Plus, Search, ShieldCheck, Trash2, XSquare } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -480,11 +480,14 @@ export default function Roles() {
                                 return (
                                 <label
                                   key={p.permission_id}
-                                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm transition ${
+                                  className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition ${
                                     checked ? 'bg-brand-50/80 dark:bg-brand-950/30' : 'hover:bg-slate-50 dark:hover:bg-neutral-800/50'
                                   }`}
                                 >
-                                  <span className="min-w-0">
+                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+                                    <Lock className="h-4.5 w-4.5 shrink-0" />
+                                  </span>
+                                  <span className="min-w-0 flex-1 text-start">
                                     <span className="block font-medium text-slate-800 dark:text-neutral-200">
                                       {tPerm(p.permission_name)}
                                     </span>

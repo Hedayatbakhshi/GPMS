@@ -10,17 +10,20 @@ export default function Permissions() {
 
   const columns = [
     {
+      key: 'icon',
+      header: '',
+      className: 'w-12 text-center',
+      render: () => (
+        <span className="mx-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+          <Lock className="h-4.5 w-4.5 shrink-0" />
+        </span>
+      ),
+    },
+    {
       key: 'permission',
       header: t('fields.permissionName'),
       className: 'text-center',
-      render: (row) => (
-        <div className="flex items-center justify-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
-            <Lock className="h-4.5 w-4.5" />
-          </span>
-          <p className="font-semibold text-slate-900 dark:text-white">{tPerm(row.permission_name)}</p>
-        </div>
-      ),
+      render: (row) => <p className="font-semibold text-slate-900 dark:text-white">{tPerm(row.permission_name)}</p>,
     },
     {
       key: 'description',
