@@ -6,7 +6,12 @@ import { useCrud } from '../hooks/useCrud'
 import Dashboard from '../pages/Dashboard'
 import { AuthProvider } from '../context/AuthContext'
 import { LanguageProvider } from '../context/LanguageContext'
-import { mockApi } from './utils'
+import { mockApi, seedSession } from './utils'
+
+// The dashboard renders a chart.js donut. jsdom has no canvas implementation
+// (getContext returns null), so chart.js throws while measuring a detached
+// canvas — stub the canvas chart out: these tests are about the session cache.
+vi.mock('react-chartjs-2', () => ({ Pie: () => null }))
 
 // One generic paginated envelope for the useCrud harness.
 const LIST_ENVELOPE = {
@@ -15,13 +20,26 @@ const LIST_ENVELOPE = {
   data: { data: [{ id: 1, name: 'row' }], current_page: 1, last_page: 1, total: 1, from: 1, to: 1 },
 }
 
+// /auth/me for a signed-in admin: the KPI grid is permission-gated, so the
+// session has to be real for the cards to render at all.
+const ME = {
+  success: true,
+  data: {
+    user: { id: 1, username: 'admin' },
+    roles: ['University Admin'],
+    permissions: ['dashboard.view', 'student.view', 'student-program.view', 'supervisor-teacher.view', 'evaluation.view'],
+  },
+}
+
 // Minimal /dashboard stats for the 'university' card set.
 const DASH_ENVELOPE = {
   success: true,
   message: 'ok',
   data: {
     students: { total: 7 },
-    programs: { total: 1, active: 1, graduated: 0 },
+    // suspended: 9 is a distinctive value for the not-permission-gated
+    // academic-status panel, so the tests can prove the cached stats painted.
+    programs: { total: 1, active: 1, graduated: 0, suspended: 9, withdrawn: 0 },
     supervisors: { total: 2 },
     suggestions: { total: 1 },
     proposals: { total: 1 },
@@ -85,7 +103,8 @@ describe('session cache clearing', () => {
   })
 
   it('clears the dashboard stats cache when the session ends', async () => {
-    mockApi(() => ({ body: DASH_ENVELOPE }))
+    seedSession()
+    mockApi((url) => (String(url).includes('/auth/me') ? { body: ME } : { body: DASH_ENVELOPE }))
     // StatCard count-up animates via rAF; prefers-reduced-motion renders the
     // target value immediately so assertions are deterministic.
     window.matchMedia = vi.fn().mockImplementation((query) => ({
@@ -116,8 +135,11 @@ describe('session cache clearing', () => {
     first.unmount()
 
     // Return visit paints the cached stats instantly (no skeleton flash).
+    // The KPI grid is permission-gated, so permissions only arrive with
+    // /auth/me — the academic-status panel is not gated and proves the cached
+    // stats were used on the very first frame (suspended 9 from DASH_ENVELOPE).
     const second = renderDash()
-    expect(screen.getByText('7')).toBeInTheDocument()
+    expect(screen.getByText('9')).toBeInTheDocument()
     second.unmount()
 
     // After the session clears, the dashboard must not show the previous

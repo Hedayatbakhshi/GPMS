@@ -1,15 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ThemeProvider } from '../context/ThemeContext'
 import ThemeSwitch from '../components/ThemeSwitch'
 
 const isDark = () => document.documentElement.classList.contains('dark')
 
-// jsdom reports 0-sized rects, so stub the geometry: 56px track, 30px knob
-// resting at inline-start 2px (mirrors the CSS: 3.5rem × 2.125rem track).
-const TRACK = { left: 0, right: 56, width: 56, top: 0, bottom: 34, height: 34, x: 0, y: 0 }
-const KNOB = { left: 2, right: 32, width: 30, top: 2, bottom: 32, height: 30, x: 2, y: 2 }
+// jsdom reports 0-sized rects, so stub the geometry: 56px pill holding a 24px
+// light button at inline-start 4px and a 24px dark button at 30px (mirrors the
+// CSS: two h-6 w-6 buttons plus padding/gap). The indicator is positioned from
+// these rects, so the stubs make its placement assertable.
+const PILL = { left: 0, right: 56, width: 56, top: 0, bottom: 34, height: 34, x: 0, y: 0 }
+const LIGHT_BTN = { left: 4, right: 28, width: 24, top: 4, bottom: 28, height: 24, x: 4, y: 4 }
+const DARK_BTN = { left: 30, right: 54, width: 24, top: 4, bottom: 28, height: 24, x: 30, y: 4 }
 
 function renderSwitch() {
   render(
@@ -17,13 +20,18 @@ function renderSwitch() {
       <ThemeSwitch />
     </ThemeProvider>,
   )
-  return screen.getByRole('switch')
+  return {
+    light: screen.getByRole('button', { name: 'Light mode' }),
+    dark: screen.getByRole('button', { name: 'Dark mode' }),
+  }
 }
 
 describe('ThemeSwitch', () => {
   beforeEach(() => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
-      return this.classList?.contains('theme-switch-knob') ? KNOB : TRACK
+      if (this.dataset?.theme === 'light') return LIGHT_BTN
+      if (this.dataset?.theme === 'dark') return DARK_BTN
+      return PILL
     })
   })
 
@@ -34,112 +42,60 @@ describe('ThemeSwitch', () => {
     localStorage.clear()
   })
 
-  it('toggles the theme on a plain click', async () => {
+  it('renders a light and a dark button in a fixed LTR order', () => {
+    const { light, dark } = renderSwitch()
+
+    // The pill is pinned to dir="ltr" so the two buttons never mirror in a
+    // RTL layout (Dari/Pashto) — light always sits first.
+    expect(light.closest('[dir]')).toHaveAttribute('dir', 'ltr')
+    expect(light.compareDocumentPosition(dark)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('switches to dark when the dark button is clicked and persists the choice', async () => {
     const user = userEvent.setup()
-    renderSwitch()
+    const { light, dark } = renderSwitch()
+
     expect(isDark()).toBe(false)
+    expect(light).toHaveAttribute('aria-pressed', 'true')
+    expect(dark).toHaveAttribute('aria-pressed', 'false')
 
-    await user.click(screen.getByRole('switch'))
-    expect(isDark()).toBe(true)
-
-    await user.click(screen.getByRole('switch'))
-    expect(isDark()).toBe(false)
-  })
-
-  it('toggles the theme when the knob is dragged across the midpoint', () => {
-    const sw = renderSwitch()
-    expect(isDark()).toBe(false)
-
-    fireEvent.pointerDown(sw, { pointerId: 1, clientX: 10, button: 0 })
-    fireEvent.pointerMove(sw, { pointerId: 1, clientX: 70 }) // past mid → dark
-    fireEvent.pointerUp(sw, { pointerId: 1 })
+    await user.click(dark)
 
     expect(isDark()).toBe(true)
+    expect(localStorage.getItem('gpms_theme')).toBe('dark')
+    expect(dark).toHaveAttribute('aria-pressed', 'true')
+    expect(light).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('keeps the theme when a drag returns before the midpoint (no double-toggle)', () => {
-    const sw = renderSwitch()
-    expect(isDark()).toBe(false)
-
-    fireEvent.pointerDown(sw, { pointerId: 2, clientX: 30, button: 0 })
-    fireEvent.pointerMove(sw, { pointerId: 2, clientX: 35 }) // small nudge, stays light
-    fireEvent.pointerUp(sw, { pointerId: 2 })
-
-    // The subsequent click must be suppressed — the theme stays light.
-    fireEvent.click(sw)
-    expect(isDark()).toBe(false)
-  })
-
-  it('reflects dark mode through aria-checked', async () => {
+  it('switches back to light from dark', async () => {
     const user = userEvent.setup()
-    const sw = renderSwitch()
-    expect(sw).toHaveAttribute('aria-checked', 'false')
+    localStorage.setItem('gpms_theme', 'dark')
+    const { light, dark } = renderSwitch()
 
-    await user.click(sw)
-    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true')
-  })
-
-  it('swaps the knob icon live while dragging across the midpoint', () => {
-    const sw = renderSwitch()
-    expect(isDark()).toBe(false)
-
-    fireEvent.pointerDown(sw, { pointerId: 7, clientX: 10, button: 0 })
-    fireEvent.pointerMove(sw, { pointerId: 7, clientX: 40 }) // past mid → previews dark
-
-    const btn = screen.getByRole('switch')
-    expect(btn.classList.contains('theme-preview-dark')).toBe(true)
-    expect(btn.classList.contains('theme-preview-light')).toBe(false)
-
-    fireEvent.pointerMove(sw, { pointerId: 7, clientX: 12 }) // back before mid → previews light
-    expect(btn.classList.contains('theme-preview-light')).toBe(true)
-    expect(btn.classList.contains('theme-preview-dark')).toBe(false)
-
-    fireEvent.pointerUp(sw, { pointerId: 7 })
-    // Preview cleared on release; theme unchanged (never committed).
-    expect(btn.classList.contains('theme-preview-dark')).toBe(false)
-    expect(btn.classList.contains('theme-preview-light')).toBe(false)
-    expect(isDark()).toBe(false)
-  })
-
-  it('mirrors the drag in RTL: dragging toward the inline-end flips the theme', () => {
-    document.documentElement.setAttribute('dir', 'rtl')
-    // In RTL the knob rests at inline-start 2px = 2px from the physical
-    // RIGHT edge, so its rect sits on the right side of the 56px track.
-    const KNOB_RTL = { left: 24, right: 54, width: 30, top: 2, bottom: 32, height: 30, x: 24, y: 2 }
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
-      return this.classList?.contains('theme-switch-knob') ? KNOB_RTL : TRACK
-    })
-
-    const sw = renderSwitch()
-    expect(isDark()).toBe(false)
-
-    // Drag the knob toward the inline-end (physical left) past the midpoint.
-    fireEvent.pointerDown(sw, { pointerId: 3, clientX: 70, button: 0 })
-    fireEvent.pointerMove(sw, { pointerId: 3, clientX: 10 })
-    fireEvent.pointerUp(sw, { pointerId: 3 })
-
+    // A saved preference is restored on mount.
     expect(isDark()).toBe(true)
+    expect(dark).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(light)
+
+    expect(isDark()).toBe(false)
+    expect(localStorage.getItem('gpms_theme')).toBe('light')
   })
 
-  it('treats a switch inside a dir="ltr" container as LTR even on an RTL page (login pill)', () => {
-    document.documentElement.setAttribute('dir', 'rtl')
-    render(
-      <ThemeProvider>
-        {/* The login language pill is always dir="ltr" to keep buttons in a
-            fixed order — the switch inside it must behave as an LTR control. */}
-        <div dir="ltr">
-          <ThemeSwitch />
-        </div>
-      </ThemeProvider>,
-    )
-    const sw = screen.getByRole('switch')
-    expect(isDark()).toBe(false)
+  it('slides the indicator behind the active button', async () => {
+    const user = userEvent.setup()
+    const { dark } = renderSwitch()
+    const knob = document.querySelector('.theme-switch-knob')
 
-    // LTR behavior inside the pill: dragging RIGHT flips to dark.
-    fireEvent.pointerDown(sw, { pointerId: 9, clientX: 10, button: 0 })
-    fireEvent.pointerMove(sw, { pointerId: 9, clientX: 70 })
-    fireEvent.pointerUp(sw, { pointerId: 9 })
+    // Resting over the light button.
+    expect(knob.style.left).toBe('4px')
+    expect(knob.style.width).toBe('24px')
+    expect(knob.style.opacity).toBe('1')
 
-    expect(isDark()).toBe(true)
+    await user.click(dark)
+
+    // Follows the active theme to the dark button.
+    expect(knob.style.left).toBe('30px')
+    expect(knob.style.width).toBe('24px')
   })
 })

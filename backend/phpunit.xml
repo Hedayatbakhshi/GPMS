@@ -23,9 +23,14 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <!-- DB settings are inherited from .env so tests run against the same
-             seeded `gpms` database the developer configured (no hardcoded
-             host/port). Override individually with shell env vars if needed. -->
+        <!-- Tests run against a DEDICATED database: RefreshDatabase drops and
+             rebuilds every table, so this must never point at a database that
+             holds real data. Create it once with:
+                 CREATE DATABASE gpms_test;
+             Host/port/credentials are inherited from .env, so the suite works
+             against any server; tests/TestCase.php refuses to run unless the
+             database name ends in _test. -->
+        <env name="DB_DATABASE" value="gpms_test"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

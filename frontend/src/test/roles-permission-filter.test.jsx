@@ -105,11 +105,13 @@ describe('Roles — permission search inside the edit modal', () => {
     expect(within(dialog).getAllByRole('checkbox')).toHaveLength(1)
     expect(within(dialog).getByText('Update user accounts')).toBeInTheDocument()
 
-    // Description match.
+    // Description match — the row renders the app's own wording for the
+    // permission (permDesc.*), which for student.create is "Register
+    // students" rather than the API description "Create students".
     await user.clear(filter)
     await user.type(filter, 'create students')
     expect(within(dialog).getAllByRole('checkbox')).toHaveLength(1)
-    expect(within(dialog).getByText('Create students')).toBeInTheDocument()
+    expect(within(dialog).getByText('Register students')).toBeInTheDocument()
   })
 
   it('shows an empty state when nothing matches', async () => {

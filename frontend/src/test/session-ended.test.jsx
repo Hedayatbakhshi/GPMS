@@ -104,7 +104,10 @@ describe('single-session takeover UX (401 mid-session)', () => {
   it('no 401 → no toast on the login page', () => {
     renderAt('/login')
     expect(screen.queryByText(/Session ended/i)).not.toBeInTheDocument()
-    expect(screen.getByText('Welcome back')).toBeInTheDocument()
+    // The login form itself is the marker that /login rendered normally.
+    expect(
+      screen.getByRole('heading', { name: 'Sign in to the Graduate Program Management System' }),
+    ).toBeInTheDocument()
   })
 
   it('the flag value marks the takeover reason', () => {

@@ -54,6 +54,11 @@ beforeEach(() => {
   window.dispatchEvent(new CustomEvent(SESSION_CLEAR_EVENT))
 })
 
+// The dashboard renders a chart.js donut. jsdom has no canvas implementation
+// (getContext returns null), so chart.js throws while measuring a detached
+// canvas — stub the canvas chart out: these tests are about the session cache.
+vi.mock('react-chartjs-2', () => ({ Pie: () => null }))
+
 const LIST_ENVELOPE = {
   success: true,
   message: 'ok',
@@ -137,15 +142,22 @@ describe('session-persistent cache across a page reload (F5)', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
   })
 
-  it('restores the dashboard stats instantly after a reload (no skeleton flash)', async () => {
+  it('restores the dashboard stats instantly after a reload (no skeleton flash)', () => {
     localStorage.setItem('gpms_user', JSON.stringify({ id: 1, username: 'admin' }))
-    storage.setItem(storageKey('dash', 'u1', '/dashboard'), JSON.stringify({ stats: DASH_ENVELOPE.data }))
+    // A distinctive count in the persisted stats, rendered by the academic
+    // status panel — that panel is not permission-gated, so it proves the
+    // cached stats painted on the first frame instead of a skeleton.
+    const cachedStats = {
+      ...DASH_ENVELOPE.data,
+      programs: { total: 1, active: 1, graduated: 0, suspended: 9, withdrawn: 0 },
+    }
+    storage.setItem(storageKey('dash', 'u1', '/dashboard'), JSON.stringify({ stats: cachedStats }))
     mockApi(() => ({ body: DASH_ENVELOPE }))
 
     renderDash()
 
-    // The distinctive students stat (7) is present immediately.
-    expect(screen.getByText('7')).toBeInTheDocument()
+    // Present immediately — no skeleton, no waiting for the network.
+    expect(screen.getByText('9')).toBeInTheDocument()
   })
 
   it('serves persisted dropdown options without a network request while within the TTL', async () => {

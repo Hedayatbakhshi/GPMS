@@ -1,19 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ThemeProvider, useTheme } from '../context/ThemeContext'
-
-/** Probe that hands the toggle a short watchdog (50ms) so the hang-recovery
- *  test stays fast with real timers. Production always uses 3000ms. */
-function WatchdogProbe() {
-  const { theme, toggle } = useTheme()
-  return (
-    <div>
-      <span data-testid="theme">{theme}</span>
-      <button onClick={(e) => toggle(e.currentTarget, 50)}>toggle</button>
-    </div>
-  )
-}
 
 function Probe() {
   const { theme, toggle } = useTheme()
@@ -97,45 +85,24 @@ describe('ThemeContext', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
 
-  it('recovers when the view transition hangs instead of leaving the knob stuck', async () => {
-    // Simulate Chromium choking on the login page: startViewTransition returns
-    // a transition whose `finished` promise NEVER settles. Without the
-    // watchdog, `.view-transitioning` would stay on <html> forever and the
-    // `.view-transitioning *` freeze rule would leave the theme knob/icon
-    // stuck. The watchdog must skip the transition and clean up.
+  it('toggles without the View Transitions API and leaves no freeze class behind', async () => {
+    // The switch is a plain class toggle now. It must therefore work where the
+    // View Transitions API is missing (jsdom, older browsers), and must never
+    // leave `.view-transitioning` on <html> — that rule freezes the whole UI.
     const realStartVT = document.startViewTransition
-    const hanging = {
-      finished: new Promise(() => {}),
-      skipTransition: vi.fn(),
-    }
-    document.startViewTransition = vi.fn((cb) => {
-      cb() // real browsers invoke the callback synchronously
-      return hanging
-    })
+    document.startViewTransition = undefined
 
     try {
       const user = userEvent.setup()
-      render(
-        <ThemeProvider>
-          <WatchdogProbe />
-        </ThemeProvider>,
-      )
+      renderProbe()
+
       await user.click(screen.getByRole('button', { name: 'toggle' }))
 
-      // The theme itself applied synchronously inside the transition callback.
       expect(document.documentElement.classList.contains('dark')).toBe(true)
       expect(screen.getByTestId('theme')).toHaveTextContent('dark')
-      // The hang leaves the freeze class stuck on <html>…
-      expect(document.documentElement.classList.contains('view-transitioning')).toBe(true)
+      expect(localStorage.getItem('gpms_theme')).toBe('dark')
 
-      // …until the watchdog force-skips and cleans up.
-      await waitFor(
-        () => {
-          expect(document.documentElement.classList.contains('view-transitioning')).toBe(false)
-        },
-        { timeout: 1000 },
-      )
-      expect(hanging.skipTransition).toHaveBeenCalled()
+      expect(document.documentElement.classList.contains('view-transitioning')).toBe(false)
       expect(document.documentElement.classList.contains('view-transition-reverse')).toBe(false)
     } finally {
       document.startViewTransition = realStartVT

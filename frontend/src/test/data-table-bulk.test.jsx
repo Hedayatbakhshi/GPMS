@@ -75,13 +75,17 @@ describe('DataTable density toggle', () => {
 
   it('toggles comfortable/compact and persists the choice', () => {
     const { container } = renderTable({ tableId: 'density-table' })
-    // Default comfortable → toggle shows "Comfortable" and roomy cells.
+    // Default comfortable → toggle shows "Comfortable" and roomier rows
+    // (horizontal padding is px-3 in both modes; density changes row height).
     expect(screen.getByRole('button', { name: /comfortable/i })).toBeInTheDocument()
-    expect(container.querySelector('td').className).toContain('px-4')
+    expect(container.querySelector('td').className).toContain('px-3')
+    expect(container.querySelector('td').className).toContain('py-2')
+    expect(container.querySelector('td').className).not.toContain('py-1.5')
 
     fireEvent.click(screen.getByRole('button', { name: /comfortable/i }))
     expect(screen.getByRole('button', { name: /compact/i })).toBeInTheDocument()
     expect(container.querySelector('td').className).toContain('px-3')
+    expect(container.querySelector('td').className).toContain('py-1.5')
     expect(localStorage.getItem('gpms:table-density')).toBe('compact')
   })
 })
