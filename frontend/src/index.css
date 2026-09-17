@@ -1585,10 +1585,11 @@ div.brand-entrance p {
   }
 }
 
-/* Manual dropdown panels (header user menu, calendar switcher, table column
-   picker) — subtle fade + slide entrance matching the Radix combobox popover
-   (animate-in fade-in slide-in-from-top-2 ≈ 150ms). Entrance-only: these
-   panels unmount when closed. */
+/* Manual dropdown panels (header user menu, table column picker) — subtle
+   fade + slide entrance matching the Radix combobox popover (animate-in
+   fade-in slide-in-from-top-2 ≈ 150ms). Entrance-only: these panels unmount
+   when closed. The calendar switcher uses the header HoverCard pull-down
+   animation (.usercard-pulldown) instead. */
 .dropdown-panel {
   animation: dropdown-panel-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
