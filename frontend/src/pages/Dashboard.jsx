@@ -16,7 +16,6 @@ import {
   TrendingUp,
   Users,
   UsersRound,
-  CheckCircle2,
   PauseCircle,
   ArrowUpRight,
   ArrowDownRight,
@@ -481,12 +480,17 @@ export default function Dashboard(){
     const defTotal = data.defenses.total ?? null
     const pendingProgress = data.progress_reports.pending ?? 0
     const pendingDefs = data.defenses.pending ?? 0
+    // "Needs Attention" may only count outstanding work: proposals with no
+    // committee decision yet, and suggestions that were never approved.
+    // Counting every record (as this card used to) flagged finished work.
+    const pendingProposals = data.proposals.pending ?? 0
+    const pendingSuggestions = Math.max(0, (data.suggestions.total ?? 0) - (data.suggestions.approved ?? 0))
     return {
       students: { value: sTotal, trend: null },
       programs: { value: pTotal, trend: null },
       supervisors: { value: supTotal, trend: null },
       defenses: { value: defTotal, trend: null },
-      attentionCounts: { pendingProgress, pendingDefs, proposals: data.proposals.total ?? 0, suggestions: data.suggestions.total ?? 0 }
+      attentionCounts: { pendingProgress, pendingDefs, pendingProposals, pendingSuggestions }
     }
   },[data])
 
@@ -558,17 +562,17 @@ export default function Dashboard(){
     return baseSets[trendPeriod] || baseSets['30d']
   },[trendData, trendPeriod, data, t])
 
-  // Attention items — language-aware via LanguageContext
+  // Attention items — every row is a real outstanding count from /dashboard.
+  // Nothing is padded or invented, so the all-clear state is actually reachable.
   const attentionItems = useMemo(()=>{
     if(!kpis) return []
     const items=[]
-    if(kpis.attentionCounts.pendingProgress>0) items.push({ id:'progress', icon: Activity, title: `${formatNumberLocale(kpis.attentionCounts.pendingProgress)} ${t('dash.progressPending')}`, desc: t('dash.attentionProgressDesc'), priority: kpis.attentionCounts.pendingProgress>4?'high':kpis.attentionCounts.pendingProgress>1?'medium':'low', to:'/progress-reports', color:'amber'})
-    if(kpis.attentionCounts.proposals>0) items.push({ id:'proposals', icon: FileText, title: `${formatNumberLocale(2)} ${t('dash.proposals')} ${t('dash.attentionProposalDesc')}`, desc: t('dash.attentionProposalDesc'), priority:'medium', to:'/proposals', color:'sky'})
-    if(kpis.attentionCounts.pendingDefs>0) items.push({ id:'defenses', icon: Award, title: `${formatNumberLocale(kpis.attentionCounts.pendingDefs)} ${t('dash.defenses')}`, desc: t('dash.attentionDefenseDesc'), priority:'high', to:'/defense-evaluations', color:'violet'})
+    const { pendingProgress, pendingProposals, pendingSuggestions, pendingDefs } = kpis.attentionCounts
+    if(pendingProgress>0) items.push({ id:'progress', icon: Activity, title: `${formatNumberLocale(pendingProgress)} ${t('dash.progressPending')}`, desc: t('dash.attentionProgressDesc'), priority: pendingProgress>4?'high':pendingProgress>1?'medium':'low', to:'/progress-reports', color:'amber'})
+    if(pendingProposals>0) items.push({ id:'proposals', icon: FileText, title: `${formatNumberLocale(pendingProposals)} ${t('dash.proposals')}`, desc: t('dash.attentionProposalDesc'), priority:'medium', to:'/proposals', color:'sky'})
+    if(pendingDefs>0) items.push({ id:'defenses', icon: Award, title: `${formatNumberLocale(pendingDefs)} ${t('dash.defenses')}`, desc: t('dash.attentionDefenseDesc'), priority:'high', to:'/defense-evaluations', color:'violet'})
     if((data?.documents.total ?? 0)===0) items.push({ id:'docs', icon: Inbox, title: t('dash.documents')+' • '+formatNumberLocale(0), desc: t('dash.attentionDocEmpty'), priority:'low', to:'/receiving-documents', color:'slate'})
-    else if(kpis.attentionCounts.suggestions>2) items.push({ id:'suggestions', icon: Layers, title: `${formatNumberLocale(kpis.attentionCounts.suggestions)} ${t('dash.suggestions')}`, desc: t('dash.attentionSuggestionDesc'), priority:'medium', to:'/suggestion-forms', color:'emerald'})
-    // ensure at least 3
-    if(items.length<3) items.push({ id:'checklists', icon: CheckCircle2, title: `${formatNumberLocale(data?.checklists.total ?? 0)} ${t('dash.checklists')}`, desc: t('dash.attentionChecklistDesc'), priority:'low', to:'/checklists', color:'emerald'})
+    else if(pendingSuggestions>2) items.push({ id:'suggestions', icon: Layers, title: `${formatNumberLocale(pendingSuggestions)} ${t('dash.suggestions')}`, desc: t('dash.attentionSuggestionDesc'), priority:'medium', to:'/suggestion-forms', color:'emerald'})
     return items.slice(0,4)
   },[kpis, data, t, formatNumberLocale])
 
@@ -623,12 +627,9 @@ export default function Dashboard(){
       }
     })
   }, [recentRaw, t, lang, formatNumberLocale, formatDate])
-  // Upcoming events — backend + sessionStorage + LanguageContext (fallback hardcoded for demo)
-  const fallbackUpcoming = [
-    { title: t('dash.upcomingFallbackDefense'), person: '—', day: '—', month: '—', time: '—', color:'brand'},
-    { title: t('dash.upcomingFallbackCommittee'), person: '—', day: '—', month: '—', color:'emerald'},
-    { title: t('dash.upcomingFallbackProposal'), person: '—', day: '—', month: '—', color:'amber'},
-  ]
+  // Upcoming events — real scheduled defenses from the backend, scoped to the
+  // user's organization. Nothing is invented client-side: when there is nothing
+  // to show the card renders an empty state instead of placeholder rows.
   const [upcomingRaw, setUpcomingRaw] = useState(() => {
     const c = _dashCache.get('/dashboard/upcoming?per_page=3')
     return c?.data ?? c ?? null
@@ -642,7 +643,9 @@ export default function Dashboard(){
     api(url).then(res=>{
       const d = res?.data
       const rows = Array.isArray(d) ? d : (d?.data ?? [])
-      if (Array.isArray(rows) && rows.length) {
+      // Accept empty responses too — otherwise a cached list from an earlier
+      // visit would keep showing events that are no longer upcoming.
+      if (Array.isArray(rows)) {
         _dashCache.set(url, { data: rows })
         setUpcomingRaw(rows)
       }
@@ -650,11 +653,7 @@ export default function Dashboard(){
   }, [])
   const upcomingEvents = useMemo(()=>{
     const raw = Array.isArray(upcomingRaw) ? upcomingRaw : []
-    if (raw.length===0) return fallbackUpcoming.slice(0,3)
-    const titleKeyMap = {
-      'Defense': 'dash.upcomingFallbackDefense',
-      'Program Review': 'dash.upcomingFallbackProgramReview',
-    }
+    if (raw.length===0) return []
     function localizedDate(ev) {
       // Prefer raw ISO date (defense_date) for calendar-aware formatting
       const rawDate = ev.defense_date || null
@@ -666,33 +665,24 @@ export default function Dashboard(){
           return {
             day: toLocalDigits(parts.day, lang),
             month: calendarMonthName(effectiveCalendar, lang, parts.month),
-            time: ev.time ? toLocalDigits(ev.time, lang) : '—',
+            time: ev.time ? toLocalDigits(ev.time, lang) : '',
           }
         }
       }
       // Legacy fallback: backend already formatted "d M" (e.g. "14 May")
       if (ev.date && ev.date !== '—' && ev.date.includes(' ')) {
         const [d, m] = ev.date.split(' ')
-        return { day: toLocalDigits(d, lang), month: m || '—', time: ev.time ? toLocalDigits(ev.time, lang) : '—' }
+        return { day: toLocalDigits(d, lang), month: m || '—', time: ev.time ? toLocalDigits(ev.time, lang) : '' }
       }
-      return { day: '—', month: '—', time: ev.time ? toLocalDigits(ev.time, lang) : '—' }
+      return { day: '—', month: '—', time: ev.time ? toLocalDigits(ev.time, lang) : '' }
     }
     return raw.slice(0,3).map((ev,i)=> {
       const { day, month, time } = localizedDate(ev)
-      // Prefer title_key from backend (locale-aware), fallback to legacy title mapping
-      if (ev.title_key) {
-        return {
-          title: t(ev.title_key),
-          person: ev.person || '—',
-          day, month, time,
-          color: ev.color || ['brand','emerald','amber'][i%3],
-        }
-      }
+      // title_key is locale-aware and sent by the backend; fall back to the
+      // raw title, then to the generic defense label.
       const rawTitle = ev.title || ''
-      const key = titleKeyMap[rawTitle]
-      const title = key ? t(key) : (rawTitle || t('dash.upcomingFallbackDefense'))
       return {
-        title,
+        title: ev.title_key ? t(ev.title_key) : (rawTitle || t('dash.upcomingFallbackDefense')),
         person: ev.person || '—',
         day, month, time,
         color: ev.color || ['brand','emerald','amber'][i%3],
@@ -797,6 +787,11 @@ export default function Dashboard(){
                       </li>
                     ))}
                   </ul>
+                ) : upcomingEvents.length === 0 ? (
+                  <div className="mt-3 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center dark:border-neutral-800">
+                    <CalendarDays className="h-5 w-5 text-slate-300 dark:text-neutral-600" />
+                    <p className="text-[11px] text-slate-500 dark:text-neutral-500">{t('dash.noUpcomingEvents')}</p>
+                  </div>
                 ) : (
                   <ul className="mt-3 space-y-3">
                     {upcomingEvents.map((ev,i)=> (
@@ -808,7 +803,7 @@ export default function Dashboard(){
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-[13px] font-medium text-slate-900 dark:text-white truncate">{ev.title}</p>
-                          <p className="text-[11px] text-slate-500 dark:text-neutral-500 truncate">{ev.person} · {ev.time}</p>
+                          <p className="text-[11px] text-slate-500 dark:text-neutral-500 truncate">{ev.time ? `${ev.person} · ${ev.time}` : ev.person}</p>
                         </div>
                       </li>
                     ))}
@@ -903,7 +898,7 @@ export default function Dashboard(){
                 <div className="card flex flex-col p-5 h-full">
                   <div className="flex items-center justify-between">
                     <h2 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-500" /> {t('dash.needsAttention')}</h2>
-                    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">{formatNumberLocale(attentionItems.length)} مورد</span>
+                    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">{t('dash.attentionCount').replace('{n}', formatNumberLocale(attentionItems.length))}</span>
                   </div>
                   {attentionItems.length===0 ? (
                     <p className="mt-6 text-sm text-slate-500 dark:text-neutral-500">{t('dash.attentionEmpty')}</p>

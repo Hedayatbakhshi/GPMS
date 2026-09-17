@@ -155,7 +155,10 @@ class DashboardController extends Controller
     private function computeUpcoming(User $user, int $perPage): array
     {
         $scope = fn ($q) => OrgScopeService::scopeStudentProgramQuery($q, $user);
-        $rows = DefenseEvaluation::query()
+        // Only real, still-to-come defenses are "upcoming events". Nothing is
+        // invented here: an empty result is reported as an empty list so the
+        // card can show an honest empty state instead of placeholder rows.
+        return DefenseEvaluation::query()
             ->whereHas('studentProgram', $scope)
             ->whereDate('defense_date', '>=', Carbon::today())
             ->whereIn('status', ['pending','scheduled'])
@@ -174,32 +177,14 @@ class DashboardController extends Controller
                     'title_key' => 'dash.upcomingFallbackDefense',
                     'person' => $name.$dept,
                     'date' => $ev->defense_date ? Carbon::parse($ev->defense_date)->format('d M') : '—',
-                    'time' => $ev->defense_date ? Carbon::parse($ev->defense_date)->format('H:i') : '—',
+                    // defense_date is a DATE column — there is no time of day to
+                    // report, so send null rather than a fabricated 00:00.
+                    'time' => null,
                     'color' => $ev->status === 'pending' ? 'brand' : 'emerald',
                     'defense_date' => $ev->defense_date,
                     'status' => $ev->status,
                 ];
             })->toArray();
-
-        if (empty($rows)) {
-            // Fallback to recent programs as placeholder events when no defenses scheduled
-            $fallback = StudentProgram::query()->where($scope)->with('student')->orderByDesc('created_at')->limit($perPage)->get()
-                ->map(function ($sp) {
-                    $student = $sp->student;
-                    $name = $student ? trim(($student->first_name ?? '').' '.($student->last_name ?? '')) : 'Program #'.$sp->student_program_id;
-                    return [
-                        'title' => __('dash.upcomingFallbackProgramReview'),
-                        'title_key' => 'dash.upcomingFallbackProgramReview',
-                        'person' => $name,
-                        'date' => $sp->created_at ? Carbon::parse($sp->created_at)->format('d M') : '—',
-                        'time' => $sp->created_at ? Carbon::parse($sp->created_at)->format('H:i') : '—',
-                        'color' => 'amber',
-                        'defense_date' => $sp->created_at ? Carbon::parse($sp->created_at)->toDateString() : null,
-                    ];
-                })->toArray();
-            $rows = $fallback;
-        }
-        return $rows;
     }
 
     /**
@@ -259,6 +244,10 @@ class DashboardController extends Controller
             ],
             'proposals' => [
                 'total' => $proposalQuery->count(),
+                // A proposal is outstanding until the committee records a
+                // decision, i.e. decision_id is still null. The dashboard's
+                // "Needs Attention" counts this, not every proposal ever filed.
+                'pending' => (clone $proposalQuery)->whereNull('decision_id')->count(),
             ],
             'progress_reports' => [
                 'total'     => $progressQuery->count(),
