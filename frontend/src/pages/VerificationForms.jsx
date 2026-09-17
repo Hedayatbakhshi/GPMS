@@ -17,6 +17,7 @@ import { Combobox } from '../components/ui/combobox'
 import { buildVerificationFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
+import { formatSupervisorName } from '../utils/formatters'
 
 const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '', status: 'pending', suggested_supervisor_verification: '' }
 
@@ -225,7 +226,7 @@ export default function VerificationForms() {
             (row.referees ?? []).map((r) => (
               <span key={r.defense_referee_id} className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
                 <UserCheck className="h-3 w-3" />
-                {r.supervisor_teacher?.name ?? `#${r.supervisor_teacher_id}`}
+                {formatSupervisorName(r.supervisor_teacher) || `#${r.supervisor_teacher_id}`}
               </span>
             ))
           )}
@@ -459,7 +460,7 @@ export default function VerificationForms() {
                     key={r.defense_referee_id}
                     className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pe-1.5 ps-3 text-xs font-medium text-brand-700 dark:bg-brand-950/60 dark:text-brand-300"
                   >
-                    {r.supervisor_teacher?.name ?? `#${r.supervisor_teacher_id}`}
+                    {formatSupervisorName(r.supervisor_teacher) || `#${r.supervisor_teacher_id}`}
                     <button
                       type="button"
                       onClick={() => removeReferee(r.defense_referee_id)}
@@ -479,7 +480,7 @@ export default function VerificationForms() {
                       { value: '', label: `${t('fields.addReferee')}…` },
                       ...availableTeachers.map((x) => ({
                         value: String(x.supervisor_teacher_id),
-                        label: x.name,
+                        label: formatSupervisorName(x),
                       })),
                     ]}
                     value=""

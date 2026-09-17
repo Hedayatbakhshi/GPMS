@@ -35,6 +35,7 @@ import {buildDefenseFormHtml, openPrintWindow} from '../utils/officialForms'
 import {translateError} from '../utils/translateError'
 import {toWesternDigits} from '../utils/validation'
 import {useOptions} from '../hooks/useOptions'
+import {formatSupervisorName} from '../utils/formatters'
 
 const EMPTY = {student_program_id: '', location_id: '', defense_date: '', chairman_verification: ''}
 
@@ -1178,7 +1179,7 @@ export default function DefenseEvaluations() {
                                                 key={r.defense_evaluation_referee_id ?? r.defense_referee_id}
                                                 className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300"
                                             >
-                        {r.referee?.supervisor_teacher?.name ?? r.referee?.name ?? '—'}
+                        {formatSupervisorName(r.referee?.supervisor_teacher) || r.referee?.name || '—'}
                       </span>
                                         ))}
                                     </div>

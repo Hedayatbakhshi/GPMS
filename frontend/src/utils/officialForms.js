@@ -12,6 +12,7 @@
 
 import { degreeLabel } from './degrees'
 import { parseGregorian, toCalendarParts } from './calendars'
+import { formatSupervisorName } from './formatters'
 
 // HTML-escape for safe injection into template literals.
 // All dynamic values in the form builders pass through this.
@@ -179,10 +180,10 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     <table class="info">
       <tr><td class="k">${esc('ارائه کننده:')}</td><td>${esc(student.name ?? '—')}</td>
           <td class="k">${esc(t('fields.registrationNumber'))}</td><td>${esc(student.registration_number ?? '—')}</td></tr>
-      <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
+      <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(formatSupervisorName(sp.supervisor_teacher) || '—')}</td>
           <td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(fmtDate(evalData?.defense_date))}</td></tr>
       <tr><td class="k">${esc('عنوان پروژه')}</td><td colspan="3">${esc(sp.suggested_topic?.topic_name ?? sp.thesis_topic ?? '—')}</td></tr>
-      <tr><td class="k">${esc('ارزیابی کننده ها')}</td><td colspan="3">${esc(referees.map((r) => r.referee?.supervisor_teacher?.name ?? r.referee?.name ?? '').filter(Boolean).join(', ') || '—')}</td></tr>
+      <tr><td class="k">${esc('ارزیابی کننده ها')}</td><td colspan="3">${esc(referees.map((r) => formatSupervisorName(r.referee?.supervisor_teacher) || r.referee?.name || '').filter(Boolean).join(', ') || '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.location'))}</td><td colspan="3">${esc(evalData?.location?.location_name ?? '—')}</td></tr>
     </table>
 
@@ -208,7 +209,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
     ${referees.length ? `
     <table class="data">
       <thead><tr><th style="width:6%">#</th><th>${esc(t('fields.referees'))}</th><th style="width:34%">${esc(t('fields.signature'))}</th></tr></thead>
-      <tbody>${referees.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.referee?.supervisor_teacher?.name ?? r.referee?.name ?? '—')}</td><td></td></tr>`).join('')}</tbody>
+      <tbody>${referees.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(formatSupervisorName(r.referee?.supervisor_teacher) || r.referee?.name || '—')}</td><td></td></tr>`).join('')}</tbody>
     </table>` : ''}
 
     ${opinionHtml}
@@ -268,7 +269,7 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate, 
   // The thesis title comes from the program's suggested topic (FK) — this
   // fills the (عنوان …) placeholders in the printed text.
   const thesisTopic = sp.suggested_topic?.topic_name ?? ''
-  const supervisor = sp.supervisor_teacher?.name ?? ''
+  const supervisor = formatSupervisorName(sp.supervisor_teacher)
   const defenseDate = form?.defense_date ?? ''
   const referees = form?.referees ?? []
   const degreeLevel = sp.degree?.level ?? ''
@@ -314,9 +315,9 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate, 
     <br/>
     <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">اعضای هیئت ژوروی پروژه تحقیقی تیزس/ دیزیرتیشن و تاریخ دفاع ${esc(lunarDate)} هـ. ق مطابق ${esc(solarDate)} هـ. ش</p>
     <table class="info">
-      <tr><td class="k" style="width:5%">1</td><td class="k" style="width:45%">اسم ( ${esc(referees[0]?.supervisor_teacher?.name ?? referees[0]?.name ?? '')} )</td><td style="width:50%"><div style="min-height:30px"></div><div style="border-top:1px solid #94a3b8;padding-top:4px;font-size:11px;color:#475569;text-align:center">امضاء</div></td></tr>
-      <tr><td class="k">2</td><td class="k">اسم ( ${esc(referees[1]?.supervisor_teacher?.name ?? referees[1]?.name ?? '')} )</td><td><div style="min-height:30px"></div><div style="border-top:1px solid #94a3b8;padding-top:4px;font-size:11px;color:#475569;text-align:center">امضاء</div></td></tr>
-      <tr><td class="k">3</td><td class="k">اسم ( ${esc(referees[2]?.supervisor_teacher?.name ?? referees[2]?.name ?? '')} )</td><td><div style="min-height:30px"></div><div style="border-top:1px solid #94a3b8;padding-top:4px;font-size:11px;color:#475569;text-align:center">امضاء</div></td></tr>
+      <tr><td class="k" style="width:5%">1</td><td class="k" style="width:45%">اسم ( ${esc(formatSupervisorName(referees[0]?.supervisor_teacher) || referees[0]?.name || '')} )</td><td style="width:50%"><div style="min-height:30px"></div><div style="border-top:1px solid #94a3b8;padding-top:4px;font-size:11px;color:#475569;text-align:center">امضاء</div></td></tr>
+      <tr><td class="k">2</td><td class="k">اسم ( ${esc(formatSupervisorName(referees[1]?.supervisor_teacher) || referees[1]?.name || '')} )</td><td><div style="min-height:30px"></div><div style="border-top:1px solid #94a3b8;padding-top:4px;font-size:11px;color:#475569;text-align:center">امضاء</div></td></tr>
+      <tr><td class="k">3</td><td class="k">اسم ( ${esc(formatSupervisorName(referees[2]?.supervisor_teacher) || referees[2]?.name || '')} )</td><td><div style="min-height:30px"></div><div style="border-top:1px solid #94a3b8;padding-top:4px;font-size:11px;color:#475569;text-align:center">امضاء</div></td></tr>
     </table>
     <br/>
     <p style="font-size:12.5px;color:#1e293b;line-height:2;direction:rtl">به این ترتیب تیزس/ دیزیرتیشن دوره فوق لسانس ( ${esc(degreeLabel)} ) محترم ( ${esc(studentName)} ) فرزند ( ${esc(fatherName)} ) تأیید است.</p>
@@ -368,7 +369,7 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
           <td class="k">${esc(t('fields.semester'))}</td><td>${esc(sp.semester?.semester_number ?? '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.program'))}</td><td>${esc(degreeLabel(sp.degree, t))}</td>
           <td class="k">${esc(t('fields.department'))}</td><td>${esc(sp.department?.department_name ?? '—')}</td></tr>
-      <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(sp.supervisor_teacher?.name ?? '—')}</td>
+      <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(formatSupervisorName(sp.supervisor_teacher) || '—')}</td>
           <td class="k">${esc(t('fields.thesisTopic'))}</td><td>${esc(sp.suggested_topic?.topic_name ?? sp.thesis_topic ?? report?.thesis_topic ?? '—')}</td></tr>
       <tr><td class="k" colspan="2">${esc(t('fields.reportDate'))}</td><td colspan="2" style="text-align:center">${esc(fmtDate(report?.report_date))}</td></tr>
     </table>

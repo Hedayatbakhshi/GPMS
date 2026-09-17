@@ -7,6 +7,7 @@
  */
 
 import { parseGregorian, toCalendarParts } from './calendars'
+import { formatSupervisorName } from './formatters'
 
 function esc(value) {
   return String(value ?? '')
@@ -117,7 +118,7 @@ export function buildReceivingDocumentPrintHtml(doc) {
       </tr>
       <tr>
         <td style="padding:6px 10px;border:1px solid #cbd5e1;background:#eef2ff;font-weight:700;color:#3730a3;font-size:12.5px">اسم استاد رهنما</td>
-        <td style="padding:6px 10px;border:1px solid #cbd5e1;font-size:12.5px">${esc(teacher?.name ?? sp?.supervisor_teacher?.name ?? '')}</td>
+        <td style="padding:6px 10px;border:1px solid #cbd5e1;font-size:12.5px">${esc(formatSupervisorName(teacher) || formatSupervisorName(sp?.supervisor_teacher) || '')}</td>
       </tr>
       <tr>
         <td style="padding:6px 10px;border:1px solid #cbd5e1;background:#eef2ff;font-weight:700;color:#3730a3;font-size:12.5px">دیپارتمنت</td>
@@ -147,7 +148,7 @@ export function buildReceivingDocumentPrintHtml(doc) {
       <tr>
         <td style="padding:6px 12px;font-size:12.5px;width:50%;vertical-align:top;border-right:2px solid #cbd5e1">
           <div style="background:#eef2ff;color:#3730a3;font-weight:700;text-align:center;margin-bottom:6px;border-radius:6px;padding:6px 0;font-size:12.5px">استاد رهنما</div>
-          <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">اسم: ${esc(teacher?.name ?? sp?.supervisorTeacher?.name ?? '')}</div>
+          <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">اسم: ${esc(formatSupervisorName(teacher) || formatSupervisorName(sp?.supervisorTeacher) || '')}</div>
           <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">امضا:</div>
           <div style="background:#f8fafc;margin-bottom:4px;border-radius:6px;padding:8px 6px;border:1px solid #e2e8f0;font-size:12px">تاریخ: ${esc(fmtDate(doc?.received_date))}${fmtDate(doc?.received_date) ? ' ' + CALENDAR_SUFFIX[calendar] : ''}</div>
         </td>

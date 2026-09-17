@@ -22,16 +22,7 @@
  */
 
 import { formatCalendarDate } from './calendars'
-
-// Academic-rank labels shown in the printable document (always Dari — the
-// print template itself is fixed Dari). Rendered as a name prefix, e.g.
-// «پوهندوی ...».
-const RANK_LABELS = {
-  pohanyar: 'پوهنمل',
-  pohandoy: 'پوهندوی',
-  pohanwal: 'پوهنوال',
-  pohand: 'پوهاند',
-}
+import { formatSupervisorName } from './formatters'
 
 function esc(value) {
   return String(value ?? '')
@@ -97,11 +88,7 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   const approvedTitle = decision?.approved_topic?.topic_name ?? ''
   const committeeRemarks = decision?.remarks ?? ''
   const approvedTeacher = decision?.approved_supervisor?.supervisor_teacher ?? {}
-  const determinedSupervisorRank = RANK_LABELS[approvedTeacher.academic_rank] ?? approvedTeacher.academic_rank ?? ''
-  const determinedSupervisor =
-    determinedSupervisorRank && approvedTeacher.name
-      ? `${determinedSupervisorRank} ${approvedTeacher.name}`
-      : approvedTeacher.name ?? ''
+  const determinedSupervisor = formatSupervisorName(approvedTeacher)
 
   // Which proposed topic the committee approved: the ملاحظات cell of that
   // row gets «تأیید» when the chairman verified it, «رد» otherwise

@@ -16,6 +16,7 @@ import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { buildReceivingDocumentPrintHtml, openPrintWindow } from '../utils/receivingDocumentsPrint'
 import { useOptions } from '../hooks/useOptions'
+import { formatSupervisorName } from '../utils/formatters'
 
 const EMPTY = { student_program_id: '', file: null, received_date: '', remarks: '' }
 
@@ -151,7 +152,7 @@ export default function ReceivingDocuments() {
       key: 'teacher',
       header: t('fields.supervisorTeacher'),
       className: 'text-center',
-      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-400">{row.teacher?.name ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-400">{formatSupervisorName(row.teacher) || '—'}</span>,
     },
     {
       key: 'date',

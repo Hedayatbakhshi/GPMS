@@ -18,6 +18,7 @@ import { Combobox } from '../components/ui/combobox'
 import { degreeLabel } from '../utils/degrees'
 import { toWesternDigits } from '../utils/validation'
 import { translateError } from '../utils/translateError'
+import { formatSupervisorName } from '../utils/formatters'
 import { useOptions } from '../hooks/useOptions'
 
 const SEMESTER_ORDINAL_KEYS = {
@@ -324,7 +325,7 @@ export default function StudentPrograms() {
       key: 'supervisor',
       header: t('fields.supervisorTeacher'),
       className: 'text-center',
-      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{row.supervisor_teacher?.name ?? '—'}</span>,
+      render: (row) => <span className="text-sm text-slate-600 dark:text-neutral-300">{formatSupervisorName(row.supervisor_teacher) || '—'}</span>,
     },
     {
       key: 'suggested_topic',

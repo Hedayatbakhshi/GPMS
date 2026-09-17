@@ -17,6 +17,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBadge } from '../components/ui'
 import { Combobox } from '../components/ui/combobox'
 import { useOptions } from '../hooks/useOptions'
+import { formatSupervisorName } from '../utils/formatters'
 
 const EMPTY = {
   student_program_id: '',
@@ -40,16 +41,6 @@ const MANUAL_STATUS_OPTIONS = [
   ['submitted', 'fields.statusSubmitted'],
   ['under_review', 'fields.statusUnderReview'],
 ]
-
-// Academic-rank labels shown in the printable suggestion form (always Dari —
-// the print document itself is a fixed Dari template). They become the
-// supervisor name prefix, e.g. «پوهندوی ...».
-const RANK_LABELS = {
-  pohanyar: 'پوهنمل',
-  pohandoy: 'پوهندوی',
-  pohanwal: 'پوهنوال',
-  pohand: 'پوهاند',
-}
 
 export default function SuggestionForms() {
   const { t , formatDate } = useLanguage()
@@ -85,8 +76,7 @@ export default function SuggestionForms() {
   const supervisorName = useMemo(() => {
     const m = new Map()
     supervisors.forEach((s) => {
-      const rank = s.academic_rank ? RANK_LABELS[s.academic_rank] ?? s.academic_rank : ''
-      m.set(s.supervisor_teacher_id, rank ? `${rank} ${s.name}` : s.name)
+      m.set(s.supervisor_teacher_id, formatSupervisorName(s))
     })
     return m
   }, [supervisors])
@@ -219,7 +209,7 @@ export default function SuggestionForms() {
       header: t('fields.topics'),
       className: 'text-center',
       render: (row) => (
-        <div className="flex max-w-xs flex-wrap justify-center gap-1">
+        <div className="mx-auto flex max-w-xs flex-wrap items-center justify-center gap-1">
           {(row.topics ?? []).length === 0 ? (
             <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
           ) : (
@@ -551,7 +541,7 @@ export default function SuggestionForms() {
                                 (other, j) => j !== i && String(other.supervisor_teacher_id) === String(x.supervisor_teacher_id),
                               ),
                           )
-                          .map((x) => ({ value: String(x.supervisor_teacher_id), label: x.name })),
+                          .map((x) => ({ value: String(x.supervisor_teacher_id), label: formatSupervisorName(x) })),
                       ]}
                       value={s.supervisor_teacher_id}
                       onChange={(v) =>

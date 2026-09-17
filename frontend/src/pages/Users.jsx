@@ -16,6 +16,7 @@ import CopyButton from '../components/CopyButton'
 import { Field, FormError, PageHeader, StatusBadge } from '../components/ui'
 import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
+import { formatSupervisorName } from '../utils/formatters'
 
 const EMPTY = {
   username: '',
@@ -77,7 +78,7 @@ export default function Users() {
   // linked record only stays offered to the account that currently holds it.
   const teacherLinkOptions = (teacherOptions ?? [])
     .filter((x) => !x.user_id || Number(x.user_id) === Number(editing?.user_id))
-    .map((x) => ({ value: String(x.supervisor_teacher_id), label: x.name }))
+    .map((x) => ({ value: String(x.supervisor_teacher_id), label: formatSupervisorName(x) }))
 
   function loadTeacherOptions() {
     if (!canViewTeachers) return
@@ -497,7 +498,7 @@ export default function Users() {
       className: 'text-center',
       render: (row) =>
         row.supervisor_teacher ? (
-          <span className="text-sm text-slate-600 dark:text-neutral-300">{row.supervisor_teacher.name}</span>
+          <span className="text-sm text-slate-600 dark:text-neutral-300">{formatSupervisorName(row.supervisor_teacher)}</span>
         ) : (
           <span className="text-xs text-slate-500 dark:text-neutral-500">—</span>
         ),

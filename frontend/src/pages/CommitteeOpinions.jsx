@@ -16,6 +16,7 @@ import { Field, FormError, PageHeader } from '../components/ui'
 import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
+import { formatSupervisorName } from '../utils/formatters'
 
 const EMPTY = {
   suggestion_form_id: '',
@@ -183,7 +184,7 @@ export default function CommitteeOpinions() {
       key: 'approved_supervisor',
       header: t('fields.supervisorTeacher'),
       className: 'text-center',
-      render: (row) => row.approved_supervisor?.supervisor_teacher?.name ?? '—',
+      render: (row) => formatSupervisorName(row.approved_supervisor?.supervisor_teacher) || '—',
     },
     {
       key: 'chairman_verification',
@@ -333,7 +334,7 @@ export default function CommitteeOpinions() {
                   { value: '', label: t('fields.selectOption') },
                   ...supervisors.map((s) => ({
                     value: String(s.suggested_supervisor_id),
-                    label: s.supervisor_teacher?.name ?? String(s.suggested_supervisor_id),
+                    label: formatSupervisorName(s.supervisor_teacher) || String(s.suggested_supervisor_id),
                   })),
                 ]}
                 value={form.approved_supervisor_id}

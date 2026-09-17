@@ -17,6 +17,7 @@ import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import YearField from '../components/YearField'
 import { useOptions } from '../hooks/useOptions'
+import { formatSupervisorName } from '../utils/formatters'
 
 const EMPTY = { committee_name: '', department_id: '', degree_id: '', academic_year: '', status: 'active' }
 const EMPTY_MEMBER = { supervisor_teacher_id: '', role: '' }
@@ -446,7 +447,7 @@ export default function Committees() {
                                   String(x.supervisor_teacher_id) === String(m.supervisor_teacher_id) ||
                                   !picked.includes(String(x.supervisor_teacher_id)),
                               )
-                              .map((x) => ({ value: String(x.supervisor_teacher_id), label: x.name })),
+                              .map((x) => ({ value: String(x.supervisor_teacher_id), label: formatSupervisorName(x) })),
                           ]}
                           value={m.supervisor_teacher_id}
                           onChange={(v) =>
@@ -504,7 +505,7 @@ export default function Committees() {
                       key={m.committee_member_id}
                       className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pe-1.5 ps-3 text-xs font-medium text-brand-700 dark:bg-brand-950/60 dark:text-brand-300"
                     >
-                      {m.supervisor_teacher?.name ?? `#${m.supervisor_teacher_id}`}
+                      {formatSupervisorName(m.supervisor_teacher) || `#${m.supervisor_teacher_id}`}
                       {m.role ? <span className="text-brand-500">· {m.role}</span> : null}
                       <Tooltip content={t('crud.delete')}>
                         <button
@@ -525,7 +526,7 @@ export default function Committees() {
                     <Combobox
                       options={[
                         { value: '', label: t('fields.selectSupervisor') },
-                        ...teachers.map((x) => ({ value: String(x.supervisor_teacher_id), label: x.name })),
+                        ...teachers.map((x) => ({ value: String(x.supervisor_teacher_id), label: formatSupervisorName(x) })),
                       ]}
                       value={memberForm.supervisor_teacher_id}
                       onChange={(v) => setMemberForm((f) => ({ ...f, supervisor_teacher_id: v }))}
