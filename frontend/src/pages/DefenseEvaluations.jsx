@@ -836,7 +836,7 @@ export default function DefenseEvaluations() {
               </button>
             )}
             {canManageCriteria && (
-              <button onClick={openManageLocations} className="btn-ghost">
+              <button onClick={openManageLocations} className="btn-primary">
                 <MapPin className="h-4 w-4" />
                 {t('pages.defenseEvaluations.manageLocations')}
               </button>
