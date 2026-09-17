@@ -22,11 +22,15 @@ class ActivityLogController extends Controller
     private const SORTABLE = ['log_id', 'user_id', 'action', 'affected_record', 'ip_address', 'logged_at'];
 
     /**
-     * Roles that designate an administrator account — mirrored from
-     * UserController so the audit trail hides the same accounts the Users
+     * Roles that designate an administrator account are resolved through
+     * OrgScopeService::adminRoleIds() (permission-based, never the editable
+     * role name) so the audit trail hides exactly the accounts the Users
      * list hides from university-scoped callers (SUPER ADMIN REQUIREMENT §1).
      */
-    private const ADMIN_ROLES = ['Super Admin', 'University System Admin', 'University Admin'];
+    private function adminRoleIds(): array
+    {
+        return OrgScopeService::adminRoleIds();
+    }
 
     /**
      * GET /api/activity-logs — search, filter and paginate the audit trail.
@@ -75,7 +79,7 @@ class ActivityLogController extends Controller
                 // Admin / University Admin) — the caller still sees themself.
                 $q->where(function ($admin) use ($actor) {
                     $admin->where('users.user_id', $actor->user_id)
-                        ->orWhereDoesntHave('roles', fn ($r) => $r->whereIn('role_name', self::ADMIN_ROLES));
+                        ->orWhereDoesntHave('roles', fn ($r) => $r->whereIn('roles.role_id', $this->adminRoleIds()));
                 });
             });
         }

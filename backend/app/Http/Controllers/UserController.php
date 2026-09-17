@@ -20,13 +20,18 @@ class UserController extends Controller
 
     /**
      * Roles that designate an administrator account (SUPER ADMIN
-     * REQUIREMENT §1, §2): the Super Admin and the university-level admins.
-     * Managing such accounts — editing, deleting, assigning roles or
-     * changing their organizational scope — is reserved for users with
-     * system-level authority, enforced by hasPermission on the
+     * REQUIREMENT §1, §2) — the Super Admin and the university-level admins
+     * — are resolved through OrgScopeService::adminRoleIds(), which matches
+     * the user.* permissions rather than the editable role name. Managing
+     * such accounts — editing, deleting, assigning roles or changing their
+     * organizational scope — is reserved for users with system-level
+     * authority, enforced by hasPermission on the
      * `university.manage-admin` permission, which only the Super Admin holds.
      */
-    private const ADMIN_ROLES = ['Super Admin', 'University System Admin', 'University Admin'];
+    private function adminRoleIds(): array
+    {
+        return OrgScopeService::adminRoleIds();
+    }
 
     /**
      * GET /api/users — search, filter and paginate users (FR-027..029).
@@ -84,7 +89,7 @@ class UserController extends Controller
             // themselves (SUPER ADMIN REQUIREMENT §1).
             $query->where(function ($q) use ($actor) {
                 $q->where('users.user_id', $actor->user_id)
-                    ->orWhereDoesntHave('roles', fn ($r) => $r->whereIn('role_name', self::ADMIN_ROLES));
+                    ->orWhereDoesntHave('roles', fn ($r) => $r->whereIn('roles.role_id', $this->adminRoleIds()));
             });
         }
 
@@ -632,9 +637,7 @@ class UserController extends Controller
 
     private function isAdminRole(int $roleId): bool
     {
-        return Role::whereIn('role_name', self::ADMIN_ROLES)
-            ->pluck('role_id')
-            ->contains($roleId);
+        return in_array($roleId, $this->adminRoleIds(), true);
     }
 
     /**
@@ -650,9 +653,7 @@ class UserController extends Controller
             return true;
         }
 
-        $adminRoleIds = Role::whereIn('role_name', self::ADMIN_ROLES)->pluck('role_id')->all();
-
-        return array_intersect($roleIds, $adminRoleIds) === [];
+        return array_intersect($roleIds, $this->adminRoleIds()) === [];
     }
 
     /**
@@ -743,7 +744,7 @@ class UserController extends Controller
      */
     private function isAdminUser(User $target): bool
     {
-        return $target->roles->pluck('role_name')->intersect(self::ADMIN_ROLES)->isNotEmpty();
+        return $target->roles->pluck('role_id')->intersect($this->adminRoleIds())->isNotEmpty();
     }
 
     /**

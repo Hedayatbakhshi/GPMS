@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Department;
 use App\Models\Faculty;
+use App\Models\Role;
 use App\Models\StudentProgram;
 use App\Models\SupervisorTeacher;
 use App\Models\University;
@@ -37,6 +38,39 @@ class OrgScopeService
      * whole department. Granted only to the Supervisor Teacher role.
      */
     public const TEACHER_SCOPE_PERMISSION = 'teacher.assigned-only';
+
+    /**
+     * Permissions that designate an administrator account — the Super Admin,
+     * University System Admin and University Admin roles (SUPER ADMIN
+     * REQUIREMENT §1, §2). Every role that may administer user accounts
+     * holds at least one of these; the seed deliberately grants none of them
+     * to Faculty Admin, Department Admin, Teaching Administration or
+     * Supervisor Teacher.
+     *
+     * Detection is by permission, never by role name: role_name is a label
+     * an administrator may edit, and a renamed "Super Admin" must not
+     * silently stop being a protected account.
+     */
+    public const ADMIN_ROLE_PERMISSIONS = [
+        'user.view',
+        'user.create',
+        'user.update',
+        'user.delete',
+        'user.activate',
+    ];
+
+    /**
+     * Role ids that designate an administrator account.
+     *
+     * @return int[]
+     */
+    public static function adminRoleIds(): array
+    {
+        return Role::query()
+            ->whereHas('permissions', fn ($q) => $q->whereIn('permissions.permission_name', self::ADMIN_ROLE_PERMISSIONS))
+            ->pluck('role_id')
+            ->all();
+    }
 
     /**
      * True when the user holds the system-level scope (SUPER ADMIN
