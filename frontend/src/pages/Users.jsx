@@ -445,17 +445,17 @@ export default function Users() {
       header: t('fields.username'),
       className: 'text-center',
       render: (row) => (
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
-            <UserRound className="h-4.5 w-4.5" />
-          </span>
-          <div className="min-w-0">
-            <p className="flex items-center gap-1 font-semibold text-slate-900 dark:text-white">
+        <div className="flex items-center">
+          <div className="min-w-0 flex-1 text-center">
+            <p className="flex items-center justify-center gap-1 font-semibold text-slate-900 dark:text-white">
               <span className="truncate">{row.username}</span>
               <CopyButton value={row.username} />
             </p>
             {row.email && <p className="text-xs text-slate-500 dark:text-neutral-500">{row.email}</p>}
           </div>
+          <span className="ms-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+            <UserRound className="h-4.5 w-4.5" />
+          </span>
         </div>
       ),
     },
