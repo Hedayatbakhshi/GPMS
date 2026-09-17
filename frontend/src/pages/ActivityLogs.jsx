@@ -13,14 +13,19 @@ function actionParts(action) {
   return { module: module || '—', op: op || '' }
 }
 
-/** Translate an action code's module and operation parts. */
-function translateAction(action, t) {
+/**
+ * Translate an action code's module and operation parts.
+ */
+export function translateAction(action, t) {
   if (!action) return '—'
-  const [module, op] = action.split('.')
+  const segments = action.split('.')
+  const op = segments[segments.length - 1]
+  const middle = segments.length > 2 ? segments[segments.length - 2] : ''
+  const module = segments.length > 2 ? segments[0] : segments.slice(0, -1).join('.')
   const modKey = `activity.mod.${module}`
-  const opKey = `activity.op.${op}`
+  const opKey = `activity.op.${middle ? `${middle}-` : ''}${op}`
   const modLabel = t(modKey) !== modKey ? t(modKey) : module
-  const opLabel = t(opKey) !== opKey ? t(opKey) : op
+  const opLabel = t(opKey) !== opKey ? t(opKey) : `${middle ? `${middle} ` : ''}${op}`
   return { module: modLabel, op: opLabel }
 }
 
@@ -29,9 +34,14 @@ function translateAction(action, t) {
  * The backend stores English strings; this helper extracts the entity name
  * from the description and wraps it in the correct translation key.
  */
-function translateDescription(action, description, t) {
+export function translateDescription(action, description, t) {
   if (!action || !description) return description ?? '—'
-  const [module, op] = action.split('.')
+  // Actions can have three segments (e.g. "committee.decision.delete") — the op
+  // is the LAST segment and everything before it is the module, so a decision's
+  // update/delete is not misread as another "opinion/decision was recorded".
+  const dot = action.lastIndexOf('.')
+  const module = dot === -1 ? action : action.slice(0, dot)
+  const op = dot === -1 ? '' : action.slice(dot + 1)
 
   // Special cases — actions whose description doesn't follow the "verb entity" pattern
   const SPECIAL = {
@@ -55,6 +65,76 @@ function translateDescription(action, description, t) {
       const m = d.match(/Changed password for user (.+)/)
       return t('activity.desc.changed').replace('{entity}', t('activity.entity.user_password')) + (m ? `: ${m[1]}` : '')
     },
+    // The approval row's description is status-shaped, not "verb entity" —
+    // render it like the other status rows instead of "Created document approval".
+    'document-approval.create': (d) => {
+      const m = d.match(/status: (.+)$/i)
+      return m
+        ? t('activity.desc.status').replace('{entity}', t('activity.entity.approval')).replace('{status}', m[1])
+        : d
+    },
+    // Account-administration rows carry the target username in the
+    // description; pass it through as {entity} like the auth handlers do.
+    'user.disable': (d) => {
+      const m = d.match(/Disabled user (.+)/)
+      return t('activity.desc.disabled').replace('{entity}', m ? m[1] : d)
+    },
+    'user.enable': (d) => {
+      const m = d.match(/Enabled user (.+)/)
+      return t('activity.desc.enabled').replace('{entity}', m ? m[1] : d)
+    },
+    'user.assign-organization': (d) => {
+      const m = d.match(/Assigned organizational scope (.+) to user (.+)/)
+      return t('activity.desc.org_assigned')
+        .replace('{scope}', m ? m[1] : '—')
+        .replace('{entity}', m ? m[2] : d)
+    },
+    'user.remove-organization': (d) => {
+      const m = d.match(/Removed organizational scope from user (.+)/)
+      return t('activity.desc.org_removed').replace('{entity}', m ? m[1] : d)
+    },
+    'user.force-sign-out': (d) => {
+      const m = d.match(/Force-signed-out user (.+) \((\d+) session/)
+      return t('activity.desc.force_signed_out')
+        .replace('{entity}', m ? m[1] : d)
+        .replace('{sessions}', m ? m[2] : '0')
+    },
+    'user.link-supervisor-teacher': (d) => {
+      const m = d.match(/Linked user (.+) to supervisor teacher (\d+)/)
+      return t('activity.desc.teacher_linked')
+        .replace('{entity}', m ? m[1] : d)
+        .replace('{id}', m ? m[2] : '—')
+    },
+    'user.unlink-supervisor-teacher': (d) => {
+      const m = d.match(/Unlinked user (.+)/)
+      return t('activity.desc.teacher_unlinked').replace('{entity}', m ? m[1] : d)
+    },
+    'participants.add': (d) => {
+      const m = d.match(/Added participant (.+)/)
+      return t('activity.desc.added').replace('{entity}', m ? m[1] : d)
+    },
+    // "Confirmation: confirmed" — not the usual "X status: Y" shape.
+    'participants.update': (d) => {
+      const m = d.match(/Confirmation: (.+)$/i)
+      return m
+        ? t('activity.desc.status').replace('{entity}', t('activity.entity.participant')).replace('{status}', m[1])
+        : d
+    },
+    // "Attached defense referee" — the referee, not the evaluation, is the thing.
+    'defense-evaluation.referee': (_d) =>
+      t('activity.desc.attached').replace('{entity}', t('activity.entity.defense_referee')),
+    // "Scored criterion #1" — the criterion was scored, not the evaluation.
+    'defense-evaluation.score': (_d) =>
+      t('activity.desc.scored').replace('{entity}', t('activity.entity.criterion')),
+    // Role/permission assignment rows name the thing being assigned, not the
+    // account — module-based entities would read "Assigned user" / "Removed role".
+    'user.assign-role': (_d) => t('activity.desc.assigned').replace('{entity}', t('activity.entity.role')),
+    'user.remove-role': (_d) => t('activity.desc.removed').replace('{entity}', t('activity.entity.role')),
+    'role.assign-permission': (_d) => t('activity.desc.assigned').replace('{entity}', t('activity.entity.permission')),
+    'role.remove-permission': (_d) => t('activity.desc.removed').replace('{entity}', t('activity.entity.permission')),
+    // The logged sentences use their own verbs — keep them.
+    'receiving-document.create': (_d) => t('activity.desc.received').replace('{entity}', t('activity.entity.receiving_document')),
+    'student-program.create': (_d) => t('activity.desc.enrolled').replace('{entity}', t('activity.entity.student')),
   }
   if (SPECIAL[action]) return SPECIAL[action](description)
 
@@ -62,7 +142,10 @@ function translateDescription(action, description, t) {
   const STATUS_RE = /^(.+) status: (.+)$/i
   const statusMatch = description.match(STATUS_RE)
   if (statusMatch) {
-    const entityKey = `activity.entity.${module.replace(/-/g, '_')}`
+    // Action modules don't always match entity key names ("verification" logs
+    // about the verification *form*, "participants" about participant rows).
+    const ENTITY_ALIASES = { verification: 'verification_form', participants: 'participant_table' }
+    const entityKey = `activity.entity.${(ENTITY_ALIASES[module] ?? module).replace(/-/g, '_')}`
     const STATUS_KEYS = {
       draft: 'fields.statusDraft',
       submitted: 'fields.statusSubmitted',
@@ -76,8 +159,9 @@ function translateDescription(action, description, t) {
       not_confirmed: 'fields.statusNotConfirmed',
     }
     const statusKey = STATUS_KEYS[statusMatch[2]]
+    const entityLabel = t(entityKey) !== entityKey ? t(entityKey) : statusMatch[1]
     return t('activity.desc.status')
-      .replace('{entity}', t(entityKey))
+      .replace('{entity}', entityLabel)
       .replace('{status}', statusKey ? t(statusKey) : statusMatch[2])
   }
 
@@ -104,11 +188,18 @@ function translateDescription(action, description, t) {
     'librarian-add': 'activity.desc.added',
     'librarian-remove': 'activity.desc.removed',
     'table-create': 'activity.desc.created',
+    // Thesis scores have their own sentence ("Thesis scores submitted").
+    // Everything else above covers the last-segment ops the backend logs;
+    // account/member actions are handled by SPECIAL below the map.
+    'thesis-score': 'activity.desc.thesis_score_recorded',
   }
 
   const descKey = OP_MAP[op]
   if (descKey) {
-    const entityKey = `activity.entity.${module.replace(/-/g, '_')}`
+    // Same aliasing as the status branch: the module in the action code is not
+    // always the singular entity the translations are keyed by.
+    const ENTITY_ALIASES = { verification: 'verification_form', participants: 'participant_table' }
+    const entityKey = `activity.entity.${(ENTITY_ALIASES[module] ?? module).replace(/-/g, '_')}`
     // Use the entity key if it exists, otherwise extract from the description
     const entityName = t(entityKey) !== entityKey ? t(entityKey) : description.replace(/^(Created|Updated|Deleted|Submitted|Uploaded|Received|Changed|Assigned|Removed|Added|Recorded|Answered|Completed|Scored|Attached|Enrolled|Registered)\s+/, '').trim()
     return t(descKey).replace('{entity}', entityName)
