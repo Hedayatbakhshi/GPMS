@@ -96,8 +96,12 @@ export default function Modal({ open, onClose, title, children, footer, wide = f
             // Find the deepest scrollable container under the cursor so the
             // magnetic edge-scroll works in nested lists (e.g. the permission
             // panel inside the Roles modal), not just the modal body.
+            // elementsFromPoint is missing in a few engines (and in jsdom) —
+            // fall back to the modal body instead of throwing on every move.
             let target = body
-            const els = document.elementsFromPoint(e.clientX, e.clientY)
+            const els = typeof document.elementsFromPoint === 'function'
+              ? document.elementsFromPoint(e.clientX, e.clientY)
+              : []
             const scroller = els.find(
               (node) =>
                 node.scrollHeight > node.clientHeight + 1 &&
