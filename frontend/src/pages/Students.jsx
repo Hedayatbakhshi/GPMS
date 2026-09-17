@@ -603,9 +603,9 @@ export default function Students() {
                       aria-label={t('fields.provinceDari')}
                     />
                   </Field>
-                  <div dir="ltr">
-                    <Field label={t('fields.provinceEnglish')}>
+                  <Field label={t('fields.provinceEnglish')}>
                       <Combobox
+                        dir="ltr"
                         options={[
                           { value: '', label: '—' },
                           ...AFGHANISTAN_PROVINCES_ENGLISH.map((p) => ({ value: p, label: p })),
@@ -621,8 +621,7 @@ export default function Students() {
                         emptyMessage={t('crud.noResults')}
                         aria-label={t('fields.provinceEnglish')}
                       />
-                    </Field>
-                  </div>
+                  </Field>
                 </div>
               </Section>
             )

@@ -35,6 +35,7 @@ function Combobox({
   name,
   id,
   className,
+  dir: dirProp,
   ...rest
 }) {
   const selected = options.find((o) => String(o.value) === String(value))
@@ -75,6 +76,7 @@ function Combobox({
       name={name}
       value={value}
       className={className}
+      dirOverride={dirProp}
       onSelectionChange={handleSelectionChange}
       rest={rest}
     />
@@ -93,6 +95,7 @@ function Combobox({
     name={name}
     value={value}
     className={className}
+    dirOverride={dirProp}
     onSelectionChange={handleSelectionChange}
     rest={rest}
   />
@@ -152,11 +155,11 @@ function PopoverList({ items, selectedKey, emptyMessage }) {
 /* ── Searchable: input trigger + popover listbox ───────────────── */
 function SearchableCombobox({
   id, items, selectedKey, selected, placeholder, emptyMessage,
-  disabled, clearable, invalid, name, value, className, onSelectionChange, rest,
+  disabled, clearable, invalid, name, value, className, dirOverride, onSelectionChange, rest,
 }) {
   const triggerRef = React.useRef(null)
   const [triggerWidth, setTriggerWidth] = React.useState(0)
-  const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl"
+  const isRtl = dirOverride ? dirOverride === 'rtl' : (typeof document !== "undefined" && document.documentElement.dir === "rtl")
 
   React.useLayoutEffect(() => {
     if (triggerRef.current) {
@@ -249,11 +252,11 @@ function SearchableCombobox({
 /* ── Non-searchable: button trigger + popover listbox ──────────── */
 function NonSearchableCombobox({
   id, items, selectedKey, selected, placeholder, emptyMessage,
-  disabled, clearable, invalid, name, value, className, onSelectionChange, rest,
+  disabled, clearable, invalid, name, value, className, dirOverride, onSelectionChange, rest,
 }) {
   const triggerRef = React.useRef(null)
   const [triggerWidth, setTriggerWidth] = React.useState(0)
-  const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl"
+  const isRtl = dirOverride ? dirOverride === 'rtl' : (typeof document !== "undefined" && document.documentElement.dir === "rtl")
 
   React.useLayoutEffect(() => {
     if (triggerRef.current) {
