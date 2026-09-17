@@ -771,14 +771,14 @@ export default function Dashboard(){
           </div>
 
           {/* Main analytics + left tight stack: وضعیت تحصیلی directly above رویدادهای نزدیک with minimal gap */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start min-w-0">
             {/* Left column — tight modern gap (gap-3 = 12px, delete large space-y gap) */}
-            <div className="lg:col-span-4 flex flex-col gap-3">
+            <div className="lg:col-span-4 flex min-w-0 flex-col gap-3">
               {/* وضعیت تحصیلی */}
-              <div className="card p-5 flex flex-col">
+              <div className="card p-5 flex min-w-0 flex-col">
                 <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.academicStatus')}</h2>
                 <p className="text-xs text-slate-500 dark:text-neutral-500 mt-1">{t('dash.distributionSubtitle')}</p>
-                <div className="mt-6 flex-1 flex items-center justify-center">
+                <div className="mt-6 flex min-w-0 flex-1 items-center justify-center">
                   <Donut segments={programStatus} center={totalPrograms} />
                 </div>
               </div>

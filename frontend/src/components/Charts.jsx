@@ -45,9 +45,9 @@ export function DonutChart({ segments = [], size = 180, thickness = 22, center, 
   })
 
   return (
-    <div className={`flex flex-wrap items-center justify-center gap-6 ${className}`}>
-      <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label="Donut chart">
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+    <div className={`flex flex-wrap items-center justify-center gap-6 min-w-0 w-full ${className}`}>
+      <div className="relative shrink-0 min-w-0 aspect-square" style={{ maxWidth: size, maxHeight: size }} role="img" aria-label="Donut chart">
+        <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90">
           <circle
             cx={size / 2}
             cy={size / 2}
