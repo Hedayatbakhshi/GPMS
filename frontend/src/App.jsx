@@ -15,7 +15,6 @@ const Faculties = lazy(() => import('./pages/Faculties'))
 const Departments = lazy(() => import('./pages/Departments'))
 const Users = lazy(() => import('./pages/Users'))
 const Roles = lazy(() => import('./pages/Roles'))
-const Permissions = lazy(() => import('./pages/Permissions'))
 const Students = lazy(() => import('./pages/Students'))
 const StudentPrograms = lazy(() => import('./pages/StudentPrograms'))
 const EducationalPlans = lazy(() => import('./pages/EducationalPlans'))
@@ -92,14 +91,6 @@ export default function App() {
               element={
                 <PermissionRoute perm="role.view">
                   <Roles />
-                </PermissionRoute>
-              }
-            />
-            <Route
-              path="/permissions"
-              element={
-                <PermissionRoute perm="permission.view">
-                  <Permissions />
                 </PermissionRoute>
               }
             />

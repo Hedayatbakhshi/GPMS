@@ -18,7 +18,7 @@ import { useOptions } from '../hooks/useOptions'
 const EMPTY = { role_name: '', description: '' }
 
 export default function Roles() {
-  const { t, formatNumber, tRole, tPerm, tPermDesc } = useLanguage()
+  const { t, formatNumber, tRole, tPerm } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -491,11 +491,6 @@ export default function Roles() {
                                     <span className="block font-medium text-slate-800 dark:text-neutral-200">
                                       {tPerm(p.permission_name)}
                                     </span>
-                                    {p.description && (
-                                      <span className="block text-xs text-slate-500 dark:text-neutral-500">
-                                        {tPermDesc(p.permission_name)}
-                                      </span>
-                                    )}
                                   </span>
                                   <span className="relative inline-flex h-5 w-9 shrink-0">
                                     <input
