@@ -86,13 +86,14 @@ describe('Roles — permission search inside the edit modal', () => {
     const dialog = await openEditModal(user)
     const filter = within(dialog).getByLabelText('Search permissions…')
 
-    // The assigned permission shows checked before any filtering.
+    // The assigned permission shows checked before any filtering. Rows render
+    // the translated permission label only (permDesc lines were removed).
     await waitFor(() => expect(within(dialog).getAllByRole('checkbox')).toHaveLength(3))
-    expect(within(dialog).getByText('Update user accounts').closest('label').querySelector('input')).toBeChecked()
+    expect(within(dialog).getByText('Update User').closest('label').querySelector('input')).toBeChecked()
 
     await user.type(filter, 'student')
     expect(within(dialog).getAllByRole('checkbox')).toHaveLength(2)
-    expect(within(dialog).queryByText('Update user accounts')).not.toBeInTheDocument()
+    expect(within(dialog).queryByText('Update User')).not.toBeInTheDocument()
 
     // Case-insensitive.
     await user.clear(filter)
@@ -103,15 +104,15 @@ describe('Roles — permission search inside the edit modal', () => {
     await user.clear(filter)
     await user.type(filter, 'user update')
     expect(within(dialog).getAllByRole('checkbox')).toHaveLength(1)
-    expect(within(dialog).getByText('Update user accounts')).toBeInTheDocument()
+    expect(within(dialog).getByText('Update User')).toBeInTheDocument()
 
-    // Description match — the row renders the app's own wording for the
-    // permission (permDesc.*), which for student.create is "Register
-    // students" rather than the API description "Create students".
+    // Description match — descriptions are no longer rendered, but the filter
+    // still matches them: "create students" only exists in the API description
+    // of student.create, so exactly that row survives the filter.
     await user.clear(filter)
     await user.type(filter, 'create students')
     expect(within(dialog).getAllByRole('checkbox')).toHaveLength(1)
-    expect(within(dialog).getByText('Register students')).toBeInTheDocument()
+    expect(within(dialog).getByText('Create Student')).toBeInTheDocument()
   })
 
   it('shows an empty state when nothing matches', async () => {
