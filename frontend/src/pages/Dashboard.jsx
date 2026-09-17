@@ -506,7 +506,10 @@ export default function Dashboard(){
 
   const totalPrograms = useMemo(()=> programStatus.reduce((s,x)=>s+x.value,0),[programStatus])
 
-  // Trend chart — backend-driven with sessionStorage and fallback synthetic
+  // Trend chart — real counts from /dashboard/trend, cached per period.
+  // Nothing is synthesised: an empty period renders a zero series (real
+  // data) and a failed request renders an explicit error state, because this
+  // chart is read as institutional data.
   const getCachedTrend = (period) => _dashCache.get(`/dashboard/trend?period=${period}`)
   const [trendData, setTrendData] = useState(() => {
     const c = getCachedTrend(trendPeriod)
@@ -514,12 +517,14 @@ export default function Dashboard(){
     return { labels: [], a: [], g: [], p: [] }
   })
   const [trendLoading, setTrendLoading] = useState(false)
-  useEffect(() => {
+  const [trendError, setTrendError] = useState(false)
+  const loadTrend = useCallback(() => {
     const url = `/dashboard/trend?period=${trendPeriod}`
     const cached = _dashCache.get(url)
     if (cached && Array.isArray(cached.labels)) {
       setTrendData({ labels: cached.labels, a: cached.active ?? cached.a ?? [], g: cached.graduated ?? cached.g ?? [], p: cached.pending ?? cached.p ?? [] })
     }
+    setTrendError(false)
     setTrendLoading(true)
     api(url).then(res => {
       const d = res?.data ?? {}
@@ -531,11 +536,14 @@ export default function Dashboard(){
         const payload = { labels, active, graduated, pending }
         _dashCache.set(url, payload)
         setTrendData({ labels, a: active, g: graduated, p: pending })
+      } else {
+        setTrendError(true)
       }
-    }).catch(()=>{}).finally(()=> setTrendLoading(false))
+    }).catch(()=> setTrendError(true)).finally(()=> setTrendLoading(false))
   }, [trendPeriod])
-  // Fallback synthetic when backend returns empty (fresh DB) — keeps chart visible
-  // Also translate backend labels that were cached in English (legacy: Sat/Sun/W1/M1/Q1)
+  useEffect(()=>{ loadTrend() },[loadTrend])
+  // Labels cached in English (legacy: Sat/Sun/W1/M1/Q1) are translated for
+  // display; the series are shown exactly as the API returned them.
   const displayTrend = useMemo(()=>{
     const labelMap = {
       'Sat': t('dash.weekdaySat'), 'Sun': t('dash.weekdaySun'), 'Mon': t('dash.weekdayMon'), 'Tue': t('dash.weekdayTue'), 'Wed': t('dash.weekdayWed'), 'Thu': t('dash.weekdayThu'), 'Fri': t('dash.weekdayFri'),
@@ -546,21 +554,8 @@ export default function Dashboard(){
       'Q1': t('dash.seasonWinter'), 'Q2': t('dash.seasonSpring'), 'Q3': t('dash.seasonSummer'), 'Q4': t('dash.seasonFall'),
       'Winter': t('dash.seasonWinter'), 'Spring': t('dash.seasonSpring'), 'Summer': t('dash.seasonSummer'), 'Fall': t('dash.seasonFall'),
     }
-    if (trendData.labels.length > 0) {
-      const translatedLabels = trendData.labels.map(l => labelMap[l] || l)
-      return { ...trendData, labels: translatedLabels }
-    }
-    const active = data?.programs.active ?? 12
-    const grad = data?.programs.graduated ?? 4
-    const pend = data?.progress_reports.pending ?? 3
-    const baseSets = {
-      '7d': { labels: [t('dash.weekdaySat'), t('dash.weekdaySun'), t('dash.weekdayMon'), t('dash.weekdayTue'), t('dash.weekdayWed'), t('dash.weekdayThu'), t('dash.weekdayFri')], a:[12,14,13,18,16,19,active], g:[2,2,3,3,4,5,grad], p:[3,4,3,5,4,6,pend] },
-      '30d': { labels: [t('dash.week1'), t('dash.week2'), t('dash.week3'), t('dash.week4')], a:[18,20,22,active], g:[5,6,6,grad], p:[4,5,4,pend] },
-      '90d': { labels: [t('dash.monthMizan'), t('dash.monthAqrab'), t('dash.monthQaws')], a:[16,19,active], g:[4,6,grad], p:[3,4,pend] },
-      '1y': { labels: [t('dash.seasonWinter'), t('dash.seasonSpring'), t('dash.seasonSummer'), t('dash.seasonFall')], a:[14,18,20,active], g:[3,5,7,grad], p:[2,4,5,pend] },
-    }
-    return baseSets[trendPeriod] || baseSets['30d']
-  },[trendData, trendPeriod, data, t])
+    return { ...trendData, labels: trendData.labels.map(l => labelMap[l] || l) }
+  },[trendData, t])
 
   // Attention items — every row is a real outstanding count from /dashboard.
   // Nothing is padded or invented, so the all-clear state is actually reachable.
@@ -848,6 +843,14 @@ export default function Dashboard(){
                 <div className="mt-4 flex-1">
                   {trendLoading && displayTrend.labels.length===0 ? (
                     <div className="flex h-[180px] items-center justify-center"><span className="skeleton h-24 w-full rounded" /></div>
+                  ) : displayTrend.labels.length===0 ? (
+                    <div className="flex h-[180px] flex-col items-center justify-center gap-2 text-center">
+                      <TrendingUp className="h-5 w-5 text-slate-300 dark:text-neutral-600" />
+                      <p className="text-xs text-slate-500 dark:text-neutral-500">{trendError ? t('dash.trendLoadFailed') : t('dash.trendEmpty')}</p>
+                      {trendError && (
+                        <button onClick={loadTrend} className="btn-ghost text-xs">{t('common.retry')}</button>
+                      )}
+                    </div>
                   ) : (
                     <AreaTrendChart series={[
                       { name: t('dash.trendEnrolled'), color: STATUS_COLOR.enrolled, data: displayTrend.a},

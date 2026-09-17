@@ -134,21 +134,11 @@ class DashboardController extends Controller
                 ->whereBetween('created_at', [$b['start'], $b['end']])->count();
             $pend = ResearchProgressReport::query()->whereHas('studentProgram', $scope)
                 ->where('approval_status','pending')->whereBetween('created_at', [$b['start'], $b['end']])->count();
-            // Fallback to cumulative if all zero to avoid flat zero chart on fresh DB
             $a[] = $active; $g[] = $grad; $p[] = $pend;
         }
-        // If all zero, inject small synthetic variation so chart isn't flat (dev/demo)
-        if (array_sum($a) === 0 && array_sum($g) === 0 && array_sum($p) === 0) {
-            $baseA = StudentProgram::query()->where($scope)->where('academic_status','active')->count();
-            $baseG = StudentProgram::query()->where($scope)->where('academic_status','graduated')->count();
-            $baseP = ResearchProgressReport::query()->whereHas('studentProgram', $scope)->where('approval_status','pending')->count();
-            $n = count($buckets);
-            for ($i=0;$i<$n;$i++) {
-                $a[$i] = max($a[$i], (int) round(($baseA ?: 12) * (0.6 + 0.4 * ($i+1)/$n) + rand(0,2)));
-                $g[$i] = max($g[$i], (int) round(($baseG ?: 4) * (0.5 + 0.5 * ($i+1)/$n) + rand(0,1)));
-                $p[$i] = max($p[$i], (int) round(($baseP ?: 3) * (0.5 + 0.5 * ($i+1)/$n) + rand(0,1)));
-            }
-        }
+        // Every series is a real COUNT scoped to the caller's organization.
+        // An all-zero period is reported as zero — this endpoint must never
+        // synthesise a series, because the chart is read as institutional data.
         return ['labels' => $labels, 'active' => $a, 'graduated' => $g, 'pending' => $p];
     }
 
