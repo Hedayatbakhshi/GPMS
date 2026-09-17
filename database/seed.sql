@@ -10,7 +10,18 @@
 -- NOTE: no `USE <db>;` statement on purpose — the client/connection
 -- selects the database, so this file can never hijack another database.
 --
--- Default logins:
+-- TWO KINDS OF DATA
+--   * Reference data (roles, permissions, their mapping, degrees, scoring
+--     criteria, checklist questions, About-page rows) is always loaded —
+--     the application needs it to function.
+--   * Demo/sample data lives between the `@gpms:demo-begin` / `@gpms:demo-end`
+--     markers below: the sample organization, the demo accounts and the
+--     sample students/supervisors/programs/libraries. DatabaseSeeder skips
+--     every marked block when APP_ENV=production unless the operator opts in
+--     with GPMS_SEED_DEMO_DATA=true, so a production database is never given
+--     the passwords published in the README.
+--
+-- Default logins (demo data only, skipped in production):
 --   admin      / admin123  (University Admin — university-scoped)
 --   teacher01  / 123456    (Supervisor Teacher — assigned students only, SEC-019)
 --   superadmin / admin123  (Super Admin — system scope, no university)
@@ -314,6 +325,7 @@ WHERE permission_name IN (
   'teacher.assigned-only'
 );
 
+-- @gpms:demo-begin  ── sample organization, accounts and records ─────────
 -- ---------------------------------------------------------------------
 -- DEFAULT ORGANIZATION DATA
 -- ---------------------------------------------------------------------
@@ -388,6 +400,8 @@ INSERT IGNORE INTO supervisor_teachers (supervisor_teacher_id, department_id, us
 INSERT IGNORE INTO student_programs (student_program_id, student_id, department_id, degree_id, educational_plan_id, supervisor_teacher_id, academic_status, start_date, enrollment_date, graduation_year, section) VALUES
   (1, 1, 1, 1, 1, 1, 'active', '2026-03-01', '2026-03-01', 2028, 'A');
 
+-- @gpms:demo-end
+
 -- ---------------------------------------------------------------------
 -- REFERENCE DATA
 -- ---------------------------------------------------------------------
@@ -404,11 +418,13 @@ INSERT IGNORE INTO evaluation_criteria (criterion_id, criterion_name, maximum_sc
   (3, 'Presentation Quality',     8.00, 'Clarity, delivery and use of visual aids'),
   (4, 'Defense Answers',          12.00, 'Responses to committee questions');
 
+-- @gpms:demo-begin  ── sample library rows (tied to the sample faculty) ────
 INSERT IGNORE INTO libraries (library_id, library_name, library_type, faculty_id, university_id) VALUES
   (1, 'Faculty of Computer Science Library', 'faculty', 1, NULL);
 
 INSERT IGNORE INTO librarians (librarian_id, librarian_name, library_id, phone, signature) VALUES
   (1, 'Samiullah', 1, '0700 000 002', NULL);
+-- @gpms:demo-end
 
 -- Thesis checklist reference data
 INSERT IGNORE INTO checklist_categories (category_id, category_name) VALUES

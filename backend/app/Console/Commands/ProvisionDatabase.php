@@ -11,8 +11,11 @@ use Illuminate\Support\Facades\Schema;
  *
  * Single entry point used by start.sh and the Docker backend container:
  *   1. runs any pending Laravel migrations (idempotent — no-op when up to date),
- *   2. seeds reference/demo data ONLY when the users table is empty, so a
- *      database that already contains data is never re-seeded or altered.
+ *   2. seeds ONLY when the users table is empty, so a database that already
+ *      contains data is never re-seeded or altered. Reference data (roles,
+ *      permissions, criteria) is always loaded; the demo/sample blocks of
+ *      seed.sql are loaded everywhere except production, where a single
+ *      administrator account is bootstrapped instead (see DatabaseSeeder).
  *
  * The baseline migration is written with CREATE TABLE IF NOT EXISTS, so
  * databases provisioned from the pre-migration schema.sql are adopted
@@ -47,7 +50,7 @@ class ProvisionDatabase extends Command
             return self::SUCCESS;
         }
 
-        $this->info('Fresh database — loading reference/demo data (database/seed.sql)…');
+        $this->info('Fresh database — loading reference data (database/seed.sql)…');
         $seed = $this->call('db:seed', ['--force' => true]);
 
         if ($seed !== self::SUCCESS) {
