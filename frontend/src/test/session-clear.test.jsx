@@ -8,11 +8,6 @@ import { AuthProvider } from '../context/AuthContext'
 import { LanguageProvider } from '../context/LanguageContext'
 import { mockApi, seedSession } from './utils'
 
-// The dashboard renders a chart.js donut. jsdom has no canvas implementation
-// (getContext returns null), so chart.js throws while measuring a detached
-// canvas — stub the canvas chart out: these tests are about the session cache.
-vi.mock('react-chartjs-2', () => ({ Pie: () => null }))
-
 // One generic paginated envelope for the useCrud harness.
 const LIST_ENVELOPE = {
   success: true,

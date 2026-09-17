@@ -54,11 +54,6 @@ beforeEach(() => {
   window.dispatchEvent(new CustomEvent(SESSION_CLEAR_EVENT))
 })
 
-// The dashboard renders a chart.js donut. jsdom has no canvas implementation
-// (getContext returns null), so chart.js throws while measuring a detached
-// canvas — stub the canvas chart out: these tests are about the session cache.
-vi.mock('react-chartjs-2', () => ({ Pie: () => null }))
-
 const LIST_ENVELOPE = {
   success: true,
   message: 'ok',

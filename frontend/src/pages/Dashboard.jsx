@@ -22,13 +22,12 @@ import {
   Minus,
   Zap,
 } from 'lucide-react'
-import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js'
-import { Pie } from 'react-chartjs-2'
 import { api } from '../api/client'
 import { createSessionCache } from '../utils/sessionCache'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { Skeleton } from '../components/Skeleton'
+import { DonutChart } from '../components/Charts'
 import { parseGregorian, toCalendarParts, calendarMonthName, toLocalDigits } from '../utils/calendars'
 
 // Single status→color mapping standardized across dashboard (وضعیت تحصیلی + روند محصلان side-by-side).
@@ -42,8 +41,6 @@ const STATUS_COLOR = {
   enrolled: '#0ea5e9',  // روند محصلان: ثبت‌نام‌شده / Enrolled — sky (distinct from active indigo)
   pending: '#8b5cf6',   // روند محصلان: بررسی در انتظار / Pending Reviews — violet (distinct from suspended amber)
 }
-
-ChartJS.register(ArcElement, Tooltip, Legend)
 
 const ROLE_KEYS = {
   'Super Admin': 'university',
@@ -269,74 +266,6 @@ function AreaTrendChart({ series, labels, activeIndex = 1 }) {
           <span key={`${lb}-${i}`} className={`text-[10px] tabular-nums ${i===activeVisualIndex? 'font-semibold text-slate-900 dark:text-white':'text-slate-400 dark:text-neutral-500'}`}>{lb}</span>
         ))}
       </div>
-    </div>
-  )
-}
-
-function Donut({ segments, center }) {
-  const { formatNumberLocale, t } = useLanguage()
-  const data = {
-    labels: segments.map(s => s.label),
-    datasets: [{
-      data: segments.map(s => s.value),
-      backgroundColor: segments.map(s => s.color),
-      borderWidth: 0,
-      hoverOffset: 8,
-    }],
-  }
-  const options = {
-    responsive: true,
-    maintainAspectRatio: false,
-    cutout: '55%',
-    animation: {
-      animateRotate: true,
-      animateScale: true,
-      duration: 1200,
-      easing: 'easeOutQuart',
-    },
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        backgroundColor: 'rgba(15,23,42,0.9)',
-        titleFont: { size: 12, weight: '600' },
-        bodyFont: { size: 11 },
-        padding: 10,
-        cornerRadius: 8,
-        callbacks: {
-          label: (ctx) => {
-            const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1
-            const pct = Math.round((ctx.raw / total) * 100)
-            return ` ${ctx.raw} (${pct}%)`
-          },
-        },
-      },
-    },
-  }
-  return (
-    <div className="flex items-center gap-7">
-      <div className="relative shrink-0" style={{ width: 180, height: 180 }}>
-        <Pie data={data} options={options} />
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none animate-[fade-in_0.8s_ease_0.4s_both]">
-          <span className="text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums leading-none">{formatNumberLocale(center)}</span>
-          <span className="mt-0.5 text-[11px] font-medium tracking-wide text-slate-500 dark:text-neutral-500">{t('dash.totalCenter')}</span>
-        </div>
-      </div>
-      <ul className="space-y-3 flex-1 min-w-0">
-        {segments.map(s => {
-          const total = segments.reduce((a, b) => a + b.value, 0) || 1
-          const pct = Math.round((s.value / total) * 100)
-          return (
-            <li key={s.label} className="flex items-center gap-2.5">
-              <span className="h-2.5 w-2.5 rounded-full shrink-0 shadow-sm ring-1 ring-black/5" style={{ background: s.color }} />
-              <span className="text-[13px] text-slate-600 dark:text-neutral-300 truncate">{s.label}</span>
-              <span className="ms-auto flex items-center gap-1.5 tabular-nums">
-                <span className="text-[11px] text-slate-400 dark:text-neutral-500">{pct}%</span>
-                <span className="text-xs font-semibold text-slate-900 dark:text-white">{formatNumberLocale(s.value)}</span>
-              </span>
-            </li>
-          )
-        })}
-      </ul>
     </div>
   )
 }
@@ -764,7 +693,14 @@ export default function Dashboard(){
                 <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">{t('dash.academicStatus')}</h2>
                 <p className="text-xs text-slate-500 dark:text-neutral-500 mt-1">{t('dash.distributionSubtitle')}</p>
                 <div className="mt-6 flex min-w-0 flex-1 items-center justify-center">
-                  <Donut segments={programStatus} center={totalPrograms} />
+                  {/* size/thickness keep the ring the chart.js donut drew (180px, 55% cutout) */}
+                  <DonutChart
+                    segments={programStatus}
+                    size={180}
+                    thickness={40}
+                    center={{ value: totalPrograms, label: t('dash.totalCenter') }}
+                    showPercent
+                  />
                 </div>
               </div>
               {/* رویدادهای نزدیک — compact, directly under وضعیت تحصیلی with no extra gap */}

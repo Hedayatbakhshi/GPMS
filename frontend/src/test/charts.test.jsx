@@ -37,6 +37,22 @@ describe('DonutChart', () => {
     wrap(<DonutChart segments={[]} center={{ value: 0, label: '' }} />)
     expect(screen.getByLabelText('Donut chart')).toBeInTheDocument()
   })
+
+  it('shows each segment share when showPercent is on (dashboard legend)', () => {
+    wrap(
+      <DonutChart
+        segments={[
+          { label: 'Active', value: 3, color: '#10b981' },
+          { label: 'Graduated', value: 1, color: '#6366f1' },
+        ]}
+        center={{ value: 4, label: 'Programs' }}
+        showPercent
+      />,
+    )
+
+    expect(screen.getByText('75%')).toBeInTheDocument()
+    expect(screen.getByText('25%')).toBeInTheDocument()
+  })
 })
 
 describe('BarChart', () => {

@@ -17,11 +17,12 @@ const TAU = Math.PI * 2
 
 /**
  * DonutChart
- * segments: [{ label, value, color }]  — color is a hex/tailwind-safe value.
- * size:    outer diameter in px. thickness: ring width in px.
- * center:  { value, label } shown in the middle of the ring.
+ * segments:    [{ label, value, color }] — color is a hex/tailwind-safe value.
+ * size:        outer diameter in px. thickness: ring width in px.
+ * center:      { value, label } shown in the middle of the ring.
+ * showPercent: also show each segment's share of the total in the legend.
  */
-export function DonutChart({ segments = [], size = 180, thickness = 22, center, className = '' }) {
+export function DonutChart({ segments = [], size = 180, thickness = 22, center, showPercent = false, className = '' }) {
   const { formatNumberLocale } = useLanguage()
   const [ready, setReady] = useState(false)
   const timer = useRef(null)
@@ -85,7 +86,14 @@ export function DonutChart({ segments = [], size = 180, thickness = 22, center, 
           <li key={s.label} className="flex items-center gap-2 text-sm">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
             <span className="text-slate-600 dark:text-neutral-300">{s.label}</span>
-            <span className="ms-auto ps-4 font-semibold tabular-nums text-slate-900 dark:text-white">{formatNumberLocale(s.value)}</span>
+            <span className="ms-auto flex items-center gap-1.5 ps-4 tabular-nums">
+              {showPercent && (
+                <span className="text-[11px] text-slate-400 dark:text-neutral-500">
+                  {Math.round((((s.value || 0) / (total || 1))) * 100)}%
+                </span>
+              )}
+              <span className="font-semibold text-slate-900 dark:text-white">{formatNumberLocale(s.value)}</span>
+            </span>
           </li>
         ))}
       </ul>
