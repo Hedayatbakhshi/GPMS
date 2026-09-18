@@ -34,6 +34,7 @@ function NavList({ items, showLabels, onClose, t, dir, startIdx = 0, entrance = 
           <NavLink
             to={to}
             onClick={() => { if (window.innerWidth < 1024) onClose() }}
+            title={!showLabels ? t(label) : undefined}
             className={({ isActive }) =>
               `group relative z-0 flex items-center gap-3 rounded-[11px] px-3 py-2 text-sm font-medium transition-colors ${
                 !showLabels ? 'lg:justify-center lg:px-0' : ''
@@ -454,6 +455,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
           <NavLink
             to="/about"
             onClick={onClose}
+            title={!showLabels ? t('nav.about') : undefined}
             className={({ isActive }) =>
               `about-hover relative z-0 flex items-center gap-2.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors ${
                 !showLabels ? 'lg:justify-center lg:px-0' : ''

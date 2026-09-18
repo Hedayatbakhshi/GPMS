@@ -27,8 +27,9 @@
   /* Dark-side neutral ramp — warm graphite: the dark theme lives almost
      entirely on neutral utilities while light mode uses slate and white, so
      remapping this one ramp restyles all of dark mode. The page surface
-     itself is the near-black #0A0A0B (see `body` + the full-screen pages),
-     so neutral-900/950 stay a step above it as elevated card surfaces. */
+     itself is the near-black indigo-tinted #0B0B10 (see `body` + the
+     full-screen pages), so neutral-900/950 stay a step above it as elevated
+     card surfaces. */
   --color-neutral-50: #f7f7f7;
   --color-neutral-100: #ededed;
   --color-neutral-200: #e2e2e2;
@@ -41,8 +42,8 @@
   --color-neutral-900: #242424;
   --color-neutral-950: #1c1c1c;
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-dari: 'Noto Sans Arabic Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', 'Noto Sans Arabic Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-dari: 'Noto Sans Arabic Variable', 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Tooltip (Radix) — subtle fade/slide, ~100–150ms. Tokens here make Tailwind
@@ -75,8 +76,11 @@
   }
 }
 
-/* Dari and Pashto render better with Arabic-script fonts + slightly larger
- * line height. Applied automatically when the document language changes. */
+/* Dari and Pashto: Noto stack + subpixel (not grayscale) for crisp Arabic.
+ * English keeps the global `antialiased` (grayscale) which is ideal for Inter.
+ * Keeping Noto in --font-sans ensures Arabic data (names, etc.) still shapes
+ * correctly even when the UI itself is English — the browser picks the glyph
+ * from the fallback per-script, so Latin stays Inter and Arabic stays Noto. */
 html[lang='fa'],
 html[lang='ps'] {
   font-family: var(--font-dari);
@@ -85,6 +89,9 @@ html[lang='ps'] {
 html[lang='fa'] body,
 html[lang='ps'] body {
   letter-spacing: 0 !important;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: optimizeLegibility;
 }
 
 /* Radix toast — stack notification: vertical stack + scale + blur */
@@ -127,9 +134,20 @@ html {
 }
 
 body {
-  @apply text-slate-800 antialiased dark:text-neutral-200;
+  @apply text-slate-800 dark:text-neutral-200;
   background: var(--surface-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* English UI keeps grayscale (best for Inter). Any Arabic-script glyphs inside
+   English (e.g. student names stored in Dari) will still be picked from the
+   Noto fallback in --font-sans, but inherit grayscale from body — the
+   per-element .font-dari helper below can force subpixel where needed. */
+html[lang='en'] body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Interactive elements show a hand cursor. Browsers default buttons to the
@@ -440,10 +458,10 @@ input:-webkit-autofill:focus {
 }
 
 .dark {
-  /* Dark surfaces, mixed over the near-black page: the merged shell chrome
-     (sidebar + header together) lands at ~#242425 → #1A1A1B and cards at
-     ~#202021 → #171718 — each a step above the page. */
-  --surface-page: #0A0A0B;
+  /* Dark surfaces, mixed over the near-black indigo-tinted page: the merged
+     shell chrome (sidebar + header together) lands at ~#242425 → #1A1A1B
+     and cards at ~#202021 → #171718 — each a step above the page. */
+  --surface-page: #0B0B10;
   --surface-card-1: rgba(255, 255, 255, 0.09);
   --surface-card-2: rgba(255, 255, 255, 0.05);
   --surface-card-border: rgba(255, 255, 255, 0.11);
