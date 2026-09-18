@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { ClipboardList, Pencil, Plus, Search, Trash2, Circle, Pause, GraduationCap, LogOut } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ClipboardList, ListOrdered, Pencil, Plus, Search, Trash2, Circle, Pause, GraduationCap, LogOut } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -75,8 +75,118 @@ const EMPTY = {
   section: '',
 }
 
-export default function StudentPrograms() {
-  const { t } = useLanguage()
+/**
+ * Existing registration numbers popover: lets the registrar see which
+ * numbers are already taken before typing a new one. Source is the
+ * students option list (up to 500). Picking a row fills the field;
+ * a typed value matching another student shows a duplicate hint.
+ */
+function ExistingNumbers({ students, value, currentStudentId, onPick, t }) {
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const wrapRef = useRef(null)
+
+  const numbers = useMemo(() => (
+    (students ?? [])
+      .filter((s) => s.registration_number)
+      .map((s) => ({ id: s.student_id, number: s.registration_number, name: s.name }))
+      .sort((a, b) => String(a.number).localeCompare(String(b.number)))
+  ), [students])
+
+  const norm = (v) => String(v ?? '').trim().toLowerCase()
+  const query = norm(q)
+  const filtered = query
+    ? numbers.filter((n) => norm(n.number).includes(query) || norm(n.name).includes(query))
+    : numbers
+
+  const duplicate = norm(value) && numbers.some(
+    (n) => norm(n.number) === norm(value) && String(n.id) !== String(currentStudentId ?? ''),
+  )
+
+  useEffect(() => {
+    if (!open) return
+    function onDoc(e) {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false)
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onDoc)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDoc)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open ])
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <div className="flex gap-2">
+        <input
+          className="input flex-1"
+          dir="ltr"
+          value={value}
+          onChange={(e) => onPick(e.target.value)}
+          required
+          aria-describedby={duplicate ? 'reg-duplicate-hint' : undefined}
+        />
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className="btn-ghost flex shrink-0 items-center gap-1.5 px-3"
+          aria-expanded={open}
+          aria-label={t('pages.studentPrograms.existingNumbers')}
+          title={t('pages.studentPrograms.existingNumbers')}
+        >
+          <ListOrdered className="h-4 w-4" />
+          <span className="text-xs font-semibold tabular-nums">{numbers.length}</span>
+        </button>
+      </div>
+      {duplicate && (
+        <p id="reg-duplicate-hint" className="mt-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
+          {t('pages.studentPrograms.duplicateNumber')}
+        </p>
+      )}
+      {open && (
+        <div className="absolute end-0 top-full z-30 mt-1.5 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-white/10 dark:bg-neutral-900">
+          <div className="border-b border-slate-100 p-2 dark:border-white/10">
+            <input
+              autoFocus
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t('crud.search')}
+              aria-label={t('crud.search')}
+              className="input h-9 text-[13px]"
+            />
+          </div>
+          <div className="max-h-60 overflow-auto p-1">
+            {filtered.length === 0 && (
+              <p className="px-3 py-4 text-center text-xs text-slate-500 dark:text-neutral-400">
+                {t('crud.noResults')}
+              </p>
+            )}
+            {filtered.map((n) => (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => { onPick(n.number); setOpen(false) }}
+                className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-start transition hover:bg-slate-100 dark:hover:bg-white/10"
+                title={t('pages.studentPrograms.clickToUse')}
+              >
+                <span dir="ltr" className="text-[13px] font-semibold tabular-nums text-slate-800 dark:text-neutral-100">
+                  {n.number}
+                </span>
+                <span className="truncate text-xs text-slate-500 dark:text-neutral-400">{n.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function StudentPrograms() {  const { t } = useLanguage()
   const { hasPermission } = useAuth()
   const toast = useToast()
 
@@ -463,12 +573,12 @@ export default function StudentPrograms() {
               />
             </Field>
             <Field label={t('fields.registrationNumber')} required>
-              <input
-                className="input"
-                dir="ltr"
+              <ExistingNumbers
+                students={students}
                 value={form.registration_number}
-                onChange={(e) => setField('registration_number', toWesternDigits(e.target.value))}
-                required
+                currentStudentId={form.student_id || editing?.student_id}
+                onPick={(v) => setField('registration_number', toWesternDigits(v))}
+                t={t}
               />
             </Field>
             <Field label={t('fields.concoursId')}>
