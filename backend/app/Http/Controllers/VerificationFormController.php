@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DefenseEvaluation;
+use App\Models\DefenseEvaluationReferee;
 use App\Models\DefenseReferee;
 use App\Models\StudentProgram;
 use App\Models\User;
@@ -135,6 +137,20 @@ class VerificationFormController extends Controller
 
         ActivityLogger::log($request->user(), 'verification.referee-add', "defense_referee:{$referee->defense_referee_id}", 'Added defense referee');
 
+        // Forward-sync: if a defense evaluation already exists for this
+        // program, attach the new referee there too (auto-carry).
+        $evaluation = DefenseEvaluation::where('student_program_id', $verificationForm->student_program_id)->first();
+        if ($evaluation !== null) {
+            try {
+                DefenseEvaluationReferee::firstOrCreate([
+                    'defense_evaluation_id' => $evaluation->defense_evaluation_id,
+                    'defense_referee_id'    => $referee->defense_referee_id,
+                ]);
+            } catch (\Illuminate\Database\QueryException) {
+                // Concurrent insert won the race — safe to ignore.
+            }
+        }
+
         return $this->success(['id' => $referee->defense_referee_id], 'Defense referee added', 201);
     }
 
@@ -147,6 +163,10 @@ class VerificationFormController extends Controller
         if ($defenseReferee->verification_form_id !== $verificationForm->verification_form_id) {
             return $this->error('errors.referee_does_not_belong_to_this_verification_form', [], 422);
         }
+
+        // Detach from any defense evaluation first — the evaluation link
+        // is RESTRICT, so the referee row can't be deleted while attached.
+        DefenseEvaluationReferee::where('defense_referee_id', $defenseReferee->defense_referee_id)->delete();
 
         $defenseReferee->delete();
 

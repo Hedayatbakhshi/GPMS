@@ -92,6 +92,10 @@ class DefenseController extends Controller
 
         ActivityLogger::log($request->user(), 'defense-evaluation.create', "defense_evaluation:{$evaluation->defense_evaluation_id}", 'Created defense evaluation');
 
+        // Auto-carry: the jury is assigned on the verification form — copy
+        // its referees onto the new evaluation so ارزیابی کننده ها prints.
+        $this->carryReferees($evaluation);
+
         return $this->success(['id' => $evaluation->defense_evaluation_id], 'Defense evaluation created', 201);
     }
 
@@ -101,8 +105,12 @@ class DefenseController extends Controller
             return $this->error('errors.defense_evaluation_outside_your_organizational_scope', [], 403);
         }
 
+        // Self-heal old rows + late-added verification referees: fill any
+        // missing links before returning, so the print form is complete.
+        $this->carryReferees($defenseEvaluation);
+
         return $this->success(
-            $defenseEvaluation->load(['studentProgram.student', 'studentProgram.suggestedTopic', 'location', 'scores.criterion', 'thesisScores', 'referees.referee.supervisorTeacher']),
+            $defenseEvaluation->load(['studentProgram.student', 'studentProgram.suggestedTopic', 'studentProgram.supervisorTeacher', 'location', 'scores.criterion', 'thesisScores', 'referees.referee.supervisorTeacher']),
             'Defense evaluation retrieved'
         );
     }
@@ -327,6 +335,30 @@ class DefenseController extends Controller
         $program = StudentProgram::find($studentProgramId);
 
         return $program !== null && OrgScopeService::canAccessStudentProgram($user, $program);
+    }
+
+    /**
+     * Auto-carry the verification form's jury onto the evaluation.
+     * Referees are assigned on the verification form (FR-136..140); the
+     * defense evaluation links them (FR-156..161, same-program trigger).
+     * Idempotent — only missing links are created.
+     */
+    private function carryReferees(DefenseEvaluation $evaluation): void
+    {
+        $ids = DefenseReferee::whereHas('verificationForm', function ($q) use ($evaluation) {
+            $q->where('student_program_id', $evaluation->student_program_id);
+        })->pluck('defense_referee_id');
+
+        foreach ($ids as $id) {
+            try {
+                DefenseEvaluationReferee::firstOrCreate([
+                    'defense_evaluation_id' => $evaluation->defense_evaluation_id,
+                    'defense_referee_id'    => $id,
+                ]);
+            } catch (\Illuminate\Database\QueryException) {
+                // Concurrent insert won the race — safe to ignore.
+            }
+        }
     }
 
     private function evaluationInScope(User $user, DefenseEvaluation $evaluation): bool

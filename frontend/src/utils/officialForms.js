@@ -183,7 +183,7 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
       <tr><td class="k">${esc(t('fields.supervisorTeacher'))}</td><td>${esc(formatSupervisorName(sp.supervisor_teacher) || '—')}</td>
           <td class="k">${esc(t('fields.defenseDate'))}</td><td>${esc(fmtDate(evalData?.defense_date))}</td></tr>
       <tr><td class="k">${esc('عنوان پروژه')}</td><td colspan="3">${esc(sp.suggested_topic?.topic_name ?? sp.thesis_topic ?? '—')}</td></tr>
-      <tr><td class="k">${esc('ارزیابی کننده ها')}</td><td colspan="3">${esc(referees.map((r) => formatSupervisorName(r.referee?.supervisor_teacher) || r.referee?.name || '').filter(Boolean).join(', ') || '—')}</td></tr>
+      <tr><td class="k">${esc('ارزیابی کننده ها')}</td><td colspan="3">${esc(referees.map((r) => formatSupervisorName(r.referee?.supervisor_teacher) || r.referee?.name || '').filter(Boolean).join('، ') || '—')}</td></tr>
       <tr><td class="k">${esc(t('fields.location'))}</td><td colspan="3">${esc(evalData?.location?.location_name ?? '—')}</td></tr>
     </table>
 
