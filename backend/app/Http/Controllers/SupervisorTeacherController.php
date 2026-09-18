@@ -6,6 +6,7 @@ use App\Models\SupervisorTeacher;
 use App\Services\ActivityLogger;
 use App\Services\OrgScopeService;
 use App\Traits\ApiResponse;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -106,7 +107,13 @@ class SupervisorTeacherController extends Controller
             return $this->error('errors.supervisor_teacher_is_assigned_to_active_student_programs_and_cannot_be_deleted', [], 409);
         }
 
-        $supervisorTeacher->delete();
+        try {
+            $supervisorTeacher->delete();
+        } catch (QueryException) {
+            // FK RESTRICT (student programs incl. non-active, suggested
+            // supervisors, committee members, referees) — never leak raw SQL.
+            return $this->error('errors.supervisor_teacher_has_linked_records_and_cannot_be_deleted', [], 409);
+        }
 
         ActivityLogger::log($request->user(), 'supervisor-teacher.delete', "supervisor_teacher:{$supervisorTeacher->supervisor_teacher_id}", "Deleted supervisor teacher {$supervisorTeacher->name}");
 
