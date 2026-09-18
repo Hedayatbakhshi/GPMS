@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import Sidebar, { readWidth } from './Sidebar'
 import Header from './Header'
+import BetaBanner from './BetaBanner'
 import ShortcutsCheatSheet from './ShortcutsCheatSheet'
 import { RouteSkeleton } from './Skeleton'
 import { NAV_SECTIONS } from './nav'
@@ -220,6 +221,10 @@ export default function Layout() {
               width and centers it in whatever space is left. print:max-w-none
               so paper output still uses the full sheet. */}
           <div className="page-entrance mx-auto w-full max-w-[1400px] print:max-w-none">
+            {/* Temporary Beta notice — dismissible, hidden on print. Remove when Beta ends. */}
+            <div className="mb-4 print:hidden">
+              <BetaBanner />
+            </div>
             {crumbs.length > 0 && (
               <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-slate-500 dark:text-neutral-500">
                 {crumbs.map((crumb, i) => {

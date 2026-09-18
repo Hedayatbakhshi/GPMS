@@ -6,6 +6,8 @@ import { useLanguage } from '../context/LanguageContext'
 import { translateError } from '../utils/translateError'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import ThemeSwitch from '../components/ThemeSwitch'
+import BetaBanner from '../components/BetaBanner'
+import { APP_VERSION } from '../lib/appMeta'
 
 export default function Login() {
   const { login, isAuthenticated, initializing } = useAuth()
@@ -31,7 +33,7 @@ export default function Login() {
 
   if (initializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F6F8FF] dark:bg-[var(--surface-page)]">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--surface-page)]">
         <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
       </div>
     )
@@ -64,20 +66,7 @@ export default function Login() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F6F8FF] dark:bg-[var(--surface-page)] px-4 py-10 lg:px-6 lg:py-6">
-      {/* ---------- Soft atmospheric background — dark uses the shared page surface ---------- */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        {/* very light base gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white via-[#F6F8FF] to-[#EEF2FF] dark:from-[var(--surface-page)] dark:via-[var(--surface-page)] dark:to-[var(--surface-page)]" />
-        {/* large blurred abstract shapes – subtle, not obvious SVG */}
-        <div className="absolute -top-[260px] -left-[240px] h-[760px] w-[760px] rounded-full bg-gradient-to-br from-[#E0E7FF]/90 via-[#DBEAFE]/55 to-transparent opacity-[0.9] blur-[2px] dark:from-white/[0.04] dark:via-white/[0.02] dark:to-transparent" style={{ filter: 'blur(70px)' }} />
-        <div className="absolute -top-[200px] -right-[280px] h-[680px] w-[680px] rounded-full bg-gradient-to-bl from-[#EFF6FF]/80 via-[#E0E7FF]/45 to-transparent opacity-80 dark:from-white/[0.03] dark:via-transparent dark:to-transparent" style={{ filter: 'blur(70px)' }} />
-        <div className="absolute -bottom-[320px] left-[18%] h-[720px] w-[900px] rounded-[100%] bg-gradient-to-t from-[#DBEAFE]/40 via-[#EFF6FF]/30 to-transparent opacity-70 dark:from-white/[0.02] dark:via-transparent" style={{ filter: 'blur(80px)' }} />
-        <div className="absolute bottom-[8%] right-[-160px] h-[520px] w-[520px] rounded-full bg-gradient-to-l from-[#BFDBFE]/35 to-transparent opacity-60 dark:from-white/[0.02]" style={{ filter: 'blur(60px)' }} />
-        {/* faint grid / vignette */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_62%,_rgba(255,255,255,0.85)_100%)] dark:bg-[radial-gradient(ellipse_at_center,_transparent_62%,_rgba(36,36,36,0.85)_100%)]" />
-      </div>
-
+    <div className="relative flex min-h-screen items-center justify-center bg-[var(--surface-page)] px-4 py-10 lg:px-6 lg:py-6">
       {/* Language & theme controls — DO NOT MODIFY: preserved exactly */}
       <LanguageSwitcher alwaysExpanded className="login-controls absolute right-4 top-4 z-20">
         <span className="mx-1 h-4 w-px bg-slate-300 dark:bg-white/10" />
@@ -143,6 +132,11 @@ export default function Login() {
               <p className="text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
                 {t('app.tagline')}
               </p>
+            </div>
+
+            {/* Temporary Beta notice — remove when Beta ends. */}
+            <div className="mb-5">
+              <BetaBanner compact />
             </div>
 
             {sessionNotice && (
@@ -227,7 +221,7 @@ export default function Login() {
 
             {/* subtle bottom hint – trust line — now translated */}
             <p className="mt-6 text-center text-[11.5px] leading-relaxed text-slate-400 dark:text-slate-500">
-              {t('auth.login.trust')}
+              {t('auth.login.trust')} · v{APP_VERSION} · {t('app.beta')}
             </p>
           </form>
         </div>

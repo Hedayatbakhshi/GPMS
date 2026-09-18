@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { GraduationCap, Info, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
+import { GraduationCap, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useEdgeAutoScroll } from '../hooks/useEdgeAutoScroll'
+import { APP_VERSION } from '../lib/appMeta'
 import { NAV_SECTIONS } from './nav'
 import Tooltip from './Tooltip'
 
@@ -92,14 +93,14 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   // ----------------------------------------------------------------------
   // Ctrl+Arrow Up/Down page navigation (global, no hover needed): holding
   // Ctrl and pressing Arrow Down / Arrow Up jumps straight to the
-  // next/previous sidebar page (in visual order — nav sections, then the
-  // pinned About link at the bottom). Plain arrow keys keep their normal
+  // next/previous sidebar page (in visual order — nav sections).
+  // Plain arrow keys keep their normal
   // behaviour, and the shortcut is ignored while typing in an editable
   // field (where Ctrl+Arrow normally moves the caret word-by-word).
   // ----------------------------------------------------------------------
 
   // The visible sidebar pages in DOM order, mirroring the permission filter
-  // used to render the nav, plus the always-visible About footer link.
+  // used to render the nav.
   const kbdTargets = useMemo(() => {
     const links = []
     for (const section of NAV_SECTIONS) {
@@ -107,7 +108,6 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
         if (permissions.includes(item.perm)) links.push(item.to)
       }
     }
-    links.push('/about')
     return links
   }, [permissions])
 
@@ -371,7 +371,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
         style={{ '--sidebar-w': `${width}px` }}
       >
         <aside
-            className={`${entrance ? 'sidebar-entrance' : ''} shell-sidebar flex h-full w-full flex-col overflow-hidden`}
+            className="shell-sidebar flex h-full w-full flex-col overflow-hidden"
         >
 
         {/* Brand — the sidebar's own top row now (the standalone island is
@@ -389,7 +389,15 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
             <GraduationCap className="h-5 w-5" />
           </span>
           <div className={`min-w-0 flex-1 ${showLabels ? '' : 'lg:hidden'}`}>
-            <p className="shell-element-enter truncate text-sm font-bold text-slate-900 dark:text-white">{t('app.short')}</p>
+            <p className="shell-element-enter truncate text-sm font-bold text-slate-900 dark:text-white">
+              {t('app.short')}
+              <span className="ms-1.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">
+                v{APP_VERSION}
+              </span>
+              <span className="ms-1 rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                {t('app.beta')}
+              </span>
+            </p>
             <p className="shell-element-enter shell-element-enter-delay-1 truncate text-[11px] text-slate-600 dark:text-neutral-400">{t('app.tagline')}</p>
           </div>
           <button
@@ -449,27 +457,13 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
           })()}
         </nav>
 
-        {/* Footer — About Us is app-level info (no permission), so it is
-            pinned below the scrollable nav and always visible. */}
+        {/* Footer — collapse / resize control pinned below the scrollable nav. */}
         <div className="shrink-0 border-t border-slate-200 p-2.5 dark:border-neutral-800">
-          <NavLink
-            to="/about"
-            onClick={onClose}
-            title={!showLabels ? t('nav.about') : undefined}
-            className={({ isActive }) =>
-              `about-hover relative z-0 flex items-center gap-2.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors ${
-                !showLabels ? 'lg:justify-center lg:px-0' : ''
-              } ${
-                isActive
-                  ? 'text-brand-700 dark:text-brand-300'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-neutral-100'
-              }`
-            }
-          >
-            <Info className={`${entrance ? 'shell-element-enter' : ''} h-4 w-4 shrink-0`} style={entrance ? { animationDelay: '3.8s' } : undefined} />
-            <span className={`${entrance ? 'shell-element-enter' : ''} truncate ${!showLabels ? 'lg:hidden' : ''}`} style={entrance ? { animationDelay: '3.8s' } : undefined}>{t('nav.about')}</span>
-          </NavLink>
-
+          {showLabels && (
+            <p className="mb-2 text-center text-[10px] font-medium text-slate-400 dark:text-neutral-500">
+              v{APP_VERSION} · {t('app.beta')}
+            </p>
+          )}
           {/* Collapse / resize control — click toggles rail, drag resizes */}
           <Tooltip content={t('common.resizeHint')}>
             <button
@@ -480,7 +474,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
               onPointerCancel={onHandlePointerCancel}
               onClick={onHandleClick}
               aria-label={collapsed ? t('common.expandMenu') : t('common.collapseMenu')}
-              className={`mt-2 flex h-9 w-full touch-none items-center justify-center gap-2 rounded-[11px] border text-[12px] font-semibold transition ${
+              className={`flex h-9 w-full touch-none items-center justify-center gap-2 rounded-[11px] border text-[12px] font-semibold transition ${
                 dragging
                   ? 'cursor-col-resize border-brand-400 bg-brand-50 text-brand-600 dark:border-brand-500 dark:bg-brand-950/60 dark:text-brand-300'
                   : 'cursor-col-resize border-slate-200 bg-white/70 text-slate-500 hover:border-brand-300 hover:bg-white hover:text-slate-900 dark:border-neutral-700 dark:bg-neutral-800/50 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:text-white'

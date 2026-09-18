@@ -397,32 +397,27 @@ input:-webkit-autofill:focus {
 
 :root {
   /* ---------- Surface tokens — tune the theme from here ----------
-     Every surface is a 2-stop glass gradient plus a hairline border, mixed
-     over the page below it:
+     Cards stay frosted glass; the shell chrome (sidebar + header, classes
+     .shell-sidebar / .shell-header, plus any other .glass-edge island) is a
+     solid #F3F4FF — no page bleed, so the two halves always match exactly.
        page           the app background behind everything
        card           content cards (.card) — the light mix is deliberately
                       softened (lower white glare, easier on the eyes)
-       chrome         the merged shell chrome (sidebar + header, classes
-                      .shell-sidebar / .shell-header) and any other
-                      .glass-edge island
-       drawer         the sidebar when it IS the phone drawer (below lg): it
-                      overlays live content there instead of sitting on the
-                      page, so it goes near-opaque — glass on top of a busy
-                      page is what made the nav rows look muddy
-     The sidebar and the header deliberately share ONE chrome mix: they are a
-     single continuous surface, so a second, more-translucent variant would
-     put a visible step at the corner where they meet.
+       chrome         solid shell surface + hairline border
+       drawer         the sidebar when it IS the phone drawer (below lg):
+                      same solid #F3F4FF, with a real drop shadow so it reads
+                      as a sheet above the scrim
      The `.dark` block below re-points the same names at the dark values, so no
      component needs a dark override of its own. */
   --surface-page: var(--color-surface);
   --surface-card-1: rgba(255, 255, 255, 0.72);
   --surface-card-2: rgba(255, 255, 255, 0.52);
   --surface-card-border: rgba(255, 255, 255, 0.68);
-  --surface-chrome-1: rgba(253, 254, 255, 0.68);
-  --surface-chrome-2: rgba(253, 254, 255, 0.38);
-  --surface-chrome-border: rgba(253, 254, 255, 0.7);
-  --surface-drawer-1: rgba(255, 255, 255, 0.97);
-  --surface-drawer-2: rgba(249, 250, 253, 0.96);
+  --surface-chrome-1: #F3F4FF;
+  --surface-chrome-2: #F3F4FF;
+  --surface-chrome-border: #E0E2F3;
+  --surface-drawer-1: #F3F4FF;
+  --surface-drawer-2: #F3F4FF;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -820,7 +815,6 @@ input:-webkit-autofill:focus {
 /* ---------- Brand entrance — static, no animation ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebar-entrance,
   .header-entrance {
     animation: none;
   }
@@ -919,39 +913,9 @@ html[dir='rtl'] .header-entrance {
   }
 }
 
-/* ---------- Sidebar entrance animation (desktop only) ----------
-   The sidebar grows vertically from top to bottom using clip-path,
-   like it extends from the first nav row down to the About Us row.
-   7s — slow, deliberate reveal with smooth easing. */
-@media (min-width: 1024px) {
-  .sidebar-entrance {
-    animation: sidebar-grow 7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
-  }
-}
-
-@keyframes sidebar-grow {
-  0% {
-    clip-path: inset(0 0 100% 0 round 0);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  100% {
-    clip-path: inset(0 0 0% 0 round 0);
-    opacity: 1;
-  }
-}
-
-.dark .sidebar-entrance {
-  animation: sidebar-grow 7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sidebar-entrance {
-    animation: none;
-  }
-}
+/* ---------- Sidebar shell — static, no entrance animation ----------
+   The sidebar column itself never animates; only its rows cascade in via
+   .shell-element-enter (staggered domino, driven by the `entrance` prop). */
 
 /* ---------- Island entrance animations (header/footer, staggered) ----------
    The header slides down and the footer slides up, each once on page load,
@@ -991,7 +955,6 @@ html[dir='rtl'] .header-entrance {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebar-entrance,
   .island-entrance-down,
   .island-entrance-up,
   .card-entrance,
@@ -1357,8 +1320,6 @@ html:not(.shell-entering) .dashboard-card-entrance {
 .shell-header {
   border-bottom: 1px solid var(--surface-chrome-border);
   box-shadow:
-    0 12px 30px rgba(40, 50, 75, 0.08),
-    0 4px 12px rgba(40, 50, 75, 0.04),
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 0 rgba(80, 90, 120, 0.04);
 }
@@ -1370,38 +1331,17 @@ html:not(.shell-entering) .dashboard-card-entrance {
   border-bottom: 1px solid var(--surface-chrome-border);
 }
 
-/* Catch-light along the header's top edge — the same trick as .glass-edge::after
-   (repeated rather than shared because the header is `sticky`, not an island). */
-.shell-header::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 5%;
-  right: 5%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
-  pointer-events: none;
-}
+/* The header's top sheen comes from the same inset highlight as the
+   sidebar's — no separate catch-light, so the two halves stay one color. */
 
 /* Dark shell: the surface itself comes from the --surface-chrome tokens, so
-   only the shadows differ. */
+   only the shadows differ. Sidebar and header share the inset-only shadow —
+   one surface, one color. */
 .dark .shell-sidebar,
 .dark .shell-header {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
     inset 0 -1px 0 rgba(255, 255, 255, 0.025);
-}
-
-.dark .shell-header {
-  box-shadow:
-    0 12px 34px rgba(0, 0, 0, 0.34),
-    0 4px 14px rgba(0, 0, 0, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.025);
-}
-
-.dark .shell-header::after {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
 }
 
 /* Brand logo — solid blue pill, no glass/filter in any theme */
@@ -1410,20 +1350,9 @@ html:not(.shell-entering) .dashboard-card-entrance {
   isolation: isolate;
 }
 
-/* In light mode the merged chrome is a large expanse of white-ish glass, so
-   on desktop (where it sits on the page background) it is dimmed a touch and
-   given a faint lavender tint — cards stay the glassiest surface. Applied to
-   BOTH halves: a tint on only one would put a visible step at the corner
-   where the sidebar meets the header. Below lg the sidebar is the drawer and
-   takes the opaque `--surface-drawer` tokens instead (see the rule below). */
 /* rem-based (not px) so these match Tailwind's `lg` exactly, even if the root
-   font size ever changes. */
-@media (width >= 64rem) {
-  :root:not(.dark) .shell-sidebar,
-  :root:not(.dark) .shell-header {
-    background: linear-gradient(135deg, rgba(253, 254, 255, 0.6), rgba(253, 254, 255, 0.32));
-  }
-}
+   font size ever changes. Chrome tokens are opaque, so no desktop override
+   is needed — sidebar and header render identical on their own. */
 
 /* Phone / small-tablet drawer. Here the sidebar is not sitting on the page
    background — it is an overlay on top of live content, and a translucent
@@ -1861,8 +1790,7 @@ html:not(.shell-entering) .dashboard-card-entrance {
     backdrop-filter: none !important;
   }
 
-  .glass-edge::after,
-  .shell-header::after {
+  .glass-edge::after {
     display: none !important;
   }
 
