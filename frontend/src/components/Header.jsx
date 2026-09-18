@@ -7,9 +7,7 @@ import { useToast } from '../context/ToastContext'
 import { api, apiUpload, apiOptions } from '../api/client'
 import { NAV_SECTIONS } from './nav'
 import ApprovalBell from './ApprovalBell'
-import LanguageSwitcher from './LanguageSwitcher'
 import ThemeSwitch from './ThemeSwitch'
-import CalendarSwitcher from './CalendarSwitcher'
 import Tooltip from './Tooltip'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from './ui/hover-card'
 
@@ -300,9 +298,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
       {/* LEFT — Global controls (compact utilities, unified with header glass) */}
       <div className="flex shrink-0 items-center gap-0.5 lg:gap-1">
         <ApprovalBell open={bellOpen} onToggle={() => setBellOpen((o) => !o)} onClose={() => setBellOpen(false)} />
-        <div className="hidden sm:block"><CalendarSwitcher /></div>
         <span className="inline-flex items-center"><ThemeSwitch title={`${t('shortcuts.theme')} (Shift+T)`} ariaLabel={t('shortcuts.theme')} /></span>
-        <LanguageSwitcher />
         <span aria-hidden className="mx-1.5 hidden h-6 w-px bg-slate-200/60 dark:bg-white/10 sm:block" />
         <HoverCard openDelay={100} closeDelay={200}>
           <HoverCardTrigger asChild>

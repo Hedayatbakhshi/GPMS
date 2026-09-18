@@ -259,6 +259,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   }
 
   const onHandlePointerMove = (e) => {
+    if (window.innerWidth < 1024) return
     const d = dragRef.current
     if (!d) return
     const delta = dir === 'rtl' ? d.startX - e.clientX : e.clientX - d.startX
@@ -280,15 +281,16 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
     dragRef.current = null
     setDragging(false)
     if (!d) return
-    const cur = d.lastW ?? d.startW
-    let next
     if (d.moved < 6) {
-      // Plain click (no drag) — toggle between the icon rail and the default width.
-      next = cur <= MIN_W + 1 ? DEFAULT_W : MIN_W
-    } else {
-      // Snap when the release point is near either edge.
-      next = cur <= MIN_W + 24 ? MIN_W : cur >= MAX_W - 24 ? MAX_W : cur
+      // Plain click — delegate to collapse() so phone (<lg) closes the drawer
+      // and desktop toggles the rail. collapse() handles both.
+      collapse()
+      return
     }
+    // Drag — desktop only (no rail on phones, so ignore drag there)
+    if (window.innerWidth < 1024) return
+    const cur = d.lastW ?? d.startW
+    const next = cur <= MIN_W + 24 ? MIN_W : cur >= MAX_W - 24 ? MAX_W : cur
     onWidthChange(next)
     persist(next)
   }

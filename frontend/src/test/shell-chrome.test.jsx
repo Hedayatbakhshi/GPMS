@@ -90,13 +90,11 @@ describe('App shell', () => {
     expect(isPhoneOnly(screen.getByLabelText('Toggle sidebar'))).toBe(true)
   })
 
-  it('keeps the resize handle, the nav thumb and the row entrance animations', async () => {
+  it('keeps the bottom collapse/resize control, the nav thumb and the row entrance animations', async () => {
     const { container } = renderShell()
 
     await waitFor(() => expect(container.querySelector('aside')).toBeInTheDocument())
-    // Two collapse affordances on purpose: the stage handle on the edge and
-    // the full-width button at the bottom of the sidebar.
-    expect(screen.getAllByRole('button', { name: 'Collapse menu' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'Collapse menu' })).toHaveLength(1)
     expect(container.querySelector('.nav-thumb')).toBeInTheDocument()
     expect(container.querySelector('.nav-handlebar')).toBeInTheDocument()
   })
