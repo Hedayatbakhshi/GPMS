@@ -34,6 +34,9 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-24' }) {
   const dragRef = useRef(null)
   const [drag, setDrag] = useState(0)
   const [dragging, setDragging] = useState(false)
+  // A real drag ends with a synthetic click under the pointer — swallow it
+  // so releasing a drag never re-selects the row the press started on.
+  const suppressClickRef = useRef(false)
   const centerY = Math.floor(VISIBLE / 2) * ROW_H
 
   const moveTo = (next) => {
@@ -42,6 +45,16 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-24' }) {
       onChange(clamped)
       playTick()
     }
+  }
+
+  // Tap / click on a visible row selects it directly (no drag needed).
+  const onRowClick = (e, i) => {
+    e.stopPropagation()
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false
+      return
+    }
+    moveTo(i)
   }
 
   const onPointerDown = (e) => {
@@ -71,15 +84,53 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-24' }) {
     d.lastTickRow = tickRow
   }
 
-  const endDrag = () => {
+  const endDrag = (e) => {
     const d = dragRef.current
     dragRef.current = null
     if (!d?.active) return
+    // Release pointer capture so the following click isn't retargeted.
+    try {
+      e?.currentTarget?.releasePointerCapture?.(e?.pointerId)
+    } catch {
+      /* ignore */
+    }
+    // Tap (not a drag): select the row under the pointer directly. This
+    // runs on pointer-up with coordinates because setPointerCapture
+    // retargets the follow-up click to the container, so a row onClick
+    // never fires in real browsers.
+    if (Math.abs(d.drag) <= 8 && typeof e?.clientY === 'number') {
+      const rect = e?.currentTarget?.getBoundingClientRect?.()
+      // rect.height is 0 in jsdom — skip coordinate picking there and let
+      // the row onClick handle it (real browsers always have a layout box).
+      if (rect && rect.height > 0) {
+        const y = e.clientY - rect.top
+        const ulTop = centerY - d.startIndex * ROW_H
+        const tapped = clamp(Math.round((y - ulTop - ROW_H / 2) / ROW_H), 0, items.length - 1)
+        suppressClickRef.current = true
+        setDrag(0)
+        setDragging(false)
+        moveTo(tapped)
+        return
+      }
+    }
+    // A real drag (not a tap) is followed by a click under the pointer —
+    // mark it so the row click handler swallows it instead of jumping.
+    if (Math.abs(d.drag) > 8) suppressClickRef.current = true
     const glide = clamp(d.velocity * 140, -3 * ROW_H, 3 * ROW_H)
     const target = d.startIndex - Math.round((d.drag + glide) / ROW_H)
     setDrag(0)
     setDragging(false)
     moveTo(target)
+  }
+
+  // Fallback for clicks that reach the container (pointer capture retargets
+  // row taps here): swallow post-drag/tap clicks, otherwise ignore — taps
+  // are already handled in endDrag via coordinates.
+  const onContainerClick = (e) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false
+      e.stopPropagation()
+    }
   }
 
   const onWheel = (e) => moveTo(index + (e.deltaY > 0 ? 1 : -1))
@@ -99,6 +150,7 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-24' }) {
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
+      onClick={onContainerClick}
       onWheel={onWheel}
       onKeyDown={onKeyDown}
       tabIndex={0}
@@ -120,8 +172,9 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-24' }) {
             id={`${ariaLabel}-${i}`}
             role="option"
             aria-selected={i === aligned}
-            className={`flex h-10 w-full items-center justify-center text-sm tabular-nums transition-colors ${
-              i === aligned ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-neutral-500'
+            onClick={(e) => onRowClick(e, i)}
+            className={`flex h-10 w-full cursor-pointer items-center justify-center text-sm tabular-nums transition-colors ${
+              i === aligned ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-800 dark:text-neutral-500 dark:hover:text-neutral-200'
             }`}
           >
             {item}

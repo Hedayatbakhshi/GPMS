@@ -9,6 +9,7 @@ import {
   formatCalendarDate,
   fromCalendarParts,
   gregorianToIso,
+  gregorianYearToCalendar,
   parseGregorian,
   resolveCalendar,
   toCalendarParts,
@@ -29,6 +30,12 @@ function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n))
 }
 
+// Empty fields open aligned to the current date (today), not Jan 1.
+function todayGregorian() {
+  const t = new Date()
+  return { year: t.getFullYear(), month: t.getMonth() + 1, day: t.getDate() }
+}
+
 // Shared tick sound played each time a wheel snaps to a new value. Created
 // lazily so browsers without audio / autoplay-blocked contexts don't break.
 let tickAudio
@@ -46,15 +53,18 @@ function playTick() {
 }
 
 /**
- * One scrolling wheel column (iOS-style). Drag, mouse-wheel, or arrow keys;
- * on release it snaps to the nearest row with a springy transition and a
- * soft tick. The visible window fades at top/bottom (mask) and the selected
- * row sits in a highlighted band.
+ * One scrolling wheel column (iOS-style). Drag, mouse-wheel, click/tap, or
+ * arrow keys; on release it snaps to the nearest row with a springy
+ * transition and a soft tick. The visible window fades at top/bottom (mask)
+ * and the selected row sits in a highlighted band.
  */
 function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
   const dragRef = useRef(null)
   const [drag, setDrag] = useState(0)
   const [dragging, setDragging] = useState(false)
+  // A real drag ends with a synthetic click under the pointer — swallow it
+  // so releasing a drag never re-selects the row the press started on.
+  const suppressClickRef = useRef(false)
 
   const centerY = Math.floor(VISIBLE / 2) * ROW_H
 
@@ -64,6 +74,16 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
       onChange(clamped)
       playTick()
     }
+  }
+
+  // Tap / click on a visible row selects it directly (no drag needed).
+  const onRowClick = (e, i) => {
+    e.stopPropagation()
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false
+      return
+    }
+    moveTo(i)
   }
 
   const onPointerDown = (e) => {
@@ -116,16 +136,54 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
     d.lastTickRow = tickRow
   }
 
-  const endDrag = () => {
+  const endDrag = (e) => {
     const d = dragRef.current
     dragRef.current = null
     if (!d?.active) return
+    // Release pointer capture so the following click isn't retargeted.
+    try {
+      e?.currentTarget?.releasePointerCapture?.(e?.pointerId)
+    } catch {
+      /* ignore */
+    }
+    // Tap (not a drag): select the row under the pointer directly. This
+    // runs on pointer-up with coordinates because setPointerCapture
+    // retargets the follow-up click to the container, so a row onClick
+    // never fires in real browsers (jsdom tests pass without this).
+    if (Math.abs(d.drag) <= 8 && typeof e?.clientY === 'number') {
+      const rect = e?.currentTarget?.getBoundingClientRect?.()
+      // rect.height is 0 in jsdom — skip coordinate picking there and let
+      // the row onClick handle it (real browsers always have a layout box).
+      if (rect && rect.height > 0) {
+        const y = e.clientY - rect.top
+        const ulTop = centerY - d.startIndex * ROW_H
+        const tapped = clamp(Math.round((y - ulTop - ROW_H / 2) / ROW_H), 0, items.length - 1)
+        suppressClickRef.current = true
+        setDrag(0)
+        setDragging(false)
+        moveTo(tapped)
+        return
+      }
+    }
+    // A real drag (not a tap) is followed by a click under the pointer —
+    // mark it so the row click handler swallows it instead of jumping.
+    if (Math.abs(d.drag) > 8) suppressClickRef.current = true
     // Momentum: keep gliding by the release velocity, then snap.
     const glide = clamp(d.velocity * 140, -3 * ROW_H, 3 * ROW_H)
     const target = d.startIndex - Math.round((d.drag + glide) / ROW_H)
     setDrag(0)
     setDragging(false)
     moveTo(target)
+  }
+
+  // Fallback for clicks that reach the container (pointer capture retargets
+  // row taps here): swallow post-drag/tap clicks, otherwise ignore — taps
+  // are already handled in endDrag via coordinates.
+  const onContainerClick = (e) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false
+      e.stopPropagation()
+    }
   }
 
   const onWheel = (e) => {
@@ -160,6 +218,7 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
+      onClick={onContainerClick}
       onWheel={onWheel}
       onKeyDown={onKeyDown}
       tabIndex={0}
@@ -185,8 +244,9 @@ function WheelColumn({ items, index, onChange, ariaLabel, width = 'w-20' }) {
             id={`${ariaLabel}-${i}`}
             role="option"
             aria-selected={i === aligned}
-            className={`flex h-10 w-full items-center justify-center text-sm tabular-nums transition-colors ${
-              i === aligned ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-neutral-500'
+            onClick={(e) => onRowClick(e, i)}
+            className={`flex h-10 w-full cursor-pointer items-center justify-center text-sm tabular-nums transition-colors ${
+              i === aligned ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-800 dark:text-neutral-500 dark:hover:text-neutral-200'
             }`}
           >
             {item}
@@ -222,7 +282,7 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
   const effective = calendar !== undefined ? resolveCalendar(calendar, lang) : effectiveCalendar
   const changeCalendar = onCalendarChange ?? setCalendar
 
-  const [selected, setSelected] = useState(() => parseGregorian(value) ?? { year: new Date().getFullYear(), month: 1, day: 1 })
+  const [selected, setSelected] = useState(() => parseGregorian(value) ?? todayGregorian())
 
   // Sliding segmented-control thumb: measure the active segment and glide the
   // pill to it whenever the calendar preference (or window size) changes.
@@ -243,10 +303,11 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
     return () => window.removeEventListener('resize', measureThumb)
   }, [measureThumb])
 
-  // Sync wheels to `value` each time the picker opens.
+  // Sync wheels to `value` each time the picker opens; empty values align
+  // to today so the panel never opens on Jan 1.
   useEffect(() => {
     if (!open) return
-    setSelected(parseGregorian(value) ?? { year: new Date().getFullYear(), month: 1, day: 1 })
+    setSelected(parseGregorian(value) ?? todayGregorian())
   }, [open, value])
 
   // Escape closes, Enter confirms; lock background scroll while open.
@@ -288,13 +349,13 @@ export default function WheelDatePicker({ open, value, onClose, onChange, labels
   const monthLength = calendarMonthLength(effective, calParts.year, calParts.month)
   const effDay = Math.min(calParts.day, monthLength)
 
-  // Year window: 61 years centred on today (30 years back/forward), in the
-  // active calendar. If the selected date's year falls outside the window
-  // (e.g. a very old stored date), it is appended so the wheel always shows
-  // the actual value.
-  const today = new Date()
-  const todayParts = toCalendarParts({ year: today.getFullYear(), month: today.getMonth() + 1, day: today.getDate() }, effective)
-  const years = Array.from({ length: 61 }, (_, i) => todayParts.year - 30 + i)
+  // Year window: Gregorian 1950–2100 mapped into the active calendar
+  // (e.g. Shamsi ≈ 1328–1478). If the selected date's year falls outside
+  // the window, it is appended so the wheel always shows the actual value.
+  const minYear = gregorianYearToCalendar(1950, effective)
+  const maxYear = gregorianYearToCalendar(2100, effective)
+  const years = []
+  for (let y = minYear; y <= maxYear; y++) years.push(y)
   if (!years.includes(calParts.year)) years.push(calParts.year)
   years.sort((a, b) => a - b)
   const yearIndex = clamp(years.indexOf(calParts.year), 0, years.length - 1)
