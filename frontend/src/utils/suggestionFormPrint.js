@@ -91,19 +91,28 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
   const determinedSupervisor = formatSupervisorName(approvedTeacher)
 
   // Which proposed topic the committee approved: the ملاحظات cell of that
-  // row gets «تأیید» when the chairman verified it, «رد» otherwise
+  // row gets «تأیید» when the chairman verified it, «رد» when explicitly
+  // rejected, and stays blank while verification is still pending (null).
   // (matches by suggested_topic_id).
   const approvedTopicId = decision?.approved_topic_id ?? null
-  const chairmanVerified = decision?.chairman_verification === 'VERIFIED'
+  const chairmanVerification = decision?.chairman_verification ?? null
   const isApproved = (tp) =>
     tp?.suggested_topic_id != null && Number(tp.suggested_topic_id) === Number(approvedTopicId)
-  const remarkFor = (tp) =>
-    isApproved(tp) ? (chairmanVerified ? 'تأیید' : 'رد') : '&nbsp;'
+  const remarkFor = (tp) => {
+    if (!isApproved(tp)) return '&nbsp;'
+    if (chairmanVerification === 'VERIFIED') return 'تأیید'
+    if (chairmanVerification === 'NOT_VERIFIED') return 'رد'
+    return '&nbsp;'
+  }
   // The ملاحظات cell of the «تعیین استاد رهنما» row mirrors the topic rows:
-  // shows «تأیید»/«رد» once a supervisor is determined and the chairman
-  // verification is set.
-  const supervisorRemark =
-    determinedSupervisor && chairmanVerified ? 'تأیید' : determinedSupervisor ? 'رد' : '&nbsp;'
+  // shows «تأیید»/«رد» only once the chairman verification is set, blank
+  // while pending.
+  const supervisorRemark = (() => {
+    if (!determinedSupervisor) return '&nbsp;'
+    if (chairmanVerification === 'VERIFIED') return 'تأیید'
+    if (chairmanVerification === 'NOT_VERIFIED') return 'رد'
+    return '&nbsp;'
+  })()
 
   const dateLabel = formatCalendarDate(new Date(), 'shamsi', 'fa')
 
