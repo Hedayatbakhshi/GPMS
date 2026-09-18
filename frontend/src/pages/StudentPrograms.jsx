@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ClipboardList, ListOrdered, Pencil, Plus, Search, Trash2, Circle, Pause, GraduationCap, LogOut } from 'lucide-react'
+import { ClipboardList, Pencil, Plus, Search, Trash2, Circle, Pause, GraduationCap, LogOut } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -76,14 +76,15 @@ const EMPTY = {
 }
 
 /**
- * Existing registration numbers popover: lets the registrar see which
- * numbers are already taken before typing a new one. Source is the
- * students option list (up to 500). Picking a row fills the field;
- * a typed value matching another student shows a duplicate hint.
+ * Registration number autocomplete: type in the same field and matching
+ * existing numbers drop down underneath. Picking a row selects that
+ * student (student_id + number); typing a new unique value keeps the
+ * current student and will update their number on save. A value matching
+ * another student shows a duplicate hint.
  */
-function ExistingNumbers({ students, value, currentStudentId, onPick, t }) {
+function ExistingNumbers({ students, value, currentStudentId, onInput, onSelect, t }) {
   const [open, setOpen] = useState(false)
-  const [q, setQ] = useState('')
+  const [hi, setHi] = useState(0)
   const wrapRef = useRef(null)
 
   const numbers = useMemo(() => (
@@ -94,83 +95,77 @@ function ExistingNumbers({ students, value, currentStudentId, onPick, t }) {
   ), [students])
 
   const norm = (v) => String(v ?? '').trim().toLowerCase()
-  const query = norm(q)
+  const query = norm(value)
   const filtered = query
     ? numbers.filter((n) => norm(n.number).includes(query) || norm(n.name).includes(query))
     : numbers
+  const shown = filtered.slice(0, 8)
 
-  const duplicate = norm(value) && numbers.some(
-    (n) => norm(n.number) === norm(value) && String(n.id) !== String(currentStudentId ?? ''),
+  const duplicate = query && numbers.some(
+    (n) => norm(n.number) === query && String(n.id) !== String(currentStudentId ?? ''),
   )
+
+  useEffect(() => { setHi(0) }, [query])
 
   useEffect(() => {
     if (!open) return
     function onDoc(e) {
       if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false)
     }
-    function onKey(e) {
-      if (e.key === 'Escape') setOpen(false)
-    }
     document.addEventListener('pointerdown', onDoc)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onDoc)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open ])
+    return () => document.removeEventListener('pointerdown', onDoc)
+  }, [open])
+
+  function pick(n) {
+    if (n) onSelect(n)
+    setOpen(false)
+  }
 
   return (
     <div ref={wrapRef} className="relative">
-      <div className="flex gap-2">
-        <input
-          className="input flex-1"
-          dir="ltr"
-          value={value}
-          onChange={(e) => onPick(e.target.value)}
-          required
-          aria-describedby={duplicate ? 'reg-duplicate-hint' : undefined}
-        />
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          className="btn-ghost flex shrink-0 items-center gap-1.5 px-3"
-          aria-expanded={open}
-          aria-label={t('pages.studentPrograms.existingNumbers')}
-          title={t('pages.studentPrograms.existingNumbers')}
-        >
-          <ListOrdered className="h-4 w-4" />
-          <span className="text-xs font-semibold tabular-nums">{numbers.length}</span>
-        </button>
-      </div>
+      <input
+        className="input"
+        dir="ltr"
+        value={value}
+        onChange={(e) => { onInput(e.target.value); setOpen(true) }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') { setOpen(false); return }
+          if (!open || shown.length === 0) return
+          if (e.key === 'ArrowDown') { e.preventDefault(); setHi((h) => (h + 1) % shown.length) }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setHi((h) => (h - 1 + shown.length) % shown.length) }
+          else if (e.key === 'Enter' && open && shown[hi]) { e.preventDefault(); pick(shown[hi]) }
+        }}
+        required
+        role="combobox"
+        aria-expanded={open}
+        aria-controls="reg-numbers-listbox"
+        aria-activedescendant={open && shown[hi] ? `reg-num-${shown[hi].id}` : undefined}
+        aria-describedby={duplicate ? 'reg-duplicate-hint' : undefined}
+        autoComplete="off"
+      />
       {duplicate && (
         <p id="reg-duplicate-hint" className="mt-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
           {t('pages.studentPrograms.duplicateNumber')}
         </p>
       )}
-      {open && (
-        <div className="absolute end-0 top-full z-30 mt-1.5 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-white/10 dark:bg-neutral-900">
-          <div className="border-b border-slate-100 p-2 dark:border-white/10">
-            <input
-              autoFocus
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t('crud.search')}
-              aria-label={t('crud.search')}
-              className="input h-9 text-[13px]"
-            />
-          </div>
+      {open && shown.length > 0 && (
+        <div
+          id="reg-numbers-listbox"
+          role="listbox"
+          className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-white/10 dark:bg-neutral-900"
+        >
           <div className="max-h-60 overflow-auto p-1">
-            {filtered.length === 0 && (
-              <p className="px-3 py-4 text-center text-xs text-slate-500 dark:text-neutral-400">
-                {t('crud.noResults')}
-              </p>
-            )}
-            {filtered.map((n) => (
+            {shown.map((n, i) => (
               <button
                 key={n.id}
+                id={`reg-num-${n.id}`}
                 type="button"
-                onClick={() => { onPick(n.number); setOpen(false) }}
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-start transition hover:bg-slate-100 dark:hover:bg-white/10"
+                role="option"
+                aria-selected={i === hi}
+                onMouseEnter={() => setHi(i)}
+                onClick={() => pick(n)}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-start transition ${i === hi ? 'bg-slate-100 dark:bg-white/10' : ''} hover:bg-slate-100 dark:hover:bg-white/10`}
                 title={t('pages.studentPrograms.clickToUse')}
               >
                 <span dir="ltr" className="text-[13px] font-semibold tabular-nums text-slate-800 dark:text-neutral-100">
@@ -180,6 +175,9 @@ function ExistingNumbers({ students, value, currentStudentId, onPick, t }) {
               </button>
             ))}
           </div>
+          <p className="border-t border-slate-100 px-3 py-1.5 text-[11px] text-slate-400 dark:border-white/10 dark:text-neutral-500">
+            {t('pages.studentPrograms.existingNumbers')} · {numbers.length}
+          </p>
         </div>
       )}
     </div>
@@ -577,7 +575,11 @@ export default function StudentPrograms() {  const { t } = useLanguage()
                 students={students}
                 value={form.registration_number}
                 currentStudentId={form.student_id || editing?.student_id}
-                onPick={(v) => setField('registration_number', toWesternDigits(v))}
+                onInput={(v) => setField('registration_number', toWesternDigits(v))}
+                onSelect={(s) => {
+                  setField('student_id', String(s.id))
+                  setField('registration_number', s.number ?? '')
+                }}
                 t={t}
               />
             </Field>
