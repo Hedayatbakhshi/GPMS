@@ -303,10 +303,9 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
     if (d && d.lastW != null) persist(d.lastW)
   }
 
-  // Both collapse affordances — the full-width button at the bottom of the
-  // sidebar and the stage handle on its edge — do exactly this: fold the
-  // sidebar to the icon rail and back. Below lg there is no rail, so
-  // "collapse" there means putting the phone drawer away instead.
+  // The bottom button folds the sidebar to the icon rail and back (click)
+  // and resizes it (drag). Below lg there is no rail, so "collapse"
+  // there means putting the phone drawer away instead.
   //
   // Desktop has no "hidden sidebar" state at all: the header's drawer button is
   // phone-only and Layout keeps the page offset at the sidebar's width, so
@@ -351,8 +350,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
           reads as one surface with the header beside it. This wrapper owns the
           width (--sidebar-w, resized by dragging) and the slide, which means
           ONE element serves both roles: the desktop sidebar and the phone
-          drawer (w-72 there, the stored width from lg up). The collapse handle
-          stays a sibling of the <aside> so it can poke past its edge. */}
+          drawer (w-72 there, the stored width from lg up). */}
       <div
         className={`fixed inset-y-0 start-0 z-50 w-72 print:hidden lg:w-[var(--sidebar-w)] ${
           // 300ms + the shared easing matches the page offset transition in
@@ -468,49 +466,31 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
             <span className={`${entrance ? 'shell-element-enter' : ''} truncate ${!showLabels ? 'lg:hidden' : ''}`} style={entrance ? { animationDelay: '3.8s' } : undefined}>{t('nav.about')}</span>
           </NavLink>
 
-          {/* Collapse control, pinned to the bottom of the sidebar under the
-              About link. The stage handle floating on the edge still offers
-              the same click (and still drags to resize) — this one is the
-              discoverable, full-width version, and it is the only collapse
-              affordance below lg, where the handle is hidden. */}
-          <button
-            type="button"
-            onClick={collapse}
-            aria-label={collapsed ? t('common.expandMenu') : t('common.collapseMenu')}
-            className="mt-2 flex h-9 w-full items-center justify-center gap-2 rounded-[11px] border border-slate-200 bg-white/70 text-[12px] font-semibold text-slate-500 transition hover:border-brand-300 hover:bg-white hover:text-slate-900 dark:border-neutral-700 dark:bg-neutral-800/50 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:text-white"
-          >
-            <CollapseIcon className={`${entrance ? 'shell-element-enter' : ''} h-4 w-4 shrink-0`} style={entrance ? { animationDelay: '4s' } : undefined} />
-            <span className={`${entrance ? 'shell-element-enter' : ''} truncate ${!showLabels ? 'lg:hidden' : ''}`} style={entrance ? { animationDelay: '4s' } : undefined}>
-              {collapsed ? t('common.expandMenu') : t('common.collapseMenu')}
-            </span>
-          </button>
+          {/* Collapse / resize control — click toggles rail, drag resizes */}
+          <Tooltip content={t('common.resizeHint')}>
+            <button
+              type="button"
+              onPointerDown={onHandlePointerDown}
+              onPointerMove={onHandlePointerMove}
+              onPointerUp={onHandlePointerEnd}
+              onPointerCancel={onHandlePointerCancel}
+              onClick={onHandleClick}
+              aria-label={collapsed ? t('common.expandMenu') : t('common.collapseMenu')}
+              className={`mt-2 flex h-9 w-full touch-none items-center justify-center gap-2 rounded-[11px] border text-[12px] font-semibold transition ${
+                dragging
+                  ? 'cursor-col-resize border-brand-400 bg-brand-50 text-brand-600 dark:border-brand-500 dark:bg-brand-950/60 dark:text-brand-300'
+                  : 'cursor-col-resize border-slate-200 bg-white/70 text-slate-500 hover:border-brand-300 hover:bg-white hover:text-slate-900 dark:border-neutral-700 dark:bg-neutral-800/50 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:text-white'
+              }`}
+            >
+              <CollapseIcon className={`${entrance ? 'shell-element-enter' : ''} h-4 w-4 shrink-0 ${iconSpin ? 'icon-morph' : ''}`} style={entrance ? { animationDelay: '4s' } : undefined} />
+              <span className={`${entrance ? 'shell-element-enter' : ''} truncate ${!showLabels ? 'lg:hidden' : ''}`} style={entrance ? { animationDelay: '4s' } : undefined}>
+                {collapsed ? t('common.expandMenu') : t('common.collapseMenu')}
+              </span>
+            </button>
+          </Tooltip>
         </div>
 
         </aside>
-
-        {/* Resize / collapse handle (desktop only) — a floating circular
-            button straddling the sidebar's edge, half poking out like a modern
-            tab. It is a sibling of the <aside> (which clips its own contents)
-            so it can extend past the edge, and it travels with the wrapper
-            above when the sidebar slides away. Drag it to resize; a plain
-            click collapses to the icon rail / expands back. */}
-        <Tooltip content={t('common.resizeHint')}>
-          <button
-            onPointerDown={onHandlePointerDown}
-            onPointerMove={onHandlePointerMove}
-            onPointerUp={onHandlePointerEnd}
-            onPointerCancel={onHandlePointerCancel}
-            onClick={onHandleClick}
-            className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm shadow-slate-900/5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
-              dragging
-                ? 'cursor-col-resize scale-105 border-brand-400 bg-brand-50 text-brand-600 dark:border-brand-500 dark:bg-brand-950/60 dark:text-brand-300'
-                : 'cursor-col-resize'
-            }`}
-            aria-label={collapsed ? t('common.expandMenu') : t('common.collapseMenu')}
-          >
-            <CollapseIcon className={`h-4 w-4 ${iconSpin ? 'icon-morph' : ''}`} />
-          </button>
-        </Tooltip>
       </div>
     </>
   )

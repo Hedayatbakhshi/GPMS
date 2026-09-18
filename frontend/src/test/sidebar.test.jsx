@@ -126,16 +126,11 @@ describe('Sidebar', () => {
     })
   })
 
-  it('clicking the resize handle collapses to the icon rail and expands back', async () => {
+  it('clicking the bottom collapse/resize control collapses to the icon rail and expands back', async () => {
     const { container } = renderSidebar(['dashboard.view'])
     await waitFor(() => expect(linkHrefs()).toEqual(['/dashboard', '/about']))
 
-    // Two controls share the "Collapse menu" name: the stage handle sitting
-    // outside the <aside> (this one) and the full-width button at the bottom of
-    // the sidebar. Pick the handle — it is the only one that drags.
-    const handle = screen
-      .getAllByRole('button', { name: 'Collapse menu' })
-      .find((b) => !b.closest('aside'))
+    const handle = screen.getByRole('button', { name: 'Collapse menu' })
     // The --sidebar-w variable lives on the wrapper that carries the width.
     const wrapper = container.querySelector('aside').parentElement
 
