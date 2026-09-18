@@ -3,7 +3,6 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AlertCircle, Eye, EyeOff, GraduationCap, Loader2, Lock, UserRound, ShieldCheck, Zap, Layers } from 'lucide-react'
 import { useAuth, SESSION_NOTICE_KEY, SESSION_NOTICE_TAKEOVER } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
-import { useToast } from '../context/ToastContext'
 import { translateError } from '../utils/translateError'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import ThemeSwitch from '../components/ThemeSwitch'
@@ -19,14 +18,16 @@ export default function Login() {
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const toast = useToast()
+  const [sessionNotice, setSessionNotice] = useState(false)
 
+  // One-shot session notice: shown as a persistent inline banner only
+  // (no toast — toast + banner looked like a duplicated message).
   useEffect(() => {
     if (initializing || isAuthenticated) return
     if (sessionStorage.getItem(SESSION_NOTICE_KEY) !== SESSION_NOTICE_TAKEOVER) return
     sessionStorage.removeItem(SESSION_NOTICE_KEY)
-    toast.warning(`${t('auth.sessionEnded.title')}: ${t('auth.sessionEnded.body')}`)
-  }, [initializing, isAuthenticated, t, toast])
+    setSessionNotice(true)
+  }, [initializing, isAuthenticated])
 
   if (initializing) {
     return (
@@ -43,6 +44,7 @@ export default function Login() {
   async function handleSubmit(e) {
     e.preventDefault()
     setError(null)
+    setSessionNotice(false)
 
     if (!username.trim() || !password) {
       setError(t('auth.login.required'))
@@ -142,6 +144,13 @@ export default function Login() {
                 {t('app.tagline')}
               </p>
             </div>
+
+            {sessionNotice && (
+              <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-amber-200/70 bg-amber-50/90 px-4 py-3 text-[13px] leading-relaxed text-amber-800 shadow-sm backdrop-blur-sm dark:border-amber-900/30 dark:bg-amber-950/30 dark:text-amber-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span><strong>{t('auth.sessionEnded.title')}: </strong>{t('auth.sessionEnded.body')}</span>
+              </div>
+            )}
 
             {error && (
               <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-rose-200/70 bg-rose-50/90 px-4 py-3 text-[13px] leading-relaxed text-rose-700 shadow-sm backdrop-blur-sm dark:border-rose-900/30 dark:bg-rose-950/30 dark:text-rose-300">

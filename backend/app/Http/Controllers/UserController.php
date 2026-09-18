@@ -312,6 +312,12 @@ class UserController extends Controller
 
         $user->save();
 
+        // Deactivation must kill active sessions: otherwise a disabled
+        // account keeps its token until expiry.
+        if (array_key_exists('status', $data) && $data['status'] === 'inactive' && $originalStatus !== 'inactive') {
+            $user->tokens()->where('name', 'gpms-api')->delete();
+        }
+
         if (! empty($data['supervisor_teacher_id'])) {
             $this->linkSupervisorTeacher($user, $data['supervisor_teacher_id']);
             ActivityLogger::log($request->user(), 'user.link-supervisor-teacher', "user:{$user->user_id}", "Linked user {$user->username} to supervisor teacher {$data['supervisor_teacher_id']}");

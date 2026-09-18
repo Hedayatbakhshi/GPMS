@@ -8,6 +8,7 @@ use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -32,6 +33,16 @@ class AuthController extends Controller
         try {
             [$user, $token] = $this->auth->login($credentials['username'], $credentials['password']);
         } catch (ValidationException $e) {
+            // A deactivated account must not masquerade as "Invalid
+            // credentials" — the password was correct, the account is
+            // disabled. 403 (not 401) so clients don't treat it as a
+            // session-expiry logout signal. Locale-independent: checked
+            // against the DB, not the translated exception text.
+            $candidate = User::where('username', $credentials['username'])->first();
+            if ($candidate && $candidate->status !== 'active'
+                && Hash::check($credentials['password'], $candidate->password_hash)) {
+                return $this->error('errors.account_inactive', $e->errors(), 403);
+            }
             return $this->error('errors.invalid_credentials', $e->errors(), 401);
         }
 

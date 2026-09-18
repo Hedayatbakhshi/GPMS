@@ -40,13 +40,39 @@ const COLORS = {
 
 const EXIT_DURATION = 300
 
+const DURATIONS = {
+  success: 4500,
+  info: 4500,
+  error: 6000,
+  warning: 8000,
+}
+
+function normalizeMessage(message) {
+  if (message && typeof message === 'object') {
+    return {
+      title: message.title ?? null,
+      description: message.description ?? message.message ?? '',
+    }
+  }
+  return { title: null, description: message }
+}
+
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
   const idRef = useRef(0)
 
-  const push = useCallback((type, message) => {
+  const push = useCallback((type, message, options = {}) => {
     const id = ++idRef.current
-    setToasts((prev) => [...prev, { id, type, message, open: true }])
+    const { title, description } = normalizeMessage(message)
+    const duration = options.duration ?? DURATIONS[type] ?? 4500
+    setToasts((prev) => {
+      // Dedup: don't stack an identical open toast (e.g. two 401s firing
+      // the same notice, StrictMode double-effects).
+      if (prev.some((t) => t.open && t.type === type && t.title === title && t.description === description)) {
+        return prev
+      }
+      return [...prev, { id, type, title, description, open: true, duration }]
+    })
   }, [])
 
   const dismiss = useCallback((id) => {
@@ -59,10 +85,10 @@ export function ToastProvider({ children }) {
   const value = useMemo(
     () => ({
       push,
-      success: (msg) => push('success', msg),
-      error: (msg) => push('error', msg),
-      info: (msg) => push('info', msg),
-      warning: (msg) => push('warning', msg),
+      success: (msg, opts) => push('success', msg, opts),
+      error: (msg, opts) => push('error', msg, opts),
+      info: (msg, opts) => push('info', msg, opts),
+      warning: (msg, opts) => push('warning', msg, opts),
     }),
     [push],
   )
@@ -88,15 +114,24 @@ function ToastItem({ toast, onDismiss }) {
     <Toast.Root
       open={toast.open}
       onOpenChange={(open) => { if (!open) onDismiss(toast.id) }}
-      duration={4500}
+      duration={toast.duration ?? 4500}
       className={`toast-item group relative overflow-hidden flex items-start gap-3 rounded-2xl border px-3.5 py-3 shadow-xl backdrop-blur-xl ${colors.bg} ${colors.border}`}
     >
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${colors.iconWrap}`}>
         <Icon className="h-4 w-4" />
       </span>
-      <Toast.Description className={`text-[13px] font-medium leading-5 flex-1 pt-1 ${colors.text}`}>
-        {toast.message}
-      </Toast.Description>
+      <div className="flex-1 pt-0.5 min-w-0">
+        {toast.title && (
+          <Toast.Title className={`text-[13px] font-bold leading-5 ${colors.text}`}>
+            {toast.title}
+          </Toast.Title>
+        )}
+        {toast.description && (
+          <Toast.Description className={`text-[13px] leading-5 ${toast.title ? 'font-normal opacity-90' : 'font-medium'} flex-1 pt-0.5 ${colors.text}`}>
+            {toast.description}
+          </Toast.Description>
+        )}
+      </div>
       <Toast.Close asChild>
         <button className="shrink-0 rounded-full p-1.5 text-slate-400 transition hover:bg-black/5 hover:text-slate-600 dark:text-neutral-500 dark:hover:bg-white/10 dark:hover:text-neutral-300" aria-label="Dismiss">
           <X className="h-3.5 w-3.5" />

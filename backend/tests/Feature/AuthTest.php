@@ -90,7 +90,45 @@ class AuthTest extends BaseTestCase
             'username' => 'admin',
             'password' => 'wrong-password',
         ])->assertStatus(401)
-            ->assertJsonPath('success', false);
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'errors.invalid_credentials');
+    }
+
+    /**
+     * No enumeration: inactive account + WRONG password must look exactly
+     * like a bad login — 401 invalid_credentials, never account_inactive.
+     */
+    public function test_inactive_user_with_wrong_password_returns_invalid_credentials(): void
+    {
+        $user = User::create([
+            'username' => 'inactive_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email' => null,
+            'status' => 'inactive',
+        ]);
+
+        try {
+            $this->postJson('/api/auth/login', [
+                'username' => $user->username,
+                'password' => 'definitely-wrong',
+            ])->assertStatus(401)
+                ->assertJsonPath('success', false)
+                ->assertJsonPath('message', 'errors.invalid_credentials');
+        } finally {
+            $user->delete();
+        }
+    }
+
+    /**
+     * Unknown username must also return the generic message — no enumeration.
+     */
+    public function test_unknown_user_returns_invalid_credentials(): void
+    {
+        $this->postJson('/api/auth/login', [
+            'username' => 'no_such_user_'.now()->timestamp,
+            'password' => 'whatever123',
+        ])->assertStatus(401)
+            ->assertJsonPath('message', 'errors.invalid_credentials');
     }
 
     /**
@@ -132,7 +170,9 @@ class AuthTest extends BaseTestCase
             $this->postJson('/api/auth/login', [
                 'username' => $user->username,
                 'password' => 'password123',
-            ])->assertStatus(401);
+            ])->assertStatus(403)
+                ->assertJsonPath('success', false)
+                ->assertJsonPath('message', 'errors.account_inactive');
 
             $entry = ActivityLog::query()
                 ->where('action', 'auth.login-failed')
@@ -163,8 +203,33 @@ class AuthTest extends BaseTestCase
             $this->postJson('/api/auth/login', [
                 'username' => $user->username,
                 'password' => 'password123',
-            ])->assertStatus(401)
-                ->assertJsonPath('success', false);
+            ])->assertStatus(403)
+                ->assertJsonPath('success', false)
+                ->assertJsonPath('message', 'errors.account_inactive');
+        } finally {
+            $user->delete();
+        }
+    }
+
+    /**
+     * Inactive detection is locale-independent: a Dari login must still
+     * get errors.account_inactive, not invalid_credentials.
+     */
+    public function test_inactive_login_in_dari_returns_account_inactive(): void
+    {
+        $user = User::create([
+            'username' => 'inactive_'.now()->timestamp,
+            'password_hash' => bcrypt('password123'),
+            'email' => null,
+            'status' => 'inactive',
+        ]);
+
+        try {
+            $this->postJson('/api/auth/login', [
+                'username' => $user->username,
+                'password' => 'password123',
+            ], ['Accept-Language' => 'fa'])->assertStatus(403)
+                ->assertJsonPath('message', 'errors.account_inactive');
         } finally {
             $user->delete();
         }
