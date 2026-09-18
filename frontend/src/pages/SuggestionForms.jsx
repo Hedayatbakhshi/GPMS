@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Lightbulb, Pencil, Plus, PlusCircle, Printer, Search, Trash2, X } from 'lucide-react'
 import { api } from '../api/client'
 import { buildSuggestionFormPdfHtml } from '../utils/suggestionFormPrint'
@@ -18,6 +18,7 @@ import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBa
 import { Combobox } from '../components/ui/combobox'
 import { useOptions } from '../hooks/useOptions'
 import { formatSupervisorName } from '../utils/formatters'
+import { findTakenTopic } from '../utils/topicMatch'
 
 const EMPTY = {
   student_program_id: '',
@@ -68,6 +69,36 @@ export default function SuggestionForms() {
   const [fieldErrors, setFieldErrors] = useState({})
   const [deleting, setDeleting] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
+  // Approved (registered) topics across scoped suggestion forms, used to
+  // warn while typing that a topic already belongs to someone.
+  const [takenTopics, setTakenTopics] = useState([])
+
+  // Load the taken-topics reference when the form modal opens.
+  useEffect(() => {
+    if (!modalOpen) return
+    let cancelled = false
+    api('/suggestion-forms?per_page=500')
+      .then((res) => {
+        if (cancelled) return
+        const rows = res?.data?.data ?? []
+        const list = []
+        for (const r of rows) {
+          const owner = r?.student_program?.student
+          for (const tp of r?.topics ?? []) {
+            if (tp?.confirmation_status !== 'approved' || !tp?.topic_name) continue
+            list.push({
+              topic: tp.topic_name,
+              owner: owner?.name ?? '',
+              reg: owner?.registration_number ?? '',
+              formId: r.suggestion_form_id,
+            })
+          }
+        }
+        setTakenTopics(list)
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [modalOpen])
 
   const canCreate = hasPermission('suggestion.create')
   const canUpdate = hasPermission('suggestion.update')
@@ -483,33 +514,46 @@ export default function SuggestionForms() {
               </button>
             </div>
             <div className="space-y-2">
-              {form.topics.map((tp, i) => (
-                <div key={i} className="flex gap-2">
-                  <input
-                    className="input"
-                    value={tp.topic_name}
-                    placeholder={t('fields.topic')}
-                    onChange={(e) =>
-                      setForm((f) => ({
-                        ...f,
-                        topics: f.topics.map((x, j) => (j === i ? { ...x, topic_name: e.target.value } : x)),
-                      }))
-                    }
-                  />
-                  {form.topics.length > 1 && (
-                    <Tooltip content={t('crud.delete')}>
-                      <button
-                        type="button"
-                        onClick={() => setForm((f) => ({ ...f, topics: f.topics.filter((_, j) => j !== i) }))}
-                        className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-[11px] dark:hover:bg-rose-950/40"
-                        aria-label={t('crud.delete')}
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </Tooltip>
-                  )}
-                </div>
-              ))}
+              {form.topics.map((tp, i) => {
+                const taken = findTakenTopic(tp.topic_name, takenTopics, editing?.suggestion_form_id)
+                return (
+                  <div key={i} className="flex flex-col gap-1.5">
+                    <div className="flex gap-2">
+                      <input
+                        className="input"
+                        value={tp.topic_name}
+                        placeholder={t('fields.topic')}
+                        onChange={(e) =>
+                          setForm((f) => ({
+                            ...f,
+                            topics: f.topics.map((x, j) => (j === i ? { ...x, topic_name: e.target.value } : x)),
+                          }))
+                        }
+                      />
+                      {form.topics.length > 1 && (
+                        <Tooltip content={t('crud.delete')}>
+                          <button
+                            type="button"
+                            onClick={() => setForm((f) => ({ ...f, topics: f.topics.filter((_, j) => j !== i) }))}
+                            className="shrink-0 self-center p-1.5 text-rose-500 hover:bg-rose-50 rounded-[11px] dark:hover:bg-rose-950/40"
+                            aria-label={t('crud.delete')}
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </Tooltip>
+                      )}
+                    </div>
+                    {taken && (
+                      <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                        {taken.kind === 'exact' ? t('pages.suggestionForms.topicTakenExact') : t('pages.suggestionForms.topicTakenSimilar')}{' '}
+                        <span className="font-bold">{taken.entry.owner}</span>
+                        {taken.entry.reg && <span> ({taken.entry.reg})</span>}
+                        {t('pages.suggestionForms.topicTakenSuffix')}
+                      </p>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           </div>
 

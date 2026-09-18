@@ -786,6 +786,9 @@ export const translations = {
     'pages.suggestionForms.add': 'New Suggestion Form',
     'pages.suggestionForms.edit': 'Edit Suggestion Form',
     'pages.suggestionForms.deleteHint': 'A form with a committee decision cannot be deleted.',
+    'pages.suggestionForms.topicTakenExact': 'This topic is already registered for',
+    'pages.suggestionForms.topicTakenSimilar': 'A similar topic is already registered for',
+    'pages.suggestionForms.topicTakenSuffix': '.',
     
     'pages.suggestionForms.topicRequired': 'At least one topic is required',
     'errors.a_class_with_this_name_already_exists_in_the_educational_plan': 'A class with this name already exists in the educational plan',
@@ -1991,6 +1994,9 @@ export const translations = {
     'pages.suggestionForms.add': 'فورم پیشنهاد جدید',
     'pages.suggestionForms.edit': 'اصلاح فورم پیشنهاد',
     'pages.suggestionForms.deleteHint': 'فورمی که تصمیم کمیته دارد قابل حذف نیست.',
+    'pages.suggestionForms.topicTakenExact': 'این موضوع قبلاً برای',
+    'pages.suggestionForms.topicTakenSimilar': 'موضوع مشابهی قبلاً برای',
+    'pages.suggestionForms.topicTakenSuffix': ' ثبت شده است.',
     
     'pages.suggestionForms.topicRequired': 'حداقل یک موضوع الزامی است',
     'errors.a_class_with_this_name_already_exists_in_the_educational_plan': 'صنفی با این نام در برنامه تحصیلی موجود است',
@@ -3189,6 +3195,9 @@ export const translations = {
     'pages.suggestionForms.add': 'نوې وړاندیز فورمه',
     'pages.suggestionForms.edit': 'د وړاندیز فورمه سمه کړئ',
     'pages.suggestionForms.deleteHint': 'هغه فورمه چې د کمیټې پریکړه لري نه شي ړنګېدلی.',
+    'pages.suggestionForms.topicTakenExact': 'دا موضوع مخکې د',
+    'pages.suggestionForms.topicTakenSimilar': 'ورته موضوع مخکې د',
+    'pages.suggestionForms.topicTakenSuffix': ' لپاره ثبت شوې ده.',
     
     'pages.suggestionForms.topicRequired': 'لږ تر لږه یوه موضوع اړینه ده',
     'errors.a_class_with_this_name_already_exists_in_the_educational_plan': 'دلته په تعلیمي پلان کې د دې نوم ډله اوسي ده',
