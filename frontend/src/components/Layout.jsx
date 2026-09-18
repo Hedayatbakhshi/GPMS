@@ -3,18 +3,25 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
-import Brand from './Brand'
-import Sidebar, { MIN_W, readWidth } from './Sidebar'
+import Sidebar, { readWidth } from './Sidebar'
 import Header from './Header'
 import ShortcutsCheatSheet from './ShortcutsCheatSheet'
 import { RouteSkeleton } from './Skeleton'
 import { NAV_SECTIONS } from './nav'
 
+// Account-level pages: every signed-in user has them, they belong to no
+// section and carry no permission gate, so they are listed separately from
+// NAV_SECTIONS. Used for both the browser-tab title and the breadcrumb.
+const STANDALONE_PAGES = {
+  '/about': 'nav.about',
+  '/profile': 'nav.profile',
+  '/settings': 'nav.settings',
+}
+
 // Route → translation key for the browser-tab title (reuses the sidebar nav
 // labels, so titles are localized in all three languages automatically).
-// /about lives in the sidebar footer, not NAV_SECTIONS, so it is added here.
 const ROUTE_TITLES = {
-  '/about': 'nav.about',
+  ...STANDALONE_PAGES,
   ...Object.fromEntries(
     NAV_SECTIONS.flatMap((s) => s.items.map((i) => [i.to, i.label])),
   ),
@@ -79,10 +86,11 @@ export default function Layout() {
   // page. Reuses the sidebar nav labels, so it's localized automatically.
   const crumbs = useMemo(() => {
     if (location.pathname === '/dashboard') return [{ label: 'nav.dashboard', to: '/dashboard' }]
-    if (location.pathname === '/about') {
+    const standalone = STANDALONE_PAGES[location.pathname]
+    if (standalone) {
       return [
         { label: 'nav.dashboard', to: '/dashboard' },
-        { label: 'nav.about' },
+        { label: standalone },
       ]
     }
     for (const section of NAV_SECTIONS) {
@@ -163,40 +171,55 @@ export default function Layout() {
     }
   }, [navigate, location.pathname])
 
-  // Desktop gutter: the sidebar/header/footer float as rounded islands,
-  // detached from the screen edges (Dynamic-Island style). Mobile keeps zero
-  // padding — the drawer and mobile chrome supply their own margins.
   return (
-    // isolate anchors the -z-10 edge glow behind ALL content even if an
-    // ancestor ever gains its own stacking context (transform/filter/opacity).
-    <div className="isolate flex min-h-screen lg:gap-4 lg:p-4 print:gap-0 print:p-0">
-      {/* Desktop left column: brand + sidebar, both collapse together. */}
-      <div
-        className="hidden shrink-0 flex-col gap-4 overflow-visible lg:flex print:hidden"
-        style={{ width: sidebarOpen ? sidebarWidth : 0 }}
-      >
-        <Brand open={sidebarOpen} collapsed={sidebarWidth <= MIN_W + 1} entrance={shellEntrance} />
-        <Sidebar
-          open={sidebarOpen}
-          onToggle={() => setSidebarOpen((o) => !o)}
-          onClose={() => setSidebarOpen(false)}
-          width={sidebarWidth}
-          onWidthChange={setSidebarWidth}
-          onResizingChange={setSidebarResizing}
-          entrance={shellEntrance}
-        />
-      </div>
+    // Merged shell: one continuous chrome instead of three floating islands.
+    // The sidebar is a fixed, full-height column and the header a sticky bar
+    // starting at its edge, so the two read as a single surface. The sidebar
+    // is a sibling of the page (never inside a desktop-only wrapper) — which
+    // is what lets the same instance double as the phone drawer.
+    // `--sb-offset` is the sidebar's slot and is ALWAYS the sidebar's width:
+    // from lg up the sidebar is a permanent column (rail or full), so the page
+    // offset must match it whether or not the phone drawer happens to be open.
+    <div
+      className="isolate min-h-screen print:block"
+      style={{ '--sb-offset': `${sidebarWidth}px` }}
+    >
+      <Sidebar
+        open={sidebarOpen}
+        onToggle={() => setSidebarOpen((o) => !o)}
+        onClose={() => setSidebarOpen(false)}
+        width={sidebarWidth}
+        onWidthChange={setSidebarWidth}
+        onResizingChange={setSidebarResizing}
+        entrance={shellEntrance}
+      />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* Page column — offset by the sidebar's slot. Transitioned on the same
+          300ms curve as the sidebar's own slide so opening/closing re-centers
+          the page in one motion, and suppressed while dragging the resize
+          handle so the offset tracks the pointer 1:1. `ps-8` (not `gutter`)
+          is what the collapse handle pokes into. */}
+      <div
+        className={`flex min-h-screen min-w-0 flex-col print:ms-0 ${
+          sidebarResizing
+            ? ''
+            : 'transition-[margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+        } lg:ms-[var(--sb-offset)]`}
+      >
         <Header onMenuClick={() => setSidebarOpen((o) => !o)} menuOpen={sidebarOpen} entrance={shellEntrance} />
 
-        <main className="flex-1 px-3 py-6 sm:px-4 lg:px-4 print:p-0">
+        <main className="flex-1 px-3 py-6 sm:px-4 lg:pe-6 lg:ps-8 print:p-0">
           {/* NOT keyed by pathname: keeping this div mounted means the
               page-entrance animation isn't replayed on every navigation
               (the gate in index.css also disables it outside the initial
               shell-entering window). Lazy routes suspend only inside the
               Suspense boundary below. */}
-          <div className="page-entrance w-full">
+          {/* Capped + centered content column: collapsing the sidebar used to
+              hand the page an extra ~288px, which stretched the dashboard
+              cards and charts. The cap keeps the page a comfortable reading
+              width and centers it in whatever space is left. print:max-w-none
+              so paper output still uses the full sheet. */}
+          <div className="page-entrance mx-auto w-full max-w-[1400px] print:max-w-none">
             {crumbs.length > 0 && (
               <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-slate-500 dark:text-neutral-500">
                 {crumbs.map((crumb, i) => {

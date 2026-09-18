@@ -31,7 +31,7 @@ export default function Login() {
 
   if (initializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F6F8FF] dark:bg-[#242424]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F8FF] dark:bg-[var(--surface-page)]">
         <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-400" />
       </div>
     )
@@ -64,11 +64,11 @@ export default function Login() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F6F8FF] dark:bg-[#242424] px-4 py-10 lg:px-6 lg:py-6">
-      {/* ---------- Soft atmospheric background — dark matches other pages (#242424) ---------- */}
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F6F8FF] dark:bg-[var(--surface-page)] px-4 py-10 lg:px-6 lg:py-6">
+      {/* ---------- Soft atmospheric background — dark uses the shared page surface ---------- */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {/* very light base gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white via-[#F6F8FF] to-[#EEF2FF] dark:from-[#242424] dark:via-[#242424] dark:to-[#242424]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white via-[#F6F8FF] to-[#EEF2FF] dark:from-[var(--surface-page)] dark:via-[var(--surface-page)] dark:to-[var(--surface-page)]" />
         {/* large blurred abstract shapes – subtle, not obvious SVG */}
         <div className="absolute -top-[260px] -left-[240px] h-[760px] w-[760px] rounded-full bg-gradient-to-br from-[#E0E7FF]/90 via-[#DBEAFE]/55 to-transparent opacity-[0.9] blur-[2px] dark:from-white/[0.04] dark:via-white/[0.02] dark:to-transparent" style={{ filter: 'blur(70px)' }} />
         <div className="absolute -top-[200px] -right-[280px] h-[680px] w-[680px] rounded-full bg-gradient-to-bl from-[#EFF6FF]/80 via-[#E0E7FF]/45 to-transparent opacity-80 dark:from-white/[0.03] dark:via-transparent dark:to-transparent" style={{ filter: 'blur(70px)' }} />
@@ -124,7 +124,7 @@ export default function Login() {
           </div>
         </div>
 
-        {/* ========== CENTERED LOGIN CARD — dark matches other pages glass (#242424 base) ========== */}
+        {/* ========== CENTERED LOGIN CARD — dark uses the shared page surface ========== */}
         <div dir={dir} className="w-full max-w-[440px] shrink-0" style={{ animation: 'gpmsCardIn 0.7s cubic-bezier(0.22,1,0.36,1) 0.08s both' }}>
           <form
             onSubmit={handleSubmit}

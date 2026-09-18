@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 const ThemeContext = createContext(null)
 
@@ -20,8 +21,24 @@ function applyTheme(theme) {
   document.documentElement.classList.toggle('dark', theme === 'dark')
 }
 
+// Whether the switch can be animated as one coordinated cross-fade by the
+// browser (see the ::view-transition rules in index.css). Skipped when the API
+// is missing and when the user asked for reduced motion.
+function canAnimateTheme() {
+  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') return false
+  try {
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return true
+  }
+}
+
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(detectInitial)
+  // A view transition whose update callback gets skipped (because a previous
+  // one is still running) would swallow the toggle entirely, so a click during
+  // an in-flight cross-fade commits instantly instead of doing nothing.
+  const animatingRef = useRef(false)
 
   // Keep the class in sync with the state. NOTE: the initial/system-derived
   // theme is applied but NOT persisted — only an explicit user toggle saves a
@@ -57,19 +74,44 @@ export function ThemeProvider({ children }) {
     return () => mq.removeEventListener?.('change', onChange)
   }, [])
 
-  // Plain theme switch — no disc animation, instant toggle.
+  // Theme switch. The DOM update runs inside startViewTransition(), so the
+  // browser snapshots the current theme and cross-fades it into the new one as
+  // a single animation. This is what keeps every surface in step: the page
+  // background and the card/chrome gradients are background-image, which CSS
+  // cannot transition, so a plain class swap snapped them instantly while each
+  // component faded its own text colours at whatever duration it had set.
   const toggle = useCallback(() => {
     const root = document.documentElement
     const next = root.classList.contains('dark') ? 'light' : 'dark'
-    applyTheme(next)
-    setTheme(next)
-    savePreference(next)
+    const commit = () => {
+      applyTheme(next)
+      setTheme(next)
+      savePreference(next)
+    }
+
+    if (!canAnimateTheme() || animatingRef.current) {
+      commit()
+      return
+    }
+
+    animatingRef.current = true
+    const done = () => { animatingRef.current = false }
+    try {
+      // flushSync keeps React's own update (switch pill, aria-pressed) inside
+      // the snapshot, so nothing repaints after the cross-fade finished.
+      const vt = document.startViewTransition(() => { flushSync(commit) })
+      if (vt?.finished?.then) vt.finished.then(done, done)
+      else setTimeout(done, 400)
+    } catch {
+      done()
+      commit()
+    }
   }, [])
 
   // Keyboard shortcut: Shift+T toggles the theme (no browser or OS binds it,
   // so it can never conflict — unlike a bare key or Ctrl/Alt combos).
-  // Ignored while typing in editable fields. The disc expands from the
-  // header's toggle button when present.
+  // Ignored while typing in editable fields. The cross-fade covers the whole
+  // viewport, so it needs no origin element.
   useEffect(() => {
     function onKey(e) {
       if (e.key.toLowerCase() !== 't' || !e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return
@@ -77,8 +119,7 @@ export function ThemeProvider({ children }) {
       const tag = el?.tagName
       const editable = el?.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
       if (editable) return
-      const btn = document.querySelector('.theme-toggle-btn')
-      toggle(btn ?? document.body)
+      toggle()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

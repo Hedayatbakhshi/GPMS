@@ -139,7 +139,10 @@ function KpiCard({ icon: Icon, label, value, state = 'ready', to, accent = 'bran
     </>
   )
 
-  const cls = `card group relative flex flex-col justify-between p-5 min-h-[136px] transition-all duration-200 hover:-translate-y-[1px] hover:shadow-lg hover:shadow-slate-200/60 dark:hover:shadow-black/20`
+  // transition is limited to transform/shadow on purpose: with `transition-all`
+  // the card animated its own width whenever the sidebar collapsed, which read
+  // as the card stretching itself across the page.
+  const cls = `card group relative flex flex-col justify-between p-5 min-h-[136px] transition-[transform,box-shadow] duration-200 hover:-translate-y-[1px] hover:shadow-lg hover:shadow-slate-200/60 dark:hover:shadow-black/20`
   const style = delay ? { animationDelay: `${delay}ms` } : undefined
   if (to) return <Link to={to} className={cls} style={style}>{content}</Link>
   return <div className={cls} style={style}>{content}</div>

@@ -153,14 +153,12 @@ export default function ApprovalBell({open, onToggle, onClose, refreshMs = REFRE
 
             {(open || closing) && (
                 <div
-                    className={`${closing ? 'notification-panel-out' : 'notification-panel'} absolute end-0 top-full z-30 mt-1 w-80 overflow-hidden rounded-[11px] border border-slate-200 bg-[#F8F9FF] shadow-lg dark:border-neutral-700 dark:bg-neutral-800`}
+                    className={`${closing ? 'notification-panel-out' : 'notification-panel'} panel absolute end-0 top-full z-30 mt-1 w-80 overflow-hidden`}
                 >
-                    <div
-                        className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-neutral-700">
-                        <p className="text-sm font-semibold text-slate-800 dark:text-neutral-100">{t('header.notifications')}</p>
+                    <div className="panel-head">
+                        <p className="panel-title">{t('header.notifications')}</p>
                         {total > 0 && (
-                            <span
-                                className="badge bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">{total}</span>
+                            <span className="panel-chip">{total}</span>
                         )}
                     </div>
 
@@ -173,13 +171,13 @@ export default function ApprovalBell({open, onToggle, onClose, refreshMs = REFRE
                         {empty && (
                             <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
                                 <Inbox className="h-6 w-6 text-slate-300 dark:text-neutral-600"/>
-                                <p className="text-sm text-slate-600 dark:text-neutral-400">{t('header.noNotifications')}</p>
+                                <p className="text-[13px] text-slate-600 dark:text-neutral-400">{t('header.noNotifications')}</p>
                             </div>
                         )}
 
                         {canApprove && approvals.length > 0 && (
-                            <div className="border-b border-slate-100 py-1 dark:border-neutral-700">
-                                <p className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500">
+                            <div>
+                                <p className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500">
                                     <Stamp className="h-3.5 w-3.5"/>
                                     {t('header.pendingApprovals')}
                                 </p>
@@ -187,33 +185,37 @@ export default function ApprovalBell({open, onToggle, onClose, refreshMs = REFRE
                                     <button
                                         key={row.document_approval_id}
                                         onClick={() => go('/document-approvals?status=pending')}
-                                        className="flex w-full items-start gap-2 px-4 py-2 text-start transition hover:bg-slate-50 dark:hover:bg-neutral-700/50"
+                                        className="panel-item"
                                     >
-                                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400"/>
+                                        <span className="panel-icon bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300">
+                                            <Stamp className="h-4 w-4"/>
+                                        </span>
                                         <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-slate-700 dark:text-neutral-200">
+                      <span className="block truncate text-[12.5px] font-semibold text-slate-800 dark:text-neutral-100">
                         {row.receiving_document?.student_program?.student?.name ?? t('fields.student')}
                       </span>
-                      <span className="block truncate text-xs text-slate-500 dark:text-neutral-500">
+                      <span className="mt-0.5 block truncate text-[11px] text-slate-500 dark:text-neutral-500">
                         {row.receiving_document?.student_program?.student?.registration_number}
                       </span>
                     </span>
                                     </button>
                                 ))}
-                                <button
-                                    onClick={() => go('/document-approvals?status=pending')}
-                                    className="flex w-full items-center gap-1 px-4 py-1.5 text-start text-xs font-medium text-brand-600 transition hover:bg-slate-50 dark:text-brand-400 dark:hover:bg-neutral-700/50"
-                                >
-                                    {t('header.viewAll')}
-                                    {dir === 'rtl' ? <ArrowLeft className="h-3 w-3"/> :
-                                        <ArrowRight className="h-3 w-3"/>}
-                                </button>
+                                <div className="panel-foot">
+                                    <button
+                                        onClick={() => go('/document-approvals?status=pending')}
+                                        className="panel-link"
+                                    >
+                                        {t('header.viewAll')}
+                                        {dir === 'rtl' ? <ArrowLeft className="h-3 w-3"/> :
+                                            <ArrowRight className="h-3 w-3"/>}
+                                    </button>
+                                </div>
                             </div>
                         )}
 
                         {canVerify && verifications.length > 0 && (
-                            <div className="py-1">
-                                <p className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500">
+                            <div>
+                                <p className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500">
                                     <BadgeCheck className="h-3.5 w-3.5"/>
                                     {t('header.pendingVerifications')}
                                 </p>
@@ -221,27 +223,31 @@ export default function ApprovalBell({open, onToggle, onClose, refreshMs = REFRE
                                     <button
                                         key={row.verification_form_id}
                                         onClick={() => go('/verification-forms?status=pending')}
-                                        className="flex w-full items-start gap-2 px-4 py-2 text-start transition hover:bg-slate-50 dark:hover:bg-neutral-700/50"
+                                        className="panel-item"
                                     >
-                                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400"/>
+                                        <span className="panel-icon bg-sky-50 text-sky-600 dark:bg-sky-950/40 dark:text-sky-300">
+                                            <BadgeCheck className="h-4 w-4"/>
+                                        </span>
                                         <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-slate-700 dark:text-neutral-200">
+                      <span className="block truncate text-[12.5px] font-semibold text-slate-800 dark:text-neutral-100">
                         {row.student_program?.student?.name ?? t('fields.student')}
                       </span>
-                      <span className="block truncate text-xs text-slate-500 dark:text-neutral-500">
+                      <span className="mt-0.5 block truncate text-[11px] text-slate-500 dark:text-neutral-500">
                         {row.student_program?.student?.registration_number}
                       </span>
                     </span>
                                     </button>
                                 ))}
-                                <button
-                                    onClick={() => go('/verification-forms?status=pending')}
-                                    className="flex w-full items-center gap-1 px-4 py-1.5 text-start text-xs font-medium text-brand-600 transition hover:bg-slate-50 dark:text-brand-400 dark:hover:bg-neutral-700/50"
-                                >
-                                    {t('header.viewAll')}
-                                    {dir === 'rtl' ? <ArrowLeft className="h-3 w-3"/> :
-                                        <ArrowRight className="h-3 w-3"/>}
-                                </button>
+                                <div className="panel-foot">
+                                    <button
+                                        onClick={() => go('/verification-forms?status=pending')}
+                                        className="panel-link"
+                                    >
+                                        {t('header.viewAll')}
+                                        {dir === 'rtl' ? <ArrowLeft className="h-3 w-3"/> :
+                                            <ArrowRight className="h-3 w-3"/>}
+                                    </button>
+                                </div>
                             </div>
                         )}
                     </div>

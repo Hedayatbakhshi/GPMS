@@ -58,8 +58,8 @@ function NavList({ items, showLabels, onClose, t, dir, startIdx = 0, entrance = 
   )
 }
 
-// The sidebar's width is owned by Layout (so the brand island above it can
-// react to the collapsed rail state); it is persisted here.
+// The sidebar's width is owned by Layout (the page column's offset is derived
+// from it, so the content re-centers as the rail collapses); persisted here.
 export function readWidth() {
   try {
     const raw = localStorage.getItem(WIDTH_KEY)
@@ -170,6 +170,8 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   }, [dragging])
 
   const showLabels = width >= LABEL_W
+  // Icon rail: the sidebar is at its minimum width, so every label is hidden.
+  const collapsed = width <= MIN_W + 1
 
   // Track active row across all sections for the persistent handlebar.
   const measureHandlebar = () => {
@@ -232,17 +234,18 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
   // Standalone consumers that do not provide visibility control still use the
   // resize handle for the legacy width toggle behavior.
   const handleOpen = onToggle ? open : true
-  const prevHandleOpenRef = useRef(handleOpen)
+  const prevCollapsedRef = useRef(collapsed)
 
-  // Trigger icon morph animation on toggle
+  // Trigger icon morph animation when the rail folds/unfolds (a desktop
+  // concern — the drawer's slide is animated by the wrapper instead).
   useEffect(() => {
-    if (prevHandleOpenRef.current !== handleOpen) {
+    if (prevCollapsedRef.current !== collapsed) {
       setIconSpin(true)
       const t = setTimeout(() => setIconSpin(false), 1400)
       return () => clearTimeout(t)
     }
-    prevHandleOpenRef.current = handleOpen
-  }, [handleOpen])
+    prevCollapsedRef.current = collapsed
+  }, [collapsed])
 
   const onHandlePointerDown = (e) => {
     pointerUsedRef.current = true
@@ -300,6 +303,24 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
     if (d && d.lastW != null) persist(d.lastW)
   }
 
+  // Both collapse affordances — the full-width button at the bottom of the
+  // sidebar and the stage handle on its edge — do exactly this: fold the
+  // sidebar to the icon rail and back. Below lg there is no rail, so
+  // "collapse" there means putting the phone drawer away instead.
+  //
+  // Desktop has no "hidden sidebar" state at all: the header's drawer button is
+  // phone-only and Layout keeps the page offset at the sidebar's width, so
+  // folding to the rail can never strand the user with no way back.
+  const collapse = () => {
+    if (window.innerWidth < 1024) {
+      onClose?.()
+      return
+    }
+    const next = collapsed ? DEFAULT_W : MIN_W
+    onWidthChange(next)
+    persist(next)
+  }
+
   // Keyboard activation (Enter/Space). Pointer gestures set the guard ref so the
   // composed click after a drag/click is ignored instead of double-toggling.
   const onHandleClick = () => {
@@ -307,19 +328,13 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
       pointerUsedRef.current = false
       return
     }
-    if (onToggle) {
-      onToggle()
-      return
-    }
-    const next = widthRef.current <= MIN_W + 1 ? DEFAULT_W : MIN_W
-    onWidthChange(next)
-    persist(next)
+    collapse()
   }
 
   // Panel icon points toward the collapse direction; mirrored for RTL (the
   // sidebar sits on the right edge there, so the panel + arrow flip side).
-  const HandleIcon =
-    dir === 'rtl' ? (handleOpen ? PanelRightClose : PanelRightOpen) : handleOpen ? PanelLeftClose : PanelLeftOpen
+  const CollapseIcon =
+    dir === 'rtl' ? (collapsed ? PanelRightOpen : PanelRightClose) : collapsed ? PanelLeftOpen : PanelLeftClose
 
   return (
     <>
@@ -332,36 +347,53 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
         />
       )}
 
-      {/* Desktop wrapper: carries the sticky positioning the aside used to
-          have so the collapse button can live OUTSIDE the aside and poke
-          past its right edge. The aside itself keeps overflow-hidden — that
-          is what clips the nav scrollbar to the rounded corner. The width
-          is a CSS variable so dragging can resize it smoothly. */}
+      {/* Fixed chrome column: full height, flush with the viewport edge, so it
+          reads as one surface with the header beside it. This wrapper owns the
+          width (--sidebar-w, resized by dragging) and the slide, which means
+          ONE element serves both roles: the desktop sidebar and the phone
+          drawer (w-72 there, the stored width from lg up). The collapse handle
+          stays a sibling of the <aside> so it can poke past its edge. */}
       <div
-        className={`relative lg:sticky lg:top-24 lg:h-[calc(100vh-7rem)] lg:w-[var(--sidebar-w)] ${
-          dragging ? '' : 'transition-all duration-200'
+        className={`fixed inset-y-0 start-0 z-50 w-72 print:hidden lg:w-[var(--sidebar-w)] ${
+          // 300ms + the shared easing matches the page offset transition in
+          // Layout, so the rail toggle re-centers the page in one motion.
+          dragging ? '' : 'transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+        } ${
+          // The slide is a PHONE-ONLY concern: from lg up the sidebar is the
+          // shell's permanent column and must never be translated away (a
+          // phone-width window that opens the nav and is then widened past lg
+          // would otherwise leave the column off-screen with nothing left in
+          // the header to bring it back). Hence max-lg: — at lg no translate
+          // utility applies at all, in either direction.
+          handleOpen ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
         }`}
         style={{ '--sidebar-w': `${width}px` }}
       >
         <aside
-            className={`${entrance ? 'sidebar-entrance' : ''} glass-edge glass-edge-glow fixed inset-y-0 start-0 z-50 flex w-72 flex-col overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:static lg:h-full lg:w-full lg:rounded-2xl ${
-            handleOpen ? 'translate-x-0' : '-translate-x-[calc(100%+2rem)] rtl:translate-x-[calc(100%+2rem)]'
-          }`}
+            className={`${entrance ? 'sidebar-entrance' : ''} shell-sidebar flex h-full w-full flex-col overflow-hidden`}
         >
 
-        {/* Brand — mobile drawer only; on desktop the standalone brand
-            island sits above this sidebar in the layout column. */}
-        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5 dark:border-neutral-800 lg:hidden">
-          <span className="shell-element-enter flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm shadow-brand-600/30">
+        {/* Brand — the sidebar's own top row now (the standalone island is
+            gone). Keeps the logo aura (.aurora-hover + .brand-logo) and the
+            staggered shell entrance, and collapses to just the logo on the
+            icon rail like it always did. `shell-brand-row`'s bottom hairline is
+            the header's border continued across the corner (both rows are
+            h-16), which is what makes the two read as one surface. */}
+        <div
+          className={`shell-brand-row aurora-hover relative flex h-16 shrink-0 items-center gap-3 ${
+            showLabels ? 'px-5' : 'lg:justify-center lg:px-0'
+          }`}
+        >
+          <span className="brand-logo shell-element-enter flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm shadow-brand-600/30">
             <GraduationCap className="h-5 w-5" />
           </span>
-          <div className="min-w-0 flex-1">
+          <div className={`min-w-0 flex-1 ${showLabels ? '' : 'lg:hidden'}`}>
             <p className="shell-element-enter truncate text-sm font-bold text-slate-900 dark:text-white">{t('app.short')}</p>
             <p className="shell-element-enter shell-element-enter-delay-1 truncate text-[11px] text-slate-600 dark:text-neutral-400">{t('app.tagline')}</p>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-neutral-800"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-neutral-800 lg:hidden"
             aria-label="Close menu"
           >
             <X className="h-5 w-5" />
@@ -435,15 +467,33 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
             <Info className={`${entrance ? 'shell-element-enter' : ''} h-4 w-4 shrink-0`} style={entrance ? { animationDelay: '3.8s' } : undefined} />
             <span className={`${entrance ? 'shell-element-enter' : ''} truncate ${!showLabels ? 'lg:hidden' : ''}`} style={entrance ? { animationDelay: '3.8s' } : undefined}>{t('nav.about')}</span>
           </NavLink>
+
+          {/* Collapse control, pinned to the bottom of the sidebar under the
+              About link. The stage handle floating on the edge still offers
+              the same click (and still drags to resize) — this one is the
+              discoverable, full-width version, and it is the only collapse
+              affordance below lg, where the handle is hidden. */}
+          <button
+            type="button"
+            onClick={collapse}
+            aria-label={collapsed ? t('common.expandMenu') : t('common.collapseMenu')}
+            className="mt-2 flex h-9 w-full items-center justify-center gap-2 rounded-[11px] border border-slate-200 bg-white/70 text-[12px] font-semibold text-slate-500 transition hover:border-brand-300 hover:bg-white hover:text-slate-900 dark:border-neutral-700 dark:bg-neutral-800/50 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:text-white"
+          >
+            <CollapseIcon className={`${entrance ? 'shell-element-enter' : ''} h-4 w-4 shrink-0`} style={entrance ? { animationDelay: '4s' } : undefined} />
+            <span className={`${entrance ? 'shell-element-enter' : ''} truncate ${!showLabels ? 'lg:hidden' : ''}`} style={entrance ? { animationDelay: '4s' } : undefined}>
+              {collapsed ? t('common.expandMenu') : t('common.collapseMenu')}
+            </span>
+          </button>
         </div>
 
         </aside>
 
         {/* Resize / collapse handle (desktop only) — a floating circular
-            button straddling the sidebar's right edge, half poking out like
-            a modern tab. It lives outside the aside (which clips at its
-            rounded border) so it can extend past the edge. Drag it to
-            resize; a plain click collapses to the icon rail / expands back. */}
+            button straddling the sidebar's edge, half poking out like a modern
+            tab. It is a sibling of the <aside> (which clips its own contents)
+            so it can extend past the edge, and it travels with the wrapper
+            above when the sidebar slides away. Drag it to resize; a plain
+            click collapses to the icon rail / expands back. */}
         <Tooltip content={t('common.resizeHint')}>
           <button
             onPointerDown={onHandlePointerDown}
@@ -452,17 +502,13 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
             onPointerCancel={onHandlePointerCancel}
             onClick={onHandleClick}
             className={`absolute -end-4 top-4 z-50 hidden h-8 w-8 touch-none items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm shadow-slate-900/5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-brand-600 dark:hover:bg-brand-950/50 dark:hover:text-brand-300 lg:flex ${
-              handleOpen
-                ? 'translate-x-0'
-                : '-translate-x-[calc(100%+2rem)] pointer-events-none opacity-0 invisible rtl:translate-x-[calc(100%+2rem)]'
-            } ${
               dragging
                 ? 'cursor-col-resize scale-105 border-brand-400 bg-brand-50 text-brand-600 dark:border-brand-500 dark:bg-brand-950/60 dark:text-brand-300'
                 : 'cursor-col-resize'
             }`}
-            aria-label={handleOpen ? t('common.collapseMenu') : t('common.expandMenu')}
+            aria-label={collapsed ? t('common.expandMenu') : t('common.collapseMenu')}
           >
-            <HandleIcon className={`h-4 w-4 ${iconSpin ? 'icon-morph' : ''}`} />
+            <CollapseIcon className={`h-4 w-4 ${iconSpin ? 'icon-morph' : ''}`} />
           </button>
         </Tooltip>
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Camera, ChevronDown, CornerDownLeft, LayoutGrid, Loader2, LogOut, Menu, Search, UserCog, UserRound, X } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Camera, ChevronDown, CornerDownLeft, HelpCircle, LayoutGrid, Loader2, LogOut, Menu, Search, Settings, UserCog, UserRound, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
@@ -158,10 +158,13 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
   return (
     <header
       ref={rootRef}
-      className={`${entrance ? 'header-entrance' : ''} glass-edge glass-edge-glow sticky top-3 z-20 mx-3 flex h-16 items-center gap-3 rounded-2xl px-4 lg:top-4 lg:mx-0 lg:gap-4 lg:px-5 print:hidden`}
+      className={`${entrance ? 'header-entrance' : ''} shell-header sticky top-0 z-20 flex h-16 items-center gap-3 px-3 sm:px-4 lg:gap-4 lg:pe-5 lg:ps-8 print:hidden`}
     >
-      {/* RIGHT — menu only (logo + branding lives in Brand.jsx, keeps RTL on right) */}
-      <div className="flex min-w-0 items-center">
+      {/* Phone-only drawer opener. Branding lives in the sidebar's own top row
+          and the desktop rail has its own control at the bottom of the sidebar,
+          so from lg up this button is gone: the sidebar is a permanent column
+          there and nothing may hide it (Sidebar only translates it below lg). */}
+      <div className="flex min-w-0 items-center lg:hidden">
         <Tooltip content={menuOpen ? t('common.collapseMenu') : t('common.expandMenu')}>
           <button
             onClick={onMenuClick}
@@ -175,9 +178,9 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
 
       {/* CENTER — Global search (largest control, unified with header glass) */}
       <div className="hidden flex-1 justify-center md:flex">
-        <div ref={wrapRef} className="relative w-full max-w-[640px]">
-          <div className={`flex h-10 w-full items-center gap-2.5 rounded-full border px-3.5 transition ${focused ? 'border-brand-200 bg-[#F8F9FF] shadow-sm dark:border-neutral-700 dark:bg-neutral-800' : 'border-[#F8F9FF]/50 bg-[#F8F9FF] backdrop-blur-sm hover:bg-[#F8F9FF] dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/[0.08]'}`}>
-            <Search className="h-4 w-4 shrink-0 text-slate-400" />
+        <div ref={wrapRef} className="relative w-full max-w-[460px]">
+          <div className={`flex h-9 w-full items-center gap-2 rounded-full border px-3 transition ${focused ? 'border-brand-200 bg-[#F8F9FF] shadow-sm dark:border-neutral-700 dark:bg-neutral-800' : 'border-[#F8F9FF]/50 bg-[#F8F9FF] backdrop-blur-sm hover:bg-[#F8F9FF] dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/[0.08]'}`}>
+            <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             <input
               ref={inputRef}
               value={query}
@@ -199,8 +202,8 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
           </div>
           {/* dropdown */}
           {showDropdown && focused && (
-            <div ref={dropdownRef} className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-[#F8F9FF] shadow-xl dark:border-neutral-700 dark:bg-neutral-800">
-              <div className="max-h-[380px] overflow-y-auto p-2">
+            <div ref={dropdownRef} className="panel absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden">
+              <div className="max-h-[380px] overflow-y-auto">
                 {query.trim() && loading && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('common.loading')}</p>}
                 {query.trim() && !loading && flat.length===0 && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('palette.noResults')}</p>}
                 {!loading && sources.map(src=>{
@@ -208,7 +211,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
                   const Icon=src.icon
                   return (
                     <div key={src.key} className="mb-1">
-                      <p className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500"><Icon className="h-3.5 w-3.5" />{src.label}</p>
+                      <p className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500"><Icon className="h-3.5 w-3.5" />{src.label}</p>
                       {rows.map(row=>{
                         const idx=flat.findIndex(f=> f.key===src.key && f.row===row)
                         const RowIcon= src.local ? row.icon : Icon
@@ -218,7 +221,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
                             data-active={idx===active}
                             onMouseEnter={()=> setActive(idx)}
                             onClick={()=> select(flat[idx])}
-                            className={`flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-start transition ${idx===active ? 'bg-brand-50 dark:bg-brand-950/60' : 'hover:bg-slate-50 dark:hover:bg-neutral-700/50'}`}
+                            className={`panel-item gap-3 ${idx===active ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-200' : ''}`}
                           >
                             <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${idx===active ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-neutral-700 dark:text-neutral-400'}`}><RowIcon className="h-4 w-4" /></span>
                             <span className="min-w-0 flex-1">
@@ -233,9 +236,9 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
                   )
                 })}
               </div>
-              <div className="flex items-center justify-between border-t border-slate-200 px-3 py-2 text-[11px] text-slate-400 dark:border-neutral-700 dark:text-neutral-500">
-                <span>{t('palette.hint')}</span>
-                <span className="hidden sm:inline">ESC to close</span>
+              <div className="flex items-center justify-between border-t border-slate-100 px-2.5 py-2 dark:border-neutral-700">
+                <span className="panel-hint">{t('palette.hint')}</span>
+                <span className="panel-hint hidden sm:inline">ESC to close</span>
               </div>
             </div>
           )}
@@ -272,18 +275,18 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
       </div>
       {/* mobile dropdown portal */}
       {mobileOpen && showDropdown && (
-        <div ref={mobileDropdownRef} className="absolute inset-x-3 top-[68px] z-30 overflow-hidden rounded-xl border border-slate-200 bg-[#F8F9FF] shadow-xl dark:border-neutral-700 dark:bg-neutral-800 md:hidden">
-          <div className="max-h-[60vh] overflow-y-auto p-2">
+        <div ref={mobileDropdownRef} className="panel absolute inset-x-3 top-[68px] z-30 overflow-hidden md:hidden">
+          <div className="max-h-[60vh] overflow-y-auto">
             {query.trim() && loading && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('common.loading')}</p>}
             {query.trim() && !loading && flat.length===0 && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('palette.noResults')}</p>}
             {!loading && sources.map(src=>{
               const rows=results[src.key]??[]; if(!rows.length) return null
               return (
                 <div key={src.key}>
-                  <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">{src.label}</p>
+                  <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500">{src.label}</p>
                   {rows.map(row=>{
                     const idx=flat.findIndex(f=> f.key===src.key && f.row===row)
-                    return <button key={idx} onClick={()=> select(flat[idx])} className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-start hover:bg-slate-50"><span className="text-sm text-slate-800">{src.local ? row.label : row.name}</span></button>
+                    return <button key={idx} onClick={()=> select(flat[idx])} className="panel-item gap-3"><span className="text-sm text-slate-800 dark:text-neutral-100">{src.local ? row.label : row.name}</span></button>
                   })}
                 </div>
               )
@@ -314,11 +317,14 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
               <ChevronDown className="hidden h-3.5 w-3.5 text-slate-400 transition-transform duration-200 group-data-[state=open]:rotate-180 lg:block" />
             </button>
           </HoverCardTrigger>
-          <HoverCardContent align="end" sideOffset={8} className="w-80 flex flex-col gap-0 p-0 rounded-xl bg-[#F8F9FF] dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 shadow-xl">
-            <div className="flex items-center gap-3 px-3 pt-3 pb-2.5">
+          {/* Panel chrome is repeated here as utilities because HoverCardContent
+              ships its own p-2.5 / rounded-[11px] / bg-popover defaults, which
+              outrank the .panel component class in the cascade. */}
+          <HoverCardContent align="end" sideOffset={8} className="panel w-80 flex flex-col p-1.5 rounded-[14px] bg-white dark:bg-neutral-800 border border-slate-200/90 dark:border-white/10 shadow-lg shadow-slate-900/5 dark:shadow-black/40">
+            <div className="flex items-center gap-2.5 px-2.5 py-2">
               <div className="relative group/avatar shrink-0">
-                <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-white shadow-sm">
-                  {avatarSrc ? <img src={avatarSrc} alt={user?.username} className="h-full w-full object-cover" /> : <UserRound className="h-5 w-5" />}
+                <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-white shadow-sm">
+                  {avatarSrc ? <img src={avatarSrc} alt={user?.username} className="h-full w-full object-cover" /> : <UserRound className="h-4 w-4" />}
                 </span>
                 {uploading ? <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 backdrop-blur-[1px]"><Loader2 className="h-4 w-4 animate-spin text-white" /></span> : (
                   <div className="absolute inset-0 flex overflow-hidden rounded-full opacity-0 transition group-hover/avatar:opacity-100">
@@ -333,9 +339,19 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
                 <p className="text-[11px] leading-tight text-slate-500 dark:text-neutral-400 truncate" title={user?.organization?.name || ''}>{user?.organization?.name}</p>
               </div>
             </div>
-            {roles.length > 0 && <div className="px-3 pb-2.5"><div className="flex flex-wrap gap-1">{roles.map((role) => (<span key={role} className="inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-[0.62rem] font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">{tRole(role)}</span>))}</div></div>}
-            <div className="h-px bg-slate-200/60 dark:bg-white/10 mx-3" />
-            <div className="p-1.5 mt-auto"><button onClick={handleLogout} className="flex w-full items-center justify-center gap-1.5 rounded-[10px] bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 dark:bg-rose-500/15 dark:text-rose-400"><LogOut className="h-3.5 w-3.5" />{t('auth.logoutSwipe')}</button></div>
+            {roles.length > 0 && <div className="px-2.5 pb-2"><div className="flex flex-wrap gap-1">{roles.map((role) => (<span key={role} className="inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-[0.62rem] font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">{tRole(role)}</span>))}</div></div>}
+            <div className="panel-sep" />
+            <Link to="/profile" className="panel-item">
+              <UserRound className="h-4 w-4 shrink-0" />{t('nav.profile')}
+            </Link>
+            <Link to="/settings" className="panel-item">
+              <Settings className="h-4 w-4 shrink-0" />{t('nav.settings')}
+            </Link>
+            <Link to="/about" className="panel-item">
+              <HelpCircle className="h-4 w-4 shrink-0" />{t('nav.about')}
+            </Link>
+            <div className="panel-sep" />
+            <button onClick={handleLogout} className="panel-item panel-item-danger"><LogOut className="h-4 w-4 shrink-0" />{t('auth.logoutSwipe')}</button>
           </HoverCardContent>
         </HoverCard>
         <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/jpg" className="hidden" onChange={handleAvatarChange} />

@@ -85,6 +85,65 @@ describe('ThemeContext', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
 
+  it('cross-fades the switch through the View Transitions API when it is available', async () => {
+    // The DOM update has to happen INSIDE the update callback: the browser
+    // snapshots before and after that callback, which is what turns the whole
+    // shell (page background, card/chrome gradients, text) into one animation
+    // instead of each surface transitioning at its own speed.
+    const user = userEvent.setup()
+    const startViewTransition = vi.fn((update) => {
+      update()
+      return { finished: Promise.resolve() }
+    })
+    const realStartVT = document.startViewTransition
+    document.startViewTransition = startViewTransition
+
+    try {
+      renderProbe()
+
+      await user.click(screen.getByRole('button', { name: 'toggle' }))
+
+      expect(startViewTransition).toHaveBeenCalledTimes(1)
+      expect(startViewTransition.mock.calls[0][0]).toEqual(expect.any(Function))
+      expect(screen.getByTestId('theme')).toHaveTextContent('dark')
+      expect(document.documentElement.classList.contains('dark')).toBe(true)
+      expect(localStorage.getItem('gpms_theme')).toBe('dark')
+      // No freeze class of our own — the browser owns the animation.
+      expect(document.documentElement.classList.contains('view-transitioning')).toBe(false)
+    } finally {
+      document.startViewTransition = realStartVT
+    }
+  })
+
+  it('skips the cross-fade when the user prefers reduced motion', async () => {
+    window.matchMedia.mockImplementation((query) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+    const user = userEvent.setup()
+    const startViewTransition = vi.fn()
+    const realStartVT = document.startViewTransition
+    document.startViewTransition = startViewTransition
+
+    try {
+      renderProbe()
+
+      await user.click(screen.getByRole('button', { name: 'toggle' }))
+
+      expect(startViewTransition).not.toHaveBeenCalled()
+      expect(screen.getByTestId('theme')).toHaveTextContent('dark')
+      expect(document.documentElement.classList.contains('dark')).toBe(true)
+    } finally {
+      document.startViewTransition = realStartVT
+    }
+  })
+
   it('toggles without the View Transitions API and leaves no freeze class behind', async () => {
     // The switch is a plain class toggle now. It must therefore work where the
     // View Transitions API is missing (jsdom, older browsers), and must never

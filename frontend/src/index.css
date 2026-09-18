@@ -24,11 +24,11 @@
   /* Light-mode page surface — soft periwinkle lavender */
   --color-surface: #E6E8FA;
 
-  /* Dark-side neutral ramp — warm graphite anchored on #242424: the dark
-     theme lives almost entirely on neutral utilities while light mode uses
-     slate and white, so remapping this one ramp restyles all of dark mode.
-     Pure-neutral grey keeps the requested #242424 page surface clean and
-     freed from the old blue-charcoal undertone. */
+  /* Dark-side neutral ramp — warm graphite: the dark theme lives almost
+     entirely on neutral utilities while light mode uses slate and white, so
+     remapping this one ramp restyles all of dark mode. The page surface
+     itself is the near-black #0A0A0B (see `body` + the full-screen pages),
+     so neutral-900/950 stay a step above it as elevated card surfaces. */
   --color-neutral-50: #f7f7f7;
   --color-neutral-100: #ededed;
   --color-neutral-200: #e2e2e2;
@@ -127,7 +127,8 @@ html {
 }
 
 body {
-  @apply bg-surface text-slate-800 antialiased dark:bg-[#242424] dark:text-neutral-200;
+  @apply text-slate-800 antialiased dark:text-neutral-200;
+  background: var(--surface-page);
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
 }
 
@@ -202,8 +203,8 @@ body {
   }
 
   .card {
-    border: 1px solid var(--glass-border);
-    background: linear-gradient(135deg, var(--glass-1), var(--glass-2));
+    border: 1px solid var(--surface-card-border);
+    background: linear-gradient(135deg, var(--surface-card-1), var(--surface-card-2));
     box-shadow:
       0 12px 30px rgba(40, 50, 75, 0.07),
       0 4px 12px rgba(40, 50, 75, 0.035),
@@ -230,20 +231,66 @@ body {
   .page-title {
     @apply text-2xl font-bold tracking-tight text-slate-900 dark:text-white;
   }
+
+  /* ---------- Header panels (search, notifications, account) ----------
+     One design for every dropdown the header opens: a 6px-padded, 14px-radius
+     card holding a title row, hairline dividers and 10px-radius item rows.
+     Kept as component classes so the three panels cannot drift apart — the
+     surface stays on the app's dark panel tone (neutral-800, above the glass
+     cards) rather than the mock's #161617, which would sit BELOW them. */
+  .panel {
+    @apply rounded-[14px] border border-slate-200/90 bg-white p-1.5 shadow-lg shadow-slate-900/5 dark:border-white/10 dark:bg-neutral-800 dark:shadow-black/40;
+  }
+
+  .panel-head {
+    @apply flex items-center justify-between gap-2 px-2.5 py-2;
+  }
+
+  .panel-title {
+    @apply text-[13px] font-bold text-slate-900 dark:text-white;
+  }
+
+  .panel-chip {
+    @apply rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-700 dark:bg-amber-950/30 dark:text-amber-300;
+  }
+
+  .panel-sep {
+    @apply my-1.5 h-px bg-slate-100 dark:bg-neutral-700;
+  }
+
+  .panel-item {
+    @apply flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-start text-[13px] font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 dark:text-neutral-300 dark:hover:bg-white/5 dark:hover:text-white;
+  }
+
+  /* Declared after .panel-item on purpose: same layer, so the rose tones win. */
+  .panel-item-danger {
+    @apply text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:text-rose-300 dark:hover:bg-rose-500/15 dark:hover:text-rose-200;
+  }
+
+  .panel-icon {
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px];
+  }
+
+  .panel-foot {
+    @apply mt-1 border-t border-slate-100 px-2.5 py-2 dark:border-neutral-700;
+  }
+
+  .panel-link {
+    @apply inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300;
+  }
+
+  .panel-hint {
+    @apply text-[11px] text-slate-400 dark:text-neutral-500;
+  }
 }
 
+/* Dark cards take their surface from the --surface-card tokens in `.dark`;
+   only the shadow differs from the base .card rule. */
 .dark .card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
   box-shadow:
     0 14px 36px rgba(0, 0, 0, 0.2),
     0 5px 14px rgba(0, 0, 0, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
-
-/* Softened light card — less glare, eye-friendly */
-:root:not(.dark) .card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.52));
-  border-color: rgba(255, 255, 255, 0.68);
 }
 
 /* Keep keyboard navigation visible across controls that do not use a shared
@@ -331,15 +378,33 @@ input:-webkit-autofill:focus {
    ============================================================ */
 
 :root {
-  /* Softened glass — easier on eyes: lower white glare, muted border, softer shadow */
-  --glass-1: rgba(255, 255, 255, 0.58);
-  --glass-2: rgba(255, 255, 255, 0.28);
-  --glass-border: rgba(255, 255, 255, 0.62);
-  --glass-shadow:
-    0 16px 40px rgba(40, 50, 75, 0.06),
-    0 4px 12px rgba(40, 50, 75, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    inset 0 -1px 0 rgba(80, 90, 120, 0.02);
+  /* ---------- Surface tokens — tune the theme from here ----------
+     Every surface is a 2-stop glass gradient plus a hairline border, mixed
+     over the page below it:
+       page           the app background behind everything
+       card           content cards (.card) — the light mix is deliberately
+                      softened (lower white glare, easier on the eyes)
+       chrome         the merged shell chrome (sidebar + header, classes
+                      .shell-sidebar / .shell-header) and any other
+                      .glass-edge island
+       drawer         the sidebar when it IS the phone drawer (below lg): it
+                      overlays live content there instead of sitting on the
+                      page, so it goes near-opaque — glass on top of a busy
+                      page is what made the nav rows look muddy
+     The sidebar and the header deliberately share ONE chrome mix: they are a
+     single continuous surface, so a second, more-translucent variant would
+     put a visible step at the corner where they meet.
+     The `.dark` block below re-points the same names at the dark values, so no
+     component needs a dark override of its own. */
+  --surface-page: var(--color-surface);
+  --surface-card-1: rgba(255, 255, 255, 0.72);
+  --surface-card-2: rgba(255, 255, 255, 0.52);
+  --surface-card-border: rgba(255, 255, 255, 0.68);
+  --surface-chrome-1: rgba(255, 255, 255, 0.58);
+  --surface-chrome-2: rgba(255, 255, 255, 0.28);
+  --surface-chrome-border: rgba(255, 255, 255, 0.62);
+  --surface-drawer-1: rgba(255, 255, 255, 0.97);
+  --surface-drawer-2: rgba(249, 250, 253, 0.96);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -375,15 +440,20 @@ input:-webkit-autofill:focus {
 }
 
 .dark {
-  --glass-1: rgba(255, 255, 255, 0.07);
-  --glass-2: rgba(255, 255, 255, 0.025);
-  --glass-border: rgba(255, 255, 255, 0.11);
-  --glass-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.25),
-    0 6px 20px rgba(0, 0, 0, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.02);
-  --background: oklch(0.145 0 0);
+  /* Dark surfaces, mixed over the near-black page: the merged shell chrome
+     (sidebar + header together) lands at ~#242425 → #1A1A1B and cards at
+     ~#202021 → #171718 — each a step above the page. */
+  --surface-page: #0A0A0B;
+  --surface-card-1: rgba(255, 255, 255, 0.09);
+  --surface-card-2: rgba(255, 255, 255, 0.05);
+  --surface-card-border: rgba(255, 255, 255, 0.11);
+  --surface-chrome-1: rgba(255, 255, 255, 0.105);
+  --surface-chrome-2: rgba(255, 255, 255, 0.065);
+  --surface-chrome-border: rgba(255, 255, 255, 0.11);
+  --surface-drawer-1: rgba(29, 29, 31, 0.97);
+  --surface-drawer-2: rgba(20, 20, 21, 0.96);
+  /* shadcn's bg-background rides along with the page surface. */
+  --background: var(--surface-page);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
@@ -416,20 +486,33 @@ input:-webkit-autofill:focus {
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-/* Plain theme switch — no view-transition disc animation.
-   Keep view-transitions disabled for instant switch. */
+/* ---------- Theme switch cross-fade ----------
+   ThemeContext runs the toggle inside document.startViewTransition(), so the
+   browser snapshots the old theme and cross-fades it into the new one as ONE
+   animation. That is what keeps the surfaces in step: the page background and
+   the card/chrome gradients are background-image, which CSS cannot animate, so
+   a plain class swap snapped them while each component faded its own colours
+   at its own duration. No disc, no clip-path — a plain cross-fade over the
+   whole root. The duration matches the slowest component transition (300ms) so
+   nothing is still mid-fade when the live DOM returns. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none !important;
-  clip-path: none !important;
+  animation-duration: 300ms;
+  animation-timing-function: linear;
 }
 
-/* Reduced-motion support: no animation */
+/* Reduced-motion support: no animation (ThemeContext also skips starting the
+   cross-fade, so this only covers a system preference flipped mid-session). */
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle-btn,
   .theme-switch-knob,
   .theme-switch-icon {
     transition: none !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }
 
@@ -719,7 +802,6 @@ input:-webkit-autofill:focus {
 /* ---------- Brand entrance — static, no animation ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-entrance,
   .sidebar-entrance,
   .header-entrance {
     animation: none;
@@ -831,14 +913,14 @@ html[dir='rtl'] .header-entrance {
 
 @keyframes sidebar-grow {
   0% {
-    clip-path: inset(0 0 100% 0 round 1.5rem);
+    clip-path: inset(0 0 100% 0 round 0);
     opacity: 0;
   }
   15% {
     opacity: 1;
   }
   100% {
-    clip-path: inset(0 0 0% 0 round 1.5rem);
+    clip-path: inset(0 0 0% 0 round 0);
     opacity: 1;
   }
 }
@@ -1211,8 +1293,8 @@ html:not(.shell-entering) .dashboard-card-entrance {
 /* Liquid glass base for island containers — gradient background, bright
    border, deep blur, and the multi-layer shadow from liquid.html. */
 .glass-edge {
-  background: linear-gradient(135deg, var(--glass-1), var(--glass-2));
-  border: 1px solid var(--glass-border);
+  background: linear-gradient(135deg, var(--surface-chrome-1), var(--surface-chrome-2));
+  border: 1px solid var(--surface-chrome-border);
   box-shadow:
     0 24px 60px rgba(40, 50, 75, 0.12),
     0 8px 22px rgba(40, 50, 75, 0.06),
@@ -1230,31 +1312,78 @@ html:not(.shell-entering) .dashboard-card-entrance {
     inset 0 -1px 0 rgba(255, 255, 255, 0.025);
 }
 
-/* Header + brand — extra glassy: more translucent + stronger blur/saturation */
-header.glass-edge,
-.brand-entrance.glass-edge {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16));
-  backdrop-filter: blur(36px) saturate(180%);
-  -webkit-backdrop-filter: blur(36px) saturate(180%);
-  border-color: rgba(255, 255, 255, 0.62);
-  box-shadow:
-    0 24px 64px rgba(40, 50, 75, 0.14),
-    0 8px 24px rgba(40, 50, 75, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+/* ---------- Merged shell chrome (sidebar + header) ----------
+   The fixed sidebar column and the sticky header beside it are ONE surface:
+   same gradient, same blur, same hairline tone. Each carries only the edge
+   that faces the content (sidebar: inline-end, header: bottom), so the seam
+   where they meet is invisible and the chrome turns the corner as a single
+   pane. The header/brand "strong" tokens are retired — with the brand island
+   folded into the sidebar there is no second, more-translucent surface left
+   to contrast against. */
+.shell-sidebar,
+.shell-header {
+  background: linear-gradient(135deg, var(--surface-chrome-1), var(--surface-chrome-2));
+  backdrop-filter: blur(30px) saturate(175%);
+  -webkit-backdrop-filter: blur(30px) saturate(175%);
 }
 
-.dark header.glass-edge,
-.dark .brand-entrance.glass-edge {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
-  border-color: rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(36px) saturate(150%);
-  -webkit-backdrop-filter: blur(36px) saturate(150%);
+/* Only the content-facing edge is drawn. No border on the inner edges, so
+   the sidebar and header meet without a line between them. */
+.shell-sidebar {
+  border-inline-end: 1px solid var(--surface-chrome-border);
   box-shadow:
-    0 24px 72px rgba(0, 0, 0, 0.36),
-    0 8px 28px rgba(0, 0, 0, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.02);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(80, 90, 120, 0.04);
+}
+
+.shell-header {
+  border-bottom: 1px solid var(--surface-chrome-border);
+  box-shadow:
+    0 12px 30px rgba(40, 50, 75, 0.08),
+    0 4px 12px rgba(40, 50, 75, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(80, 90, 120, 0.04);
+}
+
+/* The brand row closes with the same hairline as the header's bottom border,
+   and both rows are 64px tall — so the two lines meet exactly at the corner
+   and continue as ONE line across the merged chrome. */
+.shell-sidebar .shell-brand-row {
+  border-bottom: 1px solid var(--surface-chrome-border);
+}
+
+/* Catch-light along the header's top edge — the same trick as .glass-edge::after
+   (repeated rather than shared because the header is `sticky`, not an island). */
+.shell-header::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 5%;
+  right: 5%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  pointer-events: none;
+}
+
+/* Dark shell: the surface itself comes from the --surface-chrome tokens, so
+   only the shadows differ. */
+.dark .shell-sidebar,
+.dark .shell-header {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.025);
+}
+
+.dark .shell-header {
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.34),
+    0 4px 14px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.025);
+}
+
+.dark .shell-header::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
 }
 
 /* Brand logo — glassy brand pill */
@@ -1268,12 +1397,44 @@ header.glass-edge,
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
-/* The sidebar is a large chrome surface — it should recede behind the
-   content cards, so on light mode its glass is dimmed and given a faint
-   lavender tint (cards stay glassier than the header/brand chrome). */
-:root:not(.dark) aside.glass-edge {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(228, 231, 244, 0.26));
+/* In light mode the merged chrome is a large expanse of white-ish glass, so
+   on desktop (where it sits on the page background) it is dimmed a touch and
+   given a faint lavender tint — cards stay the glassiest surface. Applied to
+   BOTH halves: a tint on only one would put a visible step at the corner
+   where the sidebar meets the header. Below lg the sidebar is the drawer and
+   takes the opaque `--surface-drawer` tokens instead (see the rule below). */
+/* rem-based (not px) so these match Tailwind's `lg` exactly, even if the root
+   font size ever changes. */
+@media (width >= 64rem) {
+  :root:not(.dark) .shell-sidebar,
+  :root:not(.dark) .shell-header {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(228, 231, 244, 0.26));
+  }
 }
+
+/* Phone / small-tablet drawer. Here the sidebar is not sitting on the page
+   background — it is an overlay on top of live content, and a translucent
+   panel over busy content is exactly what made the nav unreadable (the page
+   bled through the rows and turned the whole panel a muddy grey). So below lg
+   the drawer goes near-opaque, drops the backdrop blur it no longer needs and
+   casts a real drop shadow so it reads as a sheet above the scrim. */
+@media (width < 64rem) {
+  .shell-sidebar {
+    background: linear-gradient(135deg, var(--surface-drawer-1), var(--surface-drawer-2));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow:
+      0 18px 48px rgba(15, 23, 42, 0.24),
+      0 4px 12px rgba(15, 23, 42, 0.12);
+  }
+
+  .dark .shell-sidebar {
+    box-shadow:
+      0 18px 52px rgba(0, 0, 0, 0.55),
+      0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+}
+
 
 .header-scrolled {
   box-shadow:
@@ -1297,52 +1458,24 @@ header.glass-edge,
   border-color: rgb(129 140 248 / 0.45);
 }
 
-/* No hover border ring on shell chrome (header, brand, sidebar) */
-header.glass-edge:hover,
-aside.glass-edge:hover,
-.brand-entrance:hover {
-  border-color: var(--glass-border) !important;
+/* No hover border ring on the shell chrome — the shell is structure, not a
+   control, so its hairline stays put instead of lighting up on hover. */
+.shell-sidebar:hover,
+.shell-header:hover {
+  border-color: var(--surface-chrome-border) !important;
 }
 
-/* Remove focus ring from header, brand, sidebar */
-header.glass-edge:focus,
-header.glass-edge:focus-visible,
-header.glass-edge *:focus,
-header.glass-edge *:focus-visible,
-aside.glass-edge:focus,
-aside.glass-edge:focus-visible,
-aside.glass-edge *:focus,
-aside.glass-edge *:focus-visible,
-.brand-entrance:focus,
-.brand-entrance:focus-visible,
-.brand-entrance *:focus,
-.brand-entrance *:focus-visible {
+/* Remove focus ring from the shell chrome. */
+.shell-sidebar:focus,
+.shell-sidebar:focus-visible,
+.shell-sidebar *:focus,
+.shell-sidebar *:focus-visible,
+.shell-header:focus,
+.shell-header:focus-visible,
+.shell-header *:focus,
+.shell-header *:focus-visible {
   outline: none !important;
   box-shadow: none !important;
-}
-
-/* Also kill any persistent ring on brand in dark mode */
-.dark .brand-entrance {
-  box-shadow: none !important;
-}
-
-/* Remove the brand logo shadow ring in dark mode */
-.dark .brand-entrance > span:first-child {
-  box-shadow: none !important;
-}
-
-/* Kill any outline/ring on brand pill and all children */
-div.brand-entrance,
-div.brand-entrance span,
-div.brand-entrance div,
-div.brand-entrance p {
-  outline: none !important;
-  box-shadow: none !important;
-  --tw-ring-offset-width: 0 !important;
-  --tw-ring-offset-color: transparent !important;
-  --tw-ring-color: transparent !important;
-  --tw-ring-offset-shadow: none !important;
-  --tw-ring-shadow: none !important;
 }
 
 @media (hover: none) {
@@ -1720,7 +1853,8 @@ div.brand-entrance p {
     backdrop-filter: none !important;
   }
 
-  .glass-edge::after {
+  .glass-edge::after,
+  .shell-header::after {
     display: none !important;
   }
 

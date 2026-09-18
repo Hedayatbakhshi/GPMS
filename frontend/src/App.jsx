@@ -37,6 +37,8 @@ const Subjects = lazy(() => import('./pages/Subjects'))
 const Committees = lazy(() => import('./pages/Committees'))
 const CommitteeOpinions = lazy(() => import('./pages/CommitteeOpinions'))
 const About = lazy(() => import('./pages/About'))
+const Profile = lazy(() => import('./pages/Profile'))
+const Settings = lazy(() => import('./pages/Settings'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 export default function App() {
@@ -270,9 +272,12 @@ export default function App() {
               }
             />
 
-            {/* About Us is app-level info — visible to every signed-in user,
-                so it intentionally has no PermissionRoute gate. */}
+            {/* About Us, My profile and Account settings are app-level — every
+                signed-in user owns their own account, so these intentionally
+                have no PermissionRoute gate. */}
             <Route path="/about" element={<About />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/settings" element={<Settings />} />
 
             <Route path="*" element={<NotFound />} />
           </Route>
