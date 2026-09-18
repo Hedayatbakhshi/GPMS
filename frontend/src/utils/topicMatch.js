@@ -4,6 +4,35 @@ export function normalizeTopic(v) {
 }
 
 /**
+ * Build the taken-topics reference from scoped suggestion-form rows.
+ * A topic counts as registered when the committee approved it
+ * (committee_decision.approved_topic_id) or its confirmation_status
+ * is 'approved'. The backend never flips confirmation_status itself,
+ * so the committee decision is the primary source.
+ */
+export function buildTakenTopics(rows) {
+  const list = []
+  for (const r of rows ?? []) {
+    const owner = r?.student_program?.student
+    const topics = r?.topics ?? []
+    const approvedId = r?.committee_decision?.approved_topic_id
+    for (const tp of topics) {
+      if (!tp?.topic_name) continue
+      const isApproved = tp?.confirmation_status === 'approved'
+        || (approvedId != null && String(tp.suggested_topic_id) === String(approvedId))
+      if (!isApproved) continue
+      list.push({
+        topic: tp.topic_name,
+        owner: owner?.name ?? '',
+        reg: owner?.registration_number ?? '',
+        formId: r.suggestion_form_id,
+      })
+    }
+  }
+  return list
+}
+
+/**
  * Find an approved (registered) topic matching the typed value.
  * Returns {kind: 'exact'|'similar', entry} or null. `excludeFormId`
  * keeps the form being edited from flagging its own topics.

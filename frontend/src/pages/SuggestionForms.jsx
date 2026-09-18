@@ -18,7 +18,7 @@ import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBa
 import { Combobox } from '../components/ui/combobox'
 import { useOptions } from '../hooks/useOptions'
 import { formatSupervisorName } from '../utils/formatters'
-import { findTakenTopic } from '../utils/topicMatch'
+import { findTakenTopic, buildTakenTopics } from '../utils/topicMatch'
 
 const EMPTY = {
   student_program_id: '',
@@ -80,21 +80,7 @@ export default function SuggestionForms() {
     api('/suggestion-forms?per_page=500')
       .then((res) => {
         if (cancelled) return
-        const rows = res?.data?.data ?? []
-        const list = []
-        for (const r of rows) {
-          const owner = r?.student_program?.student
-          for (const tp of r?.topics ?? []) {
-            if (tp?.confirmation_status !== 'approved' || !tp?.topic_name) continue
-            list.push({
-              topic: tp.topic_name,
-              owner: owner?.name ?? '',
-              reg: owner?.registration_number ?? '',
-              formId: r.suggestion_form_id,
-            })
-          }
-        }
-        setTakenTopics(list)
+        setTakenTopics(buildTakenTopics(res?.data?.data ?? []))
       })
       .catch(() => {})
     return () => { cancelled = true }
