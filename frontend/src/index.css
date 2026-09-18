@@ -400,9 +400,9 @@ input:-webkit-autofill:focus {
   --surface-card-1: rgba(255, 255, 255, 0.72);
   --surface-card-2: rgba(255, 255, 255, 0.52);
   --surface-card-border: rgba(255, 255, 255, 0.68);
-  --surface-chrome-1: rgba(255, 255, 255, 0.58);
-  --surface-chrome-2: rgba(255, 255, 255, 0.28);
-  --surface-chrome-border: rgba(255, 255, 255, 0.62);
+  --surface-chrome-1: rgba(253, 254, 255, 0.68);
+  --surface-chrome-2: rgba(253, 254, 255, 0.38);
+  --surface-chrome-border: rgba(253, 254, 255, 0.7);
   --surface-drawer-1: rgba(255, 255, 255, 0.97);
   --surface-drawer-2: rgba(249, 250, 253, 0.96);
   --background: oklch(1 0 0);
@@ -1386,15 +1386,10 @@ html:not(.shell-entering) .dashboard-card-entrance {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
 }
 
-/* Brand logo — glassy brand pill */
+/* Brand logo — solid blue pill, no glass/filter in any theme */
 .brand-logo {
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  box-shadow:
-    0 8px 20px rgba(99, 102, 241, 0.18),
-    0 2px 8px rgba(99, 102, 241, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  position: relative;
+  isolation: isolate;
 }
 
 /* In light mode the merged chrome is a large expanse of white-ish glass, so
@@ -1408,7 +1403,7 @@ html:not(.shell-entering) .dashboard-card-entrance {
 @media (width >= 64rem) {
   :root:not(.dark) .shell-sidebar,
   :root:not(.dark) .shell-header {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(228, 231, 244, 0.26));
+    background: linear-gradient(135deg, rgba(253, 254, 255, 0.6), rgba(253, 254, 255, 0.32));
   }
 }
 
@@ -1497,11 +1492,6 @@ html:not(.shell-entering) .dashboard-card-entrance {
    Soft brand-colored glow that appears *behind the 36px logo square*
    when the pill is hovered. Not the whole pill background — just the
    icon's backdrop. Fades + scales in gently, then fades out. */
-.brand-logo {
-  position: relative;
-  isolation: isolate;
-}
-
 .brand-logo::before {
   content: '';
   position: absolute;

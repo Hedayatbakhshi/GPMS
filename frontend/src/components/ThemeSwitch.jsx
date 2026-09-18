@@ -30,7 +30,7 @@ export default function ThemeSwitch({ title, ariaLabel = 'Toggle theme' }) {
       <div
         ref={pillRef}
         dir="ltr"
-        className="relative flex items-center gap-0.5 rounded-full p-1 border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm dark:border-white/10 dark:bg-white/5"
+        className="relative flex items-center gap-0.5 rounded-full p-1 border border-slate-200/70 bg-[rgba(255,255,255,0.85)] backdrop-blur-md shadow-sm dark:border-white/10 dark:bg-[rgba(23,23,23,0.88)]"
       >
         <span
           className="theme-switch-knob"

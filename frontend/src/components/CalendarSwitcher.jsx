@@ -25,7 +25,7 @@ export default function CalendarSwitcher() {
         <HoverCard openDelay={100} closeDelay={200}>
             <HoverCardTrigger asChild>
                 <button
-                    className="flex items-center gap-1 rounded-full border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm px-2 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-white hover:text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
+                    className="flex items-center gap-1 rounded-full border border-slate-200/70 bg-[rgba(255,255,255,0.85)] backdrop-blur-md shadow-sm px-2 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-white hover:text-slate-700 dark:border-white/10 dark:bg-[rgba(23,23,23,0.88)] dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
                     aria-label={t('calendar.label')}
                 >
                     <CalendarDays className="h-3.5 w-3.5 opacity-70"/>

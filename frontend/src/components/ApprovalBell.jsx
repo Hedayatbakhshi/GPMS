@@ -139,7 +139,7 @@ export default function ApprovalBell({open, onToggle, onClose, refreshMs = REFRE
             <Tooltip content={t('header.notifications')}>
                 <button
                     onClick={handleToggle}
-                    className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm text-slate-500 transition hover:bg-white hover:text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
+                    className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/70 bg-[rgba(255,255,255,0.85)] backdrop-blur-md shadow-sm text-slate-500 transition hover:bg-white hover:text-slate-700 dark:border-white/10 dark:bg-[rgba(23,23,23,0.88)] dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
                     aria-label={t('header.notifications')}
                 >
                     <Bell className="h-[18px] w-[18px]"/>
