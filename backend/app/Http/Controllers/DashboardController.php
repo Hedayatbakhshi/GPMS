@@ -54,20 +54,19 @@ class DashboardController extends Controller
 
     /**
      * GET /dashboard/trend — time-series for روند محصلان (active/graduated/pending)
-     * Period: 7d, 30d, 90d, 1y. Scoped like dashboard, cached 30s.
+     * Period: 7d, 30d, 90d, 1y, all. Scoped like dashboard, cached 30s.
      */
     public function trend(Request $request): JsonResponse
     {
         $user = $request->user();
         $period = $request->input('period', '30d');
-        $allowed = ['7d', '30d', '90d', '1y'];
+        $allowed = ['7d', '30d', '90d', '1y', 'all'];
         if (!in_array($period, $allowed, true)) $period = '30d';
-        $from = $request->input('from');
-        $to = $request->input('to');
 
-        $locale = app()->getLocale();
-        $cacheKey = 'dashboard:trend:'.$user->user_id.':'.$period.':'.($from ?? 'all').':'.($to ?? 'all').':'.$locale;
-        $data = Cache::remember($cacheKey, 30, fn() => $this->computeTrend($user, $period, $from, $to));
+        // Labels are derived client-side from the bucket dates (calendar-aware),
+        // so the cache no longer needs to be split by locale.
+        $cacheKey = 'dashboard:trend:'.$user->user_id.':'.$period.':'.Carbon::today()->toDateString();
+        $data = Cache::remember($cacheKey, 30, fn() => $this->computeTrend($user, $period));
         return $this->success($data, 'Dashboard trend retrieved');
     }
 
@@ -83,63 +82,97 @@ class DashboardController extends Controller
         return $this->success($data, 'Dashboard upcoming retrieved');
     }
 
-    private function computeTrend(User $user, string $period, ?string $from, ?string $to): array
+    /**
+     * Cumulative series: each point is the number of records ON THE BOOKS at
+     * the end of that bucket (created_at <= bucket end) that currently carry
+     * the given status. The previous per-bucket "created in this window" count
+     * made every line sit at zero unless something happened to be created that
+     * very week, which read as a broken chart — the totals here always end at
+     * the same numbers the KPI cards show.
+     *
+     * Status history is not versioned, so "active as of March" means "created
+     * by March and active today"; that is the honest limit of the data.
+     *
+     * Buckets are returned as ISO end-dates plus a granularity so the client
+     * can label them in the user's calendar (Shamsi / Qamari / Gregorian) —
+     * the old hardcoded Mizan/Aqrab/Qaws and Winter…Fall labels were wrong
+     * for most of the year.
+     *
+     * @return array{granularity:string,dates:string[],labels:string[],active:int[],graduated:int[],pending:int[]}
+     */
+    private function computeTrend(User $user, string $period): array
     {
         $scope = fn ($q) => OrgScopeService::scopeStudentProgramQuery($q, $user);
-        // Build buckets
-        $now = Carbon::now();
-        $locale = app()->getLocale();
-        $buckets = [];
-        $labels = [];
+        $today = Carbon::today();
+        /** @var Carbon[] $ends */
+        $ends = [];
+        $granularity = 'day';
+
         if ($period === '7d') {
-            for ($i = 6; $i >= 0; $i--) {
-                $d = $now->copy()->subDays($i);
-                $label = $d->locale($locale)->isoFormat('ddd');
-                $buckets[] = ['start' => $d->copy()->startOfDay(), 'end' => $d->copy()->endOfDay(), 'label' => $label];
-                $labels[] = $label;
-            }
+            for ($i = 6; $i >= 0; $i--) $ends[] = $today->copy()->subDays($i);
         } elseif ($period === '30d') {
-            $weekKeys = ['dash.week1','dash.week2','dash.week3','dash.week4'];
-            for ($i = 3; $i >= 0; $i--) {
-                $start = $now->copy()->subWeeks($i)->startOfWeek();
-                $end = $now->copy()->subWeeks($i)->endOfWeek();
-                if ($i === 0) $end = $now->copy()->endOfDay();
-                $label = __($weekKeys[3-$i]);
-                $buckets[] = ['start' => $start, 'end' => $end, 'label' => $label];
-                $labels[] = $label;
-            }
+            $granularity = 'week';
+            for ($i = 4; $i >= 0; $i--) $ends[] = $today->copy()->subWeeks($i);
         } elseif ($period === '90d') {
-            $monthKeys = ['dash.monthMizan','dash.monthAqrab','dash.monthQaws'];
-            for ($i = 2; $i >= 0; $i--) {
-                $d = $now->copy()->subMonths($i);
-                $label = __($monthKeys[2-$i]);
-                $buckets[] = ['start' => $d->copy()->startOfMonth(), 'end' => $d->copy()->endOfMonth(), 'label' => $label];
-                $labels[] = $label;
-            }
-        } else { // 1y
-            $seasonKeys = ['dash.seasonWinter','dash.seasonSpring','dash.seasonSummer','dash.seasonFall'];
-            for ($i = 3; $i >= 0; $i--) {
-                $d = $now->copy()->subQuarters($i);
-                $label = __($seasonKeys[3-$i]);
-                $buckets[] = ['start' => $d->copy()->startOfQuarter(), 'end' => $d->copy()->endOfQuarter(), 'label' => $label];
-                $labels[] = $label;
+            $granularity = 'month';
+            for ($i = 2; $i >= 0; $i--) $ends[] = $this->monthEndOrToday($today->copy()->subMonthsNoOverflow($i), $today);
+        } elseif ($period === '1y') {
+            $granularity = 'month';
+            for ($i = 11; $i >= 0; $i--) $ends[] = $this->monthEndOrToday($today->copy()->subMonthsNoOverflow($i), $today);
+        } else { // all — span from the first program on record to today
+            $first = StudentProgram::query()->where($scope)->min('created_at');
+            $start = $first ? Carbon::parse($first)->startOfDay() : $today->copy()->subMonthsNoOverflow(11);
+            $months = $start->diffInMonths($today);
+            if ($months <= 14) {
+                $granularity = 'month';
+                $count = max(2, (int) $months + 1);
+                for ($i = $count - 1; $i >= 0; $i--) $ends[] = $this->monthEndOrToday($today->copy()->subMonthsNoOverflow($i), $today);
+            } else {
+                $granularity = 'year';
+                for ($y = $start->year; $y <= $today->year; $y++) {
+                    $ends[] = $y === $today->year ? $today->copy() : Carbon::create($y, 12, 31);
+                }
             }
         }
 
-        $a = []; $g = []; $p = [];
-        foreach ($buckets as $b) {
-            $active = StudentProgram::query()->where($scope)->where('academic_status','active')
-                ->whereBetween('created_at', [$b['start'], $b['end']])->count();
-            $grad = StudentProgram::query()->where($scope)->where('academic_status','graduated')
-                ->whereBetween('created_at', [$b['start'], $b['end']])->count();
-            $pend = ResearchProgressReport::query()->whereHas('studentProgram', $scope)
-                ->where('approval_status','pending')->whereBetween('created_at', [$b['start'], $b['end']])->count();
-            $a[] = $active; $g[] = $grad; $p[] = $pend;
+        // Legacy rows imported without a timestamp have been on the books
+        // "forever" — they belong in every bucket, or the last point could never
+        // match the KPI total.
+        $onBooksBy = fn ($q, Carbon $cut) => $q->where(fn ($w) => $w->whereNull('created_at')->orWhere('created_at', '<=', $cut));
+
+        $a = []; $g = []; $p = []; $dates = []; $labels = [];
+        foreach ($ends as $end) {
+            $cut = $end->copy()->endOfDay();
+            $a[] = $onBooksBy(StudentProgram::query()->where($scope)->where('academic_status', 'active'), $cut)->count();
+            $g[] = $onBooksBy(StudentProgram::query()->where($scope)->where('academic_status', 'graduated'), $cut)->count();
+            $p[] = $onBooksBy(ResearchProgressReport::query()->whereHas('studentProgram', $scope)->where('approval_status', 'pending'), $cut)->count();
+            $dates[] = $end->toDateString();
+            // English fallback label for clients that do not derive their own.
+            $labels[] = match ($granularity) {
+                'day' => $end->format('D'),
+                'week' => $end->format('j M'),
+                'month' => $end->format('M'),
+                default => $end->format('Y'),
+            };
         }
         // Every series is a real COUNT scoped to the caller's organization.
         // An all-zero period is reported as zero — this endpoint must never
         // synthesise a series, because the chart is read as institutional data.
-        return ['labels' => $labels, 'active' => $a, 'graduated' => $g, 'pending' => $p];
+        return [
+            'granularity' => $granularity,
+            'dates' => $dates,
+            'labels' => $labels,
+            'active' => $a,
+            'graduated' => $g,
+            'pending' => $p,
+        ];
+    }
+
+    /** End of the given month, clamped to today for the current month. */
+    private function monthEndOrToday(Carbon $month, Carbon $today): Carbon
+    {
+        $end = $month->copy()->endOfMonth()->startOfDay();
+        return $end->greaterThan($today) ? $today->copy() : $end;
     }
 
     private function computeUpcoming(User $user, int $perPage): array

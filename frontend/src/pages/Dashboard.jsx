@@ -29,6 +29,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { Skeleton } from '../components/Skeleton'
 import { DonutChart } from '../components/Charts'
 import { parseGregorian, toCalendarParts, calendarMonthName, toLocalDigits } from '../utils/calendars'
+import { trendAxisLabels } from '../utils/trendLabels'
 
 // Single status→color mapping standardized across dashboard (وضعیت تحصیلی + روند محصلان side-by-side).
 // Previously blue (#6366f1) and orange (#f59e0b) meant different things in each chart when placed next to each other.
@@ -55,6 +56,15 @@ const ROLE_KEYS = {
 const DASH_CACHE_MAX = 20
 const _dashCache = createSessionCache({ namespace: 'dash', maxEntries: DASH_CACHE_MAX })
 function rememberDash(url, value) { _dashCache.set(url, value) }
+
+// Student Trend payloads: `dates` + `granularity` drive the axis labels.
+const EMPTY_TREND = { labels: [], dates: [], granularity: null, a: [], g: [], p: [] }
+function toTrendState(d) {
+  return {
+    labels: d.labels ?? [], dates: d.dates ?? [], granularity: d.granularity ?? null,
+    a: d.active ?? d.a ?? [], g: d.graduated ?? d.g ?? [], p: d.pending ?? d.p ?? [],
+  }
+}
 
 function fmtDate(d) {
   const y = d.getFullYear()
@@ -327,10 +337,11 @@ export default function Dashboard(){
   const [loading, setLoading] = useState(()=> !initialDash)
   const [range, setRange] = useState({from:'',to:''})
   const [preset, setPreset] = useState('all')
-  // Student Trend now follows the global dashboard period (deleted its own picker)
+  // Student Trend follows the global dashboard period (no picker of its own).
+  // "All time" really is all time — the API spans from the first program on
+  // record. "Today" has no meaningful trend, so it shows the surrounding week.
   const trendPeriod = useMemo(()=>{
-    if (preset === '7d' || preset === '30d' || preset === '90d') return preset
-    if (preset === 'all') return '1y'
+    if (preset === '7d' || preset === '30d' || preset === '90d' || preset === 'all') return preset
     return '7d' // today -> 7d
   },[preset])
   // Role subtitle — was `t('dash.roles.university.subtitle') === 'Everything...' ? t('dash.heroDesc')` which made university show heroDesc twice.
@@ -442,52 +453,44 @@ export default function Dashboard(){
   // Nothing is synthesised: an empty period renders a zero series (real
   // data) and a failed request renders an explicit error state, because this
   // chart is read as institutional data.
-  const getCachedTrend = (period) => _dashCache.get(`/dashboard/trend?period=${period}`)
   const [trendData, setTrendData] = useState(() => {
-    const c = getCachedTrend(trendPeriod)
-    if (c && Array.isArray(c.labels)) return { labels: c.labels, a: c.active ?? c.a ?? [], g: c.graduated ?? c.g ?? [], p: c.pending ?? c.p ?? [] }
-    return { labels: [], a: [], g: [], p: [] }
+    const c = _dashCache.get(`/dashboard/trend?period=${trendPeriod}`)
+    return c && Array.isArray(c.labels) ? toTrendState(c) : EMPTY_TREND
   })
   const [trendLoading, setTrendLoading] = useState(false)
   const [trendError, setTrendError] = useState(false)
   const loadTrend = useCallback(() => {
     const url = `/dashboard/trend?period=${trendPeriod}`
     const cached = _dashCache.get(url)
-    if (cached && Array.isArray(cached.labels)) {
-      setTrendData({ labels: cached.labels, a: cached.active ?? cached.a ?? [], g: cached.graduated ?? cached.g ?? [], p: cached.pending ?? cached.p ?? [] })
-    }
+    if (cached && Array.isArray(cached.labels)) setTrendData(toTrendState(cached))
     setTrendError(false)
     setTrendLoading(true)
     api(url).then(res => {
       const d = res?.data ?? {}
       const labels = d.labels ?? d.data?.labels ?? null
       const active = d.active ?? d.data?.active ?? null
-      const graduated = d.graduated ?? d.data?.graduated ?? null
-      const pending = d.pending ?? d.data?.pending ?? null
       if (Array.isArray(labels) && Array.isArray(active)) {
-        const payload = { labels, active, graduated, pending }
+        const payload = {
+          labels, active,
+          graduated: d.graduated ?? d.data?.graduated ?? [],
+          pending: d.pending ?? d.data?.pending ?? [],
+          dates: d.dates ?? d.data?.dates ?? [],
+          granularity: d.granularity ?? d.data?.granularity ?? null,
+        }
         _dashCache.set(url, payload)
-        setTrendData({ labels, a: active, g: graduated, p: pending })
+        setTrendData(toTrendState(payload))
       } else {
         setTrendError(true)
       }
     }).catch(()=> setTrendError(true)).finally(()=> setTrendLoading(false))
   }, [trendPeriod])
   useEffect(()=>{ loadTrend() },[loadTrend])
-  // Labels cached in English (legacy: Sat/Sun/W1/M1/Q1) are translated for
-  // display; the series are shown exactly as the API returned them.
-  const displayTrend = useMemo(()=>{
-    const labelMap = {
-      'Sat': t('dash.weekdaySat'), 'Sun': t('dash.weekdaySun'), 'Mon': t('dash.weekdayMon'), 'Tue': t('dash.weekdayTue'), 'Wed': t('dash.weekdayWed'), 'Thu': t('dash.weekdayThu'), 'Fri': t('dash.weekdayFri'),
-      'W1': t('dash.week1'), 'W2': t('dash.week2'), 'W3': t('dash.week3'), 'W4': t('dash.week4'),
-      'Week 1': t('dash.week1'), 'Week 2': t('dash.week2'), 'Week 3': t('dash.week3'), 'Week 4': t('dash.week4'),
-      'M1': t('dash.monthMizan'), 'M2': t('dash.monthAqrab'), 'M3': t('dash.monthQaws'),
-      'Mizan': t('dash.monthMizan'), 'Aqrab': t('dash.monthAqrab'), 'Qaws': t('dash.monthQaws'),
-      'Q1': t('dash.seasonWinter'), 'Q2': t('dash.seasonSpring'), 'Q3': t('dash.seasonSummer'), 'Q4': t('dash.seasonFall'),
-      'Winter': t('dash.seasonWinter'), 'Spring': t('dash.seasonSpring'), 'Summer': t('dash.seasonSummer'), 'Fall': t('dash.seasonFall'),
-    }
-    return { ...trendData, labels: trendData.labels.map(l => labelMap[l] || l) }
-  },[trendData, t])
+  // X-axis labels are rendered in the user's calendar/language from the
+  // bucket dates; the series are shown exactly as the API returned them.
+  const displayTrend = useMemo(()=>({
+    ...trendData,
+    labels: trendAxisLabels(trendData, { calendar: effectiveCalendar, lang, t }),
+  }),[trendData, effectiveCalendar, lang, t])
 
   // Attention items — every row is a real outstanding count from /dashboard.
   // Nothing is padded or invented, so the all-clear state is actually reachable.
