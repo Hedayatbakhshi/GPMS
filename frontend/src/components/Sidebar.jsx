@@ -385,7 +385,9 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
             showLabels ? 'px-5' : 'lg:justify-center lg:px-0'
           }`}
         >
-          <span className="brand-logo shell-element-enter flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm shadow-brand-600/30">
+          {/* Fill + shadow come from .brand-logo in index.css (the mock's
+              indigo→violet tile), so the logo can't drift from the chrome. */}
+          <span className="brand-logo shell-element-enter flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-white">
             <GraduationCap className="h-5 w-5" />
           </span>
           <div className={`min-w-0 flex-1 ${showLabels ? '' : 'lg:hidden'}`}>
@@ -457,7 +459,8 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
           })()}
         </nav>
 
-        {/* Footer — collapse / resize control pinned below the scrollable nav. */}
+        {/* Footer — collapse / resize control pinned below the scrollable nav.
+            About Us lives in the header's account menu, not here. */}
         <div className="shrink-0 border-t border-slate-200 p-2.5 dark:border-neutral-800">
           {showLabels && (
             <p className="mb-2 text-center text-[10px] font-medium text-slate-400 dark:text-neutral-500">

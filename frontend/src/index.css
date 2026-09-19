@@ -396,28 +396,19 @@ input:-webkit-autofill:focus {
    ============================================================ */
 
 :root {
-  /* ---------- Surface tokens — tune the theme from here ----------
-     Cards stay frosted glass; the shell chrome (sidebar + header, classes
-     .shell-sidebar / .shell-header, plus any other .glass-edge island) is a
-     solid #F3F4FF — no page bleed, so the two halves always match exactly.
-       page           the app background behind everything
-       card           content cards (.card) — the light mix is deliberately
-                      softened (lower white glare, easier on the eyes)
-       chrome         solid shell surface + hairline border
-       drawer         the sidebar when it IS the phone drawer (below lg):
-                      same solid #F3F4FF, with a real drop shadow so it reads
-                      as a sheet above the scrim
+  /* ---------- Surface tokens: the page and the cards only ----------
+     The shell chrome is deliberately NOT tokenized — the sidebar and header
+     carry their own light/dark colors as plain values in the merged-chrome
+     section below, right beside the blur and hairlines they belong with.
+       page   the app background behind everything
+       card   content cards (.card) — the light mix is deliberately softened
+              (lower white glare, easier on the eyes)
      The `.dark` block below re-points the same names at the dark values, so no
      component needs a dark override of its own. */
   --surface-page: var(--color-surface);
   --surface-card-1: rgba(255, 255, 255, 0.72);
   --surface-card-2: rgba(255, 255, 255, 0.52);
   --surface-card-border: rgba(255, 255, 255, 0.68);
-  --surface-chrome-1: #F3F4FF;
-  --surface-chrome-2: #F3F4FF;
-  --surface-chrome-border: #E0E2F3;
-  --surface-drawer-1: #F3F4FF;
-  --surface-drawer-2: #F3F4FF;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -453,18 +444,12 @@ input:-webkit-autofill:focus {
 }
 
 .dark {
-  /* Dark surfaces, mixed over the near-black indigo-tinted page: the merged
-     shell chrome (sidebar + header together) lands at ~#242425 → #1A1A1B
-     and cards at ~#202021 → #171718 — each a step above the page. */
+  /* Dark surfaces, over the near-black indigo-tinted page: the merged shell
+     chrome keeps the mock's #111112 and cards sit a step above it. */
   --surface-page: #0B0B10;
-  --surface-card-1: rgba(255, 255, 255, 0.09);
-  --surface-card-2: rgba(255, 255, 255, 0.05);
+  --surface-card-1: rgba(255, 255, 255, 0.095);
+  --surface-card-2: rgba(255, 255, 255, 0.055);
   --surface-card-border: rgba(255, 255, 255, 0.11);
-  --surface-chrome-1: rgba(255, 255, 255, 0.105);
-  --surface-chrome-2: rgba(255, 255, 255, 0.065);
-  --surface-chrome-border: rgba(255, 255, 255, 0.11);
-  --surface-drawer-1: rgba(29, 29, 31, 0.97);
-  --surface-drawer-2: rgba(20, 20, 21, 0.96);
   /* shadcn's bg-background rides along with the page surface. */
   --background: var(--surface-page);
   --foreground: oklch(0.985 0 0);
@@ -1274,8 +1259,8 @@ html:not(.shell-entering) .dashboard-card-entrance {
 /* Liquid glass base for island containers — gradient background, bright
    border, deep blur, and the multi-layer shadow from liquid.html. */
 .glass-edge {
-  background: linear-gradient(135deg, var(--surface-chrome-1), var(--surface-chrome-2));
-  border: 1px solid var(--surface-chrome-border);
+  background: linear-gradient(135deg, var(--surface-card-1), var(--surface-card-2));
+  border: 1px solid var(--surface-card-border);
   box-shadow:
     0 24px 60px rgba(40, 50, 75, 0.12),
     0 8px 22px rgba(40, 50, 75, 0.06),
@@ -1295,15 +1280,17 @@ html:not(.shell-entering) .dashboard-card-entrance {
 
 /* ---------- Merged shell chrome (sidebar + header) ----------
    The fixed sidebar column and the sticky header beside it are ONE surface:
-   same gradient, same blur, same hairline tone. Each carries only the edge
-   that faces the content (sidebar: inline-end, header: bottom), so the seam
-   where they meet is invisible and the chrome turns the corner as a single
-   pane. The header/brand "strong" tokens are retired — with the brand island
-   folded into the sidebar there is no second, more-translucent surface left
-   to contrast against. */
+   same fill, same blur, same hairline tone. Each carries only the edge that
+   faces the content (sidebar: inline-end, header: bottom), so the seam where
+   they meet is invisible and the chrome turns the corner as a single pane.
+
+   Colors come straight from the Dashboard_V3 mock, kept as a glass:
+     light  #FDFEFF (mock's white chrome) at 88% under a 30px backdrop blur
+     dark   #111112 (mock's --sb-bg) at 90%
+   Both halves share one value per theme — the corner has no step to hide. */
 .shell-sidebar,
 .shell-header {
-  background: linear-gradient(135deg, var(--surface-chrome-1), var(--surface-chrome-2));
+  background: rgba(253, 254, 255, 0.88);
   backdrop-filter: blur(30px) saturate(175%);
   -webkit-backdrop-filter: blur(30px) saturate(175%);
 }
@@ -1311,14 +1298,14 @@ html:not(.shell-entering) .dashboard-card-entrance {
 /* Only the content-facing edge is drawn. No border on the inner edges, so
    the sidebar and header meet without a line between them. */
 .shell-sidebar {
-  border-inline-end: 1px solid var(--surface-chrome-border);
+  border-inline-end: 1px solid rgba(226, 232, 240, 0.9);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 0 rgba(80, 90, 120, 0.04);
 }
 
 .shell-header {
-  border-bottom: 1px solid var(--surface-chrome-border);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 0 rgba(80, 90, 120, 0.04);
@@ -1328,26 +1315,37 @@ html:not(.shell-entering) .dashboard-card-entrance {
    and both rows are 64px tall — so the two lines meet exactly at the corner
    and continue as ONE line across the merged chrome. */
 .shell-sidebar .shell-brand-row {
-  border-bottom: 1px solid var(--surface-chrome-border);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
 }
 
-/* The header's top sheen comes from the same inset highlight as the
-   sidebar's — no separate catch-light, so the two halves stay one color. */
-
-/* Dark shell: the surface itself comes from the --surface-chrome tokens, so
-   only the shadows differ. Sidebar and header share the inset-only shadow —
-   one surface, one color. */
+/* Dark shell: mock's #111112 glass, with the mock's hairline. Only the inset
+   highlights change — the fill is shared with the sidebar, as above. */
 .dark .shell-sidebar,
 .dark .shell-header {
+  background: rgba(17, 17, 18, 0.9);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
     inset 0 -1px 0 rgba(255, 255, 255, 0.025);
 }
 
-/* Brand logo — solid blue pill, no glass/filter in any theme */
+.dark .shell-sidebar {
+  border-inline-end-color: rgba(255, 255, 255, 0.07);
+}
+
+.dark .shell-header {
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+.dark .shell-sidebar .shell-brand-row {
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Brand logo — the mock's indigo→violet tile, no glass/filter in any theme */
 .brand-logo {
   position: relative;
   isolation: isolate;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
 }
 
 /* rem-based (not px) so these match Tailwind's `lg` exactly, even if the root
@@ -1362,7 +1360,7 @@ html:not(.shell-entering) .dashboard-card-entrance {
    casts a real drop shadow so it reads as a sheet above the scrim. */
 @media (width < 64rem) {
   .shell-sidebar {
-    background: linear-gradient(135deg, var(--surface-drawer-1), var(--surface-drawer-2));
+    background: rgba(253, 254, 255, 0.98);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     box-shadow:
@@ -1371,6 +1369,7 @@ html:not(.shell-entering) .dashboard-card-entrance {
   }
 
   .dark .shell-sidebar {
+    background: rgba(17, 17, 18, 0.98);
     box-shadow:
       0 18px 52px rgba(0, 0, 0, 0.55),
       0 4px 14px rgba(0, 0, 0, 0.35);
@@ -1401,11 +1400,8 @@ html:not(.shell-entering) .dashboard-card-entrance {
 }
 
 /* No hover border ring on the shell chrome — the shell is structure, not a
-   control, so its hairline stays put instead of lighting up on hover. */
-.shell-sidebar:hover,
-.shell-header:hover {
-  border-color: var(--surface-chrome-border) !important;
-}
+   control, so its hairline stays put instead of lighting up on hover. Nothing
+   needs to override it: .glass-edge:hover only targets .glass-edge cards. */
 
 /* Remove focus ring from the shell chrome. */
 .shell-sidebar:focus,

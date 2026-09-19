@@ -40,7 +40,7 @@ function linkHrefs() {
   return screen.getAllByRole('link').map((a) => a.getAttribute('href'))
 }
 
-// Every sidebar permission granted, so all nav sections (and About) are
+// Every sidebar permission granted, so all nav sections are
 // visible — the exact order hover-gated arrow navigation moves through.
 const ALL_PERMS = [
   'dashboard.view', 'system.admin', 'faculty.view', 'department.view',
@@ -109,9 +109,9 @@ describe('Sidebar', () => {
     await waitFor(() => {
       const hrefs = linkHrefs()
       // Only the dashboard item survives — Organization, Academic,
-      // Administration etc. are fully filtered out. The footer About link
-      // is app-level info (not permission-gated), so it always remains.
-      expect(hrefs).toEqual(['/dashboard', '/about'])
+      // Administration etc. are fully filtered out. (About lives in the
+      // header's account menu, not the sidebar.)
+      expect(hrefs).toEqual(['/dashboard'])
     })
   })
 
@@ -128,7 +128,7 @@ describe('Sidebar', () => {
 
   it('clicking the bottom collapse/resize control collapses to the icon rail and expands back', async () => {
     const { container } = renderSidebar(['dashboard.view'])
-    await waitFor(() => expect(linkHrefs()).toEqual(['/dashboard', '/about']))
+    await waitFor(() => expect(linkHrefs()).toEqual(['/dashboard']))
 
     const handle = screen.getByRole('button', { name: 'Collapse menu' })
     // The --sidebar-w variable lives on the wrapper that carries the width.
@@ -164,7 +164,7 @@ describe('Sidebar', () => {
     fireEvent.keyDown(window, { key: 'ArrowUp', ctrlKey: true })
     expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
 
-    // At the very top, Ctrl+Arrow Up is a no-op (no wrap-around to About).
+    // At the very top, Ctrl+Arrow Up is a no-op (no wrap-around to the end).
     fireEvent.keyDown(window, { key: 'ArrowUp', ctrlKey: true })
     expect(screen.getByTestId('path')).toHaveTextContent('/dashboard')
   })
@@ -200,23 +200,23 @@ describe('Sidebar', () => {
     await waitFor(() => expect(linkHrefs()).toContain('/students'))
 
     fireEvent.keyDown(window, { key: 'ArrowUp', ctrlKey: true })
-    expect(screen.getByTestId('path')).toHaveTextContent('/about')
+    expect(screen.getByTestId('path')).toHaveTextContent('/activity-logs')
   })
 
-  it('stops at the last sidebar item (About) without wrapping', async () => {
-    renderSidebarWithPath(ALL_PERMS, '/activity-logs')
-    await waitFor(() => expect(linkHrefs()).toContain('/about'))
+  it('stops at the last sidebar item (Activity Logs) without wrapping', async () => {
+    renderSidebarWithPath(ALL_PERMS, '/roles')
+    await waitFor(() => expect(linkHrefs()).toContain('/activity-logs'))
 
-    // Activity Logs is the last section item; Ctrl+Down reaches the About link.
+    // Roles → Activity Logs, the last section item.
     fireEvent.keyDown(window, { key: 'ArrowDown', ctrlKey: true })
-    expect(screen.getByTestId('path')).toHaveTextContent('/about')
+    expect(screen.getByTestId('path')).toHaveTextContent('/activity-logs')
 
     // No wrap-around at the bottom.
     fireEvent.keyDown(window, { key: 'ArrowDown', ctrlKey: true })
-    expect(screen.getByTestId('path')).toHaveTextContent('/about')
-
-    // Ctrl+Up leaves About back to Activity Logs.
-    fireEvent.keyDown(window, { key: 'ArrowUp', ctrlKey: true })
     expect(screen.getByTestId('path')).toHaveTextContent('/activity-logs')
+
+    // Ctrl+Up goes back to Roles.
+    fireEvent.keyDown(window, { key: 'ArrowUp', ctrlKey: true })
+    expect(screen.getByTestId('path')).toHaveTextContent('/roles')
   })
 })
