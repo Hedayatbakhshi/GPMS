@@ -246,6 +246,7 @@ export default function CommitteeOpinions() {
       />
 
       <DataTable
+        tableId="committee-opinions"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

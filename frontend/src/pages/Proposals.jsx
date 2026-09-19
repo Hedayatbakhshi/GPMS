@@ -374,6 +374,7 @@ export default function Proposals() {
       />
 
       <DataTable
+        tableId="proposals"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

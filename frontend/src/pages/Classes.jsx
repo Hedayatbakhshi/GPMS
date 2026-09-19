@@ -173,6 +173,7 @@ export default function Classes() {
       />
 
       <DataTable
+        tableId="classes"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

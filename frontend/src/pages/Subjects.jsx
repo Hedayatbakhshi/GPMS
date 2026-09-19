@@ -243,6 +243,7 @@ export default function Subjects() {
       />
 
       <DataTable
+        tableId="subjects"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

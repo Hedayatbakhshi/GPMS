@@ -358,7 +358,8 @@ export default function ActivityLogs() {
         onRetry={crud.reload}
         onPage={crud.goToPage}
         onSort={crud.setSort}
-        emptyHint={t('activity.emptyHint')}
+        filtered={hasActiveFilters}
+        emptyHint={hasActiveFilters ? undefined : t('activity.emptyHint')}
         emptyAction={
           hasActiveFilters
             ? {

@@ -316,7 +316,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
           {/* Panel chrome is repeated here as utilities because HoverCardContent
               ships its own p-2.5 / rounded-[11px] / bg-popover defaults, which
               outrank the .panel component class in the cascade. */}
-          <HoverCardContent align="end" sideOffset={8} className="panel w-80 flex flex-col p-1.5 rounded-[14px] bg-white dark:bg-neutral-800 border border-slate-200/90 dark:border-white/10 shadow-lg shadow-slate-900/5 dark:shadow-black/40">
+          <HoverCardContent align="end" sideOffset={8} className="panel w-80 flex flex-col p-1.5 rounded-[14px] border border-slate-200/90 dark:border-white/10 shadow-lg shadow-slate-900/5 dark:shadow-black/40">
             <div className="flex items-center gap-2.5 px-2.5 py-2">
               <div className="relative group/avatar shrink-0">
                 <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-white shadow-sm">

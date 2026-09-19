@@ -273,6 +273,7 @@ export default function DocumentApprovals() {
       />
 
       <DataTable
+        tableId="document-approvals"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

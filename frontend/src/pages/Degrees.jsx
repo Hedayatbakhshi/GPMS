@@ -180,6 +180,7 @@ export default function Degrees() {
       />
 
       <DataTable
+        tableId="degrees"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

@@ -37,7 +37,7 @@ export default function CalendarSwitcher() {
             <HoverCardContent
                 align="end"
                 sideOffset={8}
-                className="w-52 overflow-hidden rounded-[11px] border border-slate-200 bg-[#F8F9FF] p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800"
+                className="w-52 overflow-hidden rounded-[11px] border border-slate-200 bg-[var(--surface-popover)] p-1 shadow-lg dark:border-neutral-700"
             >
                 {[
                     {key: 'auto', labelKey: 'calendar.auto'},

@@ -294,6 +294,7 @@ export default function Participants() {
       />
 
       <DataTable
+        tableId="participants"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

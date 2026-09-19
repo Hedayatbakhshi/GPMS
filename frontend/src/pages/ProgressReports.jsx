@@ -253,6 +253,7 @@ export default function ProgressReports() {
       />
 
       <DataTable
+        tableId="progress-reports"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

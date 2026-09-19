@@ -194,6 +194,7 @@ export default function EducationalPlans() {
       />
 
       <DataTable
+        tableId="educational-plans"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

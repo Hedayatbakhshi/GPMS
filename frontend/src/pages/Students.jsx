@@ -51,12 +51,92 @@ const EMPTY = {
   emergency_contact_phone: '', emergency_contact_address: '',
 }
 
+// Which form fields belong to which section — drives the pinned section index
+// (per-section fill counts) and lets a chip click open + scroll to a section.
+const SECTION_IDS = ['personal', 'personalEn', 'birth', 'address', 'tazkira', 'education', 'employment', 'emergency']
+const SECTION_FIELDS = {
+  personal: ['name', 'last_name', 'father_name', 'grandfather_name', 'gender'],
+  personalEn: ['name_english', 'last_name_english', 'father_name_english', 'grandfather_name_english', 'email', 'contact_information'],
+  birth: ['date_of_birth', 'birthplace_dari', 'birthplace_english', 'province_dari', 'province_english'],
+  address: ['permanent_province', 'permanent_district', 'permanent_village', 'current_province', 'current_district', 'current_village'],
+  tazkira: ['tazkira_number', 'tazkira_volume', 'tazkira_page', 'tazkira_registration_number', 'tazkira_electronic'],
+  education: ['bachelor_institution', 'bachelor_field', 'bachelor_graduation_year', 'admission_year', 'concours_score', 'master_institution', 'master_field', 'master_graduation_year', 'master_admission_year'],
+  employment: ['job_title', 'workplace', 'ministry'],
+  emergency: ['emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship', 'emergency_contact_address'],
+}
+const isFilled = (v) => v !== '' && v !== null && v !== undefined
+
+/**
+ * Pinned index of the form's sections: one chip per section with its fill
+ * count, the section currently in view highlighted, and an overall progress
+ * line. Clicking a chip opens that section and scrolls it into view. Sticks
+ * to the top of the modal body while the long form scrolls underneath.
+ */
+function SectionIndex({ sections, titles, counts, activeId, onJump, t, formatNumber }) {
+  const filled = Object.values(counts).reduce((s, c) => s + c.filled, 0)
+  const total = Object.values(counts).reduce((s, c) => s + c.total, 0)
+  const pct = total ? Math.round((filled / total) * 100) : 0
+  return (
+    <nav
+      aria-label={t('pages.students.sectionsNav')}
+      // Sticky offsets are measured from the scrollport edge (over the body's
+      // padding), so top-0 is flush; -mt-5/-mx-5 pull it flush initially too.
+      className="sticky top-0 z-10 -mx-5 -mt-5 mb-1 border-b border-slate-200/80 bg-[var(--surface-popover)] px-5 pb-2.5 pt-3 dark:border-neutral-700/80"
+    >
+      <div className="flex flex-wrap gap-1.5">
+        {sections.map((id) => {
+          const c = counts[id]
+          const active = id === activeId
+          const complete = c.total > 0 && c.filled === c.total
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onJump(id)}
+              aria-current={active ? 'step' : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                active
+                  ? 'border-brand-500 bg-brand-600 text-white dark:border-brand-400 dark:bg-brand-500'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-slate-900 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 dark:hover:border-brand-500 dark:hover:text-white'
+              }`}
+            >
+              <span
+                aria-hidden
+                className={`h-1.5 w-1.5 rounded-full ${
+                  active ? 'bg-white/90' : complete ? 'bg-emerald-500' : c.filled > 0 ? 'bg-amber-400' : 'bg-slate-300 dark:bg-neutral-600'
+                }`}
+              />
+              {titles[id]}
+              <span className={`tabular-nums ${active ? 'text-white/80' : 'text-slate-400 dark:text-neutral-500'}`}>
+                {formatNumber(c.filled)}/{formatNumber(c.total)}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      <div className="mt-2 flex items-center gap-2">
+        <div className="h-1 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-800" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+          <div className="h-full rounded-full bg-brand-500 transition-[width] duration-300" style={{ width: `${pct}%` }} />
+        </div>
+        <span className="shrink-0 text-[11px] tabular-nums text-slate-500 dark:text-neutral-500">
+          {t('pages.students.sectionsProgress').replace('{filled}', formatNumber(filled)).replace('{total}', formatNumber(total))}
+        </span>
+      </div>
+    </nav>
+  )
+}
+
 /** Collapsible section wrapper with drag handle */
-function Section({ title, defaultOpen = true, children, dragHandleProps, isDragging }) {
+function Section({ id, title, defaultOpen = true, children, dragHandleProps, isDragging, revealTick = 0 }) {
   const [open, setOpen] = useState(defaultOpen)
+  // A chip click in the section index asks a collapsed section to open.
+  useEffect(() => {
+    if (revealTick > 0) setOpen(true)
+  }, [revealTick])
   return (
     <div
-      className={`rounded-2xl border overflow-hidden transition-all duration-200 ${
+      data-section={id}
+      className={`rounded-2xl border overflow-hidden transition-all duration-200 scroll-mt-24 ${
         isDragging ? 'border-brand-400 shadow-lg shadow-brand-500/10 opacity-60 scale-[0.98]' : 'border-slate-200 dark:border-neutral-700'
       }`}
     >
@@ -160,7 +240,6 @@ export default function Students() {
   })
 
   // Section drag reorder
-  const SECTION_IDS = ['personal', 'personalEn', 'birth', 'address', 'tazkira', 'education', 'employment', 'emergency']
   const [sectionOrder, setSectionOrder] = useState(null)
   const [draggingSection, setDraggingSection] = useState(null)
   const sectionDragRef = useRef({ startY: 0, startOrder: null })
@@ -203,6 +282,47 @@ export default function Students() {
   }
 
   const orderedSections = sectionOrder || SECTION_IDS
+
+  // ---- Section index: fill counts, in-view tracking, jump-to-section ----
+  const formRef = useRef(null)
+  const [activeSection, setActiveSection] = useState(SECTION_IDS[0])
+  const [reveal, setReveal] = useState({})
+  const sectionCounts = Object.fromEntries(
+    SECTION_IDS.map((id) => {
+      const keys = SECTION_FIELDS[id]
+      return [id, { filled: keys.filter((k) => isFilled(form[k])).length, total: keys.length }]
+    }),
+  )
+  function jumpToSection(id) {
+    setReveal((r) => ({ ...r, [id]: (r[id] ?? 0) + 1 }))
+    setActiveSection(id)
+    // Let a collapsed section open first, then scroll it under the index.
+    requestAnimationFrame(() => {
+      formRef.current?.querySelector(`[data-section="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }
+  // Highlight the section currently under the pinned index while scrolling.
+  useEffect(() => {
+    if (!modalOpen) return
+    const formEl = formRef.current
+    const scroller = formEl?.closest('.overflow-y-auto')
+    if (!formEl || !scroller) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const nav = formEl.querySelector('nav')
+      const line = (nav ? nav.getBoundingClientRect().bottom : scroller.getBoundingClientRect().top) + 12
+      let current = null
+      for (const el of formEl.querySelectorAll('[data-section]')) {
+        if (el.getBoundingClientRect().top <= line) current = el.dataset.section
+      }
+      setActiveSection(current ?? formEl.querySelector('[data-section]')?.dataset.section ?? SECTION_IDS[0])
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+    update()
+    return () => { scroller.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
+  }, [modalOpen, orderedSections])
 
   const canCreate = hasPermission('student.create')
   const canUpdate = hasPermission('student.update')
@@ -374,6 +494,8 @@ export default function Students() {
       key: 'name',
       header: t('fields.name'),
       className: 'text-center',
+      sortable: true,
+      sortValue: (row) => row.name ?? '',
       render: (row) => (
         <div className="relative flex items-center justify-center py-1">
           <span className="absolute start-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
@@ -394,6 +516,8 @@ export default function Students() {
       key: 'contact',
       header: t('fields.contactInformation'),
       className: 'text-center',
+      sortable: true,
+      sortValue: (row) => row.email ?? row.contact_information ?? '',
       render: (row) => (
         <span dir="ltr" className="inline-block max-w-full truncate text-center text-sm text-slate-600 dark:text-neutral-400">
           {[row.email, row.contact_information].filter(Boolean).join(' - ') || '—'}
@@ -472,6 +596,7 @@ export default function Students() {
       />
 
       <DataTable
+        tableId="students"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}
@@ -480,6 +605,14 @@ export default function Students() {
         error={crud.error}
         onRetry={crud.reload}
         onPage={crud.goToPage}
+        filtered={crud.hasQuery}
+        emptyAction={
+          crud.hasQuery
+            ? { label: t('crud.clearSearch'), onClick: crud.clearQuery }
+            : canCreate
+              ? { label: t('pages.students.addFirst'), icon: Plus, onClick: openCreate }
+              : undefined
+        }
         {...bulkDelete(crud, t, toast, 'student_id', canDelete, formatNumber)}
       />
 
@@ -500,7 +633,25 @@ export default function Students() {
           </>
         }
       >
-        <form onSubmit={handleSave} className="space-y-4">
+        <form ref={formRef} onSubmit={handleSave} className="space-y-4">
+          <SectionIndex
+            sections={orderedSections}
+            titles={{
+              personal: t('pages.students.sectionPersonal'),
+              personalEn: t('pages.students.sectionPersonalEn'),
+              birth: t('pages.students.sectionBirth'),
+              address: t('pages.students.sectionAddress'),
+              tazkira: t('pages.students.sectionTazkira'),
+              education: t('pages.students.sectionEducation'),
+              employment: t('pages.students.sectionEmployment'),
+              emergency: t('pages.students.sectionEmergency'),
+            }}
+            counts={sectionCounts}
+            activeId={activeSection}
+            onJump={jumpToSection}
+            t={t}
+            formatNumber={formatNumber}
+          />
           <FormError message={formError} />
 
           {/* ---- Photo Header ---- */}
@@ -532,8 +683,9 @@ export default function Students() {
               onPointerDown: (e) => handleSectionPointerDown(e, section),
             }
             const title = sectionTitles[section]
+            const revealTick = reveal[section] ?? 0
             if (section === 'personal') return (
-              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} id={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging} revealTick={revealTick}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('fields.name')} required>
                     <input
@@ -567,7 +719,7 @@ export default function Students() {
               </Section>
             )
             if (section === 'personalEn') return (
-              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} id={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging} revealTick={revealTick}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('fields.nameEnglish')}><input className="input" dir="ltr" value={form.name_english} onChange={(e) => update('name_english', e.target.value)} /></Field>
                   <Field label={t('fields.lastNameEnglish')}><input className="input" dir="ltr" value={form.last_name_english} onChange={(e) => update('last_name_english', e.target.value)} /></Field>
@@ -579,7 +731,7 @@ export default function Students() {
               </Section>
             )
             if (section === 'birth') return (
-              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} id={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging} revealTick={revealTick}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('pages.students.dateOfBirthShamsi')}><DateField value={form.date_of_birth} onChange={(v) => update('date_of_birth', v)} calendar="shamsi" /></Field>
                   <Field label={t('pages.students.dateOfBirthGregorian')}><DateField value={form.date_of_birth} onChange={(v) => update('date_of_birth', v)} calendar="gregorian" /></Field>
@@ -626,7 +778,7 @@ export default function Students() {
               </Section>
             )
             if (section === 'address') return (
-              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} id={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging} revealTick={revealTick}>
                 <div className="space-y-4">
                   <div>
                     <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300 uppercase tracking-wide">{t('pages.students.permanentResidence')}</p>
@@ -648,7 +800,7 @@ export default function Students() {
               </Section>
             )
             if (section === 'tazkira') return (
-              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} id={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging} revealTick={revealTick}>
                 <div className="space-y-4">
                   <div>
                     <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300 uppercase tracking-wide">{t('pages.students.tazkiraPaper')}</p>
@@ -669,7 +821,7 @@ export default function Students() {
               </Section>
             )
             if (section === 'education') return (
-              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} id={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging} revealTick={revealTick}>
                 <div className="space-y-4">
                   <div>
                     <p className="mb-2 text-xs font-bold text-slate-600 dark:text-neutral-300 uppercase tracking-wide">{t('pages.students.educationBachelor')}</p>
@@ -694,7 +846,7 @@ export default function Students() {
               </Section>
             )
             if (section === 'employment') return (
-              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} id={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging} revealTick={revealTick}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('fields.jobTitle')}><input className="input" value={form.job_title} onChange={(e) => update('job_title', e.target.value)} /></Field>
                   <Field label={t('fields.workplace')}><input className="input" value={form.workplace} onChange={(e) => update('workplace', e.target.value)} /></Field>
@@ -703,7 +855,7 @@ export default function Students() {
               </Section>
             )
             if (section === 'emergency') return (
-              <Section key={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging}>
+              <Section key={section} id={section} title={title} dragHandleProps={dragHandleProps} isDragging={isDragging} revealTick={revealTick}>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t('fields.relativeName')}><input className="input" value={form.emergency_contact_name} onChange={(e) => update('emergency_contact_name', e.target.value)} /></Field>
                   <Field label={t('fields.relativePhone')} error={relativePhoneError}><input className="input" dir="ltr" inputMode="tel" value={form.emergency_contact_phone} onChange={(e) => update('emergency_contact_phone', toWesternDigits(e.target.value))} /></Field>

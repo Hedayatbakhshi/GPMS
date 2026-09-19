@@ -257,7 +257,7 @@ html[lang='en'] body {
      surface stays on the app's dark panel tone (neutral-800, above the glass
      cards) rather than the mock's #161617, which would sit BELOW them. */
   .panel {
-    @apply rounded-[14px] border border-slate-200/90 bg-white p-1.5 shadow-lg shadow-slate-900/5 dark:border-white/10 dark:bg-neutral-800 dark:shadow-black/40;
+    @apply rounded-[14px] border border-slate-200/90 bg-[var(--surface-popover)] p-1.5 shadow-lg shadow-slate-900/5 dark:border-white/10 dark:shadow-black/40;
   }
 
   .panel-head {
@@ -409,6 +409,10 @@ input:-webkit-autofill:focus {
   --surface-card-1: rgba(255, 255, 255, 0.72);
   --surface-card-2: rgba(255, 255, 255, 0.52);
   --surface-card-border: rgba(255, 255, 255, 0.68);
+  /* One surface for everything that floats above the page: modals, dropdown
+     menus, hover cards, the columns picker. Previously each picked its own
+     grey in dark mode (#2e2e2e / neutral-800 / #262626). */
+  --surface-popover: #ffffff;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -450,6 +454,7 @@ input:-webkit-autofill:focus {
   --surface-card-1: rgba(255, 255, 255, 0.095);
   --surface-card-2: rgba(255, 255, 255, 0.055);
   --surface-card-border: rgba(255, 255, 255, 0.11);
+  --surface-popover: #262626;
   /* shadcn's bg-background rides along with the page surface. */
   --background: var(--surface-page);
   --foreground: oklch(0.985 0 0);
@@ -1403,17 +1408,17 @@ html:not(.shell-entering) .dashboard-card-entrance {
    control, so its hairline stays put instead of lighting up on hover. Nothing
    needs to override it: .glass-edge:hover only targets .glass-edge cards. */
 
-/* Remove focus ring from the shell chrome. */
+/* The shell panes themselves are not controls, so they never show a focus
+   ring (they only receive focus programmatically). Their DESCENDANTS — nav
+   links, header buttons — keep their own focus-visible styles: a blanket
+   `*:focus` reset here would erase keyboard focus for every control in the
+   chrome. */
 .shell-sidebar:focus,
 .shell-sidebar:focus-visible,
-.shell-sidebar *:focus,
-.shell-sidebar *:focus-visible,
 .shell-header:focus,
-.shell-header:focus-visible,
-.shell-header *:focus,
-.shell-header *:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
+.shell-header:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 @media (hover: none) {

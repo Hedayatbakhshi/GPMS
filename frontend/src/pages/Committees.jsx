@@ -324,6 +324,7 @@ export default function Committees() {
       />
 
       <DataTable
+        tableId="committees"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

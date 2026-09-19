@@ -152,6 +152,7 @@ export default function Semesters() {
       />
 
       <DataTable
+        tableId="semesters"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

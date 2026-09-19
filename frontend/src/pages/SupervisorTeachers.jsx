@@ -281,6 +281,7 @@ export default function SupervisorTeachers() {
       />
 
       <DataTable
+        tableId="supervisor-teachers"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

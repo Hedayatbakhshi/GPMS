@@ -201,6 +201,7 @@ export default function Faculties() {
       />
 
       <DataTable
+        tableId="faculties"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

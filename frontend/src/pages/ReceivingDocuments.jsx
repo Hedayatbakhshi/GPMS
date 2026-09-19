@@ -217,6 +217,7 @@ export default function ReceivingDocuments() {
       />
 
       <DataTable
+        tableId="receiving-documents"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

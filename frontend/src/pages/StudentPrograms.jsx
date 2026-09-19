@@ -522,6 +522,7 @@ export default function StudentPrograms() {  const { t } = useLanguage()
       />
 
       <DataTable
+        tableId="student-programs"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

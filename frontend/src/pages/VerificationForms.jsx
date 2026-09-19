@@ -335,6 +335,7 @@ export default function VerificationForms() {
       />
 
       <DataTable
+        tableId="verification-forms"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

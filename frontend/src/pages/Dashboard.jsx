@@ -638,11 +638,12 @@ export default function Dashboard(){
         </div>
         {/* Time filter as segmented control with gliding pill — pill shape like header (theme/language) */}
         <div className="flex shrink-0 items-center gap-2">
-          <div ref={groupRef} className="relative inline-flex items-center gap-1 rounded-full border border-slate-200/70 bg-white/70 backdrop-blur-md shadow-sm p-1 dark:border-white/10 dark:bg-white/5">
+          {/* Scrolls sideways on narrow screens instead of wrapping the pills */}
+          <div ref={groupRef} className="relative inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-slate-200/70 bg-white/70 p-1 shadow-sm backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-white/10 dark:bg-white/5">
             {/* gliding background pill */}
             <span aria-hidden className="absolute top-1 bottom-1 rounded-full bg-slate-900 dark:bg-white shadow transition-all duration-400 ease-[cubic-bezier(0.34,1.2,0.64,1)]" style={{left: pill.left, width: pill.width, opacity: pill.visible ? 1 : 0}} />
             {PERIOD_PRESETS.map(p=> (
-              <button key={p.key} ref={el=>{ btnRefs.current[p.key]=el }} onClick={()=>applyPreset(p.key)} className={`relative z-10 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${preset===p.key ? 'text-white dark:text-slate-900' : 'text-slate-600 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-neutral-200'}`}>{p.label}</button>
+              <button key={p.key} ref={el=>{ btnRefs.current[p.key]=el }} onClick={()=>applyPreset(p.key)} className={`relative z-10 shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${preset===p.key ? 'text-white dark:text-slate-900' : 'text-slate-600 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-neutral-200'}`}>{p.label}</button>
             ))}
           </div>
         </div>
@@ -715,7 +716,7 @@ export default function Dashboard(){
                 {upcomingLoading ? (
                   <ul className="mt-3 space-y-3">
                     {[0,1,2].map(i=> (
-                      <li key={i} className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-[#F5F3FF] p-3 dark:border-neutral-800 dark:bg-neutral-900 overflow-hidden">
+                      <li key={i} className="flex items-center gap-2.5 rounded-xl border border-slate-200/70 bg-violet-50 p-3 dark:border-neutral-800 dark:bg-neutral-900 overflow-hidden">
                         <span className="skeleton h-10 w-10 rounded-lg" />
                         <div className="flex-1 space-y-2">
                           <span className="skeleton block h-3 w-3/4 rounded" />
@@ -732,9 +733,9 @@ export default function Dashboard(){
                 ) : (
                   <ul className="mt-3 space-y-3">
                     {upcomingEvents.map((ev,i)=> (
-                      <li key={i} className="group relative flex items-center gap-2.5 rounded-xl border border-[#E0E7FF]/70 bg-[#F5F3FF] p-3 ps-5 dark:border-neutral-800 dark:bg-neutral-900 overflow-hidden shadow-sm">
+                      <li key={i} className="group relative flex items-center gap-2.5 rounded-xl border border-indigo-200/70 bg-violet-50 p-3 ps-5 dark:border-neutral-800 dark:bg-neutral-900 overflow-hidden shadow-sm">
                         <span aria-hidden className="absolute inset-y-2 start-1.5 w-[3px] rounded-full bg-brand-500/45 group-hover:bg-brand-500/70 dark:bg-brand-500/50 transition-colors" style={{ boxShadow: '0 0 6px 1px rgb(99 102 241 / 0.25)' }} />
-                        <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg bg-[#D8DAFD] text-[#312e81] dark:bg-[#D8DAFD] dark:text-[#1e1b4b]">
+                        <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg bg-indigo-200 text-indigo-900 dark:bg-indigo-200 dark:text-indigo-950">
                           <span className="text-[11px] font-bold leading-none">{ev.day}</span>
                           <span className="text-[10px] opacity-90">{ev.month}</span>
                         </div>

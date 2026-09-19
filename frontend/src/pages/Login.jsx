@@ -77,14 +77,14 @@ export default function Login() {
       <div className="relative flex w-full max-w-[580px] flex-col items-center justify-center gap-6">
         {/* ========== TOP BRANDING — outside card, centered, with logo + horizontal features ========== */}
         <div dir={dir} className="flex w-full flex-col items-center gap-4 text-center" style={{ animation: 'gpmsFadeUp 0.7s cubic-bezier(0.22,1,0.36,1) both' }}>
-          <span className="flex h-[64px] w-[64px] items-center justify-center rounded-[20px] bg-gradient-to-br from-[#2563EB] to-[#4F46E5] text-white shadow-[0_16px_32px_rgba(37,99,235,0.28),0_4px_12px_rgba(37,99,235,0.18)] ring-1 ring-white/20">
+          <span className="flex h-[64px] w-[64px] items-center justify-center rounded-[20px] bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-[0_16px_32px_rgba(37,99,235,0.28),0_4px_12px_rgba(37,99,235,0.18)] ring-1 ring-white/20">
             <GraduationCap className="h-8 w-8" strokeWidth={1.9} />
           </span>
           <div className="space-y-1.5">
-            <h1 className="whitespace-nowrap text-[18px] font-extrabold leading-tight tracking-tight text-[#0F172A] dark:text-white sm:text-[20px] md:text-[22px] lg:text-[24px] xl:text-[26px]">
+            <h1 className="whitespace-nowrap text-[18px] font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-[20px] md:text-[22px] lg:text-[24px] xl:text-[26px]">
               {t('app.name')}
             </h1>
-            <p className="text-[14px] font-medium leading-relaxed text-[#64748B] dark:text-slate-400">
+            <p className="text-[14px] font-medium leading-relaxed text-slate-500 dark:text-slate-400">
               {t('app.tagline')}
             </p>
           </div>
@@ -93,21 +93,21 @@ export default function Login() {
             <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
               {t('auth.login.feature.transparency')}
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200/70 dark:bg-white/[0.06] dark:ring-white/10">
-                <ShieldCheck className="h-3 w-3 text-[#2563EB] dark:text-blue-400" strokeWidth={1.9} />
+                <ShieldCheck className="h-3 w-3 text-blue-600 dark:text-blue-400" strokeWidth={1.9} />
               </span>
             </span>
             <span className="mx-1 text-slate-300 dark:text-white/20" aria-hidden="true">|</span>
             <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
               {t('auth.login.feature.speed')}
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200/70 dark:bg-white/[0.06] dark:ring-white/10">
-                <Zap className="h-3 w-3 text-[#2563EB] dark:text-blue-400" strokeWidth={1.9} />
+                <Zap className="h-3 w-3 text-blue-600 dark:text-blue-400" strokeWidth={1.9} />
               </span>
             </span>
             <span className="mx-1 text-slate-300 dark:text-white/20" aria-hidden="true">|</span>
             <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
               {t('auth.login.feature.easy')}
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200/70 dark:bg-white/[0.06] dark:ring-white/10">
-                <Layers className="h-3 w-3 text-[#2563EB] dark:text-blue-400" strokeWidth={1.9} />
+                <Layers className="h-3 w-3 text-blue-600 dark:text-blue-400" strokeWidth={1.9} />
               </span>
             </span>
           </div>
@@ -120,13 +120,13 @@ export default function Login() {
             className="relative overflow-hidden rounded-[32px] border border-white/70 bg-white/75 px-7 py-7 shadow-[0_24px_64px_-16px_rgba(37,99,235,0.18),0_12px_32px_-8px_rgba(15,23,42,0.06),0_0_0_1px_rgba(255,255,255,0.6)_inset] backdrop-blur-[28px] dark:border-white/[0.08] dark:bg-white/[0.06] dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.45),0_8px_24px_-8px_rgba(0,0,0,0.25)] sm:px-8 sm:py-8"
           >
             {/* very subtle inner glass decorations */}
-            <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-[#60A5FA]/[0.09] via-[#818CF8]/[0.06] to-transparent blur-2xl dark:from-white/[0.04] dark:via-white/[0.02]" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-20 -left-20 h-52 w-52 rounded-full bg-gradient-to-tr from-[#93C5FD]/[0.10] to-transparent blur-2xl dark:from-white/[0.03]" aria-hidden="true" />
+            <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-blue-400/[0.09] via-indigo-400/[0.06] to-transparent blur-2xl dark:from-white/[0.04] dark:via-white/[0.02]" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-20 -left-20 h-52 w-52 rounded-full bg-gradient-to-tr from-blue-300/[0.10] to-transparent blur-2xl dark:from-white/[0.03]" aria-hidden="true" />
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent dark:via-white/[0.08]" aria-hidden="true" />
 
             {/* heading */}
             <div className="mb-6 space-y-1.5">
-              <h2 className="text-[19px] font-bold leading-snug text-[#0F172A] dark:text-white">
+              <h2 className="text-[19px] font-bold leading-snug text-slate-900 dark:text-white">
                 {t('auth.login.subtitle')}
               </h2>
               <p className="text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
@@ -169,7 +169,7 @@ export default function Login() {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder={t('auth.login.username')}
-                    className="h-[48px] w-full rounded-2xl border border-slate-200/80 bg-white/90 ps-11 pe-4 text-[14px] font-medium text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 placeholder:font-normal focus:border-[#6B8CFF] focus:bg-white focus:shadow-[0_0_0_4px_rgba(37,99,235,0.10)] focus:ring-0 dark:border-white/10 dark:bg-[#1f1f1f] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-[#3B82F6] dark:focus:bg-[#242424] dark:focus:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
+                    className="h-[48px] w-full rounded-2xl border border-slate-200/80 bg-white/90 ps-11 pe-4 text-[14px] font-medium text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 placeholder:font-normal focus:border-[#6B8CFF] focus:bg-white focus:shadow-[0_0_0_4px_rgba(37,99,235,0.10)] focus:ring-0 dark:border-white/10 dark:bg-[#1f1f1f] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-blue-500 dark:focus:bg-[#242424] dark:focus:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
                   />
                 </div>
               </div>
@@ -188,7 +188,7 @@ export default function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="h-[48px] w-full rounded-2xl border border-slate-200/80 bg-white/90 ps-11 pe-12 text-[14px] font-medium tracking-wide text-slate-900 shadow-sm outline-none transition-all placeholder:tracking-[0.18em] placeholder:text-slate-400 focus:border-[#6B8CFF] focus:bg-white focus:shadow-[0_0_0_4px_rgba(37,99,235,0.10)] focus:ring-0 dark:border-white/10 dark:bg-[#1f1f1f] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-[#3B82F6] dark:focus:bg-[#242424] dark:focus:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
+                    className="h-[48px] w-full rounded-2xl border border-slate-200/80 bg-white/90 ps-11 pe-12 text-[14px] font-medium tracking-wide text-slate-900 shadow-sm outline-none transition-all placeholder:tracking-[0.18em] placeholder:text-slate-400 focus:border-[#6B8CFF] focus:bg-white focus:shadow-[0_0_0_4px_rgba(37,99,235,0.10)] focus:ring-0 dark:border-white/10 dark:bg-[#1f1f1f] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-blue-500 dark:focus:bg-[#242424] dark:focus:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]"
                   />
                   <button
                     type="button"
@@ -206,7 +206,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-1 flex h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#2563EB] bg-[length:200%_100%] px-6 text-[14.5px] font-bold tracking-wide text-white shadow-[0_10px_24px_rgba(37,99,235,0.28),0_2px_8px_rgba(37,99,235,0.18)] ring-1 ring-[#2563EB]/20 transition-all duration-200 hover:bg-[position:100%_0] hover:shadow-[0_14px_32px_rgba(37,99,235,0.34),0_4px_12px_rgba(37,99,235,0.2)] hover:brightness-[1.02] active:scale-[0.985] active:shadow-[0_6px_16px_rgba(37,99,235,0.22)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                className="mt-1 flex h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 via-blue-500 to-blue-600 bg-[length:200%_100%] px-6 text-[14.5px] font-bold tracking-wide text-white shadow-[0_10px_24px_rgba(37,99,235,0.28),0_2px_8px_rgba(37,99,235,0.18)] ring-1 ring-blue-600/20 transition-all duration-200 hover:bg-[position:100%_0] hover:shadow-[0_14px_32px_rgba(37,99,235,0.34),0_4px_12px_rgba(37,99,235,0.2)] hover:brightness-[1.02] active:scale-[0.985] active:shadow-[0_6px_16px_rgba(37,99,235,0.22)] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
               >
                 {submitting ? (
                   <>

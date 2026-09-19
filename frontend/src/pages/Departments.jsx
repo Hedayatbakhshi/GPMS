@@ -201,6 +201,7 @@ export default function Departments() {
       />
 
       <DataTable
+        tableId="departments"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

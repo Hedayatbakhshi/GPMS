@@ -380,6 +380,7 @@ export default function SuggestionForms() {
       />
 
       <DataTable
+        tableId="suggestion-forms"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

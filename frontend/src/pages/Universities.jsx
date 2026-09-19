@@ -168,6 +168,7 @@ export default function Universities() {
       />
 
       <DataTable
+        tableId="universities"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

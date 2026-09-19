@@ -256,6 +256,17 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
     setPage(Math.max(1, p))
   }, [])
 
+  // True when the list is narrowed by a search term or any filter — lets the
+  // table tell "no matches" apart from "no records yet".
+  const hasQuery =
+    search !== '' || Object.values(filters).some((v) => v !== '' && v !== null && v !== undefined)
+
+  const clearQuery = useCallback(() => {
+    setSearch('')
+    setFilters({})
+    setPage(1)
+  }, [])
+
   const create = useCallback(async (payload) => {
     markSelfWrite()
     const res = await api(basePath, { method: 'POST', body: payload })
@@ -312,6 +323,8 @@ export function useCrud(basePath, { searchable = true, perPage = 15 } = {}) {
     setFilter: setFilterValue,
     setSort,
     goToPage,
+    hasQuery,
+    clearQuery,
     create,
     update,
     remove,

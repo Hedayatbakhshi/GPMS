@@ -617,6 +617,7 @@ export default function Users() {
       />
 
       <DataTable
+        tableId="users"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}
@@ -624,13 +625,14 @@ export default function Users() {
         refreshing={crud.refreshing}
         error={crud.error}
         onRetry={crud.reload}
+        onPage={crud.goToPage}
+        filtered={crud.hasQuery}
         emptyAction={
-          crud.search !== ''
-            ? {
-                label: t('crud.clearSearch'),
-                onClick: () => crud.setSearch(''),
-              }
-            : undefined
+          crud.hasQuery
+            ? { label: t('crud.clearSearch'), onClick: crud.clearQuery }
+            : canCreate
+              ? { label: t('pages.users.addFirst'), icon: Plus, onClick: openCreate }
+              : undefined
         }
         {...bulkDelete(crud, t, toast, 'user_id', canDelete, formatNumber)}
       />

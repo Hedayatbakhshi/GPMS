@@ -112,7 +112,7 @@ describe('DataTable', () => {
 
   it('shows the empty state when there are no rows', () => {
     renderTable({ rows: [] })
-    expect(screen.getByText(/no records found/i)).toBeInTheDocument()
+    expect(screen.getByText(/nothing here yet/i)).toBeInTheDocument()
   })
 
   it('renders and fires the empty-state action when provided', () => {

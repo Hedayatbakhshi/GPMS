@@ -602,6 +602,7 @@ export default function ThesisChecklists() {
       />
 
       <DataTable
+        tableId="thesis-checklists"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

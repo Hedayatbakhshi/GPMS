@@ -326,6 +326,7 @@ export default function Roles() {
       />
 
       <DataTable
+        tableId="roles"
         columns={columns}
         rows={crud.rows}
         meta={crud.meta}

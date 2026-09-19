@@ -9,10 +9,31 @@ import {
   Inbox,
   Loader2,
   Rows3,
+  SearchX,
   X,
 } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import SkeletonRows from './SkeletonRows'
+import { Skeleton } from './Skeleton'
+
+// Below this width the table becomes a stack of cards (one per row) so phones
+// never have to scroll a 560px-wide table sideways. Matches Tailwind's `md`.
+const PHONE_QUERY = '(max-width: 767.98px)'
+
+/** True while the viewport matches `query`; false where matchMedia is missing (SSR / old jsdom). */
+function useMediaQuery(query) {
+  const get = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false)
+  const [matches, setMatches] = useState(get)
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    const mq = window.matchMedia(query)
+    const onChange = (e) => setMatches(e.matches)
+    setMatches(mq.matches)
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
+  }, [query])
+  return matches
+}
 
 /**
  * Generic table for CRUD lists.
@@ -33,6 +54,11 @@ import SkeletonRows from './SkeletonRows'
  *   action's promise resolves.
  * refreshing: true while rows already on screen are being refreshed in the
  *   background — shows a subtle "Refreshing…" chip instead of a skeleton.
+ * filtered: true when a search / filter is active, so an empty result reads
+ *   as "no matches" (with the clear action) instead of "nothing here yet".
+ * Below `md` rows render as stacked cards: every visible column becomes a
+ *   label/value line and the `actions` column (key === 'actions') moves to
+ *   the card footer.
  */
 export default function DataTable({
   columns,
@@ -45,6 +71,7 @@ export default function DataTable({
   onPage,
   emptyHint,
   emptyAction,
+  filtered = false,
   sticky = true,
   tableId,
   onSort,
@@ -64,6 +91,7 @@ export default function DataTable({
   const [selected, setSelected] = useState(() => new Set())
   const [bulkBusy, setBulkBusy] = useState(false)
   const selectAllRef = useRef(null)
+  const isPhone = useMediaQuery(PHONE_QUERY)
 
   // Close the columns menu on outside click / Escape.
   useEffect(() => {
@@ -187,6 +215,107 @@ export default function DataTable({
   // The density toggle is available on every table; the column-visibility
   // menu and its count only when a tableId is provided.
   const showToolbar = columns.length > 0
+  const colSpan = visibleColumns.length + (selectable ? 1 : 0)
+
+  // Empty state: an active search/filter that matched nothing is a different
+  // situation from a list that has no records yet — the copy and the offered
+  // action (clear filters vs. create) differ.
+  const emptyState = (
+    <div className="mx-auto flex max-w-xs flex-col items-center px-4 py-12 text-center">
+      <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-neutral-800 dark:text-neutral-500">
+        {filtered ? <SearchX className="h-6 w-6" /> : <Inbox className="h-6 w-6" />}
+      </span>
+      <p className="text-sm font-semibold text-slate-800 dark:text-neutral-200">
+        {filtered ? t('crud.noMatches') : t('crud.noRecordsYet')}
+      </p>
+      <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-neutral-500">
+        {emptyHint ?? (filtered ? t('crud.noResultsHint') : t('crud.noRecordsYetHint'))}
+      </p>
+      {emptyAction && (
+        <button onClick={emptyAction.onClick} className={`mt-5 ${filtered ? 'btn-ghost' : 'btn-primary'}`}>
+          {emptyAction.icon && <emptyAction.icon className="h-4 w-4" />}
+          {emptyAction.label}
+        </button>
+      )}
+    </div>
+  )
+
+  const errorState = (
+    <div className="px-4 py-12 text-center">
+      <p className="text-sm font-medium text-rose-600 dark:text-rose-400">{error}</p>
+      <button onClick={onRetry} className="btn-ghost mt-3">
+        {t('common.retry')}
+      </button>
+    </div>
+  )
+
+  // Phone layout: one card per row. The `actions` column is the row's
+  // buttons; it goes to the card footer instead of being labelled.
+  const cardColumns = visibleColumns.filter((c) => c.key !== 'actions')
+  const actionsColumn = visibleColumns.find((c) => c.key === 'actions')
+  const phoneList = (
+    <div data-testid="datatable-cards">
+      {loading ? (
+        <ul className="divide-y divide-slate-200 dark:divide-neutral-800">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <li key={i} className="space-y-3 p-4">
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-3 w-1/2" />
+              <Skeleton className="h-3 w-1/3" />
+            </li>
+          ))}
+        </ul>
+      ) : error ? (
+        errorState
+      ) : sortedRows.length === 0 ? (
+        emptyState
+      ) : (
+        <ul className="divide-y divide-slate-200 dark:divide-neutral-800">
+          {sortedRows.map((row, i) => {
+            const key = getKey(row)
+            return (
+              <li
+                key={key || i}
+                className={`p-4 transition-colors ${selected.has(key) ? 'bg-brand-50/50 dark:bg-brand-950/25' : ''}`}
+              >
+                <div className="flex items-start gap-3">
+                  {selectable && (
+                    <input
+                      type="checkbox"
+                      checked={selected.has(key)}
+                      onChange={() => toggleRow(row)}
+                      className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-neutral-600 dark:bg-neutral-700"
+                      aria-label={t('crud.selectRow')}
+                    />
+                  )}
+                  <dl className="min-w-0 flex-1 space-y-2">
+                    {cardColumns.map((col) => (
+                      <div key={col.key} className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-start gap-x-3">
+                        <dt className="pt-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-500">{col.header}</dt>
+                        {/* Cell renderers were written for a wide table row; two of
+                            their layout tricks don't survive a narrow card and are
+                            neutralised here: absolutely-positioned leading icons
+                            (e.g. the Students name cell's avatar) become inline, and
+                            the matching `px-14` reserve for them collapses. */}
+                        <dd className="min-w-0 text-sm font-medium text-slate-800 dark:text-neutral-200 [&_.absolute]:static [&_.px-14]:px-0">
+                          {col.render ? col.render(row) : row[col.key] ?? '—'}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+                {actionsColumn && (
+                  <div className="mt-3 flex justify-end border-t border-slate-100 pt-3 dark:border-neutral-800">
+                    {actionsColumn.render ? actionsColumn.render(row) : null}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
 
   return (
     <div className="card card-entrance overflow-hidden">
@@ -211,6 +340,8 @@ export default function DataTable({
             )}
           </div>
           <div className="flex items-center gap-1">
+            {/* Density only affects table rows — meaningless on the phone cards. */}
+            {!isPhone && (
             <button
               onClick={toggleDensity}
               className={`flex items-center gap-1.5 rounded-[11px] px-2.5 py-1.5 text-xs font-medium transition ${
@@ -223,6 +354,7 @@ export default function DataTable({
               <Rows3 className="h-3.5 w-3.5" />
               {dense ? t('crud.compact') : t('crud.comfortable')}
             </button>
+            )}
             {tableId && columns.length > 0 && (
               <div className="relative" ref={colsRef}>
                 <button
@@ -239,7 +371,7 @@ export default function DataTable({
                   {t('crud.columns')}
                 </button>
                 {colsOpen && (
-                  <div className="dropdown-panel absolute end-0 top-full z-20 mt-1 max-h-72 w-56 overflow-auto rounded-[11px] border border-slate-200 bg-white p-1.5 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+                  <div className="dropdown-panel absolute end-0 top-full z-20 mt-1 max-h-72 w-56 overflow-auto rounded-[11px] border border-slate-200 bg-[var(--surface-popover)] p-1.5 shadow-lg dark:border-neutral-700">
                     {columns.map((col) => (
                       <label
                         key={col.key}
@@ -296,16 +428,19 @@ export default function DataTable({
         </div>
       )}
 
+      {/* Exactly one of the two layouts is mounted — never both — so row
+          controls exist once in the DOM (screen readers, tests, focus order). */}
+      {isPhone ? phoneList : (
       <div
         tabIndex={0}
         onKeyDown={(e) => { if (sticky && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }}
         className={`overflow-x-auto ${sticky ? 'max-h-[70vh] overflow-y-auto print:max-h-none print:overflow-visible outline-none' : ''}`}
       >
-        <table className="w-full min-w-[560px] text-sm">
+        <table className="w-full min-w-[560px] text-sm" data-testid="datatable-table">
           <thead
             className={
               sticky
-                ? 'sticky top-0 z-10 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:bg-[#262626]/95 print:bg-white'
+                ? 'sticky top-0 z-10 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:bg-neutral-800/95 print:bg-white'
                 : ''
             }
           >
@@ -326,21 +461,25 @@ export default function DataTable({
               {visibleColumns.map((col) => (
                 <th
                   key={col.key}
-                  className={`${thClass} text-[0.8rem] font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 ${col.className ?? ''} ${col.sortable ? 'cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
+                  className={`${thClass} text-[0.8rem] font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 ${col.className ?? ''} ${col.sortable ? 'group cursor-pointer select-none hover:text-brand-600 dark:hover:text-brand-300' : ''}`}
                   onClick={col.sortable ? () => toggleSort(col) : undefined}
+                  onKeyDown={col.sortable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSort(col) } } : undefined}
+                  tabIndex={col.sortable ? 0 : undefined}
                   aria-sort={col.sortable && sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
                 >
                   <span className="inline-flex items-center gap-1">
                     {col.header}
+                    {/* Sortable headers always show an affordance: a resting ↕ that
+                        strengthens on hover, and a coloured ↑/↓ once active. */}
                     {col.sortable &&
                       (sortKey === col.key ? (
                         sortDir === 'asc' ? (
-                          <ArrowUp className="h-3 w-3 shrink-0 text-brand-500" />
+                          <ArrowUp className="h-3.5 w-3.5 shrink-0 text-brand-500" />
                         ) : (
-                          <ArrowDown className="h-3 w-3 shrink-0 text-brand-500" />
+                          <ArrowDown className="h-3.5 w-3.5 shrink-0 text-brand-500" />
                         )
                       ) : (
-                        <ArrowUpDown className="h-3 w-3 shrink-0 opacity-40" />
+                        <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-colors group-hover:text-brand-500 dark:text-neutral-500" />
                       ))}
                   </span>
                 </th>
@@ -352,25 +491,11 @@ export default function DataTable({
               <SkeletonRows columns={visibleColumns} />
             ) : error ? (
               <tr>
-                <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="px-4 py-12 text-center">
-                  <p className="text-sm font-medium text-rose-600 dark:text-rose-400">{error}</p>
-                  <button onClick={onRetry} className="btn-ghost mt-3">
-                    {t('common.retry')}
-                  </button>
-                </td>
+                <td colSpan={colSpan}>{errorState}</td>
               </tr>
             ) : sortedRows.length === 0 ? (
               <tr>
-                <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="px-4 py-14 text-center">
-                  <Inbox className="mx-auto mb-3 h-10 w-10 text-slate-300 dark:text-neutral-700" />
-                  <p className="text-sm font-medium text-slate-600 dark:text-neutral-400">{t('crud.noResults')}</p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-neutral-500">{emptyHint ?? t('crud.noResultsHint')}</p>
-                  {emptyAction && (
-                    <button onClick={emptyAction.onClick} className="btn-ghost mt-4">
-                      {emptyAction.label}
-                    </button>
-                  )}
-                </td>
+                <td colSpan={colSpan}>{emptyState}</td>
               </tr>
             ) : (
               sortedRows.map((row, i) => {
@@ -405,6 +530,7 @@ export default function DataTable({
           </tbody>
         </table>
       </div>
+      )}
 
       {/* Pagination — compact */}
       {!loading && !error && meta && meta.total > 0 && (
