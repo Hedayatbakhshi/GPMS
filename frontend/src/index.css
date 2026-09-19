@@ -1700,8 +1700,22 @@ html:not(.shell-entering) .dashboard-card-entrance {
 }
 
 /* ---------- Skeleton loaders ----------
-   Shimmer: a soft gradient tile glides across the base fill. The base
-   color is transparent so the fill comes from the element's own class. */
+   Shimmer: a soft gradient tile glides across the base fill.
+
+   The host MUST be its own containing block and clip its overflow: the
+   ::before below is `position:absolute; inset:0` and translates ±100%, so a
+   bare `<span class="skeleton">` (no `relative`/`overflow-hidden`) would size
+   the tile against the nearest positioned ancestor — the whole .card — and
+   sweep it out over neighbouring cards. That is what painted the Recent
+   Activity + Needs Attention cards slate-blue (#77859B) for the few ms the
+   activity request took. Declared in the components layer so a utility on
+   the element (e.g. a different bg-*) still wins. */
+@layer components {
+  .skeleton {
+    @apply relative overflow-hidden bg-slate-100 dark:bg-neutral-800;
+  }
+}
+
 .skeleton::before {
   content: '';
   position: absolute;
