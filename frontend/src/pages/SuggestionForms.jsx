@@ -16,7 +16,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { Field, FormError, PageHeader, WORKFLOW_STATUS_OPTIONS, WorkflowStatusBadge } from '../components/ui'
 import { Combobox } from '../components/ui/combobox'
-import { useOptions } from '../hooks/useOptions'
+import { useAsyncOptions } from '../hooks/useAsyncOptions'
 import { formatSupervisorName } from '../utils/formatters'
 import { findTakenTopic, buildTakenTopics } from '../utils/topicMatch'
 
@@ -49,13 +49,15 @@ export default function SuggestionForms() {
   const toast = useToast()
 
   const crud = useCrud('/suggestion-forms')
-  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
-  const { env: supervisorsEnv } = useOptions('/supervisor-teachers?per_page=500')
-  const programs = programsEnv?.data?.data ?? []
-  // Memoize on the env so the array reference is stable between renders (the
-  // useMemo below maps over it).
-  const supervisors = useMemo(() => supervisorsEnv?.data?.data ?? [], [supervisorsEnv])
   const [form, setForm] = useState(EMPTY)
+  const programOptions = useAsyncOptions('/student-programs?lite=1', { selectedIds: form.student_program_id })
+  const programs = programOptions.items
+  // Every supervisor row shares one searched list; the ids already chosen are
+  // seeded so their labels survive whatever the other rows search for.
+  const supervisorOptions = useAsyncOptions('/supervisor-teachers', {
+    selectedIds: form.supervisors.map((s) => s.supervisor_teacher_id),
+  })
+  const supervisors = supervisorOptions.items
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -90,6 +92,9 @@ export default function SuggestionForms() {
   const canUpdate = hasPermission('suggestion.update')
   const canDelete = hasPermission('suggestion.update')
 
+  // Rows and the printable form carry the teacher record embedded
+  // (`suggested_supervisors[].supervisor_teacher`); the searched list is only
+  // a fallback for records loaded before that relation was included.
   const supervisorName = useMemo(() => {
     const m = new Map()
     supervisors.forEach((s) => {
@@ -97,6 +102,10 @@ export default function SuggestionForms() {
     })
     return m
   }, [supervisors])
+  const suggestedSupervisorLabel = (s) =>
+    (s.supervisor_teacher ? formatSupervisorName(s.supervisor_teacher) : '') ||
+    supervisorName.get(s.supervisor_teacher_id) ||
+    `#${s.supervisor_teacher_id}`
 
   function openCreate() {
     setEditing(null)
@@ -255,7 +264,7 @@ export default function SuggestionForms() {
             ) : (
               list.map((s, i) => (
                 <span key={i} className="badge bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
-                  {supervisorName.get(s.supervisor_teacher_id) ?? `#${s.supervisor_teacher_id}`}
+                  {suggestedSupervisorLabel(s)}
                 </span>
               ))
             )}
@@ -416,6 +425,9 @@ export default function SuggestionForms() {
                   value: String(p.student_program_id),
                   label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
                 }))}
+                onSearch={programOptions.search}
+                loading={programOptions.loading}
+                searchingMessage={t('crud.searching')}
                 value={form.student_program_id}
                 onChange={(v) => {
                   setForm((f) => ({ ...f, student_program_id: v }))
@@ -574,6 +586,9 @@ export default function SuggestionForms() {
                           )
                           .map((x) => ({ value: String(x.supervisor_teacher_id), label: formatSupervisorName(x) })),
                       ]}
+                      onSearch={supervisorOptions.search}
+                      loading={supervisorOptions.loading}
+                      searchingMessage={t('crud.searching')}
                       value={s.supervisor_teacher_id}
                       onChange={(v) =>
                         setForm((f) => ({

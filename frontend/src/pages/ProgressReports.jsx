@@ -15,7 +15,7 @@ import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components
 import { Combobox } from '../components/ui/combobox'
 import { buildProgressReportFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
-import { useOptions } from '../hooks/useOptions'
+import { useAsyncOptions } from '../hooks/useAsyncOptions'
 
 const APPROVAL_STATUS = ['pending', 'approved', 'rejected']
 
@@ -27,9 +27,9 @@ export default function ProgressReports() {
   const toast = useToast()
 
   const crud = useCrud('/progress-reports')
-  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
-  const programs = programsEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
+  const programOptions = useAsyncOptions('/student-programs?lite=1', { selectedIds: form.student_program_id })
+  const programs = programOptions.items
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -289,6 +289,9 @@ export default function ProgressReports() {
                   value: String(p.student_program_id),
                   label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
                 }))}
+                onSearch={programOptions.search}
+                loading={programOptions.loading}
+                searchingMessage={t('crud.searching')}
                 value={form.student_program_id}
                 onChange={(v) => {
                   setForm((f) => ({ ...f, student_program_id: v }))

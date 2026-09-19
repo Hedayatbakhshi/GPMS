@@ -16,7 +16,7 @@ import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components
 import { Combobox } from '../components/ui/combobox'
 import { buildVerificationFormHtml, openPrintWindow } from '../utils/officialForms'
 import { translateError } from '../utils/translateError'
-import { useOptions } from '../hooks/useOptions'
+import { useAsyncOptions } from '../hooks/useAsyncOptions'
 import { formatSupervisorName } from '../utils/formatters'
 
 const EMPTY = { student_program_id: '', verification_date: '', defense_date: '', remarks: '', status: 'pending', suggested_supervisor_verification: '' }
@@ -30,12 +30,12 @@ export default function VerificationForms() {
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const statusParam = searchParams.get('status')
-  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
-  const { env: teachersEnv } = useOptions('/supervisor-teachers?per_page=500')
-  const programs = programsEnv?.data?.data ?? []
-  const teachers = teachersEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
+  const programOptions = useAsyncOptions('/student-programs?lite=1', { selectedIds: form.student_program_id })
+  const programs = programOptions.items
+  const teacherOptions = useAsyncOptions('/supervisor-teachers')
+  const teachers = teacherOptions.items
   const [modalOpen, setModalOpen] = useState(false)
 
   // Guard against leaving the page with unsaved edits in the modal.
@@ -139,7 +139,7 @@ export default function VerificationForms() {
       await crud.reload()
       setEditing((prev) => {
         if (!prev) return prev
-        const teacher = teachers.find((x) => x.supervisor_teacher_id === teacherId)
+        const teacher = teacherOptions.byId(teacherId)
         if (!teacher) return prev
         // Use the real id returned by the backend so an immediate remove hits a valid referee.
         return {
@@ -173,6 +173,9 @@ export default function VerificationForms() {
 
   const refereeIds = new Set((editing?.referees ?? []).map((r) => r.supervisor_teacher_id))
   const availableTeachers = teachers.filter((x) => !refereeIds.has(x.supervisor_teacher_id))
+  // Keep the picker mounted while a search is running or typed, so an empty
+  // result page doesn't unmount the input mid-keystroke.
+  const canAddReferee = teacherOptions.loading || teacherOptions.query !== '' || availableTeachers.length > 0
 
   const verificationLabel = (v) => {
     if (v === 'VERIFIED') return t('fields.verified') || 'VERIFIED'
@@ -371,6 +374,9 @@ export default function VerificationForms() {
                   value: String(p.student_program_id),
                   label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
                 }))}
+                onSearch={programOptions.search}
+                loading={programOptions.loading}
+                searchingMessage={t('crud.searching')}
                 value={form.student_program_id}
                 onChange={(v) => {
                   setForm((f) => ({ ...f, student_program_id: v }))
@@ -474,7 +480,7 @@ export default function VerificationForms() {
                   </span>
                 ))}
               </div>
-              {availableTeachers.length > 0 && (
+              {canAddReferee && (
                 <div className="mt-3">
                   <Combobox
                     options={[
@@ -488,6 +494,9 @@ export default function VerificationForms() {
                     onChange={(v) => {
                       if (v) addReferee(Number(v))
                     }}
+                    onSearch={teacherOptions.search}
+                    loading={teacherOptions.loading}
+                    searchingMessage={t('crud.searching')}
                     placeholder={`${t('fields.addReferee')}…`}
                     searchPlaceholder={t('crud.search')}
                     emptyMessage={t('crud.noResults')}

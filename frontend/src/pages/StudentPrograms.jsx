@@ -20,6 +20,7 @@ import { toWesternDigits } from '../utils/validation'
 import { translateError } from '../utils/translateError'
 import { formatSupervisorName } from '../utils/formatters'
 import { useOptions } from '../hooks/useOptions'
+import { useAsyncOptions } from '../hooks/useAsyncOptions'
 
 const SEMESTER_ORDINAL_KEYS = {
   1: 'fields.firstSemester',
@@ -189,10 +190,8 @@ export default function StudentPrograms() {  const { t } = useLanguage()
   const toast = useToast()
 
   const crud = useCrud('/student-programs')
-  const { env: studentsEnv } = useOptions('/students?per_page=500')
   const { env: departmentsEnv } = useOptions('/departments?per_page=500')
   const { env: degreesEnv } = useOptions('/degrees?per_page=500')
-  const students = studentsEnv?.data?.data ?? []
   const departments = departmentsEnv?.data?.data ?? []
   const degrees = degreesEnv?.data?.data ?? []
   const [plans, setPlans] = useState([])
@@ -201,6 +200,10 @@ export default function StudentPrograms() {  const { t } = useLanguage()
 
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
+  // The server searches students by name *and* registration number, so the
+  // same list serves the student picker and the registration-number typeahead.
+  const studentOptions = useAsyncOptions('/students', { selectedIds: form.student_id })
+  const students = studentOptions.items
   const [modalOpen, setModalOpen] = useState(false)
 
   // Guard against leaving the page with unsaved edits in the modal.
@@ -263,7 +266,7 @@ export default function StudentPrograms() {  const { t } = useLanguage()
       if (key === 'student_id' && value !== f.student_id) {
         // Prefill the registration number from the selected student — it is
         // edited here and persisted back to the student record on save.
-        const selected = students.find((s) => String(s.student_id) === String(value))
+        const selected = studentOptions.byId(value)
         next.registration_number = selected?.registration_number ?? ''
       }
       if (key === 'department_id' && value !== f.department_id) {
@@ -558,6 +561,9 @@ export default function StudentPrograms() {  const { t } = useLanguage()
                   value: String(s.student_id),
                   label: [s.name, s.registration_number].filter(Boolean).join(' — '),
                 }))}
+                onSearch={studentOptions.search}
+                loading={studentOptions.loading}
+                searchingMessage={t('crud.searching')}
                 value={form.student_id}
                 onChange={(v) => {
                   setField('student_id', v)
@@ -576,7 +582,11 @@ export default function StudentPrograms() {  const { t } = useLanguage()
                 students={students}
                 value={form.registration_number}
                 currentStudentId={form.student_id || editing?.student_id}
-                onInput={(v) => setField('registration_number', toWesternDigits(v))}
+                onInput={(v) => {
+                  const number = toWesternDigits(v)
+                  setField('registration_number', number)
+                  studentOptions.search(number)
+                }}
                 onSelect={(s) => {
                   setField('student_id', String(s.id))
                   setField('registration_number', s.number ?? '')

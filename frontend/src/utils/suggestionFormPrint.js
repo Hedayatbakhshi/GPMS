@@ -76,8 +76,10 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
     : Array.isArray(form?.supervisors)
       ? form.supervisors
       : []
+  // Prefer the teacher embedded on the row (show/index eager-load it); the
+  // page-built map is a fallback for payloads without the relation.
   const supervisorList = supervisors
-    .map((s) => esc(supervisorNames?.get(s.supervisor_teacher_id) ?? ''))
+    .map((s) => esc(formatSupervisorName(s.supervisor_teacher) || supervisorNames?.get(s.supervisor_teacher_id) || ''))
     .filter(Boolean)
     .join(', ')
 

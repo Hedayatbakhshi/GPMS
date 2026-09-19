@@ -16,7 +16,7 @@ import { Combobox } from '../components/ui/combobox'
 import { openPrintWindow } from '../utils/officialForms'
 import { buildParticipantsFormHtml } from '../utils/participantsFormPrint'
 import { translateError } from '../utils/translateError'
-import { useOptions } from '../hooks/useOptions'
+import { useAsyncOptions } from '../hooks/useAsyncOptions'
 
 const EMPTY_PARTICIPANT = { name: '', last_name: '', job: '', workplace: '' }
 const CONFIRMATION_OPTIONS = ['pending', 'confirmed', 'not_confirmed']
@@ -27,9 +27,9 @@ export default function Participants() {
   const toast = useToast()
 
   const crud = useCrud('/participant-tables')
-  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
-  const programs = programsEnv?.data?.data ?? []
   const [form, setForm] = useState({ student_program_id: '' })
+  const programOptions = useAsyncOptions('/student-programs?lite=1', { selectedIds: form.student_program_id })
+  const programs = programOptions.items
   const [editing, setEditing] = useState(null) // the selected table row
   const [participants, setParticipants] = useState([])
   const [participantForm, setParticipantForm] = useState(EMPTY_PARTICIPANT)
@@ -337,6 +337,9 @@ export default function Participants() {
                   value: String(p.student_program_id),
                   label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
                 }))}
+                onSearch={programOptions.search}
+                loading={programOptions.loading}
+                searchingMessage={t('crud.searching')}
                 value={form.student_program_id}
                 onChange={(v) => {
                   setForm((f) => ({ ...f, student_program_id: v }))

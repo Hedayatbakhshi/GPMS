@@ -14,7 +14,7 @@ import Modal from '../components/Modal'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
-import { useOptions } from '../hooks/useOptions'
+import { useAsyncOptions } from '../hooks/useAsyncOptions'
 
 const EMPTY = { student_program_id: '', title: '', pdf: null, word: null, registration_date: '' }
 
@@ -43,12 +43,13 @@ export default function Proposals() {
   // proposals list. No custom filter object is needed since proposals
   // only support text search (no dropdown filters).
   const crud = useCrud('/proposals')
-  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
-  const programs = programsEnv?.data?.data ?? []
-  // A proposal is always created for a program whose topic has been approved
-  // by the committee, so eligible programs always have a topic to show.
-  const eligiblePrograms = programs.filter((p) => approvedTopicOf(p))
   const [form, setForm] = useState(EMPTY)
+  const programOptions = useAsyncOptions('/student-programs?lite=1', { selectedIds: form.student_program_id })
+  const programs = programOptions.items
+  // A proposal is always created for a program whose topic has been approved
+  // by the committee, so eligible programs always have a topic to show. The
+  // rule is applied to the server's search results on the client.
+  const eligiblePrograms = programs.filter((p) => approvedTopicOf(p))
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -412,6 +413,9 @@ export default function Proposals() {
                   value: String(p.student_program_id),
                   label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
                 }))}
+                onSearch={programOptions.search}
+                loading={programOptions.loading}
+                searchingMessage={t('crud.searching')}
                 value={form.student_program_id}
                 onChange={(v) => {
                   handleProgramChange(v)

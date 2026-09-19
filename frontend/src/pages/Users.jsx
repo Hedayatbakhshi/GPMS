@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Building2, KeyRound, LogOut, Pencil, Plus, Power, Search, Trash2, UserRound, X } from 'lucide-react'
 import { api } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
+import { useAsyncOptions } from '../hooks/useAsyncOptions'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
 import useDirtyModalClose from '../hooks/useDirtyModalClose'
 import { useAuth } from '../context/AuthContext'
@@ -41,7 +42,6 @@ export default function Users() {
 
   const crud = useCrud('/users')
   const [allRoles, setAllRoles] = useState([])
-  const [teacherOptions, setTeacherOptions] = useState([])
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -76,15 +76,21 @@ export default function Users() {
   const showTeacherLink = canViewTeachers && (createNeedsTeacherLink || editIsTeacherScoped)
   // One account per supervisor record (uq_supervisors_user), so an already
   // linked record only stays offered to the account that currently holds it.
-  const teacherLinkOptions = (teacherOptions ?? [])
+  // Server-searched teacher list; the linked/selected record is seeded so its
+  // label renders even when it isn't on the current result page.
+  const teacherSearch = useAsyncOptions('/supervisor-teachers', {
+    selectedIds: [form.supervisor_teacher_id, editing?.supervisor_teacher?.supervisor_teacher_id],
+    enabled: canViewTeachers,
+  })
+  const teacherOptions = teacherSearch.items
+  const teacherLinkOptions = teacherOptions
     .filter((x) => !x.user_id || Number(x.user_id) === Number(editing?.user_id))
     .map((x) => ({ value: String(x.supervisor_teacher_id), label: formatSupervisorName(x) }))
 
+  // Linking/unlinking a user changes `user_id` on the teacher record (a write
+  // to /users, not /supervisor-teachers), so refresh the list explicitly.
   function loadTeacherOptions() {
-    if (!canViewTeachers) return
-    api('/supervisor-teachers?per_page=500')
-      .then((res) => setTeacherOptions(res.data.data ?? []))
-      .catch(() => setTeacherOptions([]))
+    if (canViewTeachers) teacherSearch.reload()
   }
 
   // When the edited record IS the signed-in user, the header / account menu /
@@ -211,12 +217,6 @@ export default function Users() {
       .then((res) => setAllRoles(res.data.data ?? []))
       .catch(() => {})
   }, [])
-
-  useEffect(() => {
-    loadTeacherOptions()
-    // Supervisor options only depend on the caller's scope, not on the modal.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canViewTeachers])
 
   function openCreate() {
     setEditing(null)
@@ -576,6 +576,9 @@ export default function Users() {
     >
       <Combobox
         options={teacherLinkOptions}
+        onSearch={teacherSearch.search}
+        loading={teacherSearch.loading}
+        searchingMessage={t('crud.searching')}
         value={form.supervisor_teacher_id}
         onChange={(v) => {
           setTeacherError(null)

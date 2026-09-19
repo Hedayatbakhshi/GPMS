@@ -41,6 +41,11 @@ class ReceivingDocumentController extends Controller
         if ($request->filled('student_program_id')) {
             $query->where('student_program_id', $request->integer('student_program_id'));
         }
+        if ($request->filled('search')) {
+            $search = $this->escapeLike($request->input('search'));
+            $query->whereHas('studentProgram.student', fn ($q) => $q->where('name', 'like', "%{$search}%")
+                ->orWhere('registration_number', 'like', "%{$search}%"));
+        }
 
         return $this->success(
             $query->orderByDesc('created_at')->paginate((int) $request->input('per_page', 15)),

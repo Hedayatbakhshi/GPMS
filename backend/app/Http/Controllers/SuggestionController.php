@@ -30,13 +30,18 @@ class SuggestionController extends Controller
             ->whereHas('studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['studentProgram.student', 'studentProgram.department', 'topics', 'suggestedSupervisors', 'committeeDecision']);
+            ->with(['studentProgram.student', 'studentProgram.department', 'topics', 'suggestedSupervisors.supervisorTeacher', 'committeeDecision']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
         }
         if ($request->filled('student_program_id')) {
             $query->where('student_program_id', $request->integer('student_program_id'));
+        }
+        if ($request->filled('search')) {
+            $search = $this->escapeLike($request->input('search'));
+            $query->whereHas('studentProgram.student', fn ($q) => $q->where('name', 'like', "%{$search}%")
+                ->orWhere('registration_number', 'like', "%{$search}%"));
         }
 
         return $this->success(

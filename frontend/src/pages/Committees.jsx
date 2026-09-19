@@ -17,6 +17,7 @@ import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import YearField from '../components/YearField'
 import { useOptions } from '../hooks/useOptions'
+import { useAsyncOptions } from '../hooks/useAsyncOptions'
 import { formatSupervisorName } from '../utils/formatters'
 
 const EMPTY = { committee_name: '', department_id: '', degree_id: '', academic_year: '', status: 'active' }
@@ -47,15 +48,19 @@ export default function Committees() {
   const crud = useCrud('/committees')
   const { env: departmentsEnv } = useOptions('/departments?per_page=500')
   const { env: degreesEnv } = useOptions('/degrees?per_page=500')
-  const { env: teachersEnv } = useOptions('/supervisor-teachers?per_page=500')
   const departments = departmentsEnv?.data?.data ?? []
   const degrees = degreesEnv?.data?.data ?? []
-  const teachers = teachersEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
   const [members, setMembers] = useState([]) // create-mode rows
   const [editing, setEditing] = useState(null)
   const [detail, setDetail] = useState(null) // show() payload: members
   const [memberForm, setMemberForm] = useState(EMPTY_MEMBER)
+  // One searched teacher list shared by every member row; chosen ids are
+  // seeded so their labels survive whatever another row searches for.
+  const teacherOptions = useAsyncOptions('/supervisor-teachers', {
+    selectedIds: [...members.map((m) => m.supervisor_teacher_id), memberForm.supervisor_teacher_id],
+  })
+  const teachers = teacherOptions.items
   const [modalOpen, setModalOpen] = useState(false)
 
   // Guard against leaving the page with unsaved edits in the modal.
@@ -450,6 +455,9 @@ export default function Committees() {
                               )
                               .map((x) => ({ value: String(x.supervisor_teacher_id), label: formatSupervisorName(x) })),
                           ]}
+                          onSearch={teacherOptions.search}
+                          loading={teacherOptions.loading}
+                          searchingMessage={t('crud.searching')}
                           value={m.supervisor_teacher_id}
                           onChange={(v) =>
                             setMembers((prev) => prev.map((x, j) => (j === i ? { ...x, supervisor_teacher_id: v } : x)))
@@ -529,6 +537,9 @@ export default function Committees() {
                         { value: '', label: t('fields.selectSupervisor') },
                         ...teachers.map((x) => ({ value: String(x.supervisor_teacher_id), label: formatSupervisorName(x) })),
                       ]}
+                      onSearch={teacherOptions.search}
+                      loading={teacherOptions.loading}
+                      searchingMessage={t('crud.searching')}
                       value={memberForm.supervisor_teacher_id}
                       onChange={(v) => setMemberForm((f) => ({ ...f, supervisor_teacher_id: v }))}
                       placeholder={t('fields.selectSupervisor')}

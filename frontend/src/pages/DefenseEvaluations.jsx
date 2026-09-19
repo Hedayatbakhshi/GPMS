@@ -34,7 +34,7 @@ import {Combobox} from '../components/ui/combobox'
 import {buildDefenseFormHtml, openPrintWindow} from '../utils/officialForms'
 import {translateError} from '../utils/translateError'
 import {toWesternDigits} from '../utils/validation'
-import {useOptions} from '../hooks/useOptions'
+import {useAsyncOptions} from '../hooks/useAsyncOptions'
 import {formatSupervisorName} from '../utils/formatters'
 
 const EMPTY = {student_program_id: '', location_id: '', defense_date: '', chairman_verification: ''}
@@ -61,11 +61,11 @@ export default function DefenseEvaluations() {
     const toast = useToast()
 
     const crud = useCrud('/defense-evaluations')
-    const {env: programsEnv} = useOptions('/student-programs?lite=1&per_page=500')
-    const programs = programsEnv?.data?.data ?? []
     const [locations, setLocations] = useState([])
     const [criteria, setCriteria] = useState([])
     const [form, setForm] = useState(EMPTY)
+    const programOptions = useAsyncOptions('/student-programs?lite=1', { selectedIds: form.student_program_id })
+    const programs = programOptions.items
     const [editing, setEditing] = useState(null)
     const [detail, setDetail] = useState(null)
     const [scores, setScores] = useState({})
@@ -900,6 +900,9 @@ export default function DefenseEvaluations() {
                                     value: String(p.student_program_id),
                                     label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
                                 }))}
+                                onSearch={programOptions.search}
+                                loading={programOptions.loading}
+                                searchingMessage={t('crud.searching')}
                                 value={form.student_program_id}
                                 onChange={(v) => {
                                     setForm((f) => ({...f, student_program_id: v}))

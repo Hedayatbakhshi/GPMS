@@ -15,7 +15,7 @@ import Modal from '../components/Modal'
 import { Field, FormError, PageHeader, WorkflowStatusBadge } from '../components/ui'
 import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
-import { useOptions } from '../hooks/useOptions'
+import { useAsyncOptions } from '../hooks/useAsyncOptions'
 
 const EMPTY = { receiving_document_id: '', library_id: '', librarian_id: '', status: 'pending', approval_date: '', remarks: '' }
 const STATUS_OPTIONS = ['pending', 'approved', 'rejected']
@@ -29,11 +29,11 @@ export default function DocumentApprovals() {
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const statusParam = searchParams.get('status')
-  const { env: documentsEnv } = useOptions('/receiving-documents?per_page=500')
-  const documents = documentsEnv?.data?.data ?? []
   const [libraries, setLibraries] = useState([])
   const [librarians, setLibrarians] = useState([])
   const [form, setForm] = useState(EMPTY)
+  const documentOptions = useAsyncOptions('/receiving-documents', { selectedIds: form.receiving_document_id })
+  const documents = documentOptions.items
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -310,6 +310,9 @@ export default function DocumentApprovals() {
                   value: String(d.receiving_document_id),
                   label: [d.student_program?.student?.name, d.student_program?.student?.registration_number].filter(Boolean).join(' — '),
                 }))}
+                onSearch={documentOptions.search}
+                loading={documentOptions.loading}
+                searchingMessage={t('crud.searching')}
                 value={form.receiving_document_id}
                 onChange={(v) => {
                   setForm((f) => ({ ...f, receiving_document_id: v }))

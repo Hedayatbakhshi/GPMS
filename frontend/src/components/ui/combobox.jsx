@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Check, ChevronDown, X } from "lucide-react"
+import { Check, ChevronDown, Loader2, X } from "lucide-react"
 import {
   ComboBox,
   Input,
@@ -20,6 +20,11 @@ import { cn } from "@/lib/utils"
  *   by the caller when building options.
  * — icon is an optional React element (e.g. <Circle className="..." />) that
  *   renders before the label in both the trigger and the dropdown list.
+ *
+ * Server search: pass `onSearch(query)` and the list stops filtering client-
+ * side — `options` are shown exactly as given and every keystroke is reported
+ * to the caller (debounce there; see useAsyncOptions). `loading` swaps the
+ * chevron for a spinner and shows `searchingMessage` while the list is empty.
  */
 function Combobox({
   options = [],
@@ -28,6 +33,9 @@ function Combobox({
   placeholder = "Select…",
   _searchPlaceholder = "Search…",
   emptyMessage = "No results found.",
+  searchingMessage = "Searching…",
+  onSearch,
+  loading = false,
   disabled = false,
   clearable = false,
   invalid = false,
@@ -70,6 +78,9 @@ function Combobox({
       selected={selected}
       placeholder={placeholder}
       emptyMessage={emptyMessage}
+      searchingMessage={searchingMessage}
+      onSearch={onSearch}
+      loading={loading}
       disabled={disabled}
       clearable={clearable}
       invalid={invalid}
@@ -102,7 +113,7 @@ function Combobox({
 }
 
 /* ── Popover items list (shared) ──────────────────────────────── */
-function PopoverList({ items, selectedKey, emptyMessage }) {
+function PopoverList({ items, selectedKey, emptyMessage, loading = false, searchingMessage }) {
   // Dynamically detect RTL
   const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl"
 
@@ -110,8 +121,9 @@ function PopoverList({ items, selectedKey, emptyMessage }) {
     <ListBox
       items={items}
       emptyState={
-        <div className="py-6 text-center text-sm text-slate-500 dark:text-neutral-400">
-          {emptyMessage}
+        <div className="flex items-center justify-center gap-2 py-6 text-center text-sm text-slate-500 dark:text-neutral-400">
+          {loading && <Loader2 className="size-3.5 animate-spin text-brand-500" aria-hidden="true" />}
+          {loading ? searchingMessage : emptyMessage}
         </div>
       }
       className="max-h-72 overflow-y-auto p-1 outline-none"
@@ -154,12 +166,13 @@ function PopoverList({ items, selectedKey, emptyMessage }) {
 
 /* ── Searchable: input trigger + popover listbox ───────────────── */
 function SearchableCombobox({
-  id, items, selectedKey, selected, placeholder, emptyMessage,
+  id, items, selectedKey, selected, placeholder, emptyMessage, searchingMessage, onSearch, loading,
   disabled, clearable, invalid, name, value, className, dirOverride, onSelectionChange, rest,
 }) {
   const triggerRef = React.useRef(null)
   const [triggerWidth, setTriggerWidth] = React.useState(0)
   const isRtl = dirOverride ? dirOverride === 'rtl' : (typeof document !== "undefined" && document.documentElement.dir === "rtl")
+  const isAsync = typeof onSearch === "function"
 
   React.useLayoutEffect(() => {
     if (triggerRef.current) {
@@ -167,12 +180,40 @@ function SearchableCombobox({
     }
   }, [])
 
+  // react-aria echoes the chosen label back into the input on select/blur.
+  // That is not a user query, so don't turn it into a server search. The
+  // echo arrives before the parent has re-rendered with the new `value`, so
+  // compare against every option label rather than the (stale) `selected`.
+  const handleInputChange = React.useCallback(
+    (text) => {
+      if (!isAsync) return
+      if (items.some((item) => item.textValue === text)) return
+      onSearch(text)
+    },
+    [isAsync, onSearch, items]
+  )
+
+  // After a pick, drop the narrowing query so the next open shows the base
+  // list again (the chosen record stays listed via the caller's seeding).
+  const handleSelectionChange = React.useCallback(
+    (key) => {
+      onSelectionChange(key)
+      if (isAsync && key !== null) onSearch("")
+    },
+    [isAsync, onSearch, onSelectionChange]
+  )
+
   return (
     <div className={cn("relative w-full", className)}>
       <ComboBox
         id={id}
+        // Passing `items` to the ComboBox itself switches react-aria to a
+        // controlled collection: no client-side filtering, the server's
+        // results are shown as-is.
+        items={isAsync ? items : undefined}
+        onInputChange={isAsync ? handleInputChange : undefined}
         selectedKey={selectedKey}
-        onSelectionChange={onSelectionChange}
+        onSelectionChange={handleSelectionChange}
         isDisabled={disabled}
         isInvalid={invalid}
         allowsEmptyCollection
@@ -229,7 +270,11 @@ function SearchableCombobox({
               type="button"
               className="p-0.5 text-slate-400 hover:text-slate-600 dark:text-neutral-500 dark:hover:text-neutral-300"
             >
-              <ChevronDown className="size-4" />
+              {loading ? (
+                <Loader2 className="size-4 animate-spin text-brand-500" data-testid="combobox-loading" />
+              ) : (
+                <ChevronDown className="size-4" />
+              )}
             </AriaButton>
           </div>
         </Group>
@@ -239,7 +284,13 @@ function SearchableCombobox({
           style={{ width: triggerWidth || undefined }}
           placement="bottom start"
         >
-          <PopoverList items={items} selectedKey={selectedKey} emptyMessage={emptyMessage} />
+          <PopoverList
+            items={items}
+            selectedKey={selectedKey}
+            emptyMessage={emptyMessage}
+            loading={loading}
+            searchingMessage={searchingMessage}
+          />
         </Popover>
       </ComboBox>
       {name && (

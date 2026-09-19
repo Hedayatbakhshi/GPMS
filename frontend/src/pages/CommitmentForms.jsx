@@ -16,7 +16,7 @@ import { Combobox } from '../components/ui/combobox'
 import { openPrintWindow } from '../utils/officialForms'
 import { buildCommitmentFormHtml, commitmentDocumentDefaults } from '../utils/commitmentFormPrint'
 import { translateError } from '../utils/translateError'
-import { useOptions } from '../hooks/useOptions'
+import { useAsyncOptions } from '../hooks/useAsyncOptions'
 
 const EMPTY = { student_program_id: '', father_name: '', job_title: '', workplace: '', ministry: '', verified: false }
 
@@ -26,9 +26,9 @@ export default function CommitmentForms() {
   const toast = useToast()
 
   const crud = useCrud('/commitment-forms')
-  const { env: programsEnv } = useOptions('/student-programs?lite=1&per_page=500')
-  const programs = programsEnv?.data?.data ?? []
   const [form, setForm] = useState(EMPTY)
+  const programOptions = useAsyncOptions('/student-programs?lite=1', { selectedIds: form.student_program_id })
+  const programs = programOptions.items
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [deleting, setDeleting] = useState(null)
@@ -395,6 +395,9 @@ export default function CommitmentForms() {
                   value: String(p.student_program_id),
                   label: [p.student?.name, p.student?.registration_number].filter(Boolean).join(' — '),
                 }))}
+                onSearch={programOptions.search}
+                loading={programOptions.loading}
+                searchingMessage={t('crud.searching')}
                 value={form.student_program_id}
                 onChange={(v) => {
                   setForm((f) => ({ ...f, student_program_id: v }))

@@ -16,6 +16,7 @@ import { Field, FormError, PageHeader } from '../components/ui'
 import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
+import { useAsyncOptions } from '../hooks/useAsyncOptions'
 import { formatSupervisorName } from '../utils/formatters'
 
 const EMPTY = {
@@ -45,9 +46,9 @@ export default function CommitteeOpinions() {
   const [deleting, setDeleting] = useState(null)
 
   // Related data for dropdowns
-  const { env: suggestionFormsEnv } = useOptions('/suggestion-forms?per_page=500')
+  const suggestionFormOptions = useAsyncOptions('/suggestion-forms', { selectedIds: form.suggestion_form_id })
+  const suggestionForms = suggestionFormOptions.items
   const { env: committeesEnv } = useOptions('/committees?per_page=500')
-  const suggestionForms = suggestionFormsEnv?.data?.data ?? []
   const committees = committeesEnv?.data?.data ?? []
   const [topics, setTopics] = useState([])
   const [supervisors, setSupervisors] = useState([])
@@ -279,6 +280,9 @@ export default function CommitteeOpinions() {
                   value: String(sf.suggestion_form_id),
                   label: sf.student_program?.student?.name ?? String(sf.suggestion_form_id),
                 }))}
+                onSearch={suggestionFormOptions.search}
+                loading={suggestionFormOptions.loading}
+                searchingMessage={t('crud.searching')}
                 value={form.suggestion_form_id}
                 onChange={(v) => {
                   setForm((f) => ({ ...f, suggestion_form_id: v }))
