@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { APP_VERSION, BETA_BANNER_KEY } from '../lib/appMeta'
 
 // Temporary Beta banner (remove when the Beta period ends):
-// localized pill (Beta / نشرات آزمایشی / آزمېښتي خپرونې) + one-line notice
+// localized pill (Beta / خدمات آزمایشی / آزمېښتي خپرونې) + one-line notice
 // + version tag. Dismissal is persisted in localStorage so it stays gone.
 export default function BetaBanner({ compact = false }) {
   const { t } = useLanguage()

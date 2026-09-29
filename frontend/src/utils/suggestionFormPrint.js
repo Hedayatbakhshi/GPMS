@@ -23,6 +23,7 @@
 
 import { formatCalendarDate } from './calendars'
 import { formatSupervisorName } from './formatters'
+import { buildPdfFileTitle } from './pdfFileTitle'
 
 function esc(value) {
   return String(value ?? '')
@@ -118,8 +119,18 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
 
   const dateLabel = formatCalendarDate(new Date(), 'shamsi', 'fa')
 
+  // «Save as PDF» file name — see utils/pdfFileTitle.js. The browser derives
+  // it from the print window's <title>.
+  const fileTitle = buildPdfFileTitle({
+    // The student's ID: the registrar's شماره ثبت when one exists,
+    // otherwise the student program's record id.
+    id: student.registration_number || sp.student_program_id || form.suggestion_form_id || '',
+    name: [studentName, student.last_name].filter(Boolean).join(' ').trim(),
+    formTitle: 'فورم پیشنهاد عنوان تیزس و انتخاب استاد رهنما',
+  })
+
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8">
-<title>فورم پیشنهاد عنوان تیزس و انتخاب استاد رهنما</title>
+<title>${esc(fileTitle)}</title>
 <style>
   @page { size: A4 portrait; margin: 12mm 22mm 10mm 22mm; }
   * { box-sizing: border-box; }

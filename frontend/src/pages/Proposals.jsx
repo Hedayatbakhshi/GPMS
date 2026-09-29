@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Eye, FileText, FileUp, Loader2, Pencil, Plus, Search, Upload } from 'lucide-react'
+import { Download, Eye, FileText, FileUp, Loader2, Pencil, Plus, Search, Upload } from 'lucide-react'
 import { apiUpload, downloadFile, fetchFile } from '../api/client'
 import { useCrud } from '../hooks/useCrud'
 import { useDirtyModalForm } from '../hooks/useUnsavedChangesGuard'
@@ -11,9 +11,11 @@ import DataTable from '../components/DataTable'
 import DateField from '../components/DateField'
 import Tooltip from '../components/Tooltip'
 import Modal from '../components/Modal'
+import FileInput from '../components/FileInput'
 import { Field, FormError, PageHeader } from '../components/ui'
 import { Combobox } from '../components/ui/combobox'
 import { translateError } from '../utils/translateError'
+import { buildPdfFileTitle } from '../utils/pdfFileTitle'
 import { useAsyncOptions } from '../hooks/useAsyncOptions'
 
 const EMPTY = { student_program_id: '', title: '', pdf: null, word: null, registration_date: '' }
@@ -32,6 +34,25 @@ function fileLabel(path) {
   if (!path) return null
   const parts = String(path).split('/')
   return parts[parts.length - 1]
+}
+
+/**
+ * Name the file gets when it is saved to disk:
+ * «<ID> <Name> <YYYY-MM-DD> - <Form>.<ext>» — the same scheme the printable
+ * forms use for «Save as PDF» (see utils/pdfFileTitle.js). The stored upload
+ * name stays visible in the row/preview, but never lands in Downloads.
+ */
+export function savedFileName(row, type, formTitle) {
+  const s = row?.student_program?.student
+  return (
+    buildPdfFileTitle({
+      // The student's ID: the registrar's شماره ثبت when one exists,
+      // otherwise the program / proposal record id.
+      id: s?.registration_number || row?.student_program_id || row?.proposal_id || '',
+      name: [s?.name || s?.name_dari, s?.last_name].filter(Boolean).join(' ').trim(),
+      formTitle,
+    }) + (type === 'pdf' ? '.pdf' : '.docx')
+  )
 }
 
 export default function Proposals() {
@@ -79,9 +100,7 @@ export default function Proposals() {
 
   async function handleDownload(row, type) {
     try {
-      const stored = type === 'pdf' ? row.pdf_path : row.word_path
-      const name = fileLabel(stored) || (type === 'pdf' ? 'proposal.pdf' : 'proposal.docx')
-      await downloadFile(`/proposals/${row.proposal_id}/download/${type}`, name)
+      await downloadFile(`/proposals/${row.proposal_id}/download/${type}`, savedFileName(row, type, t('fields.proposal')))
     } catch (err) {
       toast.error(translateError(err, t))
     }
@@ -96,10 +115,10 @@ export default function Proposals() {
   }
 
   // PDFs preview inline via an auth'd blob URL; Word docs can't render in a
-  // browser, so the modal offers the download instead.
+  // browser, so the modal offers the download instead. Both show the name
+  // the file will actually be saved under (see savedFileName).
   async function openPreview(row, type) {
-    const stored = type === 'pdf' ? row.pdf_path : row.word_path
-    const name = fileLabel(stored) || (type === 'pdf' ? 'proposal.pdf' : 'proposal.docx')
+    const name = savedFileName(row, type, t('fields.proposal'))
     if (type !== 'pdf') {
       setPreview({ url: null, name, type, row })
       return
@@ -441,19 +460,19 @@ export default function Proposals() {
           {!editing && (
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t('fields.pdfFile')}>
-                <input
-                  type="file"
+                <FileInput
                   accept="application/pdf"
-                  className="input py-1.5 text-sm"
-                  onChange={(e) => setForm((f) => ({ ...f, pdf: e.target.files?.[0] ?? null }))}
+                  label={t('fields.pdfFile')}
+                  value={form.pdf}
+                  onChange={(file) => setForm((f) => ({ ...f, pdf: file }))}
                 />
               </Field>
               <Field label={t('fields.wordFile')}>
-                <input
-                  type="file"
+                <FileInput
                   accept=".doc,.docx"
-                  className="input py-1.5 text-sm"
-                  onChange={(e) => setForm((f) => ({ ...f, word: e.target.files?.[0] ?? null }))}
+                  label={t('fields.wordFile')}
+                  value={form.word}
+                  onChange={(file) => setForm((f) => ({ ...f, word: file }))}
                 />
               </Field>
             </div>
@@ -480,7 +499,18 @@ export default function Proposals() {
             {t('common.loading')}
           </div>
         ) : preview?.type === 'pdf' && preview.url ? (
-          <iframe src={preview.url} title={preview.name} className="h-[70vh] w-full rounded-lg border border-slate-200 bg-white dark:border-neutral-700" />
+          <div className="space-y-3">
+            <iframe src={preview.url} title={preview.name} className="h-[70vh] w-full rounded-lg border border-slate-200 bg-white dark:border-neutral-700" />
+            {/* The browser's own PDF-viewer download button saves the blob
+                URL under a generic name — this button keeps the
+                «ID Name Date - Form» name. */}
+            <div className="flex justify-end">
+              <button onClick={() => preview.row && handleDownload(preview.row, 'pdf')} className="btn-primary">
+                <Download className="h-4 w-4" />
+                {t('crud.downloadFile')}
+              </button>
+            </div>
+          </div>
         ) : preview?.type === 'word' ? (
           <div className="flex flex-col items-center gap-4 py-12 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-3xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
@@ -521,19 +551,19 @@ export default function Proposals() {
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t('fields.pdfFile')}>
-              <input
-                type="file"
+              <FileInput
                 accept="application/pdf"
-                className="input py-1.5 text-sm"
-                onChange={(e) => setVersionFile((f) => ({ ...f, pdf: e.target.files?.[0] ?? null }))}
+                label={t('fields.pdfFile')}
+                value={versionFile.pdf}
+                onChange={(file) => setVersionFile((f) => ({ ...f, pdf: file }))}
               />
             </Field>
             <Field label={t('fields.wordFile')}>
-              <input
-                type="file"
+              <FileInput
                 accept=".doc,.docx"
-                className="input py-1.5 text-sm"
-                onChange={(e) => setVersionFile((f) => ({ ...f, word: e.target.files?.[0] ?? null }))}
+                label={t('fields.wordFile')}
+                value={versionFile.word}
+                onChange={(file) => setVersionFile((f) => ({ ...f, word: file }))}
               />
             </Field>
           </div>

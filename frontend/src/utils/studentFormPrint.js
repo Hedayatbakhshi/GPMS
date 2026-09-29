@@ -14,6 +14,7 @@
 
 import { STUDENT_FORM_TABLE, STUDENT_FORM_PARAGRAPHS } from './studentFormGrid'
 import { parseGregorian, toCalendarParts } from './calendars'
+import { buildPdfFileTitle } from './pdfFileTitle'
 
 function esc(value) {
   return String(value ?? '')
@@ -32,6 +33,21 @@ function pad2(n) {
 function assetUrl(name) {
   const base = typeof window !== 'undefined' && window.location ? window.location.origin : ''
   return `${base}/${name}`
+}
+
+/**
+ * Suggested PDF file name — see utils/pdfFileTitle.js. The browser takes it
+ * from the print window's <title>, so «Print → Save as PDF» offers
+ * «<ID> <Name> <YYYY-MM-DD> - <Form title>.pdf».
+ */
+function pdfFileTitle(s) {
+  return buildPdfFileTitle({
+    // The student's ID: the registrar's شماره ثبت when one exists,
+    // otherwise the record's primary key.
+    id: s.registration_number || s.student_id || '',
+    name: [s.name || s.name_dari, s.last_name].filter(Boolean).join(' ').trim(),
+    formTitle: 'فورم شهرت محصل',
+  })
 }
 
 /**
@@ -204,7 +220,7 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
     </div>`
 
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
-<title>فورم شهرت محصل</title>
+<title>${esc(pdfFileTitle(s))}</title>
 <style>
   @page { size: A4 portrait; margin: 12mm 22mm 8mm 22mm; }
   * { box-sizing: border-box; }

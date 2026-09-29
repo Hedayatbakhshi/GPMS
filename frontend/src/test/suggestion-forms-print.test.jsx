@@ -65,6 +65,28 @@ describe('buildSuggestionFormPdfHtml (فورم پیشنهاد عنوان تیز�
     const empty = buildSuggestionFormPdfHtml({}, new Map())
     expect(empty).toContain('فورم پیشنهاد عنوان تیزس')
     expect(empty).toContain('&nbsp;')
+    // No student to name → the title is just the form's own name.
+    expect(empty).toContain('<title>فورم پیشنهاد عنوان تیزس و انتخاب استاد رهنما</title>')
+  })
+
+  test('names the saved PDF «ID Name YYYY-MM-DD - Form» through the document title', () => {
+    const titled = buildSuggestionFormPdfHtml(
+      {
+        ...form,
+        student_program: {
+          ...form.student_program,
+          student: { ...form.student_program.student, registration_number: 'STU-2026-0001' },
+        },
+      },
+      new Map(),
+    )
+    const title = titled.match(/<title>([^<]*)<\/title>/)?.[1]
+    const now = new Date()
+    const pad = (n) => String(n).padStart(2, '0')
+    const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+    // The browser derives the «Save as PDF» file name from the <title>.
+    expect(title).toBe(`STU-2026-0001 احمد رشاد ${date} - فورم پیشنهاد عنوان تیزس و انتخاب استاد رهنما`)
+    expect(title).not.toMatch(/[\\/:*?"<>|]/)
   })
 
   test('shows تایید in the تعیین استاد رهنما ملاحظات cell when the chairman verified the decision', () => {

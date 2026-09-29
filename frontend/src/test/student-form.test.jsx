@@ -116,8 +116,28 @@ describe('buildStudentInfoFormHtml (جدول شهرت)', () => {
     expect(noProgram).not.toContain('برنامه دوکتورا ( ریاضی تطبیقی)')
     expect(noProgram).not.toContain('ریاضی تطبیقی')
     // The registration number is a separate identifier — it must never be
-    // substituted into the concours slot.
-    expect(noProgram).not.toContain('STU-2026-0001')
+    // substituted into the concours slot. (It does name the saved PDF via
+    // the document <title>, which is a separate, intended use.)
+    expect(noProgram).not.toContain('(STU-2026-0001)')
+    expect(noProgram).not.toContain('شماره ID کانکور دوکتورا : (STU-2026-0001)')
+  })
+
+  it('names the saved PDF «ID Name YYYY-MM-DD - Form» through the document title', () => {
+    const title = html.match(/<title>([^<]*)<\/title>/)?.[1]
+    const now = new Date()
+    const pad = (n) => String(n).padStart(2, '0')
+    const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+    // The browser derives the «Save as PDF» file name from the <title>.
+    expect(title).toBe(`STU-2026-0001 احمد رشاد وردک ${date} - فورم شهرت محصل`)
+    // Illegal file-name characters are stripped from the name part.
+    expect(title).not.toMatch(/[\\/:*?"<>|]/)
+  })
+
+  it('falls back to the record id, then to the form title, when unnamed', () => {
+    const byId = buildStudentInfoFormHtml({ ...student, registration_number: null, student_id: 42 }, () => '', 'rtl')
+    expect(byId).toMatch(/^[\s\S]*<title>42 احمد رشاد وردک \d{4}-\d{2}-\d{2} - فورم شهرت محصل<\/title>/)
+    const empty = buildStudentInfoFormHtml({}, () => '', 'rtl')
+    expect(empty).toContain('<title>فورم شهرت محصل</title>')
   })
 
   it("prints the program's concours ID in the letterhead's ID کانکور slot", () => {
