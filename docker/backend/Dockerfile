@@ -1,4 +1,4 @@
-# GPMS backend — Laravel API (php:8.5-cli, matches the host PHP the composer.lock was resolved with)
+# GPMS backend — Laravel API (php:8.5-cli, latest stable)
 FROM php:8.5-cli
 
 # Extensions Laravel/Composer need

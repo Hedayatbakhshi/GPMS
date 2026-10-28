@@ -360,4 +360,128 @@ class AuthTest extends BaseTestCase
             'Token expiry was not extended by the request'
         );
     }
+
+    /**
+     * A signed-in user can rotate their own password (self-service). The change
+     * is persisted — the old password dies, the new one signs in — and audited.
+     */
+    public function test_user_can_change_own_password(): void
+    {
+        $login = $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk();
+
+        $this->withToken($login->json('data.token'))->postJson('/api/auth/password', [
+            'current_password'      => 'admin123',
+            'password'              => 'newsecret123',
+            'password_confirmation' => 'newsecret123',
+        ])->assertOk()->assertJsonPath('success', true);
+
+        app('auth')->forgetGuards(); // simulate a fresh request process
+
+        // The old password is no longer valid…
+        $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertStatus(401);
+
+        // …and the new one signs in.
+        $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'newsecret123',
+        ])->assertOk();
+
+        $entry = ActivityLog::query()
+            ->where('action', 'auth.change-password')
+            ->orderByDesc('log_id')
+            ->first();
+        $this->assertNotNull($entry, 'Password change must be recorded in the audit trail');
+        $this->assertStringContainsString('admin', $entry->description);
+    }
+
+    /**
+     * Re-authentication is required: a wrong current password is rejected and
+     * the stored password is left untouched.
+     */
+    public function test_password_change_rejects_wrong_current_password(): void
+    {
+        $login = $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk();
+
+        $this->withToken($login->json('data.token'))->postJson('/api/auth/password', [
+            'current_password'      => 'wrong-password',
+            'password'              => 'newsecret123',
+            'password_confirmation' => 'newsecret123',
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'errors.current_password_incorrect');
+
+        app('auth')->forgetGuards();
+
+        // The original password still works — nothing was changed.
+        $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk();
+    }
+
+    /**
+     * The new password must meet the minimum length and be confirmed.
+     */
+    public function test_password_change_validates_new_password(): void
+    {
+        $token = $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk()->json('data.token');
+
+        // Too short.
+        $this->withToken($token)->postJson('/api/auth/password', [
+            'current_password'      => 'admin123',
+            'password'              => 'short',
+            'password_confirmation' => 'short',
+        ])->assertStatus(422);
+
+        // Confirmation mismatch.
+        $this->withToken($token)->postJson('/api/auth/password', [
+            'current_password'      => 'admin123',
+            'password'              => 'newsecret123',
+            'password_confirmation' => 'different123',
+        ])->assertStatus(422);
+    }
+
+    /**
+     * Rotating the password revokes every other session (a stolen token must
+     * not outlive the change) but keeps the caller's own token alive, so the
+     * user is not signed out of the browser they changed it from.
+     */
+    public function test_password_change_revokes_other_sessions(): void
+    {
+        $user = User::where('username', 'admin')->firstOrFail();
+
+        $login = $this->postJson('/api/auth/login', [
+            'username' => 'admin',
+            'password' => 'admin123',
+        ])->assertOk();
+        $current = $login->json('data.token');
+
+        $other = $user->createToken('integration', ['*'])->plainTextToken;
+
+        $this->withToken($current)->postJson('/api/auth/password', [
+            'current_password'      => 'admin123',
+            'password'              => 'newsecret123',
+            'password_confirmation' => 'newsecret123',
+        ])->assertOk();
+
+        app('auth')->forgetGuards(); // simulate a fresh request process
+
+        // The other session is dead…
+        $this->withToken($other)->getJson('/api/auth/me')->assertStatus(401);
+
+        // …the caller's own token still works.
+        $this->withToken($current)->getJson('/api/auth/me')->assertOk();
+    }
 }

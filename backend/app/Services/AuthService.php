@@ -89,4 +89,38 @@ class AuthService
         ActivityLogger::log($user, 'auth.logout', null, "User {$user->username} logged out");
         $user->currentAccessToken()?->delete();
     }
+
+    /**
+     * Self-service password change (SEC-003/004): re-verify the current
+     * password before rotating it, so a hijacked session cannot lock the real
+     * owner out. Rotating the password also revokes every OTHER token the
+     * account holds — a stolen token must not outlive the change — while the
+     * caller's own token (identified by $keepTokenId) is kept so the user is
+     * not signed out mid-session.
+     *
+     * Returns false (and audits the attempt) when the current password does
+     * not match; the caller maps that to a 422.
+     */
+    public function changePassword(User $user, string $currentPassword, string $newPassword, ?int $keepTokenId = null): bool
+    {
+        if (! Hash::check($currentPassword, $user->password_hash)) {
+            ActivityLogger::log($user, 'auth.change-password-failed', null, "Failed password change for {$user->username}");
+
+            return false;
+        }
+
+        $user->forceFill(['password_hash' => Hash::make($newPassword)])->save();
+
+        // Drop every other session of this account, but keep the token that is
+        // making this request so the current browser stays signed in.
+        $others = $user->tokens();
+        if ($keepTokenId !== null) {
+            $others->where('id', '!=', $keepTokenId);
+        }
+        $others->delete();
+
+        ActivityLogger::log($user, 'auth.change-password', null, "User {$user->username} changed their password");
+
+        return true;
+    }
 }

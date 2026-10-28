@@ -4,12 +4,18 @@ import { Camera, ChevronDown, CornerDownLeft, HelpCircle, LayoutGrid, Loader2, L
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
-import { api, apiUpload, apiOptions } from '../api/client'
+import { api, apiUpload } from '../api/client'
 import { NAV_SECTIONS } from './nav'
 import ApprovalBell from './ApprovalBell'
 import ThemeSwitch from './ThemeSwitch'
 import Tooltip from './Tooltip'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from './ui/hover-card'
+
+// Stable DOM ids wiring the search input to its results list (combobox/listbox
+// pattern): aria-controls on the input points at the listbox and the active
+// row is announced through aria-activedescendant.
+const SEARCH_LISTBOX_ID = 'header-search-listbox'
+const SEARCH_LISTBOX_MOBILE_ID = 'header-search-listbox-mobile'
 
 export default function Header({ onMenuClick, menuOpen = false, entrance = false }) {
   const { user, roles, logout, refreshUser, hasPermission } = useAuth()
@@ -79,7 +85,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
       await Promise.all(sources.filter(s=>!s.local).map(async src=>{
         try{
           const ep= src.key==='teachers' ? 'supervisor-teachers' : src.key==='programs' ? 'student-programs' : 'students'
-          const res= await apiOptions(`/${ep}?search=${encodeURIComponent(query.trim())}&per_page=6`)
+          const res= await api(`/${ep}?search=${encodeURIComponent(query.trim())}&per_page=6`)
           out[src.key]= res.data?.data ?? []
         }catch{ out[src.key]=[] }
       }))
@@ -151,7 +157,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
     return row.department?.department_name ?? ''
   }
 
-  const showDropdown = (focused || mobileOpen) && (query.trim() || true)
+  const showDropdown = focused || mobileOpen
 
   return (
     <header
@@ -167,7 +173,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
           <button
             onClick={onMenuClick}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-white/60 hover:text-slate-700 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-200"
-            aria-label="Toggle sidebar"
+            aria-label={t('common.toggleSidebar')}
           >
             <Menu className="h-[18px] w-[18px]" />
           </button>
@@ -188,6 +194,11 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
               placeholder={t('header.search')}
               className="h-full w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-neutral-100 dark:placeholder:text-neutral-500"
               aria-label={t('header.search')}
+              role="combobox"
+              aria-expanded={focused}
+              aria-controls={SEARCH_LISTBOX_ID}
+              aria-autocomplete="list"
+              aria-activedescendant={focused && flat[active] ? `${SEARCH_LISTBOX_ID}-opt-${active}` : undefined}
             />
             {!focused && (
               <kbd className="hidden shrink-0 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium leading-none text-slate-500 dark:border-white/10 dark:bg-white/10 dark:text-neutral-400 lg:inline-block">
@@ -195,20 +206,20 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
               </kbd>
             )}
             {focused && query && (
-              <button onClick={()=> setQuery('')} className="shrink-0 rounded-md p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10" aria-label="Clear"><X className="h-3.5 w-3.5" /></button>
+              <button onClick={()=> setQuery('')} className="shrink-0 rounded-md p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={t('common.clear')}><X className="h-3.5 w-3.5" /></button>
             )}
           </div>
           {/* dropdown */}
           {showDropdown && focused && (
             <div ref={dropdownRef} className="panel absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden">
-              <div className="max-h-[380px] overflow-y-auto">
-                {query.trim() && loading && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('common.loading')}</p>}
-                {query.trim() && !loading && flat.length===0 && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('palette.noResults')}</p>}
+              <div id={SEARCH_LISTBOX_ID} role="listbox" aria-label={t('header.search')} className="max-h-[380px] overflow-y-auto">
+                {query.trim() && loading && <p role="presentation" className="px-3 py-6 text-center text-sm text-slate-500">{t('common.loading')}</p>}
+                {query.trim() && !loading && flat.length===0 && <p role="presentation" className="px-3 py-6 text-center text-sm text-slate-500">{t('palette.noResults')}</p>}
                 {!loading && sources.map(src=>{
                   const rows=results[src.key]??[]; if(!rows.length) return null
                   const Icon=src.icon
                   return (
-                    <div key={src.key} className="mb-1">
+                    <div key={src.key} role="group" aria-label={src.label} className="mb-1">
                       <p className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500"><Icon className="h-3.5 w-3.5" />{src.label}</p>
                       {rows.map(row=>{
                         const idx=flat.findIndex(f=> f.key===src.key && f.row===row)
@@ -217,6 +228,9 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
                           <button
                             key={row.id ?? row[`${src.key==='programs' ? 'student_program' : src.key==='teachers' ? 'supervisor_teacher' : 'student'}_id`] ?? idx}
                             data-active={idx===active}
+                            role="option"
+                            id={`${SEARCH_LISTBOX_ID}-opt-${idx}`}
+                            aria-selected={idx===active}
                             onMouseEnter={()=> setActive(idx)}
                             onClick={()=> select(flat[idx])}
                             className={`panel-item gap-3 ${idx===active ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-200' : ''}`}
@@ -236,7 +250,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
               </div>
               <div className="flex items-center justify-between border-t border-slate-100 px-2.5 py-2 dark:border-neutral-700">
                 <span className="panel-hint">{t('palette.hint')}</span>
-                <span className="panel-hint hidden sm:inline">ESC to close</span>
+                <span className="panel-hint hidden sm:inline">{t('common.escToClose')}</span>
               </div>
             </div>
           )}
@@ -265,6 +279,12 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
                 onKeyDown={onKeyDown}
                 placeholder={t('header.search')}
                 className="h-full w-full bg-transparent text-sm outline-none dark:text-neutral-100"
+                aria-label={t('header.search')}
+                role="combobox"
+                aria-expanded={mobileOpen}
+                aria-controls={SEARCH_LISTBOX_MOBILE_ID}
+                aria-autocomplete="list"
+                aria-activedescendant={mobileOpen && flat[active] ? `${SEARCH_LISTBOX_MOBILE_ID}-opt-${active}` : undefined}
               />
               <button onClick={()=> { setMobileOpen(false); setQuery(''); setFocused(false) }} className="shrink-0 text-slate-400"><X className="h-4 w-4" /></button>
             </div>
@@ -274,17 +294,17 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
       {/* mobile dropdown portal */}
       {mobileOpen && showDropdown && (
         <div ref={mobileDropdownRef} className="panel absolute inset-x-3 top-[68px] z-30 overflow-hidden md:hidden">
-          <div className="max-h-[60vh] overflow-y-auto">
+          <div id={SEARCH_LISTBOX_MOBILE_ID} role="listbox" aria-label={t('header.search')} className="max-h-[60vh] overflow-y-auto">
             {query.trim() && loading && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('common.loading')}</p>}
             {query.trim() && !loading && flat.length===0 && <p className="px-3 py-6 text-center text-sm text-slate-500">{t('palette.noResults')}</p>}
             {!loading && sources.map(src=>{
               const rows=results[src.key]??[]; if(!rows.length) return null
               return (
-                <div key={src.key}>
+                <div key={src.key} role="group" aria-label={src.label}>
                   <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-500">{src.label}</p>
                   {rows.map(row=>{
                     const idx=flat.findIndex(f=> f.key===src.key && f.row===row)
-                    return <button key={idx} onClick={()=> select(flat[idx])} className="panel-item gap-3"><span className="text-sm text-slate-800 dark:text-neutral-100">{src.local ? row.label : row.name}</span></button>
+                    return <button key={idx} role="option" id={`${SEARCH_LISTBOX_MOBILE_ID}-opt-${idx}`} aria-selected={idx===active} onClick={()=> select(flat[idx])} className="panel-item gap-3"><span className="text-sm text-slate-800 dark:text-neutral-100">{src.local ? row.label : row.name}</span></button>
                   })}
                 </div>
               )
@@ -302,7 +322,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
         <span aria-hidden className="mx-1.5 hidden h-6 w-px bg-slate-200/60 dark:bg-white/10 sm:block" />
         <HoverCard openDelay={100} closeDelay={200}>
           <HoverCardTrigger asChild>
-            <button className="group flex items-center gap-2 rounded-full border border-slate-200/70 bg-[rgba(255,255,255,0.85)] backdrop-blur-md shadow-sm py-1 pe-1.5 ps-1 transition hover:bg-white dark:border-white/10 dark:bg-[rgba(23,23,23,0.88)] dark:hover:bg-white/10" aria-label="Account menu">
+            <button className="group flex items-center gap-2 rounded-full border border-slate-200/70 bg-[rgba(255,255,255,0.85)] backdrop-blur-md shadow-sm py-1 pe-1.5 ps-1 transition hover:bg-white dark:border-white/10 dark:bg-[rgba(23,23,23,0.88)] dark:hover:bg-white/10" aria-label={t('common.accountMenu')}>
               <span className={`${entrance ? 'shell-element-enter' : ''} flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-white shadow-sm transition-all duration-500 ease-in-out data-[state=open]:translate-y-1 data-[state=open]:scale-90 data-[state=open]:opacity-0`}>
                 {avatarSrc ? <img src={avatarSrc} alt={user?.username} className="h-full w-full object-cover" /> : <UserRound className="h-4 w-4" />}
               </span>

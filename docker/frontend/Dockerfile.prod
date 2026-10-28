@@ -7,7 +7,7 @@
 #
 # The dev image (Dockerfile in this directory) is unchanged — it still runs
 # the Vite dev server for `docker compose up`.
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 

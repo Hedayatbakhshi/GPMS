@@ -405,7 +405,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
           <button
             onClick={onClose}
             className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-neutral-800 lg:hidden"
-            aria-label="Close menu"
+            aria-label={t('common.closeMenu')}
           >
             <X className="h-5 w-5" />
           </button>

@@ -134,6 +134,38 @@ class AuthController extends Controller
         return $this->error('errors.no_avatar_provided', [], 422);
     }
 
+    /**
+     * POST /api/auth/password — self-service password change for the signed-in
+     * user. Requires the current password (re-authentication) and a new one of
+     * at least 8 characters; the new value must be repeated in
+     * `password_confirmation` (Laravel's `confirmed` rule). Other sessions of
+     * the account are revoked by AuthService so a stolen token cannot outlive
+     * the rotation.
+     */
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password'         => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $changed = $this->auth->changePassword(
+            $user,
+            $data['current_password'],
+            $data['password'],
+            $user->currentAccessToken()?->getKey(),
+        );
+
+        if (! $changed) {
+            return $this->error('errors.current_password_incorrect', [], 422);
+        }
+
+        return $this->success([], 'Password changed successfully');
+    }
+
     private function storeAvatar(UploadedFile $file, string $prefix): string
     {
         return $file->storeAs('avatars', $prefix.'.'.$file->extension(), 'public');

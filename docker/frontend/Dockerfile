@@ -1,5 +1,5 @@
-# GPMS frontend — React + Vite dev server (node:22-alpine)
-FROM node:22-alpine
+# GPMS frontend — React + Vite dev server (node:26-alpine)
+FROM node:26-alpine
 
 WORKDIR /app
 

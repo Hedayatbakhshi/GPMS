@@ -61,6 +61,17 @@ export function translateDescription(action, description, t) {
       const m = d.match(/Failed login for (.+)/)
       return t('activity.desc.failed_login').replace('{entity}', m ? m[1] : d)
     },
+    // Self-service password change (POST /auth/password): the account changed
+    // its OWN password — distinct from the admin-driven user.change-password,
+    // whose description names a target user instead.
+    'auth.change-password': (d) => {
+      const m = d.match(/User (.+) changed their password/)
+      return t('activity.desc.password_changed').replace('{entity}', m ? m[1] : d)
+    },
+    'auth.change-password-failed': (d) => {
+      const m = d.match(/Failed password change for (.+)/)
+      return t('activity.desc.password_change_failed').replace('{entity}', m ? m[1] : d)
+    },
     'user.change-password': (d) => {
       const m = d.match(/Changed password for user (.+)/)
       return t('activity.desc.changed').replace('{entity}', t('activity.entity.user_password')) + (m ? `: ${m[1]}` : '')

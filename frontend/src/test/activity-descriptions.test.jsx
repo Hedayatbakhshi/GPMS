@@ -12,6 +12,8 @@ const tFa = (key) => translations.fa?.[key] ?? key
 // shapes occur, the one that used to break translation is chosen.
 const ACTIONS = [
   ['about.update', 'Updated About page contact for hemat'],
+  ['auth.change-password', 'User hemat changed their password'],
+  ['auth.change-password-failed', 'Failed password change for hemat'],
   ['auth.login', 'User hemat logged in'],
   ['auth.login-failed', 'Login denied for ghost: account inactive'],
   ['auth.logout', 'User hemat logged out'],
@@ -100,9 +102,9 @@ describe('translateDescription — every logged action translates', () => {
     localStorage.setItem('gpms_lang', 'en')
   })
 
-  it('covers all 79 distinct action codes in the database', () => {
-    expect(ACTIONS).toHaveLength(79)
-    expect(new Set(ACTIONS.map(([a]) => a)).size).toBe(79)
+  it('covers all 81 distinct action codes in the database', () => {
+    expect(ACTIONS).toHaveLength(81)
+    expect(new Set(ACTIONS.map(([a]) => a)).size).toBe(81)
   })
 
   it.each(ACTIONS)('%s renders a translated sentence (fa)', (action, description) => {
