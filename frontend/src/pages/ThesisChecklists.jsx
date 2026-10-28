@@ -83,6 +83,10 @@ export default function ThesisChecklists() {
   const [catOrder, setCatOrder] = useState(null)
   const [draggingCat, setDraggingCat] = useState(null)
   const catDragRef = useRef(null)
+  // Tick-selected categories for the bulk delete action.
+  const [selectedCategories, setSelectedCategories] = useState(() => new Set())
+  const [bulkRemoveOpen, setBulkRemoveOpen] = useState(false)
+  const [bulkRemoveBusy, setBulkRemoveBusy] = useState(false)
 
   const canCreate = hasPermission('checklist.create')
   const canUpdate = hasPermission('checklist.update')
@@ -227,7 +231,15 @@ export default function ThesisChecklists() {
     const qRes = await api('/checklist/questions')
     setQuestions(qRes.data ?? [])
     const cRes = await api('/checklist/categories')
-    setCategories(cRes.data ?? [])
+    const cats = cRes.data ?? []
+    setCategories(cats)
+    // Drop ticks for categories that no longer exist, so the bulk action never
+    // targets a stale id.
+    setSelectedCategories((prev) => {
+      const ids = new Set(cats.map((c) => c.category_id))
+      const next = new Set([...prev].filter((id) => ids.has(id)))
+      return next.size === prev.size ? prev : next
+    })
   }
 
   function toggleCategory(catKey) {
@@ -247,6 +259,8 @@ export default function ThesisChecklists() {
     setCategoryDraft('')
     setEditingCategory(null)
     setRemovingCategory(null)
+    setSelectedCategories(new Set())
+    setBulkRemoveOpen(false)
     setManageError(null)
     setManageOpen(true)
     loadManageData().catch((err) => setManageError(err.message))
@@ -303,6 +317,49 @@ export default function ThesisChecklists() {
     } finally {
       setRemoveCatBusy(false)
     }
+  }
+
+  function toggleCategorySelection(categoryId) {
+    setSelectedCategories((prev) => {
+      const next = new Set(prev)
+      if (next.has(categoryId)) next.delete(categoryId)
+      else next.add(categoryId)
+      return next
+    })
+  }
+
+  const allCategoriesSelected =
+    categories.length > 0 && categories.every((c) => selectedCategories.has(c.category_id))
+
+  function toggleAllCategories() {
+    setSelectedCategories(
+      allCategoriesSelected ? new Set() : new Set(categories.map((c) => c.category_id)),
+    )
+  }
+
+  // Best-effort bulk delete: the API refuses a category that still holds
+  // questions (409), so each id is sent on its own and partial success is
+  // reported instead of rolling the whole batch back.
+  async function handleBulkRemoveCategories() {
+    const ids = [...selectedCategories]
+    if (!ids.length) return
+    setBulkRemoveBusy(true)
+    let deleted = 0
+    let failed = 0
+    for (const id of ids) {
+      try {
+        await api(`/checklist/categories/${id}`, { method: 'DELETE' })
+        deleted += 1
+      } catch {
+        failed += 1
+      }
+    }
+    setBulkRemoveBusy(false)
+    setBulkRemoveOpen(false)
+    setSelectedCategories(new Set())
+    await loadManageData()
+    if (deleted > 0) toast.success(t('crud.deletedMany').replace('{count}', formatNumber(deleted)))
+    if (failed > 0) toast.error(t('crud.deleteFailedMany').replace('{failed}', formatNumber(failed)))
   }
 
   const catGroupedBase = [
@@ -817,6 +874,37 @@ export default function ThesisChecklists() {
             </form>
           </div>
 
+          {/* Bulk category selection bar */}
+          {canDelete && categories.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 dark:border-neutral-700 dark:bg-neutral-800/40">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-neutral-300">
+                <input
+                  type="checkbox"
+                  checked={allCategoriesSelected}
+                  onChange={toggleAllCategories}
+                  className="h-4 w-4 cursor-pointer rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-neutral-600 dark:bg-neutral-700"
+                  aria-label={t('crud.selectAll')}
+                />
+                {allCategoriesSelected ? t('crud.deselectAll') : t('crud.selectAll')}
+              </label>
+              {selectedCategories.size > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-brand-700 tabular-nums dark:text-brand-300">
+                    {t('crud.selectedCount').replace('{count}', formatNumber(selectedCategories.size))}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setBulkRemoveOpen(true)}
+                    className="btn-danger px-2.5 py-1.5 text-xs"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {t('crud.deleteSelected')}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Category management + questions accordion */}
           {(() => {
             const ordered = catOrder
@@ -865,6 +953,15 @@ export default function ThesisChecklists() {
                     >
                       {/* Category header */}
                       <div className="w-full flex items-center gap-2 px-4 py-3 bg-slate-50 hover:bg-slate-100 dark:bg-neutral-800/60 dark:hover:bg-neutral-800 transition-colors text-start">
+                        {canDelete && catObj && (
+                          <input
+                            type="checkbox"
+                            checked={selectedCategories.has(catObj.category_id)}
+                            onChange={() => toggleCategorySelection(catObj.category_id)}
+                            className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-neutral-600 dark:bg-neutral-700"
+                            aria-label={t('crud.selectRow')}
+                          />
+                        )}
                         {catObj && (
                           <Tooltip content={t('crud.dragToReorder')}>
                             <button
@@ -1038,6 +1135,16 @@ export default function ThesisChecklists() {
         onConfirm={handleRemoveQuestion}
         busy={removeBusy}
         hint={t('pages.checklists.questionHasAnswers')}
+      />
+
+      <ConfirmDialog
+        open={bulkRemoveOpen}
+        onClose={() => setBulkRemoveOpen(false)}
+        onConfirm={handleBulkRemoveCategories}
+        busy={bulkRemoveBusy}
+        title={t('pages.checklists.bulkDeleteTitle')}
+        message={t('crud.selectedCount').replace('{count}', formatNumber(selectedCategories.size))}
+        hint={t('pages.checklists.bulkDeleteHint')}
       />
 
       <ConfirmDialog
