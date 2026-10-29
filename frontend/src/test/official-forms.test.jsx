@@ -17,6 +17,18 @@ const SAMPLE_PROGRAM = {
 }
 
 describe('officialForms (FR-218)', () => {
+  it('embeds the print webfont so PDFs do not depend on installed OS fonts', () => {
+    const html = buildDefenseFormHtml(
+      { student_program: SAMPLE_PROGRAM, scores: [], thesis_scores: [], referees: [] },
+      t,
+      'rtl',
+    )
+    expect(html).toContain('@font-face')
+    expect(html).toContain("font-family: 'GPMS Print'")
+    expect(html).toContain("'GPMS Print', 'Noto Sans Arabic'")
+    expect(html).toMatch(/\/fonts\/noto-sans-arabic-arabic\.woff2/)
+  })
+
   it('spells Dari number words per the canonical 1–100 list', () => {
     expect(dariNumberWords(1)).toBe('یک')
     expect(dariNumberWords(11)).toBe('یازده')

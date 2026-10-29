@@ -8,6 +8,7 @@
 
 import { parseGregorian, toCalendarParts } from './calendars'
 import { formatSupervisorName } from './formatters'
+import { printFontCss, PRINT_FONT_STACK } from './printFonts'
 
 function esc(value) {
   return String(value ?? '')
@@ -21,19 +22,31 @@ function esc(value) {
 let lastPrintWindow = null
 
 function printWhenReady(w) {
-  const pending = Array.from(w.document.images || []).filter((img) => !img.complete)
-  if (pending.length === 0) return w.print()
+  const doc = w.document
+  const pending = Array.from(doc.images || []).filter((img) => !img.complete)
   let fired = false
   const finish = () => {
     if (fired) return
     fired = true
     w.print()
   }
-  pending.forEach((img) => {
-    img.addEventListener('load', finish)
-    img.addEventListener('error', finish)
-  })
-  setTimeout(finish, 3000)
+  const imagesDone =
+    pending.length === 0
+      ? Promise.resolve()
+      : new Promise((resolve) => {
+          let left = pending.length
+          const one = () => {
+            if (--left === 0) resolve()
+          }
+          pending.forEach((img) => {
+            img.addEventListener('load', one, { once: true })
+            img.addEventListener('error', one, { once: true })
+          })
+        })
+  // Wait for the embedded print font too, or the saved PDF keeps the fallback.
+  const fontsDone = Promise.resolve(doc.fonts?.ready).catch(() => {})
+  const timeout = new Promise((resolve) => setTimeout(resolve, 3000))
+  Promise.race([Promise.all([imagesDone, fontsDone]), timeout]).then(finish)
 }
 
 export function openPrintWindow(html) {
@@ -177,11 +190,11 @@ export function buildReceivingDocumentPrintHtml(doc) {
 <head>
 <meta charset="utf-8">
 <title>ضمیمه شماره (6) سند بدست آوردن گزارش تأییدی پروژه تحقیقی تیزس/ دیزرتیشن</title>
-<style>
+<style>${printFontCss()}
   @page { size: A4 portrait; margin: 15mm 15mm; }
   * { box-sizing: border-box; }
   body {
-    font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif;
+    font-family: ${PRINT_FONT_STACK};
     margin: 0; background: #eef1f5; color: #111827; direction: rtl;
   }
   .page {

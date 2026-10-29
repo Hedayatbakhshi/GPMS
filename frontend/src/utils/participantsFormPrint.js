@@ -18,6 +18,8 @@
  * and the participants list.
  */
 
+import { PRINT_FONT_STACK_OFFICIAL, printFontCss } from './printFonts'
+
 function esc(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -137,11 +139,11 @@ export function buildParticipantsFormHtml(data, _t, langDir, fmtDate = rawDate) 
 
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
 <title>جدول شهرت اشتراک‌کننده‌گان دفاع تیزس ماستری</title>
-<style>
+<style>${printFontCss()}
   @page { size: A4 portrait; margin: 10mm 12mm 8mm 12mm; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #eef1f5; color: #000;
-         font-family: 'B Nazanin', 'IranNaskh', 'Noto Naskh Arabic', 'Noto Sans Arabic', Tahoma, 'Segoe UI', sans-serif; }
+         font-family: ${PRINT_FONT_STACK_OFFICIAL}; }
   .doc { width: 210mm; min-height: 297mm; margin: 8mm auto; background: #fff;
          padding: 4mm 12mm 8mm; box-shadow: 0 0 6mm rgba(15, 23, 42, 0.25); }
 

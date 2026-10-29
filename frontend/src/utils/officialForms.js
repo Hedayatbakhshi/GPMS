@@ -13,6 +13,7 @@
 import { degreeLabel } from './degrees'
 import { parseGregorian, toCalendarParts } from './calendars'
 import { formatSupervisorName } from './formatters'
+import { printFontCss, PRINT_FONT_STACK } from './printFonts'
 
 // HTML-escape for safe injection into template literals.
 // All dynamic values in the form builders pass through this.
@@ -79,9 +80,9 @@ function shell({ title, subtitle, university, langDir, body, generatedBy, footer
   const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
 <title>${esc(title)}</title>
-<style>
+<style>${printFontCss()}
   * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
+  body { font-family: ${PRINT_FONT_STACK}; margin: 0; background: #eef1f5; color: #111827; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 16mm 18mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
   .letterhead { display: flex; align-items: center; gap: 12px; border-bottom: 3px solid #4f46e5; padding-bottom: 10px; }
   .letterhead .seal { width: 46px; height: 46px; border-radius: 50%; background: #4f46e5; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; letter-spacing: .5px; }
@@ -224,10 +225,10 @@ export function buildDefenseFormHtml(evalData, t, langDir, fmtDate = rawDate) {
   const dir = langDir === 'rtl' ? 'rtl' : 'ltr'
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
 <title>${esc(t('forms.defense.title'))}</title>
-<style>
+<style>${printFontCss()}
   @page { size: A4 portrait; margin: 10mm 12mm; }
   * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
+  body { font-family: ${PRINT_FONT_STACK}; margin: 0; background: #eef1f5; color: #111827; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 4mm 14mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
   h2.doctitle { text-align: right; font-size: 17px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 3px solid #4f46e5; color: #0f172a; }
   .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
@@ -326,10 +327,10 @@ export function buildVerificationFormHtml(form, _t, langDir, fmtDate = rawDate, 
 
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
 <title>ضمایم</title>
-<style>
+<style>${printFontCss()}
   @page { size: A4 portrait; margin: 10mm 12mm; }
   * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
+  body { font-family: ${PRINT_FONT_STACK}; margin: 0; background: #eef1f5; color: #111827; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 16mm 18mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
   .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
   .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
@@ -396,10 +397,10 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
 
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
 <title>${esc(t('forms.progressReport.appendixTitle'))}</title>
-<style>
+<style>${printFontCss()}
   @page { size: A4 portrait; margin: 10mm 12mm; }
   * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #000; }
+  body { font-family: ${PRINT_FONT_STACK}; margin: 0; background: #eef1f5; color: #000; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 16mm 18mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
   .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
   .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
@@ -500,10 +501,10 @@ export function buildChecklistTemplateHtml(opts) {
 
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8">
 <title>چک لیست تیزس/دیزرتیشن</title>
-<style>
+<style>${printFontCss()}
   @page { size: A4 portrait; margin: 8mm 10mm; }
   * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans', sans-serif; margin: 0; background: #eef1f5; color: #111827; }
+  body { font-family: ${PRINT_FONT_STACK}; margin: 0; background: #eef1f5; color: #111827; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 12mm 14mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
   table.appendix { width: 100%; border-collapse: collapse; margin: 0; }
   table.appendix th { background: #EEF2FF; color: #000; border: 1px solid #cbd5e1; padding: 10px 14px; font-size: 13.5px; font-weight: 700; text-align: center; }
@@ -540,25 +541,37 @@ export function buildChecklistTemplateHtml(opts) {
 let lastPrintWindow = null
 
 /**
- * Wait for any images (photos, logos, signatures) to finish loading before
- * opening the print dialog — otherwise the printout can capture the image
- * areas still blank even though the window shows them a moment later.
+ * Wait for any images (photos, logos, signatures) AND the embedded print font
+ * to finish loading before opening the print dialog — otherwise the printout
+ * can capture blank image areas, or the fallback font instead of Noto Sans
+ * Arabic (which would then be embedded in the saved PDF).
  */
 function printWhenReady(w) {
-  const pending = Array.from(w.document.images || []).filter((img) => !img.complete)
-  if (pending.length === 0) return w.print()
+  const doc = w.document
+  const pending = Array.from(doc.images || []).filter((img) => !img.complete)
   let fired = false
   const finish = () => {
     if (fired) return
     fired = true
     w.print()
   }
-  pending.forEach((img) => {
-    img.addEventListener('load', finish)
-    img.addEventListener('error', finish)
-  })
-  // Safety net: never leave the dialog unopened if an image hangs.
-  setTimeout(finish, 3000)
+  const imagesDone =
+    pending.length === 0
+      ? Promise.resolve()
+      : new Promise((resolve) => {
+          let left = pending.length
+          const one = () => {
+            if (--left === 0) resolve()
+          }
+          pending.forEach((img) => {
+            img.addEventListener('load', one, { once: true })
+            img.addEventListener('error', one, { once: true })
+          })
+        })
+  const fontsDone = Promise.resolve(doc.fonts?.ready).catch(() => {})
+  // Safety net: never leave the dialog unopened if an image or font hangs.
+  const timeout = new Promise((resolve) => setTimeout(resolve, 3000))
+  Promise.race([Promise.all([imagesDone, fontsDone]), timeout]).then(finish)
 }
 
 export function openPrintWindow(html) {

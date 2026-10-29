@@ -24,6 +24,7 @@
 import { formatCalendarDate } from './calendars'
 import { formatSupervisorName } from './formatters'
 import { buildPdfFileTitle } from './pdfFileTitle'
+import { PRINT_FONT_STACK_OFFICIAL, printFontCss } from './printFonts'
 
 function esc(value) {
   return String(value ?? '')
@@ -131,11 +132,11 @@ export function buildSuggestionFormPdfHtml(form, supervisorNames) {
 
   return `<!doctype html><html dir="rtl"><head><meta charset="utf-8">
 <title>${esc(fileTitle)}</title>
-<style>
+<style>${printFontCss()}
   @page { size: A4 portrait; margin: 12mm 22mm 10mm 22mm; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #dfe3e8; color: #000;
-         font-family: 'B Nazanin', 'IranNaskh', 'Noto Naskh Arabic', 'Noto Sans Arabic', Tahoma, 'Segoe UI', sans-serif; }
+         font-family: ${PRINT_FONT_STACK_OFFICIAL}; }
   .doc { width: 210mm; min-height: 297mm; margin: 8mm auto; background: #fff;
          padding: 10mm 16mm 12mm; box-shadow: 0 0 6mm rgba(15, 23, 42, 0.25); }
 
