@@ -201,6 +201,7 @@ export default function Roles() {
       'progress-report': 'fields.groupProgressReport',
       verification: 'fields.groupVerification',
       commitment: 'fields.groupCommitment',
+      fee: 'fields.groupFee',
       evaluation: 'fields.groupEvaluation',
       criterion: 'fields.groupCriterion',
       defense: 'fields.groupDefense',

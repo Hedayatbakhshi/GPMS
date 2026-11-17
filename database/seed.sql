@@ -148,7 +148,11 @@ INSERT IGNORE INTO permissions (permission_id, permission_name, description) VAL
   (142, 'commitment.view',           'View declarations of commitment (تعهد نامه)'),
   (143, 'commitment.create',         'Create declarations of commitment (تعهد نامه)'),
   (144, 'commitment.update',         'Update declarations of commitment (تعهد نامه)'),
-  (145, 'commitment.manage',         'Manage the تعهد نامه print document template');
+  (145, 'commitment.manage',         'Manage the تعهد نامه print document template'),
+  (146, 'fee.view',                  'View fee records'),
+  (147, 'fee.create',                'Create fee records'),
+  (148, 'fee.update',                'Update fee records'),
+  (149, 'fee.delete',                'Delete fee records');
 
 -- ---------------------------------------------------------------------
 -- ROLE → PERMISSION MAPPING
@@ -324,6 +328,24 @@ WHERE permission_name IN (
   'dashboard.view',
   'teacher.assigned-only'
 );
+
+-- Fees (1:1 with a student program): admins manage the full record, the
+-- office records and updates payments, supervisors only read them.
+INSERT IGNORE INTO role_permission (role_id, permission_id)
+SELECT 2, permission_id FROM permissions
+WHERE permission_name IN ('fee.view','fee.create','fee.update','fee.delete');
+
+INSERT IGNORE INTO role_permission (role_id, permission_id)
+SELECT 3, permission_id FROM permissions
+WHERE permission_name IN ('fee.view','fee.create','fee.update');
+
+INSERT IGNORE INTO role_permission (role_id, permission_id)
+SELECT 4, permission_id FROM permissions
+WHERE permission_name IN ('fee.view','fee.create','fee.update');
+
+INSERT IGNORE INTO role_permission (role_id, permission_id)
+SELECT 5, permission_id FROM permissions
+WHERE permission_name IN ('fee.view');
 
 -- @gpms:demo-begin  ── sample organization, accounts and records ─────────
 -- ---------------------------------------------------------------------

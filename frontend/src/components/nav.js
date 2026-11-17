@@ -26,6 +26,7 @@ import {
   UserRound,
   Users,
   UsersRound,
+  Wallet,
 } from 'lucide-react'
 
 /**
@@ -66,6 +67,7 @@ export const NAV_SECTIONS = [
     items: [
       { to: '/students', label: 'nav.students', icon: UserRound, perm: 'student.view' },
       { to: '/student-programs', label: 'nav.studentPrograms', icon: ClipboardList, perm: 'student-program.view' },
+      { to: '/fees', label: 'nav.fees', icon: Wallet, perm: 'fee.view' },
       { to: '/supervisor-teachers', label: 'nav.supervisorTeachers', icon: UserCog, perm: 'supervisor-teacher.view' },
     ],
   },
