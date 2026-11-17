@@ -13,7 +13,17 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND="$ROOT/backend"
 FRONTEND="$ROOT/frontend"
 LOG_DIR="${GPMS_LOG_DIR:-/tmp}"
-DB_START="$HOME/.gpms-mysql/start.sh"
+# Local MariaDB state. Historically a hand-maintained $DB_DIR/start.sh and
+# $DB_DIR/stop.sh drove the server; they are optional now — the scripts below
+# create the data directory and start/stop mariadbd themselves.
+DB_DIR="${GPMS_DB_DIR:-$HOME/.gpms-mysql}"
+DB_START="$DB_DIR/start.sh"   # legacy helper, used only when it still exists
+DB_PORT=3307
+DB_NAME="${GPMS_DB_NAME:-gpms}"
+DB_DATADIR="$DB_DIR/data"
+DB_SOCKET="$DB_DIR/mysql.sock"
+DB_PIDFILE="$DB_DIR/mysqld.pid"
+DB_LOGFILE="$DB_DIR/error.log"
 
 GREEN='\033[1;32m'; YELLOW='\033[1;33m'; RED='\033[1;31m'; NC='\033[0m'
 log()  { printf "${GREEN}[gpms]${NC} %s\n" "$*"; }
@@ -31,13 +41,58 @@ wait_for() { # port, label, attempts
   return 1
 }
 
+# Start a local MariaDB from $DB_DIR: initialise the data directory on first
+# run, then launch mariadbd in the background and wait for the port. Returns
+# non-zero when no server binary is installed, so the caller can explain.
+bootstrap_db() {
+  local daemon installer
+  daemon=$(command -v mariadbd || command -v mysqld || true)
+  [ -n "$daemon" ] || return 1
+
+  mkdir -p "$DB_DIR"
+  if [ ! -d "$DB_DATADIR/mysql" ]; then
+    installer=$(command -v mariadb-install-db || command -v mysql_install_db || true)
+    [ -n "$installer" ] || die "MariaDB is installed but neither mariadb-install-db nor mysql_install_db exists"
+    log "Initialising a fresh MariaDB data directory ($DB_DATADIR) ..."
+    "$installer" \
+      --datadir="$DB_DATADIR" \
+      --auth-root-authentication-method=normal \
+      --skip-test-db >>"$DB_LOGFILE" 2>&1 \
+      || die "Failed to initialise MariaDB — see $DB_LOGFILE"
+  fi
+
+  log "Starting MariaDB on 127.0.0.1:$DB_PORT ..."
+  setsid -f "$daemon" \
+    --datadir="$DB_DATADIR" \
+    --port="$DB_PORT" \
+    --bind-address=127.0.0.1 \
+    --socket="$DB_SOCKET" \
+    --pid-file="$DB_PIDFILE" \
+    --log-error="$DB_LOGFILE" \
+    >>"$DB_LOGFILE" 2>&1 || die "Failed to start MariaDB — see $DB_LOGFILE"
+
+  wait_for "$DB_PORT" "MariaDB" 20 || die "MariaDB did not open port $DB_PORT — see $DB_LOGFILE"
+
+  # The Laravel backend connects over TCP as root with an empty password (see
+  # backend/.env); only the application database needs creating on first run.
+  if command -v mariadb >/dev/null 2>&1; then
+    mariadb --protocol=TCP -h127.0.0.1 -P"$DB_PORT" -uroot \
+      -e "CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" \
+      2>>"$DB_LOGFILE" || warn "Could not create database '$DB_NAME' — see $DB_LOGFILE"
+  fi
+}
+
 # --- 1) Database ------------------------------------------------------------
-if is_listening 3307; then
-  warn "Database already running on 127.0.0.1:3307"
+if is_listening "$DB_PORT"; then
+  warn "Database already running on 127.0.0.1:$DB_PORT"
+elif [ -x "$DB_START" ]; then
+  log "Starting MariaDB (127.0.0.1:$DB_PORT) via $DB_START ..."
+  "$DB_START" || die "Failed to start MariaDB — see $DB_LOGFILE"
+  wait_for "$DB_PORT" "MariaDB" 20 || die "MariaDB did not open port $DB_PORT — see $DB_LOGFILE"
 else
-  log "Starting MariaDB (127.0.0.1:3307) ..."
-  [ -x "$DB_START" ] || die "Missing DB start script: $DB_START"
-  "$DB_START" || die "Failed to start MariaDB — see $HOME/.gpms-mysql/error.log"
+  bootstrap_db || die "No local MariaDB server found (mariadbd/mysqld).\n" \
+    "       Install it (Arch: sudo pacman -S mariadb) or run the Docker stack instead:\n" \
+    "         cd docker && docker compose up --build"
 fi
 
 # --- 1b) Provision the database on every start ---------------------------------

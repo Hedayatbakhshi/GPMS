@@ -34,10 +34,22 @@ kill_port() { # port, label
 kill_port 5173 "Frontend (Vite)"
 kill_port 8000 "Backend (Laravel)"
 
+# The database is a local mariadbd started by ./start.sh (or, on older
+# installs, a hand-maintained helper script in the same directory). Shut down
+# cleanly through its socket/port, and only fall back to killing the port when
+# that is refused.
+DB_DIR="${GPMS_DB_DIR:-$HOME/.gpms-mysql}"
 if is_listening 3307; then
-  "$HOME/.gpms-mysql/stop.sh" || die "Failed to stop MariaDB"
+  if [ -x "$DB_DIR/stop.sh" ]; then
+    "$DB_DIR/stop.sh" || die "Failed to stop MariaDB"
+  elif command -v mariadb-admin >/dev/null 2>&1 \
+    && mariadb-admin --protocol=TCP -h127.0.0.1 -P3307 -uroot shutdown >/dev/null 2>&1; then
+    log "Stopped Database (port 3307)"
+  else
+    kill_port 3307 "Database (MariaDB)"
+  fi
 else
-  warn "Database was not running"
+  warn "Database (port 3307) was not running"
 fi
 
 log "All GPMS services stopped."
