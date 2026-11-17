@@ -464,7 +464,7 @@ export default function Sidebar({ open, onToggle, onClose, width, onWidthChange,
         <div className="shrink-0 border-t border-slate-200 p-2.5 dark:border-neutral-800">
           {showLabels && (
             <p className="mb-2 text-center text-[10px] font-medium text-slate-400 dark:text-neutral-500">
-              v{APP_VERSION} · {t('app.beta')}
+              v{APP_VERSION}
             </p>
           )}
           {/* Collapse / resize control — click toggles rail, drag resizes */}

@@ -5,7 +5,6 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import { PageHeader, Field, FormError } from '../components/ui'
-import BetaBanner from '../components/BetaBanner'
 import { APP_VERSION } from '../lib/appMeta'
 import Modal from '../components/Modal'
 import { translateError } from '../utils/translateError'
@@ -175,11 +174,6 @@ export default function About() {
         <span className="badge bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300">
           v{APP_VERSION}
         </span>
-        <span className="badge bg-amber-500/15 text-amber-700 dark:text-amber-300">{t('app.beta')}</span>
-      </div>
-
-      <div className="mb-4">
-        <BetaBanner />
       </div>
 
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-500">

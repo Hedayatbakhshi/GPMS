@@ -6,7 +6,6 @@ import { useLanguage } from '../context/LanguageContext'
 import { translateError } from '../utils/translateError'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import ThemeSwitch from '../components/ThemeSwitch'
-import BetaBanner from '../components/BetaBanner'
 import { APP_VERSION } from '../lib/appMeta'
 
 export default function Login() {
@@ -134,11 +133,6 @@ export default function Login() {
               </p>
             </div>
 
-            {/* Temporary Beta notice — remove when Beta ends. */}
-            <div className="mb-5">
-              <BetaBanner compact />
-            </div>
-
             {sessionNotice && (
               <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-amber-200/70 bg-amber-50/90 px-4 py-3 text-[13px] leading-relaxed text-amber-800 shadow-sm backdrop-blur-sm dark:border-amber-900/30 dark:bg-amber-950/30 dark:text-amber-200">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -221,7 +215,7 @@ export default function Login() {
 
             {/* subtle bottom hint – trust line — now translated */}
             <p className="mt-6 text-center text-[11.5px] leading-relaxed text-slate-400 dark:text-slate-500">
-              {t('auth.login.trust')} · v{APP_VERSION} · {t('app.beta')}
+              {t('auth.login.trust')} · v{APP_VERSION}
             </p>
           </form>
         </div>

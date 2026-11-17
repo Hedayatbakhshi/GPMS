@@ -15,7 +15,6 @@ export const translations = {
     'app.tagline': 'Research lifecycle, digitized',
     'app.version': '2.0',
     'app.beta': 'Beta',
-    'app.betaBanner': 'You are using the GPMS Beta — some features are still being tested.',
 
     'auth.login.title': 'Welcome back',
     'auth.login.subtitle': 'Sign in to the Graduate Program Management System',
@@ -1279,7 +1278,6 @@ export const translations = {
     'app.tagline': 'چرخه تحقیق، دیجیتالی شده',
     'app.version': '2.0',
     'app.beta': 'خدمات آزمایشی',
-    'app.betaBanner': 'شما از خدمات آزمایشی GPMS استفاده می‌کنید — برخی ویژگی‌ها هنوز در حال آزمایش هستند.',
 
     'auth.login.title': 'خوش آمدید',
     'auth.login.subtitle': 'به سیستم مدیریتی برنامه های فوق لیسانس وارد شوید',
@@ -2548,7 +2546,6 @@ export const translations = {
     'app.tagline': 'د څېړنې دوره، ډیجیټل شوې',
     'app.version': '2.0',
     'app.beta': 'آزمېښتي خپرونې',
-    'app.betaBanner': 'تاسې د GPMS له آزمېښتي خپرونې څخه کار اخلئ — ځینې ځانګړتیاوې لا تر ازمېښت لاندې دي.',
 
     'auth.login.title': 'ښه راغلاست',
     'auth.login.subtitle': 'د فوق لیسانس برنامو مدیریتی سیستم ته ننوځئ',
