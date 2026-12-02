@@ -398,13 +398,17 @@ class DatabaseInvariantTest extends BaseTestCase
         $vfB = VerificationForm::create(['student_program_id' => $programB->student_program_id, 'status' => 'verified']);
         $refereeB = DefenseReferee::create(['verification_form_id' => $vfB->verification_form_id, 'supervisor_teacher_id' => 1]);
 
+        // The program must be verified before its evaluation can exist, but the
+        // form has to carry no referees yet: store() auto-carries whatever the
+        // form already has, and the attach below must be a first-time link.
         $vf1 = VerificationForm::create(['student_program_id' => 1, 'status' => 'verified']);
-        $referee1 = DefenseReferee::create(['verification_form_id' => $vf1->verification_form_id, 'supervisor_teacher_id' => 1]);
 
         try {
             $evaluation = $this->postJson('/api/defense-evaluations', [
                 'student_program_id' => 1,
             ], ['Authorization' => "Bearer $token"])->assertStatus(201)->json('data.id');
+
+            $referee1 = DefenseReferee::create(['verification_form_id' => $vf1->verification_form_id, 'supervisor_teacher_id' => 1]);
 
             // Referee from another program's verification form → 422.
             $this->postJson("/api/defense-evaluations/{$evaluation}/referees", [
