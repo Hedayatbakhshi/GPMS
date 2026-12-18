@@ -8,7 +8,6 @@ import {
   Loader2,
   Lock,
   LogIn,
-  ShieldCheck,
   UserRound,
   CalendarDays,
   Shield,
@@ -211,7 +210,7 @@ export default function Login() {
               </div>
             </div>
 
-            <h1 className="mt-12 max-w-xl text-[34px] font-extrabold leading-[1.35] tracking-tight text-[#142B59] dark:text-white xl:text-[40px]">
+            <h1 className="mt-12 max-w-xl text-[1.5rem] font-extrabold leading-[1.35] tracking-tight text-[#142B59] dark:text-white sm:text-[1.75rem] md:text-[2rem] lg:text-[2.125rem] xl:text-[2.5rem] 2xl:text-[2.75rem]">
               {t('auth.login.brandHeading')}
             </h1>
             <p className="mt-5 max-w-md text-[15px] leading-[2] text-slate-600 dark:text-neutral-400">
@@ -351,30 +350,29 @@ export default function Login() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-6 text-[15px] font-bold tracking-wide text-white shadow-[0_12px_24px_-8px_rgba(37,99,235,0.55)] transition-all duration-200 hover:bg-[#1D4ED8] hover:shadow-[0_14px_28px_-8px_rgba(37,99,235,0.6)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                    className="group relative mt-2 flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#2563EB] bg-[length:200%_100%] px-6 text-[15px] font-bold tracking-wide text-white shadow-[0_14px_28px_-10px_rgba(37,99,235,0.65),0_4px_10px_-4px_rgba(37,99,235,0.35)] ring-1 ring-inset ring-white/15 transition-all duration-300 hover:bg-[position:100%_0] hover:shadow-[0_18px_34px_-10px_rgba(37,99,235,0.7),0_6px_14px_-6px_rgba(37,99,235,0.4)] hover:brightness-[1.03] active:scale-[0.985] active:shadow-[0_8px_18px_-10px_rgba(37,99,235,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 dark:focus-visible:ring-offset-[#16161c]"
                   >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        {t('auth.login.loading')}
-                      </>
-                    ) : (
-                      <>
-                        <LogIn className="h-4 w-4" strokeWidth={2} />
-                        {t('auth.login.submit')}
-                      </>
-                    )}
+                    <span
+                      className="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-xl bg-gradient-to-b from-white/25 to-transparent"
+                      aria-hidden="true"
+                    />
+                    <span className="relative flex items-center justify-center gap-2">
+                      {submitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          {t('auth.login.loading')}
+                        </>
+                      ) : (
+                        <>
+                          <span>{t('auth.login.submit')}</span>
+                          <LogIn
+                            className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+                            strokeWidth={2.2}
+                          />
+                        </>
+                      )}
+                    </span>
                   </button>
-                </div>
-
-                {/* Security message */}
-                <div className="mt-7 flex items-center gap-3">
-                  <span className="h-px flex-1 bg-slate-100 dark:bg-white/10" aria-hidden="true" />
-                  <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-slate-400 dark:text-neutral-500">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#2563EB] dark:text-blue-400" strokeWidth={1.9} />
-                    {t('auth.login.securityNote')}
-                  </p>
-                  <span className="h-px flex-1 bg-slate-100 dark:bg-white/10" aria-hidden="true" />
                 </div>
               </form>
             </div>
