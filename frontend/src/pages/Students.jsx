@@ -386,13 +386,28 @@ export default function Students() {
           </span>
           <div className="min-w-0 px-14 text-center">
             <p className="truncate font-semibold text-slate-900 dark:text-white">{row.name}</p>
-            {(row.father_name || row.last_name) && (
-              <p className="truncate text-xs text-slate-500 dark:text-neutral-500">
-                {[row.father_name, row.last_name].filter(Boolean).join(' · ')}
-              </p>
-            )}
           </div>
         </div>
+      ),
+    },
+    {
+      key: 'father_name',
+      header: t('fields.fatherName'),
+      className: 'text-center',
+      sortable: true,
+      sortValue: (row) => row.father_name ?? '',
+      render: (row) => (
+        <span className="text-sm text-slate-700 dark:text-neutral-300">{row.father_name || '—'}</span>
+      ),
+    },
+    {
+      key: 'last_name',
+      header: t('fields.lastName'),
+      className: 'text-center',
+      sortable: true,
+      sortValue: (row) => row.last_name ?? '',
+      render: (row) => (
+        <span className="text-sm text-slate-700 dark:text-neutral-300">{row.last_name || '—'}</span>
       ),
     },
     {
