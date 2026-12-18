@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
@@ -13,7 +13,7 @@ import {
   Shield,
   BarChart3,
 } from 'lucide-react'
-import { useAuth, SESSION_NOTICE_KEY, SESSION_NOTICE_TAKEOVER } from '../context/AuthContext'
+import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { translateError } from '../utils/translateError'
 import LanguageSwitcher from '../components/LanguageSwitcher'
@@ -98,16 +98,6 @@ export default function Login() {
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const [sessionNotice, setSessionNotice] = useState(false)
-
-  // One-shot session notice: shown as a persistent inline banner only
-  // (no toast — toast + banner looked like a duplicated message).
-  useEffect(() => {
-    if (initializing || isAuthenticated) return
-    if (sessionStorage.getItem(SESSION_NOTICE_KEY) !== SESSION_NOTICE_TAKEOVER) return
-    sessionStorage.removeItem(SESSION_NOTICE_KEY)
-    setSessionNotice(true)
-  }, [initializing, isAuthenticated])
 
   if (initializing) {
     return (
@@ -124,7 +114,6 @@ export default function Login() {
   async function handleSubmit(e) {
     e.preventDefault()
     setError(null)
-    setSessionNotice(false)
 
     if (!username.trim() || !password) {
       setError(t('auth.login.required'))
@@ -213,10 +202,6 @@ export default function Login() {
             <h1 className="mt-12 max-w-xl text-[1.5rem] font-extrabold leading-[1.35] tracking-tight text-[#142B59] dark:text-white sm:text-[1.75rem] md:text-[2rem] lg:text-[2.125rem] xl:text-[2.5rem] 2xl:text-[2.75rem]">
               {t('auth.login.brandHeading')}
             </h1>
-            <p className="mt-5 max-w-md text-[15px] leading-[2] text-slate-600 dark:text-neutral-400">
-              {t('auth.login.brandDesc')}
-            </p>
-
             <ul className="mt-8 space-y-4" aria-label={t('auth.login.featureHeading')}>
               {features.map(({ icon: Icon, label }) => (
                 <li key={label} className="flex items-center gap-3.5">
@@ -260,16 +245,6 @@ export default function Login() {
                     {t('app.tagline')}
                   </p>
                 </div>
-
-                {sessionNotice && (
-                  <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-200/70 bg-amber-50/90 px-4 py-3 text-[13px] leading-relaxed text-amber-800 shadow-sm dark:border-amber-900/30 dark:bg-amber-950/30 dark:text-amber-200">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>
-                      <strong>{t('auth.sessionEnded.title')}: </strong>
-                      {t('auth.sessionEnded.body')}
-                    </span>
-                  </div>
-                )}
 
                 {error && (
                   <div
