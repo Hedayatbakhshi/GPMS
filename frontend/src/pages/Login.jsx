@@ -177,7 +177,7 @@ export default function Login() {
       </LanguageSwitcher>
 
       {/* Main composition */}
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-20 sm:px-6 lg:px-10 lg:py-16">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1680px] flex-1 items-center px-4 py-20 sm:px-8 lg:px-14 lg:py-16 xl:px-20">
         <div dir="ltr" className="grid w-full items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
           {/* ============ LEFT — Branding ============ */}
           <div
@@ -199,7 +199,7 @@ export default function Login() {
               </div>
             </div>
 
-            <h1 className="mt-12 max-w-xl text-[1.5rem] font-extrabold leading-[1.35] tracking-tight text-[#142B59] dark:text-white sm:text-[1.75rem] md:text-[2rem] lg:text-[2.125rem] xl:text-[2.5rem] 2xl:text-[2.75rem]">
+            <h1 className="mt-12 w-full text-[1.5rem] font-extrabold leading-[1.35] tracking-tight text-[#142B59] dark:text-white sm:text-[1.75rem] md:text-[2rem] lg:text-[2.125rem] xl:text-[2.5rem] 2xl:text-[2.75rem]">
               {t('auth.login.brandHeading')}
             </h1>
             <ul className="mt-8 space-y-4" aria-label={t('auth.login.featureHeading')}>
