@@ -168,15 +168,25 @@ export default function Login() {
           />
         </svg>
         <div className="absolute bottom-0 left-0 h-64 w-full bg-gradient-to-t from-blue-500/15 to-transparent dark:from-blue-950/30" />
-        {/* Static liquid wave at the footer — two paths only, no animation or scripts */}
-        <div className="absolute inset-x-0 bottom-0 h-20 opacity-90 sm:h-28 dark:opacity-40" aria-hidden="true">
-          <svg viewBox="0 0 1440 160" preserveAspectRatio="none" className="h-full w-full">
+        {/* Liquid wave at the footer — two CSS-transformed paths, no scripts */}
+        <div className="absolute inset-x-0 bottom-0 h-20 overflow-hidden opacity-90 sm:h-28 dark:opacity-40" aria-hidden="true">
+          <svg
+            viewBox="0 0 2880 160"
+            preserveAspectRatio="none"
+            className="gpms-wave-slow absolute inset-y-0 left-0 h-full w-[200%]"
+          >
             <path
-              d="M0 96 C 180 40, 360 40, 540 84 C 720 128, 900 128, 1080 84 C 1220 50, 1340 58, 1440 84 L 1440 160 L 0 160 Z"
+              d="M0 90 C 240 30, 480 30, 720 90 S 1200 150, 1440 90 S 1920 30, 2160 90 S 2640 150, 2880 90 L 2880 160 L 0 160 Z"
               fill="rgba(147,197,253,0.45)"
             />
+          </svg>
+          <svg
+            viewBox="0 0 2880 160"
+            preserveAspectRatio="none"
+            className="gpms-wave absolute inset-y-0 left-0 h-full w-[200%]"
+          >
             <path
-              d="M0 122 C 200 86, 400 92, 600 120 C 800 148, 1000 142, 1200 112 C 1300 98, 1380 100, 1440 110 L 1440 160 L 0 160 Z"
+              d="M0 122 C 240 82, 480 82, 720 122 S 1200 162, 1440 122 S 1920 82, 2160 122 S 2640 162, 2880 122 L 2880 160 L 0 160 Z"
               fill="rgba(37,99,235,0.22)"
             />
           </svg>
@@ -360,7 +370,7 @@ export default function Login() {
       </div>
 
       {/* animations */}
-      <style>{`@keyframes gpmsFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes gpmsCardIn{from{opacity:0;transform:translateY(14px) scale(0.98)}to{opacity:1;transform:translateY(0) scale(1)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`}</style>
+      <style>{`@keyframes gpmsFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes gpmsCardIn{from{opacity:0;transform:translateY(14px) scale(0.98)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes gpmsWave{to{transform:translate3d(-50%,0,0)}}.gpms-wave{animation:gpmsWave 16s linear infinite;will-change:transform}.gpms-wave-slow{animation:gpmsWave 26s linear infinite reverse;will-change:transform}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`}</style>
     </div>
   )
 }
