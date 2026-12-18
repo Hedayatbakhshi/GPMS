@@ -114,8 +114,19 @@ if is_listening 8000; then
   warn "Backend already running on :8000"
 else
   log "Starting Laravel API (127.0.0.1:8000) ..."
-  cd "$BACKEND"
-  setsid -f php artisan serve --host=127.0.0.1 --port=8000 > "$LOG_DIR/gpms-backend.log" 2>&1
+  # Run PHP's built-in server directly (instead of `artisan serve`) so the
+  # 10 MB upload limits are passed to the server process; artisan serve spawns
+  # a child PHP process that ignores -d flags. post_max_size leaves room for
+  # multipart form overhead above upload_max_filesize.
+  (
+    cd "$BACKEND/public"
+    PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}" setsid -f php \
+      -d upload_max_filesize=10M \
+      -d post_max_size=12M \
+      -S 127.0.0.1:8000 \
+      "$BACKEND/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php" \
+      > "$LOG_DIR/gpms-backend.log" 2>&1
+  )
   if ! wait_for 8000 "backend" 15; then
     die "Backend failed to start — see $LOG_DIR/gpms-backend.log"
   fi

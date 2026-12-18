@@ -224,6 +224,7 @@
     "Invalid resource identifier": "د سرچینې ناسم پېژندګلوي",
     "Not found.": "نه موندل شو.",
     "Method not allowed.": "دا طریقه منل شوې نه ده.",
+    "The POST data is too large.": "د لېږل شویو معلوماتو حجم له حد څخه ډېر دی.",
     "Too many login attempts. Please try again later.": "د ننوتلو هڅې ډېرې شوې دي. مهرباني وکړئ وروسته بیا هڅه وکړئ.",
     "dash.upcomingFallbackDefense": "د پایلیک دفاع",
     "Provide a university, faculty or department scope": "یو پوهنتون، پوهنځی یا دیپارتمنت د حد په توګه ورکړئ",

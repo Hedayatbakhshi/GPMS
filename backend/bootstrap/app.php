@@ -5,6 +5,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
@@ -26,7 +27,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Localize API responses from the caller's Accept-Language header.
-        $middleware->append(\App\Http\Middleware\SetLocale::class);
+        // Prepend so the locale is set before ValidatePostSize/TrimStrings run;
+        // PostTooLargeException is thrown there and must still be localized.
+        $middleware->prepend(\App\Http\Middleware\SetLocale::class);
 
         // Browser security headers on every response (SEC).
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
@@ -77,6 +80,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (MethodNotAllowedHttpException $e, Request $request) use ($render) {
             if ($request->is('api/*')) {
                 return $render(405, 'Method not allowed.');
+            }
+        });
+
+        // 413 — request body exceeds PHP's post_max_size.
+        $exceptions->render(function (PostTooLargeException $e, Request $request) use ($render) {
+            if ($request->is('api/*')) {
+                return $render(413, 'The POST data is too large.');
             }
         });
     })->create();

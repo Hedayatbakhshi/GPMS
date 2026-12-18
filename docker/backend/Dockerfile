@@ -10,6 +10,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install pdo_mysql zip \
     && rm -rf /var/lib/apt/lists/*
 
+# Upload limits: avatars may be up to 10 MB. post_max_size must exceed
+# upload_max_filesize to leave room for multipart form overhead.
+RUN printf 'upload_max_filesize=10M\npost_max_size=12M\n' > /usr/local/etc/php/conf.d/gpms-uploads.ini
+
 # Composer binary from the official image
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

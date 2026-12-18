@@ -224,6 +224,7 @@
     "Invalid resource identifier": "Invalid resource identifier",
     "Not found.": "Not found.",
     "Method not allowed.": "Method not allowed.",
+    "The POST data is too large.": "The POST data is too large.",
     "Too many login attempts. Please try again later.": "Too many login attempts. Please try again later.",
     "dash.upcomingFallbackDefense": "Thesis Defense",
     "Provide a university, faculty or department scope": "Provide a university, faculty or department scope",

@@ -176,6 +176,7 @@ return [
         'approval_status' => 'وضعیت تأیید',
         'approved_supervisor_id' => 'استاد رهنمای تأییدشده',
         'approved_topic_id' => 'موضوع تأییدشده',
+        'avatar' => 'تصویر نمایه',
         'bachelor_field' => 'رشته لیسانس',
         'bachelor_graduation_year' => 'سال فراغت لیسانس',
         'bachelor_institution' => 'مؤسسه لیسانس',

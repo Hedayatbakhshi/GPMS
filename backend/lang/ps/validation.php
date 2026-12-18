@@ -176,6 +176,7 @@ return [
         'approval_status' => 'د تایید حالت',
         'approved_supervisor_id' => 'تایید شوی لارښود استاد',
         'approved_topic_id' => 'تایید شوې موضوع',
+        'avatar' => 'د پروفایل انځور',
         'bachelor_field' => 'د لیسانس رشته',
         'bachelor_graduation_year' => 'د لیسانس د فراغت کال',
         'bachelor_institution' => 'د لیسانس مؤسسه',

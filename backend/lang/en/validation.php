@@ -209,6 +209,7 @@ return [
         'approval_status' => 'approval status',
         'approved_supervisor_id' => 'approved supervisor',
         'approved_topic_id' => 'approved topic',
+        'avatar' => 'avatar',
         'bachelor_field' => 'bachelor field',
         'bachelor_graduation_year' => 'bachelor graduation year',
         'bachelor_institution' => 'bachelor institution',

@@ -95,12 +95,12 @@ class AuthController extends Controller
 
     /**
      * POST /api/auth/avatar — upload/update current user's avatar.
-     * Accepts: avatar (image jpg/jpeg/png/gif/webp, max 2MB) or remove_avatar flag.
+     * Accepts: avatar (image jpg/jpeg/png/gif/webp, max 10MB) or remove_avatar flag.
      */
     public function avatar(Request $request): JsonResponse
     {
         $request->validate([
-            'avatar'        => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048'],
+            'avatar'        => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:10240'],
             'remove_avatar' => ['sometimes', 'boolean'],
         ]);
 
