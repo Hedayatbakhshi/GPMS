@@ -168,6 +168,19 @@ export default function Login() {
           />
         </svg>
         <div className="absolute bottom-0 left-0 h-64 w-full bg-gradient-to-t from-blue-500/15 to-transparent dark:from-blue-950/30" />
+        {/* Static liquid wave at the footer — two paths only, no animation or scripts */}
+        <div className="absolute inset-x-0 bottom-0 h-20 opacity-90 sm:h-28 dark:opacity-40" aria-hidden="true">
+          <svg viewBox="0 0 1440 160" preserveAspectRatio="none" className="h-full w-full">
+            <path
+              d="M0 96 C 180 40, 360 40, 540 84 C 720 128, 900 128, 1080 84 C 1220 50, 1340 58, 1440 84 L 1440 160 L 0 160 Z"
+              fill="rgba(147,197,253,0.45)"
+            />
+            <path
+              d="M0 122 C 200 86, 400 92, 600 120 C 800 148, 1000 142, 1200 112 C 1300 98, 1380 100, 1440 110 L 1440 160 L 0 160 Z"
+              fill="rgba(37,99,235,0.22)"
+            />
+          </svg>
+        </div>
       </div>
 
       {/* Language & theme controls — DO NOT MODIFY: preserved exactly */}
@@ -325,28 +338,19 @@ export default function Login() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="group relative mt-2 flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#2563EB] bg-[length:200%_100%] px-6 text-[15px] font-bold tracking-wide text-white shadow-[0_14px_28px_-10px_rgba(37,99,235,0.65),0_4px_10px_-4px_rgba(37,99,235,0.35)] ring-1 ring-inset ring-white/15 transition-all duration-300 hover:bg-[position:100%_0] hover:shadow-[0_18px_34px_-10px_rgba(37,99,235,0.7),0_6px_14px_-6px_rgba(37,99,235,0.4)] hover:brightness-[1.03] active:scale-[0.985] active:shadow-[0_8px_18px_-10px_rgba(37,99,235,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 dark:focus-visible:ring-offset-[#16161c]"
+                    className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-6 text-[14.5px] font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-[#1D4ED8] active:bg-[#1E40AF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-[#16161c]"
                   >
-                    <span
-                      className="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-xl bg-gradient-to-b from-white/25 to-transparent"
-                      aria-hidden="true"
-                    />
-                    <span className="relative flex items-center justify-center gap-2">
-                      {submitting ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          {t('auth.login.loading')}
-                        </>
-                      ) : (
-                        <>
-                          <span>{t('auth.login.submit')}</span>
-                          <LogIn
-                            className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
-                            strokeWidth={2.2}
-                          />
-                        </>
-                      )}
-                    </span>
+                    {submitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        {t('auth.login.loading')}
+                      </>
+                    ) : (
+                      <>
+                        <span>{t('auth.login.submit')}</span>
+                        <LogIn className="h-4 w-4" strokeWidth={2} />
+                      </>
+                    )}
                   </button>
                 </div>
               </form>
