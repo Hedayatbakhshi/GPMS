@@ -351,6 +351,17 @@ textarea:focus-visible {
   box-shadow: none;
 }
 
+/* Header global search input sits inside a rounded pill wrapper that paints
+   its own focus ring via focus-within. Keep the global input ring from
+   drawing a second outline inside the pill. Unlayered so it beats the
+   `input:focus-visible` rule above (Tailwind utilities live in a layer). */
+.header-search-input,
+.header-search-input:focus-visible {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
 /* ---------- Autofill (login + any input) ----------
    Browsers paint autofilled inputs with their default yellow/blue, which
    clashes with the frosted white cards. Match the input's own surface

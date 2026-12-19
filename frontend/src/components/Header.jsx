@@ -183,7 +183,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
       {/* CENTER — Global search (largest control, unified with header glass) */}
       <div className="hidden flex-1 justify-center md:flex">
         <div ref={wrapRef} className="relative w-full max-w-[460px]">
-          <div className={`flex h-9 w-full items-center gap-2 rounded-full border px-3 transition focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-400/25 ${focused ? 'border-brand-200 bg-[rgba(255,255,255,0.85)] shadow-sm backdrop-blur-md dark:border-neutral-700 dark:bg-[rgba(23,23,23,0.88)]' : 'border-slate-200/70 bg-[rgba(255,255,255,0.85)] backdrop-blur-md shadow-sm hover:bg-white dark:border-white/10 dark:bg-[rgba(23,23,23,0.88)] dark:hover:bg-white/[0.08]'}`}>
+          <div className={`flex h-9 w-full items-center gap-2 overflow-hidden rounded-full border px-3 transition focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-400/25 ${focused ? 'border-brand-200 bg-[rgba(255,255,255,0.85)] shadow-sm backdrop-blur-md dark:border-neutral-700 dark:bg-[rgba(23,23,23,0.88)]' : 'border-slate-200/70 bg-[rgba(255,255,255,0.85)] backdrop-blur-md shadow-sm hover:bg-white dark:border-white/10 dark:bg-[rgba(23,23,23,0.88)] dark:hover:bg-white/[0.08]'}`}>
             <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             <input
               ref={inputRef}
@@ -192,7 +192,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
               onFocus={()=> setFocused(true)}
               onKeyDown={onKeyDown}
               placeholder={t('header.search')}
-              className="h-full w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-neutral-100 dark:placeholder:text-neutral-500"
+              className="header-search-input h-full w-full rounded-full border-0 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-neutral-100 dark:placeholder:text-neutral-500"
               aria-label={t('header.search')}
               role="combobox"
               aria-expanded={focused}
@@ -269,7 +269,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
           </button>
         ) : (
           <div ref={mobileWrapRef} className="flex w-full items-center gap-2">
-            <div className="flex h-9 flex-1 items-center gap-2 rounded-full border border-slate-200/70 bg-[rgba(255,255,255,0.85)] px-3 shadow-sm backdrop-blur-md focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-400/25 dark:border-white/10 dark:bg-[rgba(23,23,23,0.88)]">
+            <div className="flex h-9 flex-1 items-center gap-2 overflow-hidden rounded-full border border-slate-200/70 bg-[rgba(255,255,255,0.85)] px-3 shadow-sm backdrop-blur-md focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-400/25 dark:border-white/10 dark:bg-[rgba(23,23,23,0.88)]">
               <Search className="h-4 w-4 shrink-0 text-slate-400" />
               <input
                 autoFocus
@@ -278,7 +278,7 @@ export default function Header({ onMenuClick, menuOpen = false, entrance = false
                 onFocus={()=> setFocused(true)}
                 onKeyDown={onKeyDown}
                 placeholder={t('header.search')}
-                className="h-full w-full bg-transparent text-sm outline-none dark:text-neutral-100"
+                className="header-search-input h-full w-full rounded-full border-0 bg-transparent text-sm outline-none dark:text-neutral-100"
                 aria-label={t('header.search')}
                 role="combobox"
                 aria-expanded={mobileOpen}
