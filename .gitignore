@@ -1,6 +1,8 @@
 # ─── IDE / editor ────────────────────────────────────────────────
 .idea/
+.openidea/
 .vscode/
+.freebuff/
 *.swp
 .DS_Store
 
