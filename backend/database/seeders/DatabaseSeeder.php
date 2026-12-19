@@ -183,7 +183,10 @@ class DatabaseSeeder extends Seeder
         $inString = false;
         $inDemo = false;
 
-        $lines = preg_split('/\R/', $sql) ?: [];
+        // /u is required: without it PCRE treats the 0x85 continuation byte
+        // inside UTF-8 Persian letters (e.g. "م" = D9 85) as a NEL line break
+        // and splits statements mid-word.
+        $lines = preg_split('/\R/u', $sql) ?: [];
 
         foreach ($lines as $line) {
             $trimmed = ltrim($line);
