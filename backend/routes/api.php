@@ -16,6 +16,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EducationalPlanController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\FeeController;
+use App\Http\Controllers\FeePaymentController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProposalController;
@@ -203,8 +204,14 @@ Route::middleware(['auth:sanctum', 'auth.extend', 'throttle:api'])->group(functi
     Route::put('commitment-documents', [CommitmentDocumentController::class, 'update'])->middleware('permission:commitment.manage');
 
     // ---- 11c. FEES (one record per student program) ----
-    // The unique key on student_program_id makes this a 1:1 relation, so the
-    // resource has no "many" sub-routes.
+    // The unique key on student_program_id makes the fee record 1:1 with the
+    // program. Payments are recorded in the fee ledger under the fee; the
+    // summary route must stay above the resource so "fees/summary" is not
+    // captured as fees/{fee}.
+    Route::get('fees/summary', [FeeController::class, 'summary'])->middleware('permission:fee.view');
+    Route::get('fees/{fee}/payments', [FeePaymentController::class, 'index'])->middleware('permission:fee.view');
+    Route::post('fees/{fee}/payments', [FeePaymentController::class, 'store'])->middleware('permission:fee.update');
+    Route::delete('fees/{fee}/payments/{payment}', [FeePaymentController::class, 'destroy'])->middleware('permission:fee.update');
     Route::apiResource('fees', FeeController::class)->middleware('permission:fee');
     Route::post('verification-forms/{verificationForm}/referees', [VerificationFormController::class, 'storeReferee'])->middleware('permission:verification.update');
     Route::delete('verification-forms/{verificationForm}/referees/{defenseReferee}', [VerificationFormController::class, 'destroyReferee'])->middleware('permission:verification.update');
