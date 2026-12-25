@@ -44,6 +44,11 @@ const ACTIONS = [
   ['faculty.create', 'Created faculty Engineering'],
   ['faculty.delete', 'Deleted faculty Engineering'],
   ['faculty.update', 'Updated faculty Engineering'],
+  ['fee.create', 'Created fee record'],
+  ['fee.delete', 'Deleted fee record'],
+  ['fee.payment', 'Recorded fee payment'],
+  ['fee.payment-delete', 'Deleted fee payment'],
+  ['fee.update', 'Updated fee record'],
   ['library.delete', 'Deleted library'],
   ['library.update', 'Updated library'],
   ['location.create', 'Created presentation location E2E Test Hall'],
@@ -102,9 +107,9 @@ describe('translateDescription — every logged action translates', () => {
     localStorage.setItem('gpms_lang', 'en')
   })
 
-  it('covers all 81 distinct action codes in the database', () => {
-    expect(ACTIONS).toHaveLength(81)
-    expect(new Set(ACTIONS.map(([a]) => a)).size).toBe(81)
+  it('covers all 86 distinct action codes in the database', () => {
+    expect(ACTIONS).toHaveLength(86)
+    expect(new Set(ACTIONS.map(([a]) => a)).size).toBe(86)
   })
 
   it.each(ACTIONS)('%s renders a translated sentence (fa)', (action, description) => {

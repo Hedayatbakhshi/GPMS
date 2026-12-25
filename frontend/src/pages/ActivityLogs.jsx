@@ -134,6 +134,10 @@ export function translateDescription(action, description, t) {
     // "Attached defense referee" — the referee, not the evaluation, is the thing.
     'defense-evaluation.referee': (_d) =>
       t('activity.desc.attached').replace('{entity}', t('activity.entity.defense_referee')),
+    // "Recorded fee payment" / "Deleted fee payment" — sentence-shaped rows
+    // whose verb is about the payment, not the fee entity.
+    'fee.payment': (_d) => t('activity.desc.fee_payment_recorded'),
+    'fee.payment-delete': (_d) => t('activity.desc.fee_payment_deleted'),
     // "Scored criterion #1" — the criterion was scored, not the evaluation.
     'defense-evaluation.score': (_d) =>
       t('activity.desc.scored').replace('{entity}', t('activity.entity.criterion')),

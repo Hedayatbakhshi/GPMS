@@ -1157,10 +1157,9 @@ export default function DefenseEvaluations() {
                                         <div
                                             className="h-2 bg-slate-200 rounded-full overflow-hidden dark:bg-neutral-700">
                                             <div
-                                                className="h-full rounded-full transition-all duration-500"
+                                                className="h-full rounded-full bg-brand-500 transition-all duration-500"
                                                 style={{
                                                     width: `${Math.min(livePercentage, 100)}%`,
-                                                    background: 'linear-gradient(90deg, #ef4444, #f59e0b, #22c55e)',
                                                 }}
                                             />
                                         </div>
