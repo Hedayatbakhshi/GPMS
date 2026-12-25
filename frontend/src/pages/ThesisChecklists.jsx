@@ -674,7 +674,7 @@ export default function ThesisChecklists() {
         open={modalOpen}
         onClose={requestClose}
         title={editing ? t('pages.checklists.edit') : t('pages.checklists.add')}
-        wide
+        xlWide
         footer={
           <>
             <button onClick={requestClose} disabled={saving} className="btn-ghost">
@@ -737,7 +737,7 @@ export default function ThesisChecklists() {
                     {answeredCount}/{questions.length}
                   </span>
                 </div>
-                <div ref={edgeScroll1.ref} onMouseMove={edgeScroll1.onMouseMove} onMouseLeave={edgeScroll1.onMouseLeave} tabIndex={0} onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }} className="max-h-72 space-y-3 overflow-y-auto pe-1 outline-none">
+                <div ref={edgeScroll1.ref} onMouseMove={edgeScroll1.onMouseMove} onMouseLeave={edgeScroll1.onMouseLeave} tabIndex={0} onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.currentTarget.scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'smooth' }) } }} className="max-h-[32rem] space-y-3 overflow-y-auto pe-1 outline-none">
                   {(() => {
                     const grouped = []
                     questions.forEach((q) => {
