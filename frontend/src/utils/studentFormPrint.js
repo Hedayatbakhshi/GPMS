@@ -15,10 +15,11 @@
 import { STUDENT_FORM_TABLE, STUDENT_FORM_PARAGRAPHS } from './studentFormGrid'
 import { parseGregorian, toCalendarParts } from './calendars'
 import { buildPdfFileTitle } from './pdfFileTitle'
-import { printFontCss, PRINT_FONT_STACK_OFFICIAL } from './printFonts'
+import { printDigitsFontCss, printFontCss, PRINT_FONT_STACK_OFFICIAL_WESTERN_DIGITS } from './printFonts'
+import { toWesternDigits } from './validation'
 
 function esc(value) {
-  return String(value ?? '')
+  return toWesternDigits(String(value ?? ''))
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -188,7 +189,7 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
   const letterhead = `
     <div class="lh">
       <div class="lh-top">
-        <div class="lh-brand lh-brand-left"><img src="${esc(assetUrl('KEU_LOGO.png'))}" alt="" /></div>
+        <div class="lh-brand lh-brand-left"><img src="${esc(assetUrl('KEU_LOGO.jpeg'))}" alt="" /></div>
         <div class="lh-center">
           <div class="lh-line lh-2">وزارت تحصیلات عالی</div>
           <div class="lh-line lh-3">${university ? esc(university) : 'پوهنتون تعلیم و تربیه کابل'}</div>
@@ -222,11 +223,11 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
 
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8">
 <title>${esc(pdfFileTitle(s))}</title>
-<style>${printFontCss()}
+<style>${printFontCss()}${printDigitsFontCss()}
   @page { size: A4 portrait; margin: 12mm 22mm 8mm 22mm; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #dfe3e8; color: #000;
-         font-family: ${PRINT_FONT_STACK_OFFICIAL}; }
+         font-family: ${PRINT_FONT_STACK_OFFICIAL_WESTERN_DIGITS}; }
   .doc { width: 210mm; min-height: 297mm; margin: 8mm auto; background: #fff;
          padding: 12mm 22mm 8mm; box-shadow: 0 0 6mm rgba(15, 23, 42, 0.25); }
   /* The padding above mirrors the @page margins 1:1 so the on-screen tab
@@ -266,7 +267,7 @@ export function buildStudentInfoFormHtml(student, _t, langDir) {
      same scale, whatever the source resolution (a 7680×4320 image is
      scaled down, a tiny thumbnail scaled up — always filling the slot). */
   .sf-photo { width: 100%; height: 100%; object-fit: cover; }
-  .ph-empty { font-weight: 700; font-size: 11pt; color: #000; font-family: ${PRINT_FONT_STACK_OFFICIAL}; }
+  .ph-empty { font-weight: 700; font-size: 11pt; color: #000; font-family: ${PRINT_FONT_STACK_OFFICIAL_WESTERN_DIGITS}; }
 
   /* ---- note + signature strip under the table ---- */
   .doc-note { font-size: 10pt; margin: 1.5mm 0 0; line-height: 1.5; }

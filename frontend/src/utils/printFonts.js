@@ -55,6 +55,25 @@ export function printFontCss() {
 `
 }
 
+/**
+ * Digit-only face for forms that must print Western Arabic numerals (0-9).
+ * B Nazanin maps ASCII digits to Persian-shaped glyphs, so putting this face
+ * first (restricted to U+0030-0039 by unicode-range) keeps the official
+ * Arabic face for text while digits fall through to the bundled Latin subset.
+ */
+export function printDigitsFontCss() {
+  return `
+  @font-face {
+    font-family: 'GPMS Print Digits';
+    font-style: normal;
+    font-display: block;
+    font-weight: 100 900;
+    src: url('${fontUrl('noto-sans-arabic-latin.woff2')}') format('woff2-variations');
+    unicode-range: U+0030-0039;
+  }
+`
+}
+
 /** Noto Sans Arabic first — matches the app UI exactly. */
 export const PRINT_FONT_STACK =
   "'GPMS Print', 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif"
@@ -66,3 +85,7 @@ export const PRINT_FONT_STACK =
  */
 export const PRINT_FONT_STACK_OFFICIAL =
   "'B Nazanin', 'IranNaskh', 'GPMS Print', 'Noto Sans Arabic', 'Noto Naskh Arabic', Tahoma, sans-serif"
+
+/** Official stack with Western-digit glyphs (0-9) forced before B Nazanin. */
+export const PRINT_FONT_STACK_OFFICIAL_WESTERN_DIGITS =
+  `'GPMS Print Digits', ${PRINT_FONT_STACK_OFFICIAL}`

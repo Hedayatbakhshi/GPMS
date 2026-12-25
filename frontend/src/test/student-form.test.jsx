@@ -161,6 +161,32 @@ describe('buildStudentInfoFormHtml (جدول شهرت)', () => {
     }
   })
 
+  it('places the KEU logo on the left and the MOHE logo on the right', () => {
+    expect(html).toContain('KEU_LOGO.jpeg')
+    expect(html).toContain('MOHE_LOGO.png')
+    expect(html.indexOf('KEU_LOGO.jpeg')).toBeLessThan(html.indexOf('MOHE_LOGO.png'))
+  })
+
+  it('uses a digit-only Western-digit font ahead of the official stack', () => {
+    expect(html).toContain("font-family: 'GPMS Print Digits'")
+    expect(html).toContain('unicode-range: U+0030-0039')
+    expect(html).toContain("'GPMS Print Digits', 'B Nazanin'")
+  })
+
+  it('prints Western Arabic digits even when stored text has Persian digits', () => {
+    const withEasternDigits = buildStudentInfoFormHtml({
+      ...student,
+      email: 'belal.۲۰۲۵@gmail.com',
+      tazkira_number: '۱۲۳۴۵۶',
+      concours_score: '۲۵۰.۰۴',
+    }, () => '', 'rtl')
+
+    expect(withEasternDigits).toContain('belal.2025@gmail.com')
+    expect(withEasternDigits).toContain('123456')
+    expect(withEasternDigits).toContain('250.04')
+    expect(withEasternDigits).not.toMatch(/[۰-۹٠-٩]/)
+  })
+
   it('fills the existing student fields into the grid', () => {
     for (const value of ['احمد رشاد', 'محمد یوسف', 'Ahmad Rashad Wardak', 'a.wardak@example.com', '0700123456', 'کابل', 'میدان وردک', 'جلریز', 'شهرنو', '85.50', 'دیپارتمنت ریاضی', '0777111222', 'سمیع الله']) {
       expect(html, `expected ${value}`).toContain(value)
