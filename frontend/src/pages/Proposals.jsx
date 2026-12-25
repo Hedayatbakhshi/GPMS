@@ -265,9 +265,17 @@ export default function Proposals() {
       key: 'title',
       header: t('fields.topic'),
       className: 'text-center',
-      render: (row) => (
-        <span className="block max-w-xs truncate text-sm font-medium text-slate-700 dark:text-neutral-200">{proposalTopicOf(row)}</span>
-      ),
+      render: (row) => {
+        const topic = proposalTopicOf(row)
+        return (
+          <span
+            className="mx-auto block max-w-xs whitespace-normal break-words text-sm font-medium leading-6 text-slate-700 dark:text-neutral-200"
+            title={topic || undefined}
+          >
+            {topic || '—'}
+          </span>
+        )
+      },
     },
     {
       key: 'files',
