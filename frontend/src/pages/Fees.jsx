@@ -567,7 +567,7 @@ export default function Fees() {
               />
             </Field>
             {editing ? (
-              <Field label={t('fields.amountPaid')} hint={t('pages.fees.paymentLedgerHint')}>
+              <Field label={t('fields.amountPaid')}>
                 <input className="input" value={money(editing.amount_paid)} disabled aria-readonly />
               </Field>
             ) : (
@@ -587,9 +587,6 @@ export default function Fees() {
           <Field label={t('fields.remainingBalance')}>
             <input className="input" value={previewBalance === null ? '—' : money(previewBalance)} disabled aria-readonly />
           </Field>
-          <p className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:bg-neutral-800/60 dark:text-neutral-400">
-            {t('pages.fees.balanceHint')}
-          </p>
         </form>
       </Modal>
 

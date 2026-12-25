@@ -715,16 +715,16 @@ export default function StudentPrograms() {  const { t } = useLanguage()
                 searchable={false}
               />
             </Field>
-            <Field label={t('fields.startDate')}>
-              <DateField
-                value={form.start_date}
-                onChange={(v) => setField('start_date', v)}
-              />
-            </Field>
             <Field label={t('fields.enrollmentDate')}>
               <DateField
                 value={form.enrollment_date}
                 onChange={(v) => setField('enrollment_date', v)}
+              />
+            </Field>
+            <Field label={t('fields.startDate')}>
+              <DateField
+                value={form.start_date}
+                onChange={(v) => setField('start_date', v)}
               />
             </Field>
             <Field label={t('fields.graduationYear')}>
