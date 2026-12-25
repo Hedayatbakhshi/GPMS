@@ -707,8 +707,8 @@ export default function Students() {
                     <div className="grid gap-3 sm:grid-cols-3">
                       <Field label={t('fields.bachelorInstitution')}><input className="input" value={form.bachelor_institution} onChange={(e) => update('bachelor_institution', e.target.value)} /></Field>
                       <Field label={t('fields.bachelorField')}><input className="input" value={form.bachelor_field} onChange={(e) => update('bachelor_field', e.target.value)} /></Field>
-                      <Field label={t('fields.bachelorGraduationYear')}><YearField value={form.bachelor_graduation_year} onChange={(v) => update('bachelor_graduation_year', v)} /></Field>
-                      <Field label={t('fields.admissionYear')}><YearField value={form.admission_year} onChange={(v) => update('admission_year', v)} /></Field>
+                      <Field label={t('fields.admissionYear')}><YearField label={t('fields.admissionYear')} value={form.admission_year} onChange={(v) => update('admission_year', v)} /></Field>
+                      <Field label={t('fields.bachelorGraduationYear')}><YearField label={t('fields.bachelorGraduationYear')} value={form.bachelor_graduation_year} onChange={(v) => update('bachelor_graduation_year', v)} /></Field>
                       <Field label={t('fields.concoursScore')}><input className="input" dir="ltr" inputMode="decimal" value={form.concours_score} onChange={(e) => update('concours_score', toWesternDigits(e.target.value))} /></Field>
                     </div>
                   </div>
@@ -717,8 +717,8 @@ export default function Students() {
                     <div className="grid gap-3 sm:grid-cols-3">
                       <Field label={t('fields.masterInstitution')}><input className="input" value={form.master_institution} onChange={(e) => update('master_institution', e.target.value)} /></Field>
                       <Field label={t('fields.masterField')}><input className="input" value={form.master_field} onChange={(e) => update('master_field', e.target.value)} /></Field>
-                      <Field label={t('fields.masterGraduationYear')}><YearField value={form.master_graduation_year} onChange={(v) => update('master_graduation_year', v)} /></Field>
-                      <Field label={t('fields.masterAdmissionYear')}><YearField value={form.master_admission_year} onChange={(v) => update('master_admission_year', v)} /></Field>
+                      <Field label={t('fields.masterAdmissionYear')}><YearField label={t('fields.masterAdmissionYear')} value={form.master_admission_year} onChange={(v) => update('master_admission_year', v)} /></Field>
+                      <Field label={t('fields.masterGraduationYear')}><YearField label={t('fields.masterGraduationYear')} value={form.master_graduation_year} onChange={(v) => update('master_graduation_year', v)} /></Field>
                     </div>
                   </div>
                 </div>
