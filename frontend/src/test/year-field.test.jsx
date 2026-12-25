@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { LanguageProvider } from '../context/LanguageContext'
 import YearField from '../components/YearField'
+import { gregorianYearToCalendar } from '../utils/calendars'
 
 function renderField({ value = '', onChange, ...rest } = {}) {
   const change = onChange ?? vi.fn()
@@ -24,6 +25,21 @@ describe('YearField', () => {
   it('shows the placeholder when empty', () => {
     renderField({ value: '', placeholder: 'Graduation year' })
     expect(screen.getByText('Graduation year')).toBeInTheDocument()
+  })
+
+  it('opens on the current year when no value is set', async () => {
+    const user = userEvent.setup()
+    renderField({ value: '' })
+
+    await user.click(screen.getByText('Graduation Year'))
+
+    const currentGregorianYear = new Date().getFullYear()
+    expect(screen.getByRole('option', { selected: true })).toHaveTextContent(String(currentGregorianYear))
+
+    // Switching calendars keeps the highlight on the current year there too.
+    await user.click(screen.getByRole('button', { name: 'Solar Hijri' }))
+    const currentShamsiYear = gregorianYearToCalendar(currentGregorianYear, 'shamsi')
+    expect(screen.getByRole('option', { selected: true })).toHaveTextContent(String(currentShamsiYear))
   })
 
   it('converts the stored year to the active calendar inside the picker', async () => {

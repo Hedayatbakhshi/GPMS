@@ -200,7 +200,9 @@ export default function YearField({ value, onChange, min = 1990, max = 2100, pla
   if (calValue && !years.includes(calValue)) {
     years = [...years, calValue].sort((a, b) => a - b)
   }
-  const defaultIdx = Math.floor(years.length / 2)
+  const currentYear = gregorianYearToCalendar(new Date().getFullYear(), effective)
+  const currentIdx = years.indexOf(currentYear)
+  const defaultIdx = currentIdx >= 0 ? currentIdx : Math.floor(years.length / 2)
   const [idx, setIdx] = useState(defaultIdx)
 
   useEffect(() => {
