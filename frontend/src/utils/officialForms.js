@@ -362,7 +362,10 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
     <h3 style="text-align:center;font-size:14px;color:#000;margin:0 0 6px;font-weight:700;background:#EEF1F5;border:1px solid #cbd5e1;padding:10px 14px;border-radius:6px">${esc(t('forms.progressReport.appendix1Title'))}</h3>
     <p style="text-align:center;font-size:12px;color:#000;margin:0 0 48px;line-height:1.6">${esc(t('forms.progressReport.appendix1Desc'))}</p>
     <h3 style="text-align:center;font-size:14px;color:#000;margin:12px 0 6px;font-weight:700;background:#EEF1F5;border:1px solid #cbd5e1;padding:10px 14px;border-radius:6px">${esc(t('forms.progressReport.subtitle'))}</h3>
-    <table class="info">
+    <table class="info progress-grid">
+      <colgroup>
+        <col style="width:18%"><col style="width:30%"><col style="width:18%"><col style="width:34%">
+      </colgroup>
       <tr><td colspan="4" style="text-align:center;font-weight:700;font-size:13px;background:#EEF1F5;color:#000;padding:10px 8px">گزارش دهی ماهوار از فعالیت‌های تحقیقی و نوشتن تیزس/دیزتریشن به استاد رهنما</td></tr>
       <tr><td class="k">${esc(t('fields.student'))}</td><td>${esc(student.name ?? '—')}</td>
           <td class="k">${esc(t('fields.fatherName'))}</td><td>${esc(student.father_name ?? '—')}</td></tr>
@@ -403,8 +406,11 @@ export function buildProgressReportFormHtml(report, t, langDir, fmtDate = rawDat
   body { font-family: ${PRINT_FONT_STACK}; margin: 0; background: #eef1f5; color: #000; }
   .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: #fff; padding: 16mm 18mm; box-shadow: 0 4px 24px rgba(15,23,42,.12); }
   .info { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-  .info td { padding: 6px 8px; border: 1px solid #cbd5e1; font-size: 12.5px; }
+  .info td { padding: 9px 10px; border: 1px solid #cbd5e1; font-size: 13px; }
   .info td.k { background: #f1f5f9; font-weight: 600; width: 26%; color: #000; }
+  .info.progress-grid { table-layout: fixed; }
+  .info.progress-grid td { vertical-align: middle; }
+  .info.progress-grid td.k { width: auto; }
   .foot { margin-top: 26px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #94a3b8; display: flex; justify-content: space-between; }
   @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; } }
 </style></head><body>

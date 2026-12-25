@@ -216,6 +216,7 @@ describe('officialForms (FR-218)', () => {
     expect(subtitleIdx).toBeGreaterThan(-1)
     expect(subtitleIdx).toBeLessThan(tableStart)
     expect(html).toContain('گزارش دهی ماهوار از فعالیت‌های تحقیقی و نوشتن تیزس/دیزتریشن به استاد رهنما')
-    expect(html).toMatch(/<table class="info">\s*<tr><td colspan="4"[^>]*>گزارش دهی ماهوار/)
+    expect(html).toMatch(/<table class="info progress-grid">\s*<colgroup>/)
+    expect(html).toMatch(/<table class="info progress-grid">\s*<colgroup>[\s\S]*?<col style="width:18%">/)
   })
 })
