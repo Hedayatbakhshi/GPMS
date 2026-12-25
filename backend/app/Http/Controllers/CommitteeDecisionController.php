@@ -29,7 +29,7 @@ class CommitteeDecisionController extends Controller
             ->whereHas('suggestionForm.studentProgram', function ($q) use ($user) {
                 OrgScopeService::scopeStudentProgramQuery($q, $user);
             })
-            ->with(['suggestionForm.studentProgram.student', 'committee', 'approvedTopic', 'approvedSupervisor.supervisorTeacher']);
+            ->with(['suggestionForm.studentProgram.student', 'committee.department', 'committee.degree', 'approvedTopic', 'approvedSupervisor.supervisorTeacher']);
 
         return $this->success(
             $query->orderByDesc('committee_decision_id')->paginate((int) $request->input('per_page', 15)),
@@ -123,7 +123,7 @@ class CommitteeDecisionController extends Controller
         }
 
         return $this->success(
-            $committeeDecision->load(['suggestionForm.studentProgram.student', 'committee', 'approvedTopic', 'approvedSupervisor.supervisorTeacher']),
+            $committeeDecision->load(['suggestionForm.studentProgram.student', 'committee.department', 'committee.degree', 'approvedTopic', 'approvedSupervisor.supervisorTeacher']),
             'Committee decision retrieved'
         );
     }

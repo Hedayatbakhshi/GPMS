@@ -142,10 +142,11 @@ function PopoverList({ items, selectedKey, emptyMessage, loading = false, search
             "data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
           )}
         >
-          <span className="flex items-center gap-2.5 w-full">
-            {/* text-start automatically aligns text to right in RTL, left in LTR */}
-            <span className="truncate flex-1 text-start">{item.label}</span>
-            <span className="flex w-5 h-5 shrink-0 items-center justify-center">
+          <span className="flex items-start gap-2.5 w-full">
+            {/* text-start automatically aligns text to right in RTL, left in LTR.
+                Long labels wrap onto multiple lines instead of being clipped. */}
+            <span className="min-w-0 flex-1 text-start whitespace-normal break-words leading-5">{item.label}</span>
+            <span className="mt-0.5 flex w-5 h-5 shrink-0 items-center justify-center">
               {item.icon ? (
                 item.icon
               ) : (
@@ -239,6 +240,7 @@ function SearchableCombobox({
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <Input
               placeholder={selected ? selected.label : placeholder}
+              title={selected ? String(selected.label) : undefined}
               className={cn(
                 // pe-8 (padding-inline-end) to push text away from the chevron
                 "w-full bg-transparent border-none text-sm text-slate-800 outline-none !ring-0 !shadow-none appearance-none text-start pe-8",
@@ -280,8 +282,8 @@ function SearchableCombobox({
         </Group>
 
         <Popover
-          className="z-50 overflow-hidden rounded-[11px] border border-slate-200 bg-white shadow-md dark:border-neutral-700 dark:bg-neutral-900"
-          style={{ width: triggerWidth || undefined }}
+          className="z-50 max-w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-[11px] border border-slate-200 bg-white shadow-md dark:border-neutral-700 dark:bg-neutral-900"
+          style={{ minWidth: triggerWidth || undefined }}
           placement="bottom start"
         >
           <PopoverList
@@ -331,6 +333,7 @@ function NonSearchableCombobox({
           ref={triggerRef}
           type="button"
           dir={isRtl ? "rtl" : "ltr"}
+          title={selected ? String(selected.label) : undefined}
           className={cn(
             "flex h-10 w-full items-center justify-between gap-2 rounded-[11px] border border-slate-300 bg-white px-3.5 text-sm shadow-sm transition",
             "hover:border-slate-400 hover:bg-slate-50",
@@ -371,8 +374,8 @@ function NonSearchableCombobox({
         </AriaButton>
 
         <Popover
-          className="z-50 overflow-hidden rounded-[11px] border border-slate-200 bg-white shadow-md dark:border-neutral-700 dark:bg-neutral-900"
-          style={{ width: triggerWidth || undefined }}
+          className="z-50 max-w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-[11px] border border-slate-200 bg-white shadow-md dark:border-neutral-700 dark:bg-neutral-900"
+          style={{ minWidth: triggerWidth || undefined }}
           placement="bottom start"
         >
           <PopoverList items={items} selectedKey={selectedKey} emptyMessage={emptyMessage} />

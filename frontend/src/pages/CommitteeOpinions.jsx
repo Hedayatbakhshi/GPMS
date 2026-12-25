@@ -18,6 +18,17 @@ import { translateError } from '../utils/translateError'
 import { useOptions } from '../hooks/useOptions'
 import { useAsyncOptions } from '../hooks/useAsyncOptions'
 import { formatSupervisorName } from '../utils/formatters'
+import { degreeLabel } from '../utils/degrees'
+
+function committeeLabel(committee, t) {
+  if (!committee) return '—'
+  return [
+    committee.committee_name,
+    committee.department?.department_name,
+    committee.degree ? degreeLabel(committee.degree, t) : null,
+    committee.academic_year,
+  ].filter(Boolean).join(' — ')
+}
 
 const EMPTY = {
   suggestion_form_id: '',
@@ -173,7 +184,21 @@ export default function CommitteeOpinions() {
       key: 'committee',
       header: t('fields.committee'),
       className: 'text-center',
-      render: (row) => row.committee?.committee_name ?? '—',
+      render: (row) => {
+        const c = row.committee
+        if (!c) return '—'
+        const context = [
+          c.department?.department_name,
+          c.degree ? degreeLabel(c.degree, t) : null,
+          c.academic_year,
+        ].filter(Boolean).join(' · ')
+        return (
+          <div>
+            <p className="font-medium text-slate-900 dark:text-white">{c.committee_name}</p>
+            {context && <p className="text-xs text-slate-400">{context}</p>}
+          </div>
+        )
+      },
     },
     {
       key: 'approved_topic',
@@ -274,46 +299,50 @@ export default function CommitteeOpinions() {
           <FormError message={formError} />
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.suggestionForm')} required error={fieldErrors.suggestion_form_id}>
-              <Combobox
-                options={suggestionForms.map((sf) => ({
-                  value: String(sf.suggestion_form_id),
-                  label: sf.student_program?.student?.name ?? String(sf.suggestion_form_id),
-                }))}
-                onSearch={suggestionFormOptions.search}
-                loading={suggestionFormOptions.loading}
-                searchingMessage={t('crud.searching')}
-                value={form.suggestion_form_id}
-                onChange={(v) => {
-                  setForm((f) => ({ ...f, suggestion_form_id: v }))
-                  setFieldErrors((fe) => ({ ...fe, suggestion_form_id: undefined }))
-                }}
-                placeholder={t('fields.selectOption')}
-                searchPlaceholder={t('crud.search')}
-                emptyMessage={t('crud.noResults')}
-                aria-label={t('fields.suggestionForm')}
-                invalid={Boolean(fieldErrors.suggestion_form_id)}
-              />
-            </Field>
+            <div className="sm:col-span-2">
+              <Field label={t('fields.suggestionForm')} required error={fieldErrors.suggestion_form_id}>
+                <Combobox
+                  options={suggestionForms.map((sf) => ({
+                    value: String(sf.suggestion_form_id),
+                    label: sf.student_program?.student?.name ?? String(sf.suggestion_form_id),
+                  }))}
+                  onSearch={suggestionFormOptions.search}
+                  loading={suggestionFormOptions.loading}
+                  searchingMessage={t('crud.searching')}
+                  value={form.suggestion_form_id}
+                  onChange={(v) => {
+                    setForm((f) => ({ ...f, suggestion_form_id: v }))
+                    setFieldErrors((fe) => ({ ...fe, suggestion_form_id: undefined }))
+                  }}
+                  placeholder={t('fields.selectOption')}
+                  searchPlaceholder={t('crud.search')}
+                  emptyMessage={t('crud.noResults')}
+                  aria-label={t('fields.suggestionForm')}
+                  invalid={Boolean(fieldErrors.suggestion_form_id)}
+                />
+              </Field>
+            </div>
 
-            <Field label={t('fields.committee')} required error={fieldErrors.committee_id}>
-              <Combobox
-                options={committees.map((c) => ({
-                  value: String(c.committee_id),
-                  label: c.committee_name,
-                }))}
-                value={form.committee_id}
-                onChange={(v) => {
-                  setForm((f) => ({ ...f, committee_id: v }))
-                  setFieldErrors((fe) => ({ ...fe, committee_id: undefined }))
-                }}
-                placeholder={t('fields.selectOption')}
-                searchPlaceholder={t('crud.search')}
-                emptyMessage={t('crud.noResults')}
-                aria-label={t('fields.committee')}
-                invalid={Boolean(fieldErrors.committee_id)}
-              />
-            </Field>
+            <div className="sm:col-span-2">
+              <Field label={t('fields.committee')} required error={fieldErrors.committee_id}>
+                <Combobox
+                  options={committees.map((c) => ({
+                    value: String(c.committee_id),
+                    label: committeeLabel(c, t),
+                  }))}
+                  value={form.committee_id}
+                  onChange={(v) => {
+                    setForm((f) => ({ ...f, committee_id: v }))
+                    setFieldErrors((fe) => ({ ...fe, committee_id: undefined }))
+                  }}
+                  placeholder={t('fields.selectOption')}
+                  searchPlaceholder={t('crud.search')}
+                  emptyMessage={t('crud.noResults')}
+                  aria-label={t('fields.committee')}
+                  invalid={Boolean(fieldErrors.committee_id)}
+                />
+              </Field>
+            </div>
 
             <Field label={t('fields.topic')}>
               <Combobox
