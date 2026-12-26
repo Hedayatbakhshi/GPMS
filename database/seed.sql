@@ -434,11 +434,15 @@ INSERT IGNORE INTO constants (constant_id, constant_name) VALUES
 INSERT IGNORE INTO locations_of_presentation (location_id, location_name, remarks) VALUES
   (1, 'Main Hall — Faculty of Computer Science', NULL);
 
-INSERT IGNORE INTO evaluation_criteria (criterion_id, criterion_name, maximum_score, description) VALUES
-  (1, 'Research Content',         12.00, 'Originality, depth and quality of the research'),
-  (2, 'Thesis Structure',         8.00, 'Organization, formatting and academic writing'),
-  (3, 'Presentation Quality',     8.00, 'Clarity, delivery and use of visual aids'),
-  (4, 'Defense Answers',          12.00, 'Responses to committee questions');
+INSERT IGNORE INTO evaluation_criteria (criterion_id, criterion_name, category, sort_order, is_active, maximum_score, description) VALUES
+  (1, 'ارتباطچشمی، رفتار و حرکات بدنی و استفاده پاورپوینت', 'تعامل با اشتراک کنندگان', 1, 1, 5.00, NULL),
+  (2, 'اندازه صدا، سرعت، جریان انتقال، زیروبم، جدیت.', 'گفتار(بیان)', 2, 1, 5.00, NULL),
+  (3, 'علاقه و انگیزه، بحث تحقیقی، بیان مسئله، اهداف و فرضیه ها', 'مقدمه', 3, 1, 5.00, NULL),
+  (4, 'تشریح،وضاحت، موجودیت جداول و گراف ها، وضاحت،اهداف و فرضیه هاو ارتباط میان آن ها', 'محتوای پریزنتیشن', 4, 1, 5.00, NULL),
+  (5, 'انگیزه،پیام، محدودیت ها پیشنهادات', 'نتیجه گیری', 5, 1, 5.00, NULL),
+  (6, 'تنظیم و توالی، ارتباط اسلایدها، اندازه متن اسلایدها، استفاده از رنگ ها و دیزاین ها،توانایی خواندن و ارائه متن', 'دیزاین اسلایدها', 6, 1, 5.00, NULL),
+  (7, 'طول مناسب، جریان منطقی بحث، تنظیم و مدیریت زمان', 'ساختار ارائه و مدیریت زمان', 7, 1, 5.00, NULL),
+  (8, 'وضاحت،دقت، اختصار، مرتبط بودن سؤالات و جوابات', 'پاسخ به سوالات', 8, 1, 5.00, NULL);
 
 -- @gpms:demo-begin  ── sample library rows (tied to the sample faculty) ────
 INSERT IGNORE INTO libraries (library_id, library_name, library_type, faculty_id, university_id) VALUES
